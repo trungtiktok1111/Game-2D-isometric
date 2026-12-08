@@ -1,0 +1,114 @@
+(function () {
+  const G = globalThis.Game;
+  const U = G.Util;
+  const E = G.Entities = {};
+  E.expToNext = lv => Math.round(100 * Math.pow(lv, 1.5));
+  const SLOTS = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring1', 'ring2', 'mount'];
+  E.SLOTS = SLOTS;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  class Entity {
+    constructor(tile) { this.tile = { x: tile.x, y: tile.y }; this.pos = { x: tile.x, y: tile.y }; this.path = []; this.speed = 4; this.facing = 0; }
+    setPath(p) { this.path = p.slice(); }
+    step(dt) {
+      let budget = this.speed * (this.speedMul ? this.speedMul() : 1) * dt;
+      while (this.path.length && budget > 0) {
+        const n = this.path[0], dx = n.x - this.pos.x, dy = n.y - this.pos.y, d = Math.hypot(dx, dy);
+        if (d <= budget) { this.pos.x = n.x; this.pos.y = n.y; this.tile = { x: n.x, y: n.y }; this.path.shift(); budget -= d; }
+        else { this.pos.x += dx / d * budget; this.pos.y += dy / d * budget; budget = 0; }
+        if (dx || dy) this.facing = Math.atan2(dy, dx);
+      }
+      return this.path.length > 0;
+    }
+    teleport(t) { this.tile = { x: t.x, y: t.y }; this.pos = { x: t.x, y: t.y }; this.path = []; }
+  }
+  E.Entity = Entity;
+
+  class Player extends Entity {
+    constructor(s) {
+      super((s && s.tile) || G.Data.Maps.duongchau.spawn);
+      Object.assign(this, {
+        isPlayer: true, name: 'HiệpKhách', level: 1, exp: 0, stamina: 100, skillPoints: 1, learnedSkills: {}, skillBar: Array(9).fill(null),
+        inventory: Array(G.Const.BAG).fill(null), equipment: Object.fromEntries(SLOTS.map(k => [k, null])),
+        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], pk: 0, mapId: 'duongchau', dead: false,
+      }, s || {});
+      if (s && s.tile) this.teleport(s.tile);
+      this.hp = s && s.hp != null ? s.hp : this.maxHp(); this.mp = s && s.mp != null ? s.mp : this.maxMp();
+    }
+    bonus() { return (G.Inventory && G.Inventory.bonus) ? G.Inventory.bonus(this) : { hp: 0, mp: 0 }; }
+    maxHp() { return 100 + 20 * (this.level - 1) + (this.bonus().hp || 0); }
+    maxMp() { return 50 + 10 * (this.level - 1) + (this.bonus().mp || 0); }
+    speedMul() { return (G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1; }
+    gainExp(n) {
+      if (this.level >= G.Const.MAXLV) { this.exp = 0; return 0; }
+      this.exp += n; let gained = 0;
+      while (this.level < G.Const.MAXLV && this.exp >= E.expToNext(this.level)) { this.exp -= E.expToNext(this.level); this.level++; this.skillPoints++; gained++; }
+      if (this.level >= G.Const.MAXLV) this.exp = 0;
+      if (gained) { this.hp = this.maxHp(); this.mp = this.maxMp(); G.Events.emit('levelup', { level: this.level }); }
+      return gained;
+    }
+    regen(dt) {
+      this.stamina = U.clamp(this.stamina + 4 * dt, 0, 100);
+      if (this.dead) return;
+      this.hp = Math.min(this.maxHp(), this.hp + this.maxHp() * 0.004 * dt);
+      this.mp = Math.min(this.maxMp(), this.mp + this.maxMp() * 0.01 * dt);
+    }
+  }
+  E.Player = Player;
+
+  class Monster extends Entity {
+    constructor(def, x, y) {
+      super({ x, y }); this.def = def; this.name = def.name; this.level = def.level; this.element = def.element; this.maxHp = def.hp; this.hp = def.hp;
+      this.spawn = { x, y }; this.state = 'idle'; this.speed = def.speed; this.timer = U.rand() * 2; this.atkCd = 0; this.respawnIn = 0; this.provoked = false; this.repath = 0; this.isMonster = true;
+    }
+    takeDamage(n) {
+      if (this.state === 'dead') return false;
+      this.hp -= n; this.provoked = true;
+      if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; this.respawnIn = 15; this.path = []; return true; }
+      return false;
+    }
+    update(dt, playerTile) {
+      this.atkCd -= dt;
+      if (this.state === 'dead') { this.respawnIn -= dt; if (this.respawnIn <= 0) { this.hp = this.maxHp; this.state = 'idle'; this.provoked = false; this.teleport(this.spawn); } return null; }
+      const d = playerTile ? dist(this.tile, playerTile) : Infinity;
+      const far = dist(this.tile, this.spawn) > 14;
+      if (far) { this.provoked = false; this.state = 'idle'; this.setPath(G.Map.findPath(this.tile, this.spawn)); this.hp = this.maxHp; }
+      const wantsFight = !far && (d <= this.def.aggroRange || (this.provoked && d <= 12));
+      if (wantsFight) {
+        if (Math.max(Math.abs(this.tile.x - playerTile.x), Math.abs(this.tile.y - playerTile.y)) <= 1) {
+          this.state = 'attack'; this.path = [];
+          if (this.atkCd <= 0) { this.atkCd = 1.2; return { attack: this.def.dmg }; }
+          return null;
+        }
+        this.state = 'chase'; this.repath -= dt;
+        if (this.repath <= 0 || !this.path.length) { this.repath = 0.5; const p = G.Map.findPath(this.tile, playerTile); this.setPath(p.slice(0, p.length > 1 ? p.length - 1 : 1)); }
+        this.step(dt); return null;
+      }
+      if (this.state === 'chase' || this.state === 'attack') this.state = 'idle';
+      if (this.state === 'idle' || this.state === 'wander') {
+        if (this.path.length) { this.state = 'wander'; this.step(dt); if (!this.path.length) this.state = 'idle'; }
+        else { this.state = 'idle'; this.timer -= dt; if (this.timer <= 0) { this.timer = 2 + U.rand() * 4; const tx = this.spawn.x + U.randInt(-3, 3), ty = this.spawn.y + U.randInt(-3, 3); if (G.Map.isWalkable(tx, ty)) this.setPath(G.Map.findPath(this.tile, { x: tx, y: ty })); } }
+      }
+      return null;
+    }
+  }
+  E.Monster = Monster;
+
+  class Bot extends Entity {
+    constructor(o) {
+      super(o.tile); Object.assign(this, { name: 'Bot', level: 1, faction: 'Tong', guild: null, rank: null, hp: 100, maxHp: 100 }, o);
+      this.isBot = true; this.state = 'stand'; this.timer = U.rand() * 3; this.mounted = U.chance(0.3); this.speed = 3 + U.rand(); this.hp = this.maxHp = 100 + this.level * 20; this.fx = 0;
+    }
+    update(dt) {
+      this.fx = Math.max(0, this.fx - dt);
+      if (this.path.length) { this.step(dt); if (!this.path.length) this.state = 'stand'; return; }
+      this.timer -= dt; if (this.timer > 0) return;
+      this.timer = 1 + U.rand() * 5; const r = U.rand();
+      if (r < 0.6) {
+        const t = { x: this.tile.x + U.randInt(-8, 8), y: this.tile.y + U.randInt(-8, 8) };
+        if (G.Map.isWalkable(t.x, t.y)) { const p = G.Map.findPath(this.tile, t); if (p.length) { this.setPath(p); this.state = 'walk'; } }
+      } else if (r < 0.8) this.state = 'sit'; else if (r < 0.92) { this.state = 'fight'; this.fx = 1.2; } else this.state = 'stand';
+    }
+  }
+  E.Bot = Bot;
+})();
