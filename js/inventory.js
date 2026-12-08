@@ -109,6 +109,10 @@
       p.wallet.luong += U.randInt(300, 1500);
       say('Mở rương nhận được ' + items()[id].name + ' x' + qty + '.', '#ffd24a'); return { ok: true, item: id, qty };
     }
+    if (it.type === 'egg') {
+      const r = G.Pets.hatch(p); if (!r.ok) { say('Đã có thú cưng đi theo, hãy thả nó trong bảng Thú Cưng trước.', '#ffd24a'); return r; }
+      I.remove(p, index, 1); return { ok: true, pet: r.pet };
+    }
     return I.equip(p, index);
   };
 

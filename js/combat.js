@@ -13,7 +13,7 @@
     if (e.dmgMin !== undefined) return e;
     if (e.isPlayer) {
       const b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(e) : {};
-      const base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 }, mul = 1 + e.sectPassive().dmgPct + (e.buffs || []).reduce((a, x) => a + (x.atk || 0), 0);
+      const base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 }, mul = 1 + e.sectPassive().dmgPct + e.petBonus().dmgPct + (e.buffs || []).reduce((a, x) => a + (x.atk || 0), 0);
       return { dmgMin: Math.round((base.dmgMin + (b.dmgMin || 0)) * mul), dmgMax: Math.round((base.dmgMax + (b.dmgMax || 0)) * mul), accuracy: b.accuracy || 0, element: b.element || null, def: b.def || 0 };
     }
     if (e.def && e.def.dmg) return { dmgMin: Math.round(e.def.dmg * 0.8), dmgMax: Math.round(e.def.dmg * 1.2), element: e.element, accuracy: 0 };

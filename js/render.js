@@ -103,7 +103,19 @@
     }
     Figure.beast(ctx, m.def.id, V, st, t);
   }
+  function drawPet(ctx, e, cam) {
+    const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);
+    if (p.x < -60 || p.y < -80 || p.x > cam.w + 60 || p.y > cam.h + 60) return;
+    const dir = Anim.dirOf(e.facing), V = Anim.view(dir);
+    ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y + 2));
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 3.5, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.scale(V.flip * 0.62, 0.62); Figure.beast(ctx, e.def.species, V, { name: e.moving ? 'walk' : 'idle', p: 0 }, t); ctx.restore();
+    ctx.textAlign = 'center'; ctx.font = '10px Tahoma, "Segoe UI", sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.lineJoin = 'round';
+    const txt = `${e.name} Lv${e.level}`; ctx.strokeText(txt, 0, -30); ctx.fillStyle = '#9fe8ff'; ctx.fillText(txt, 0, -30);
+    ctx.restore();
+  }
   R.drawEntity = function (ctx, e, cam, o) {
+    if (e.isPet) return drawPet(ctx, e, cam);
     o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);
     if (p.x < -80 || p.y < -120 || p.x > cam.w + 80 || p.y > cam.h + 80) return;
     const st = Anim.state(e); if (st.gone) return;

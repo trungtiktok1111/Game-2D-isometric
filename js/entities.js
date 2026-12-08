@@ -30,14 +30,15 @@
       Object.assign(this, {
         isPlayer: true, name: 'HiệpKhách', level: 1, exp: 0, stamina: 100, skillPoints: 1, learnedSkills: {}, skillBar: Array(9).fill(null),
         inventory: Array(G.Const.BAG).fill(null), equipment: Object.fromEntries(SLOTS.map(k => [k, null])),
-        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, quests: { done: [], active: {}, daily: {} }, pk: 0, mapId: 'duongchau', dead: false,
+        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, pet: null, quests: { done: [], active: {}, daily: {} }, pk: 0, mapId: 'duongchau', dead: false,
       }, s || {});
       if (s && s.tile) this.teleport(s.tile);
       this.hp = s && s.hp != null ? s.hp : this.maxHp(); this.mp = s && s.mp != null ? s.mp : this.maxMp();
     }
     bonus() { return (G.Inventory && G.Inventory.bonus) ? G.Inventory.bonus(this) : { hp: 0, mp: 0 }; }
-    maxHp() { return Math.round((100 + 20 * (this.level - 1) + (this.bonus().hp || 0)) * (1 + this.sectPassive().hpPct)); }
+    maxHp() { return Math.round((100 + 20 * (this.level - 1) + (this.bonus().hp || 0)) * (1 + this.sectPassive().hpPct + this.petBonus().hpPct)); }
     maxMp() { return Math.round((50 + 10 * (this.level - 1) + (this.bonus().mp || 0)) * (1 + this.sectPassive().mpPct)); }
+    petBonus() { return G.Pets ? G.Pets.bonus(this) : { dmgPct: 0, hpPct: 0 }; }
     sectPassive() { return G.Sects ? G.Sects.passive(this) : { hpPct: 0, mpPct: 0, dmgPct: 0 }; }
     speedMul() { return (G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1; }
     gainExp(n) {

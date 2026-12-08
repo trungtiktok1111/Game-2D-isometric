@@ -215,6 +215,27 @@
       P.money(body, p);
     } });
 
+  // ---- thú cưng ----
+  P.define('pet', { title: 'Thú Cưng', w: 340, pos: (w, h) => [Math.max(10, w / 2 - 170), 100],
+    render(body, p) {
+      const Pt = G.Pets, pet = p.pet, d = pet && G.Data.Pets[pet.id], eggs = G.Inventory.count(p, 'trung_thu_cung');
+      if (!d) {
+        el('div', 'note', body, 'Bạn chưa có thú cưng. Ấp Trứng Thú Cưng (mua bằng Kim Bính ở Chưởng Quầy, hoặc rơi từ boss) để có một người bạn đồng hành: thú đi theo, tự tấn công mục tiêu của bạn và tăng sát thương/sinh lực cho bạn.');
+        const r = el('div', 'row', body); el('span', '', r, 'Trứng Thú Cưng'); el('b', '', r, String(eggs));
+        const b = el('div', 'btnrow', body), hb = el('button', 'gbtn', b, 'Ấp trứng'); hb.disabled = !eggs; hb.onclick = () => { const r2 = G.Inventory.useItem(p, G.Inventory.findItem(p, 'trung_thu_cung')); if (r2.ok === false) say('Không thể ấp trứng', '#ff6a5a'); };
+        el('div', 'note', body, 'Tỉ lệ: Heo Con 40%, Gấu Con 30%, Sói Con 20%, Xà Tử 7%, Bạch Hổ Con 3%.'); return;
+      }
+      const top = el('div', 'row', body); el('span', '', top, `${d.icon} ${d.name}`); el('b', '', top, `Cấp ${pet.level}/${Math.min(Pt.MAXLV, p.level)}`);
+      const need = Pt.expToNext(pet.level), cap = pet.level >= Math.min(Pt.MAXLV, p.level);
+      const bar = el('div', 'du', body); bar.style.cssText = 'position:static;height:8px;margin:4px 0;background:#3a2d17'; const fill = el('i', '', bar); fill.style.width = (cap ? 100 : 100 * pet.exp / need) + '%'; fill.style.background = '#5ab4ff';
+      el('div', 'note', body, cap ? 'Cấp thú đã bằng cấp của bạn — hãy luyện cấp để thú mạnh hơn.' : `Kinh nghiệm: ${pet.exp}/${need} (thú nhận một nửa EXP quái bạn hạ)`);
+      const bn = Pt.bonus(p), rows = [['Ngũ hành', G.Data.Elements[d.element]], ['Sát thương cho chủ', '+' + (bn.dmgPct * 100).toFixed(1) + '%'], ['Sinh lực cho chủ', '+' + (bn.hpPct * 100).toFixed(1) + '%'], ['Đòn phối hợp', `${6 + pet.level * 3} sát thương / ${Pt.COOLDOWN}s`]];
+      for (const [k, v] of rows) { const r = el('div', 'row', body); el('span', '', r, k); el('b', '', r, v); }
+      el('div', 'note', body, d.desc);
+      const b = el('div', 'btnrow', body);
+      el('button', 'gbtn', b, 'Thả thú cưng').onclick = () => { if (Pt.release(p)) say(`Đã thả ${d.name}.`, '#ffd24a'); };
+    } });
+
   P.define('dialogue', { title: 'Đối thoại', w: 460, pos: (w, h) => [Math.max(10, w / 2 - 230), Math.max(60, h - 330)],
     title2: st => NPCNAME[st.npc] || 'Đối thoại',
     render(body, p, st) {
