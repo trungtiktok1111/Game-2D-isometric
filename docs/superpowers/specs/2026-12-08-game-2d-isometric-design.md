@@ -93,3 +93,32 @@ Việc dựng code vẫn tiến hành song song, không phụ thuộc bước n�
 - Tên/số liệu cụ thể của skill, item, quái vật, bản đồ (sẽ đặt tên thuần Việt phong cách kiếm hiệp, không trùng tên nhân vật/chiêu thức độc quyền của game gốc).
 - Kích thước tile, số lượng bản đồ, bảng màu cụ thể.
 - Số lượng bot giả lập và tỷ lệ phe ta/phe địch.
+
+## Quyết định bổ sung (sau builder-check)
+Một subagent độc lập đọc bản thiết kế và nêu 5 điểm cần chốt trước khi lên kế
+hoạch chi tiết. Cả 5 đều thuộc loại "builder tự quyết hợp lý", không đổi
+*cái gì được làm*, nên tôi chốt luôn thay vì hỏi lại người dùng:
+
+1. **Cấu trúc file JS**: dùng `<script>` thường (namespace qua 1 object
+   `Game.xxx` mỗi file), **không** dùng `type="module"` — vì ES module
+   qua `file://` (mở trực tiếp index.html bằng double-click) bị Chrome/Edge
+   chặn CORS. Cách này chạy giống hệt nhau dù mở bằng double-click, qua
+   GitHub Pages, hay qua Claude Artifact.
+2. **Artifact và repo GitHub dùng chung 1 bộ file** — nhờ quyết định #1,
+   không cần 2 phiên bản khác nhau.
+3. **Thứ tự ưu tiên độ sâu giữa 13 hệ thống** (để không dàn trải mỏng đều):
+   - *Tier 1 (làm sâu)*: bản đồ/camera/minimap, HUD, auto-combat + auto-farm
+     theo tọa độ, AI quái vật, inventory/trang bị/ngũ hành/tooltip, skill
+     bar + skill tree.
+   - *Tier 2 (đầy đủ, đơn giản hơn)*: chat đa tab, bang hội (tag/chức danh
+     + bot), kinh tế/shop/chợ giao dịch, dialogue + thưởng mốc cấp, boss
+     thế giới.
+   - *Tier 3 (có mặt, nhẹ)*: sự kiện PvP công thành, cưỡi ngựa.
+4. **Phạm vi lưu localStorage**: chỉ lưu trạng thái **nhân vật người chơi**
+   (cấp, chỉ số, túi đồ, trang bị, tiền tệ, điểm/cây kỹ năng, tiến độ
+   nhiệm vụ mốc, vị trí) — trạng thái thế giới/bot/chợ/hồi sinh quái sẽ
+   khởi tạo lại mỗi lần tải trang (giữ đơn giản, không cần đồng bộ phức tạp).
+5. **Điều khiển**: click để di chuyển (tự tìm đường trên lưới tile), kỹ
+   năng bấm trên skill bar hoặc phím tắt 1–9, bật/tắt "Trợ Thủ" để chuyển
+   giữa chọn mục tiêu thủ công và auto-combat hoàn toàn — đúng quy ước thể
+   loại đã thấy trong ảnh gốc.
