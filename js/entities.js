@@ -76,7 +76,7 @@
       const wantsFight = !far && (d <= this.def.aggroRange || (this.provoked && d <= 12));
       if (wantsFight) {
         if (Math.max(Math.abs(this.tile.x - playerTile.x), Math.abs(this.tile.y - playerTile.y)) <= 1) {
-          this.state = 'attack'; this.path = [];
+          this.state = 'attack'; this.path = []; this.facing = Math.atan2(playerTile.y - this.tile.y, playerTile.x - this.tile.x);
           if (this.atkCd <= 0) { this.atkCd = 1.2; return { attack: this.def.dmg }; }
           return null;
         }

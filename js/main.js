@@ -130,6 +130,8 @@
     if (!e.hit) { R.floatText(t.pos.x, t.pos.y - 0.5, 'Trượt', '#cfcfcf', false); return; }
     R.floatText(t.pos.x, t.pos.y - 0.5, (e.crit ? 'Bạo ' : '') + e.amount, e.crit ? '#ffd24a' : '#ffffff', !!e.crit);
   });
+  G.Events.on('skillUsed', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name + '!', ELCOLS[sk.element] || '#ffe9a8', true); });
+  G.Events.on('buff', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name, '#9fe8ff', false); });
   G.Events.on('bossKilled', () => { const r = G.Boss.reward(S.player, S); if (r.exp || r.luong) say(`Thưởng đánh boss: +${r.exp} EXP, +${r.luong} lượng`, '#ffd24a'); else say('Bạn đóng góp quá ít sát thương nên không nhận được thưởng.', '#ff6a5a'); });
   G.Events.on('siegeEnded', r => say(r.winner === 'draw' ? 'Chiến trường: hòa!' : (r.winner === S.player.faction ? 'Phe bạn chiến thắng!' : 'Phe bạn thất bại.'), '#ffd24a'));
 
@@ -200,6 +202,7 @@
   }
 
   // ---------- cập nhật & vẽ ----------
+  const ELCOLS = G.Anim.ELCOL;
   let musicCheck = 0;
   function update(dt) {
     const p = S.player, st = C.state;

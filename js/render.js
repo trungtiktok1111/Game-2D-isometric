@@ -86,14 +86,6 @@
     ctx.fillStyle = '#a32'; ctx.fillRect(-5, -22, 10, 4);
   }
   const FAC = { Tong: ['#3b6fd4', '#e8c34a'], Kim: ['#b3382c', '#e8c34a'] };
-  const MON = {
-    heo_trang: (c, t, m) => { c.fillStyle = '#f3c9cf'; c.beginPath(); c.ellipse(0, -9, 12, 8, 0, 0, 7); c.fill(); c.beginPath(); c.arc(11, -11, 6, 0, 7); c.fill(); c.fillStyle = '#e59aa6'; c.beginPath(); c.ellipse(16, -10, 3, 2.4, 0, 0, 7); c.fill(); c.fillRect(-8, -3, 3, 4); c.fillRect(-2, -3, 3, 4); c.fillRect(5, -3, 3, 4); c.fillStyle = '#222'; c.fillRect(11, -14, 1.6, 1.6); },
-    soi_xam: (c, t) => { c.fillStyle = '#8a8f97'; c.beginPath(); c.ellipse(0, -11, 15, 7, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(11, -14); c.lineTo(20, -17); c.lineTo(19, -9); c.fill(); c.fillRect(-13, -6, 3, 6); c.fillRect(-5, -6, 3, 6); c.fillRect(6, -6, 3, 6); c.fillRect(11, -6, 3, 6); c.beginPath(); c.moveTo(-14, -13); c.quadraticCurveTo(-24, -14, -22, -6); c.lineTo(-15, -9); c.fill(); c.fillStyle = '#f2d34a'; c.fillRect(16, -15, 2, 2); c.fillStyle = '#6c7078'; c.beginPath(); c.moveTo(16, -17); c.lineTo(15, -23); c.lineTo(19, -18); c.fill(); },
-    gau_meo: (c, t) => { c.fillStyle = '#b5532a'; c.beginPath(); c.ellipse(0, -10, 13, 9, 0, 0, 7); c.fill(); c.fillStyle = '#f6efe6'; c.beginPath(); c.arc(11, -14, 6.5, 0, 7); c.fill(); c.fillStyle = '#b5532a'; c.beginPath(); c.arc(8, -20, 2.6, 0, 7); c.arc(15, -20, 2.6, 0, 7); c.fill(); c.fillStyle = '#222'; c.fillRect(10, -15, 1.6, 1.6); c.fillRect(14, -15, 1.6, 1.6); c.strokeStyle = '#7a2f14'; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, -10); c.quadraticCurveTo(-26, -14, -22, -3); c.stroke(); c.fillStyle = '#5a2a14'; c.fillRect(-7, -3, 4, 4); c.fillRect(4, -3, 4, 4); },
-    ran_doc: (c, t) => { c.strokeStyle = '#3f9a4a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i <= 12; i++) { const x = -16 + i * 3, y = -6 + Math.sin(i * 0.9 + t * 5) * 4; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.fillStyle = '#2d7a38'; c.beginPath(); c.arc(21, -10, 5, 0, 7); c.fill(); c.strokeStyle = '#e33'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(25, -10); c.lineTo(31, -11); c.stroke(); c.fillStyle = '#ff0'; c.fillRect(21, -12, 2, 2); },
-    hac_ho: (c, t) => { c.fillStyle = '#e08a2a'; c.beginPath(); c.ellipse(0, -13, 17, 9, 0, 0, 7); c.fill(); c.beginPath(); c.arc(15, -17, 7, 0, 7); c.fill(); c.fillStyle = '#1a1a1a'; for (let i = -10; i <= 8; i += 6) c.fillRect(i, -20, 2.5, 9); c.fillRect(-16, -8, 4, 8); c.fillRect(-6, -8, 4, 8); c.fillRect(6, -8, 4, 8); c.fillRect(12, -8, 4, 8); c.fillStyle = '#fff'; c.fillRect(17, -19, 2, 2); c.strokeStyle = '#e08a2a'; c.lineWidth = 4; c.beginPath(); c.moveTo(-16, -15); c.quadraticCurveTo(-28, -22, -24, -8); c.stroke(); },
-    moc_nhan: (c, t) => { c.fillStyle = '#9a6a3a'; c.fillRect(-7, -30, 14, 30); c.fillStyle = '#7a4f28'; c.fillRect(-16, -24, 32, 4); c.fillStyle = '#c33'; c.beginPath(); c.arc(0, -18, 5, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -18, 2.5, 0, 7); c.fill(); c.fillStyle = '#6a4222'; c.fillRect(-9, -3, 18, 3); },
-  };
   const BOSSLOOK = { robe: '#3a1020', trim: '#ff6a2a', skin: '#b0836a', hair: '#000', hat: 2, hairStyle: 2, weapon: 'blade', glow: '#ff6a2a', boots: '#1a0a0a', shoulder: true, necklace: false, seed: 1 };
   const BANDIT = { robe: '#5b2a2a', trim: '#e33', skin: SKIN[1], hair: '#111', hat: 1, hairStyle: 2, weapon: 'blade', glow: null, boots: '#26211c', shoulder: false, necklace: false, seed: 2 };
   const flashCv = typeof document !== 'undefined' ? document.createElement('canvas') : null; // nháy trắng khi trúng đòn
@@ -104,7 +96,7 @@
       if (m.isBoss) { ctx.fillStyle = '#ff6a2a'; ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(-9, -46); ctx.lineTo(-3, -40); ctx.lineTo(0, -48); ctx.lineTo(3, -40); ctx.lineTo(9, -46); ctx.lineTo(6, -38); ctx.closePath(); ctx.fill(); }
       return;
     }
-    (MON[m.def.id] || MON.heo_trang)(ctx, t, m);
+    Figure.beast(ctx, m.def.id, V, st, t);
   }
   R.drawEntity = function (ctx, e, cam, o) {
     o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);

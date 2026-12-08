@@ -19,11 +19,42 @@
   const VEC = [[1, 0], [0.87, 0.5], [0, 1], [-0.87, 0.5], [-1, 0], [-0.87, -0.5], [0, -1], [0.87, -0.5]];
   A.dirVec = d => ({ x: VEC[d][0], y: VEC[d][1] });
 
+  // ---------- chiêu thức ----------
+  // Mỗi chiêu có thời lượng riêng; `cast` = tư thế thi triển (không vung vũ khí). Khung hình chi tiết nằm trong Figure.
+  const MOVES = A.MOVES = {
+    slash: { dur: 0.45 }, slashBack: { dur: 0.45 }, thrust: { dur: 0.42 }, overhead: { dur: 0.55 }, flurry: { dur: 0.75 }, spin: { dur: 0.62 }, leap: { dur: 0.72 },
+    punch: { dur: 0.32 }, punch2: { dur: 0.32 }, jab: { dur: 0.5 }, palm: { dur: 0.5 }, uppercut: { dur: 0.45 }, sweep: { dur: 0.5 }, smash: { dur: 0.6 },
+    point: { dur: 0.5, cast: true }, qigong: { dur: 0.6, cast: true }, channel: { dur: 0.7, cast: true },
+  };
+  A.COMBO = { sword: ['slash', 'slashBack', 'thrust'], blade: ['slash', 'overhead', 'slashBack'], staff: ['sweep', 'thrust', 'smash'], fist: ['punch', 'punch2', 'uppercut'], none: ['punch', 'punch2', 'palm'] };
+  const FAMILY = {
+    dao: ['slash', 'slashBack', 'thrust', 'overhead', 'flurry', 'spin', 'leap'], quyen: ['punch', 'punch2', 'palm', 'uppercut', 'jab', 'spin', 'leap'],
+    con: ['sweep', 'thrust', 'spin', 'smash', 'flurry', 'overhead', 'leap'], chung: ['point', 'qigong', 'channel', 'point', 'qigong', 'channel', 'qigong'],
+  };
+  A.BEAST = { heo_trang: 'charge', soi_xam: 'bite', gau_meo: 'claw', ran_doc: 'strike', hac_ho: 'pounce', moc_nhan: 'sway' };
+  const BOSSMOVES = ['overhead', 'slash', 'spin'], BANDITMOVES = ['slash', 'thrust', 'slashBack'];
+  A.moveFor = function (sk) {
+    const d = typeof sk === 'string' ? G.Data.Skills[sk] : sk; if (!d) return 'slash';
+    const fam = FAMILY[d.weapon] || FAMILY.dao, i = Math.max(0, G.Data.SkillTiers.indexOf(d.tier)); return fam[i % fam.length];
+  };
+
   const S = e => e.anim || (e.anim = {});
   A.trigger = function (e, kind, o) {
     const s = S(e), n = A.clock();
-    if (kind === 'attack') s.atkAt = n; else if (kind === 'cast') s.castAt = n; else if (kind === 'hit') { s.hitAt = n; s.kb = (o && o.kb) || null; }
+    if (kind === 'attack' || kind === 'cast') {
+      let move = o && o.move;
+      if (!move && kind === 'cast') move = 'qigong';
+      if (!move) { const list = A.COMBO[(o && o.weapon) || 'sword'] || A.COMBO.sword; s.comboIdx = s.comboAt != null && n - s.comboAt < 1.6 ? ((s.comboIdx || 0) + 1) % list.length : 0; s.comboAt = n; move = list[s.comboIdx]; }
+      const M = MOVES[move] || MOVES.slash;
+      if (M.cast) { s.castAt = n; s.castMove = move; s.castDur = M.dur; } else { s.atkAt = n; s.atkMove = move; s.atkDur = M.dur; }
+    } else if (kind === 'hit') { s.hitAt = n; s.kb = (o && o.kb) || null; }
   };
+  // Bắt đầu một chiêu nhưng không khởi động lại nếu cùng chiêu đó vừa được bắt đầu (một kỹ năng trúng nhiều mục tiêu = nhiều sự kiện).
+  function startMove(e, move) {
+    const s = S(e), n = A.clock(), M = MOVES[move] || MOVES.slash, at = M.cast ? s.castAt : s.atkAt, cur = M.cast ? s.castMove : s.atkMove;
+    if (at != null && cur === move && n - at < 0.3) return;
+    A.trigger(e, M.cast ? 'cast' : 'attack', { move });
+  }
   const within = (at, dur, n) => at != null && n - at >= 0 && n - at < dur;
 
   A.state = function (e) {
@@ -31,20 +62,28 @@
     if (dead) { if (s.dieAt == null) s.dieAt = n; const p = (n - s.dieAt) / DUR.die; return { name: 'die', p: Math.min(1, p), gone: p >= 1 }; }
     s.dieAt = null;
     if (within(s.hitAt, DUR.hit, n)) return { name: 'hit', p: (n - s.hitAt) / DUR.hit, gone: false };
-    if (within(s.castAt, DUR.cast, n)) return { name: 'cast', p: (n - s.castAt) / DUR.cast, gone: false };
-    if (within(s.atkAt, DUR.attack, n)) return { name: 'attack', p: (n - s.atkAt) / DUR.attack, gone: false };
-    if (e.isMonster && e.state === 'attack') { const q = (1.2 - e.atkCd) / 0.4; if (q >= 0 && q < 1) return { name: 'attack', p: q, gone: false }; }
-    if (e.isBot && (e.state === 'fight' || e.fx > 0)) return { name: 'attack', p: (n * 2.2) % 1, gone: false };
+    if (within(s.castAt, s.castDur || DUR.cast, n)) return { name: 'cast', p: (n - s.castAt) / (s.castDur || DUR.cast), move: s.castMove || 'qigong', gone: false };
+    if (within(s.atkAt, s.atkDur || DUR.attack, n)) return { name: 'attack', p: (n - s.atkAt) / (s.atkDur || DUR.attack), move: s.atkMove || 'slash', gone: false };
+    if (e.isMonster && e.state === 'attack') { const q = (1.2 - e.atkCd) / 0.4; if (q >= 0 && q < 1) return { name: 'attack', p: q, move: monsterMove(e, n), gone: false }; }
+    if (e.isBot && (e.state === 'fight' || e.fx > 0)) { const list = A.COMBO[botWeapon(e)] || A.COMBO.sword, k = n * 2.2; return { name: 'attack', p: k % 1, move: list[Math.floor(k) % list.length], gone: false }; }
     if (e.path && e.path.length > 0) return { name: 'walk', p: 0, gone: false };
     if (e.state === 'sit') return { name: 'sit', p: 0, gone: false };
     return { name: 'idle', p: 0, gone: false };
   };
+  const botCache = new WeakMap();
+  function botWeapon(e) { let w = botCache.get(e); if (!w) { w = A.look(e).weapon; botCache.set(e, w); } return w; }
+  function monsterMove(e, n) {
+    if (e.isBoss) return BOSSMOVES[Math.floor(n / 1.2) % BOSSMOVES.length];
+    if (e.def && e.def.id === 'son_tac') return BANDITMOVES[Math.floor(n / 1.2) % BANDITMOVES.length];
+    return A.BEAST[e.def && e.def.id] || 'bite';
+  }
   A.offset = function (e) {
     const s = S(e), n = A.clock();
     if (!s.kb || !within(s.hitAt, DUR.kb, n)) return { x: 0, y: 0 };
     const k = 1 - (n - s.hitAt) / DUR.kb; return { x: s.kb.x * 8 * k, y: s.kb.y * 4 * k };
   };
-  A.lunge = st => st.name === 'attack' ? Math.sin(U.clamp((st.p - 0.2) / 0.45, 0, 1) * Math.PI) * 5 : 0;
+  const LUNGE = { thrust: 1.8, spin: 0.1, leap: 1.5, jab: 0.5, palm: 1.3, flurry: 0.6, punch: 1.2, punch2: 1.2, charge: 1.3, pounce: 1.8, strike: 0.5, sway: 0 };
+  A.lunge = st => st.name === 'attack' ? Math.sin(U.clamp((st.p - 0.2) / 0.45, 0, 1) * Math.PI) * 5 * (LUNGE[st.move] !== undefined ? LUNGE[st.move] : 1) : 0;
   A.corpseAlpha = p => U.clamp(1 - p * p, 0, 1);
 
   // ---------- trang phục ----------
@@ -74,18 +113,25 @@
 
   // ---------- nối sự kiện ----------
   const player = () => G.Main && G.Main.state && G.Main.state.player;
+  const turnTo = (e, to) => { const dx = to.x - e.pos.x, dy = to.y - e.pos.y; if (dx || dy) e.facing = Math.atan2(dy, dx); };
+  const asSkill = k => !k ? null : typeof k === 'string' ? G.Data.Skills[k] || null : k;
   A.bind = function () {
     if (A._bound) return; A._bound = true;
     G.Events.on('damage', ev => {
       const t = ev.target, src = ev.source; if (!t || !t.pos) return;
-      if (src && src.pos) A.trigger(src, 'attack');
+      if (src && src.pos) {
+        turnTo(src, t.pos); if (!t.isPlayer && !(t.path && t.path.length)) turnTo(t, src.pos);
+        const sk = asSkill(ev.skill);
+        if (sk) startMove(src, A.moveFor(sk)); else A.trigger(src, 'attack', { weapon: src.isNpc ? 'none' : A.look(src).weapon });
+      }
       if (!ev.hit) return;
       let kb = null;
       if (src && src.pos) { const dx = t.pos.x - src.pos.x, dy = t.pos.y - src.pos.y, sx = dx - dy, sy = (dx + dy) / 2, l = Math.hypot(sx, sy) || 1; kb = { x: sx / l, y: sy / l }; }
       A.trigger(t, 'hit', { kb });
     });
-    G.Events.on('skillUsed', () => { const p = player(); if (p) A.trigger(p, 'attack'); });
-    G.Events.on('buff', () => { const p = player(); if (p) A.trigger(p, 'cast'); });
+    G.Events.on('skillUsed', e => { const p = player(), sk = G.Data.Skills[e.id]; if (!p) return; if (e.target && e.target.pos) turnTo(p, e.target.pos); startMove(p, sk ? A.moveFor(sk) : 'slash'); });
+    G.Events.on('buff', e => { const p = player(), sk = e && G.Data.Skills[e.id]; if (p) startMove(p, sk ? A.moveFor(sk) : 'qigong'); });
+    G.Events.on('bossAoe', () => { const b = G.Boss && G.Boss.entity; if (b) startMove(b, 'leap'); });
   };
   A.bind();
 })();
