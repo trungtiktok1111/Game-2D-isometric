@@ -2,7 +2,7 @@
   const G = globalThis.Game;
   const U = G.Util;
   const C = G.Combat = {};
-  C.state = { auto: false, autoLoot: false, waypoints: [], wpIndex: 0, range: 500, retargetSec: 3, randomTarget: false, returnToTownOnDeath: false, target: null, atkCd: 0, retargetTimer: 0, deadWait: 0, repath: 0, lootWarn: 0 };
+  C.state = { auto: false, autoLoot: false, waypoints: [], wpIndex: 0, range: 500, retargetSec: 3, randomTarget: false, returnToTownOnDeath: false, target: null, atkCd: 0, retargetTimer: 0, deadWait: 0, repath: 0, lootWarn: 0, ignore: {}, skipJunk: false, autoDismantle: false, autoMerge: false, useSkills: true };
   const BEATS = { kim: 'moc', moc: 'tho', tho: 'thuy', thuy: 'hoa', hoa: 'kim' };
   C.elementMultiplier = (a, d) => !a || !d ? 1 : BEATS[a] === d ? 1.3 : BEATS[d] === a ? 0.7 : 1;
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -30,7 +30,8 @@
   };
   const rangeTiles = () => C.state.range / G.Const.TILE_W;
   C.pickTarget = function (player, monsters) {
-    const inr = monsters.filter(m => m.state !== 'dead' && dist(m.tile, player.tile) <= rangeTiles());
+    const ign = C.state.ignore || {};
+    const inr = monsters.filter(m => m.state !== 'dead' && !ign[m.def && m.def.id] && dist(m.tile, player.tile) <= rangeTiles());
     if (!inr.length) return null;
     if (C.state.randomTarget) return U.pick(inr);
     return inr.reduce((a, b) => dist(a.tile, player.tile) <= dist(b.tile, player.tile) ? a : b);
@@ -72,10 +73,26 @@
     if (G.Map.current && G.Map.current.safe) return;
     for (const m of ctx.monsters.slice()) { const r = m.update(dt, ctx.player.tile); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element); }
   };
+  const GEAR = { weapon: 1, helmet: 1, armor: 1, boots: 1, necklace: 1, ring: 1 };
+  const isJunk = d => { const it = G.Data.Items[d.item]; return !!it && it.price * d.qty < 40; };
   C.pickup = function (ctx, drop) {
+    const it0 = G.Data.Items[drop.item];
+    if (C.state.autoDismantle && it0 && GEAR[it0.type]) {
+      const gain = Math.floor(it0.price * 0.25 * drop.qty);
+      if (G.Economy) G.Economy.earn(ctx.player, 'luong', gain); else ctx.player.wallet.luong += gain;
+      ctx.drops.splice(ctx.drops.indexOf(drop), 1); say(`Tự rã ${it0.name}, nhận ${gain} Ngân Lượng.`, '#ffd24a'); return true;
+    }
     const ok = G.Inventory ? G.Inventory.add(ctx.player, drop.item, drop.qty) : true;
     if (ok) { ctx.drops.splice(ctx.drops.indexOf(drop), 1); const it = G.Data.Items[drop.item]; say(`Bạn nhặt được ${it ? it.name : drop.item}.`, '#ffd24a'); return true; }
     return false;
+  };
+  C.autoManage = function (p) {
+    const inv = G.Inventory; if (!inv || !C.state.autoMerge) return;
+    while (inv.count(p, 'manh_sach_ren') >= 10) {
+      const i = inv.findItem(p, 'manh_sach_ren'); inv.remove(p, i, 10);
+      if (!inv.add(p, 'ruong_dong_sat', 1)) { inv.add(p, 'manh_sach_ren', 10); break; }
+      say('Tự ghép 10 Mảnh Sách Rèn thành Rương Đồng Sắt.', '#ffd24a');
+    }
   };
   const approach = (p, t, s) => {
     if (!p.path.length || s.repath <= 0) { s.repath = 0.4; const path = G.Map.findPath(p.tile, t); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
@@ -94,13 +111,14 @@
     if (s.auto && !s.target) s.target = C.pickTarget(p, ctx.monsters);
     if (s.auto && s.target && s.randomTarget && s.retargetTimer <= 0) { s.retargetTimer = s.retargetSec; s.target = C.pickTarget(p, ctx.monsters) || s.target; }
     if (s.autoLoot) {
-      for (const d of ctx.drops.slice()) if (cheb(d.tile, p.tile) <= 2 && !C.pickup(ctx, d) && s.lootWarn <= 0) { s.lootWarn = 5; say('Túi đầy, không thể nhặt thêm vật phẩm.', '#ffd24a'); }
+      for (const d of ctx.drops.slice()) if (cheb(d.tile, p.tile) <= 2 && !(s.skipJunk && isJunk(d)) && !C.pickup(ctx, d) && s.lootWarn <= 0) { s.lootWarn = 5; say('Túi đầy, không thể nhặt thêm vật phẩm.', '#ffd24a'); }
     }
+    if (s.autoMerge) C.autoManage(p);
     const t = s.target;
     if (t) {
       const d = cheb(p.tile, t.tile);
       let used = false;
-      if (G.Skills && G.Skills.autoUse) { const r = G.Skills.autoUse(p, t); used = !!(r && r.ok); if (used) { p.path = []; s.atkCd = Math.max(s.atkCd, 0.5); } }
+      if (s.useSkills !== false && G.Skills && G.Skills.autoUse) { const r = G.Skills.autoUse(p, t); used = !!(r && r.ok); if (used) { p.path = []; s.atkCd = Math.max(s.atkCd, 0.5); } }
       if (!used) {
         if (d <= 1) { p.path = []; if (s.atkCd <= 0) { s.atkCd = 0.9; C.dealDamage(ctx, t, C.calcDamage(p, t), null); } }
         else approach(p, t.tile, s);
@@ -109,7 +127,7 @@
     }
     if (!s.auto) return;
     if (s.autoLoot && ctx.drops.length) {
-      const near = ctx.drops.filter(d => cheb(d.tile, p.tile) <= 8).sort((a, b) => dist(a.tile, p.tile) - dist(b.tile, p.tile))[0];
+      const near = ctx.drops.filter(d => !(s.skipJunk && isJunk(d)) && cheb(d.tile, p.tile) <= 8).sort((a, b) => dist(a.tile, p.tile) - dist(b.tile, p.tile))[0];
       if (near) { approach(p, near.tile, s); return; }
     }
     if (s.waypoints.length) {

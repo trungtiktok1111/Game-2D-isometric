@@ -61,3 +61,26 @@ test('dying under auto does not loop deaths', () => {
   for (let i = 0; i < 60; i++) frame(ctx, 0.1);
   G.Events.off('playerDied', f); assert.ok(deaths <= 1, 'deaths ' + deaths); assert.equal(G.Map.current.id, 'duongchau');
 });
+test('ignore list skips monster types in pickTarget', () => {
+  const ctx = mk({ monsters: [['heo_trang', 12, 20], ['soi_xam', 14, 20]] }); C.state.ignore = { heo_trang: true };
+  assert.equal(C.pickTarget(ctx.player, ctx.monsters), ctx.monsters[1]); C.state.ignore = { heo_trang: true, soi_xam: true }; assert.equal(C.pickTarget(ctx.player, ctx.monsters), null); C.state.ignore = {};
+});
+test('skipJunk leaves cheap drops on the ground, takes valuable ones', () => {
+  const ctx = mk(); Object.assign(C.state, { autoLoot: true, skipJunk: true });
+  ctx.drops.push({ id: 'a', item: 'hp_potion', qty: 1, tile: { x: 10, y: 20 }, ttl: 60 }, { id: 'b', item: 'huyen_tinh', qty: 1, tile: { x: 10, y: 20 }, ttl: 60 });
+  C.tick(0.1, ctx); assert.deepEqual(ctx.drops.map(d => d.id), ['a']); C.state.skipJunk = false;
+});
+test('autoDismantle converts picked gear to money', () => {
+  const ctx = mk(); Object.assign(C.state, { autoLoot: true, autoDismantle: true }); const lu = ctx.player.wallet.luong;
+  ctx.drops.push({ id: 'g', item: 'kiem_kim', qty: 1, tile: { x: 10, y: 20 }, ttl: 60 }); C.tick(0.1, ctx);
+  assert.equal(G.Inventory.findItem(ctx.player, 'kiem_kim'), -1); assert.ok(ctx.player.wallet.luong > lu); assert.equal(ctx.drops.length, 0); C.state.autoDismantle = false;
+});
+test('autoMerge turns 10 scrap shards into a chest, keeps the remainder', () => {
+  const ctx = mk(); C.state.autoMerge = true; G.Inventory.add(ctx.player, 'manh_sach_ren', 25); C.autoManage(ctx.player);
+  assert.equal(G.Inventory.count(ctx.player, 'manh_sach_ren'), 5); assert.equal(G.Inventory.count(ctx.player, 'ruong_dong_sat'), 2); C.state.autoMerge = false;
+});
+test('useSkills=false keeps skills on the bar untouched during auto fight', () => {
+  G.Skills.reset(); const ctx = mk({ level: 20, monsters: [['heo_trang', 11, 20]] }); ctx.player.skillPoints = 3; G.Skills.learn(ctx.player, 'quyen_0'); ctx.player.mp = ctx.player.maxMp();
+  Object.assign(C.state, { auto: true, useSkills: false }); for (let i = 0; i < 40; i++) frame(ctx, 0.1);
+  assert.equal(G.Skills.cooldownOf('quyen_0'), 0); C.state.useSkills = true; C.state.auto = false;
+});

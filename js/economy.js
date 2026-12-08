@@ -46,6 +46,12 @@
       L.splice(i, 1); if (l.sellerRef) X.earn(l.sellerRef, l.cur, Math.floor(l.price * 0.95));
       G.Events.emit('marketChanged', {}); return { ok: true };
     },
+    cancel(p, id) {
+      const L = X.Market.listings, i = L.findIndex(l => l.id === id); if (i < 0) return { ok: false, reason: 'gone' };
+      const l = L[i]; if (l.sellerRef !== p) return { ok: false, reason: 'notyours' };
+      if (!G.Inventory.add(p, l.item, l.qty, l.dur)) return { ok: false, reason: 'bagFull' };
+      L.splice(i, 1); G.Events.emit('marketChanged', {}); return { ok: true };
+    },
     tickBots(dt, player) {
       const M = X.Market; M.timer -= dt; if (M.timer > 0) return; M.timer = 4 + U.rand() * 6;
       const L = M.listings, names = ['TieuPham', 'LaoMap', 'StoneCold', 'BumVyy', 'KiemKhach', 'DaoHoaNhi'];

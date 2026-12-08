@@ -45,3 +45,9 @@ test('bots keep market bounded and never crash', () => {
   for (let i = 0; i < 3000; i++) { X.Market.tickBots(1, p); assert.ok(X.Market.listings.length <= 30); }
   assert.ok(X.Market.appraise(G.Data.Items.kiem_kim) > 0);
 });
+test('market cancel returns item, rejects strangers and full bags', () => {
+  const a = mk('A'), b = mk('B'); I.add(a, 'huyen_tinh', 3); X.Market.listings.length = 0;
+  const l = X.Market.list(a, 0, 100, 'luong', 3); assert.equal(X.Market.cancel(b, l.id).ok, false);
+  fill(a); assert.equal(X.Market.cancel(a, l.id).ok, false); assert.equal(X.Market.listings.length, 1);
+  a.inventory[0] = null; assert.equal(X.Market.cancel(a, l.id).ok, true); assert.equal(X.Market.listings.length, 0); assert.equal(I.count(a, 'huyen_tinh') >= 3, true);
+});
