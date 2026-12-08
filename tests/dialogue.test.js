@@ -5,7 +5,7 @@ const D = G.Dialogue, E = G.Entities;
 const mk = lv => new E.Player({ level: lv });
 const fill = p => { for (let i = 0; i < 36; i++) p.inventory[i] = { id: 'huyen_tinh', qty: 99 }; };
 test('open returns node with options for every npc', () => {
-  for (const id of Object.keys(G.Data.Npcs)) { const n = D.open(id); assert.ok(n.text.length > 0); assert.ok(n.options.length >= 2); assert.equal(n.npc, id); }
+  for (const id of Object.keys(G.Data.Npcs)) { const n = D.open(id, mk(1)); assert.ok(n.text.length > 0); assert.ok(n.options.length >= 2); assert.equal(n.npc, id); }
 });
 test('last option ends the conversation', () => {
   const n = D.open('chuong_quay'); assert.equal(D.choose('chuong_quay', n.id, n.options.length - 1, mk(1)), null);

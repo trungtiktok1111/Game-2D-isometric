@@ -5,7 +5,7 @@
   const S = M.state;
   const say = (t, c) => H.toast(t, c);
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-  const NPCNAME = { chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
+  const NPCNAME = { quan_su: 'Quan Sư', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
   let canvas, g, dpr = 1, last = 0, mark = null, pendingNpc = null, portalCd = 0, hoverDirty = false, hoverPos = null;
 
   // ---------- thế giới ----------
@@ -32,7 +32,7 @@
     G.Boss.spawn(id); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
     S.bots = G.Guild.spawnBots(22, id); G.Chat.botNames = S.bots.map(b => b.name);
     Object.assign(C.state, { target: null, wpIndex: 0, waypoints: [], deadWait: 0 }); C.ctx = S;
-    Cam.follow(p.pos); R.clearFx(); G.FX.clear(); pendingNpc = null; mark = null; portalCd = 1.5;
+    Cam.follow(p.pos); R.clearFx(); G.FX.clear(); pendingNpc = null; G.Events.emit('mapEntered', { map: id }); mark = null; portalCd = 1.5;
     P.refreshAll();
   }
   S.changeMap = id => loadMap(id);

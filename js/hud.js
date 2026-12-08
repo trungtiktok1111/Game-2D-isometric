@@ -150,11 +150,9 @@
     const line = (h, body, ok) => { const d = el('div', 'q', q); el('span', 'h', d, h + ': '); el('span', ok ? 'ok' : 'b', d, body); };
     if (next) line('Nhiệm Vụ Tân Thủ', p.level >= next ? `Đã đạt Lv${next}, hãy gặp Lễ Quan nhận thưởng.` : `Đạt Lv${next} rồi nói chuyện với Lễ Quan (${p.level}/${next})`, p.level >= next);
     else line('Nhiệm Vụ Tân Thủ', 'Đã hoàn thành mọi mốc.', true);
-    line('Nhiệm Vụ Ngày', Q.dailyDone ? 'Đã hoàn thành.' : `Tiêu diệt 20 quái (${Math.min(Q.kills, 20)}/20)`, Q.dailyDone);
-    line('Săn Boss', Q.bossDone ? 'Đã hạ Hắc Phong Trại Chủ.' : `Hạ Hắc Phong Trại Chủ tại Mạc Bắc Thảo Nguyên (${Q.bossKills}/1)`, Q.bossDone);
-    line('Môn Phái Hàng Ngày', `Đã hoàn thành ${Math.min(10, Q.kills)} lần`, false);
+    const tr = G.Quests.tracked(p);
+    if (!tr.length) line('Nhiệm vụ', 'Gặp Quan Sư ở Dương Châu để nhận nhiệm vụ.', false);
+    for (const t of tr.slice(0, 4)) line(t.name, t.text, t.ready);
   };
   H.toggleQuest = function () { const q = $('quest'); q.dataset.hidden = q.dataset.hidden === '1' ? '0' : '1'; q.style.display = q.dataset.hidden === '1' ? 'none' : 'block'; };
-  G.Events.on('monsterKilled', e => { if (!e.monster.isBoss) { H.quests.kills++; if (H.quests.kills >= 20 && !H.quests.dailyDone && H.player) { H.quests.dailyDone = true; G.Economy.earn(H.player, 'luong', 2000); H.toast('Hoàn thành Nhiệm Vụ Ngày: +2000 lượng', '#ffd24a'); } } });
-  G.Events.on('bossKilled', () => { H.quests.bossKills++; if (!H.quests.bossDone && H.player) { H.quests.bossDone = true; G.Economy.earn(H.player, 'kimBinh', 10); H.toast('Hoàn thành Săn Boss: +10 Kim Bính', '#ffd24a'); } });
 })();

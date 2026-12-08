@@ -1,7 +1,7 @@
 (function () {
   const G = globalThis.Game;
   const S = G.Save = { KEY: 'vltk_demo_save_v1' };
-  const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'faction', 'milestonesClaimed', 'sect', 'pk', 'mapId', 'mounted'];
+  const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'faction', 'milestonesClaimed', 'sect', 'quests', 'pk', 'mapId', 'mounted'];
   const store = () => { try { return globalThis.localStorage || null; } catch (e) { return null; } };
   S.serialize = function (p) {
     const o = { v: 1 }; for (const k of FIELDS) o[k] = p[k]; o.tile = { x: p.tile.x, y: p.tile.y };
@@ -25,6 +25,7 @@
       if (!o.wallet || typeof o.wallet !== 'object') o.wallet = d.wallet;
       for (const k of ['luong', 'xu', 'kimBinh']) if (!(o.wallet[k] >= 0)) o.wallet[k] = 0;
       if (o.sect && !G.Data.Sects[o.sect]) o.sect = null;
+      o.quests = G.Quests.sanitize(o.quests);
       if (!G.Data.Maps[o.mapId]) { o.mapId = 'duongchau'; o.tile = G.Data.Maps.duongchau.spawn; }
       if (!o.tile || !G.Data.Maps[o.mapId] || !(o.tile.x >= 0)) o.tile = G.Data.Maps[o.mapId].spawn;
       const clean = {}; for (const k of FIELDS.concat('tile')) if (o[k] !== undefined) clean[k] = o[k];

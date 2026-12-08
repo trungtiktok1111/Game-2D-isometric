@@ -30,7 +30,7 @@
       Object.assign(this, {
         isPlayer: true, name: 'HiệpKhách', level: 1, exp: 0, stamina: 100, skillPoints: 1, learnedSkills: {}, skillBar: Array(9).fill(null),
         inventory: Array(G.Const.BAG).fill(null), equipment: Object.fromEntries(SLOTS.map(k => [k, null])),
-        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, pk: 0, mapId: 'duongchau', dead: false,
+        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, quests: { done: [], active: {}, daily: {} }, pk: 0, mapId: 'duongchau', dead: false,
       }, s || {});
       if (s && s.tile) this.teleport(s.tile);
       this.hp = s && s.hp != null ? s.hp : this.maxHp(); this.mp = s && s.mp != null ? s.mp : this.maxMp();

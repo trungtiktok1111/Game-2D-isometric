@@ -146,18 +146,18 @@
     } });
 
   // ---- Hộp thoại NPC ----
-  const NPCNAME = { chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
+  const NPCNAME = { quan_su: 'Quan Sư', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
   const dlgPick = (idx) => {
     const st = P.state.dialogue, p = P.player; if (!st || !st.node) return;
     const o = st.node.options[idx]; if (!o) return;
     const nx = G.Dialogue.choose(st.npc, st.node.id, idx, p);
-    if (nx) { if (nx.id === '_result') say(nx.text, /^Chúc mừng/.test(nx.text) ? '#7be07b' : '#ff6a5a'); st.node = nx; st.sel = 0; P.refresh('dialogue'); } else P.close('dialogue');
+    if (nx) { if (nx.id === '_result') say(nx.text, /^(Chúc mừng|Hoàn thành|Ngươi đã nhận|Từ nay)/.test(nx.text) ? '#7be07b' : '#ff6a5a'); st.node = nx; st.sel = 0; P.refresh('dialogue'); } else P.close('dialogue');
   };
   P.dialoguePick = dlgPick;
   P.define('dialogue', { title: 'Đối thoại', w: 460, pos: (w, h) => [Math.max(10, w / 2 - 230), Math.max(60, h - 330)],
     title2: st => NPCNAME[st.npc] || 'Đối thoại',
     render(body, p, st) {
-      if (st.arg && st.arg !== st.npc) { st.npc = st.arg; st.node = G.Dialogue.open(st.npc); st.sel = 0; }
+      if (st.arg && st.arg !== st.npc) { st.npc = st.arg; st.node = G.Dialogue.open(st.npc, p); st.sel = 0; }
       if (!st.node) { el('div', 'note', body, '…'); return; }
       const av = el('div', 'dlgtop', body); el('div', 'dlgav', av, '🧙'); el('div', 'dlgtx', av, st.node.text);
       const opts = el('div', 'dlgopts', body); st.sel = st.sel || 0;
