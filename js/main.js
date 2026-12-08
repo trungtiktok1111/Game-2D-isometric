@@ -6,7 +6,6 @@
   const say = (t, c) => H.toast(t, c);
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
   const NPCNAME = { chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
-  const ELCOL = { kim: '#e8e8f0', moc: '#6ee06e', thuy: '#5ab4ff', hoa: '#ff6a3a', tho: '#d8b060' };
   let canvas, g, dpr = 1, last = 0, mark = null, pendingNpc = null, portalCd = 0, hoverDirty = false, hoverPos = null;
 
   // ---------- thế giới ----------
@@ -33,7 +32,7 @@
     G.Boss.spawn(id); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
     S.bots = G.Guild.spawnBots(22, id); G.Chat.botNames = S.bots.map(b => b.name);
     Object.assign(C.state, { target: null, wpIndex: 0, waypoints: [], deadWait: 0 }); C.ctx = S;
-    Cam.follow(p.pos); R.clearFx(); pendingNpc = null; mark = null; portalCd = 1.5;
+    Cam.follow(p.pos); R.clearFx(); G.FX.clear(); pendingNpc = null; mark = null; portalCd = 1.5;
     P.refreshAll();
   }
   S.changeMap = id => loadMap(id);
@@ -130,12 +129,7 @@
     if (t.isPlayer) { R.floatText(t.pos.x, t.pos.y - 0.5, '-' + e.amount, '#ff5a4a', false); return; }
     if (!e.hit) { R.floatText(t.pos.x, t.pos.y - 0.5, 'Trượt', '#cfcfcf', false); return; }
     R.floatText(t.pos.x, t.pos.y - 0.5, (e.crit ? 'Bạo ' : '') + e.amount, e.crit ? '#ffd24a' : '#ffffff', !!e.crit);
-    if (e.crit) R.addFx('burst', t.pos.x, t.pos.y, { color: '#ffd24a' });
   });
-  G.Events.on('skillUsed', e => { const t = e.target, s = G.Data.Skills[e.id]; if (t) R.addFx('slash', t.pos.x, t.pos.y, { color: ELCOL[s && s.element] || '#ffffff' }); });
-  G.Events.on('buff', () => { const p = S.player; if (p) R.addFx('pillar', p.pos.x, p.pos.y, { color: '#7be0ff', life: 0.9 }); });
-  G.Events.on('levelup', () => { const p = S.player; if (p) { R.addFx('pillar', p.pos.x, p.pos.y, { color: '#ffd24a', life: 1.2 }); R.addFx('ring', p.pos.x, p.pos.y, { color: '#ffd24a', life: 1.2 }); } });
-  G.Events.on('bossAoe', e => R.addFx('ring', e.tile.x, e.tile.y, { color: '#ff4a3a', life: 1.2 }));
   G.Events.on('bossKilled', () => { const r = G.Boss.reward(S.player, S); if (r.exp || r.luong) say(`Thưởng đánh boss: +${r.exp} EXP, +${r.luong} lượng`, '#ffd24a'); else say('Bạn đóng góp quá ít sát thương nên không nhận được thưởng.', '#ff6a5a'); });
   G.Events.on('siegeEnded', r => say(r.winner === 'draw' ? 'Chiến trường: hòa!' : (r.winner === S.player.faction ? 'Phe bạn chiến thắng!' : 'Phe bạn thất bại.'), '#ffd24a'));
 
@@ -221,6 +215,7 @@
   function render(dt) {
     const w = Cam.w, h = Cam.h, p = S.player, md = G.Map.current;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0b0906'; g.fillRect(0, 0, w, h);
+    const sh = G.FX.shakeStep(dt); g.save(); g.translate(Math.round(sh.x), Math.round(sh.y));
     G.Map.draw(g, Cam);
     for (const pt of md.portals || []) R.drawPortal(g, pt, Cam, G.Data.Maps[pt.to].name);
     if (mark) { const q = G.Map.toScreen(mark.x, mark.y, Cam); g.save(); g.strokeStyle = `rgba(255,230,120,${1 - mark.age / 0.8})`; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 18 - mark.age * 8, 9 - mark.age * 4, 0, 0, 7); g.stroke(); g.restore(); }
@@ -229,7 +224,7 @@
     const t = C.state.target; if (t && t.state !== 'dead') { const q = screenOf(t); g.save(); g.strokeStyle = '#ff6a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 22, 11, 0, 0, 7); g.stroke(); g.restore(); }
     const ents = [p].concat(S.bots, S.monsters, S.npcs).sort((a, b) => R.depth(a) - R.depth(b));
     for (const e of ents) R.drawEntity(g, e, Cam, e.isBot && e.state === 'fight' ? { fight: true } : undefined);
-    R.drawFx(g, Cam, dt); R.drawPetals(g, w, h, dt, !!md.safe);
+    G.FX.draw(g, Cam, dt); R.drawFx(g, Cam, dt); g.restore(); R.drawPetals(g, w, h, dt, !!md.safe);
   }
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;

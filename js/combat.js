@@ -80,10 +80,10 @@
     if (C.state.autoDismantle && it0 && GEAR[it0.type]) {
       const gain = Math.floor(it0.price * 0.25 * drop.qty);
       if (G.Economy) G.Economy.earn(ctx.player, 'luong', gain); else ctx.player.wallet.luong += gain;
-      ctx.drops.splice(ctx.drops.indexOf(drop), 1); say(`Tự rã ${it0.name}, nhận ${gain} Ngân Lượng.`, '#ffd24a'); return true;
+      ctx.drops.splice(ctx.drops.indexOf(drop), 1); say(`Tự rã ${it0.name}, nhận ${gain} Ngân Lượng.`, '#ffd24a'); G.Events.emit('itemPicked', { item: drop.item, qty: drop.qty, dismantled: true, gain }); return true;
     }
     const ok = G.Inventory ? G.Inventory.add(ctx.player, drop.item, drop.qty) : true;
-    if (ok) { ctx.drops.splice(ctx.drops.indexOf(drop), 1); const it = G.Data.Items[drop.item]; say(`Bạn nhặt được ${it ? it.name : drop.item}.`, '#ffd24a'); return true; }
+    if (ok) { ctx.drops.splice(ctx.drops.indexOf(drop), 1); const it = G.Data.Items[drop.item]; say(`Bạn nhặt được ${it ? it.name : drop.item}.`, '#ffd24a'); G.Events.emit('itemPicked', { item: drop.item, qty: drop.qty }); return true; }
     return false;
   };
   C.autoManage = function (p) {
