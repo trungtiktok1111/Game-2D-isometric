@@ -1,0 +1,71 @@
+(function () {
+  const G = globalThis.Game;
+  const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
+  const grid = (w, h, f) => Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => f(x, y)));
+  const border = (x, y, w, h) => x === 0 || y === 0 || x === w - 1 || y === h - 1;
+  function clear(tiles, x, y, r, v) {
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+      const tx = x + i, ty = y + j;
+      if (ty >= 0 && ty < tiles.length && tx >= 0 && tx < tiles[0].length) tiles[ty][tx] = v;
+    }
+  }
+  function town(w, h, seed) {
+    const t = grid(w, h, (x, y) => border(x, y, w, h) ? 3 : (hash(x, y, seed) < 0.06 ? 3 : 2));
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (Math.abs(x - w / 2) < 3 || Math.abs(y - h / 2) < 3) t[y][x] = hash(x, y, 2) < 0.5 ? 1 : 2;
+    return t;
+  }
+  function field(w, h, seed, riverX) {
+    const t = grid(w, h, (x, y) => {
+      if (border(x, y, w, h)) return 3;
+      const r = hash(x, y, seed);
+      if (r < 0.07) return 3;
+      return r < 0.3 ? 1 : 0;
+    });
+    for (let y = 1; y < h - 1; y++) {
+      const rx = riverX + Math.round(3 * Math.sin(y / 5));
+      for (let k = 0; k < 3; k++) t[y][rx + k] = (y >= h / 2 - 2 && y <= h / 2 + 1) ? 4 : 3;
+    }
+    return t;
+  }
+  const maps = {
+    duongchau: { id: 'duongchau', name: 'Dương Châu', w: 50, h: 50, safe: true, spawn: { x: 25, y: 25 }, tiles: town(50, 50, 11), monsterSpawns: [],
+      portals: [{ x: 47, y: 25, to: 'huongthuy', toX: 4, toY: 25 }],
+      npcs: [{ id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }] },
+    huongthuy: { id: 'huongthuy', name: 'Hương Thủy Động', w: 50, h: 50, safe: false, spawn: { x: 4, y: 25 }, tiles: field(50, 50, 21, 24),
+      monsterSpawns: [{ monster: 'heo_trang', x: 10, y: 20, count: 6 }, { monster: 'soi_xam', x: 12, y: 32, count: 6 }, { monster: 'gau_meo', x: 36, y: 18, count: 6 }, { monster: 'ran_doc', x: 38, y: 34, count: 5 }, { monster: 'hac_ho', x: 40, y: 10, count: 4 }],
+      portals: [{ x: 2, y: 25, to: 'duongchau', toX: 45, toY: 25 }, { x: 47, y: 25, to: 'bacthaonguyen', toX: 4, toY: 30 }], npcs: [] },
+    bacthaonguyen: { id: 'bacthaonguyen', name: 'Mạc Bắc Thảo Nguyên', w: 60, h: 60, safe: false, spawn: { x: 4, y: 30 }, tiles: field(60, 60, 33, 30),
+      monsterSpawns: [{ monster: 'hac_ho', x: 14, y: 14, count: 6 }, { monster: 'son_tac', x: 16, y: 44, count: 7 }, { monster: 'moc_nhan', x: 44, y: 16, count: 7 }, { monster: 'son_tac', x: 46, y: 46, count: 6 }],
+      bossSpawn: { x: 48, y: 30 }, portals: [{ x: 2, y: 30, to: 'huongthuy', toX: 45, toY: 25 }], npcs: [] },
+  };
+  for (const m of Object.values(maps)) {
+    const pts = [m.spawn, ...m.portals, ...m.monsterSpawns, ...m.npcs, ...(m.bossSpawn ? [m.bossSpawn] : [])];
+    for (const p of pts) clear(m.tiles, p.x, p.y, 2, m.safe ? 2 : 0);
+    for (const p of m.portals) { clear(m.tiles, p.toX, p.toY, 2, maps[p.to].safe ? 2 : 0); }
+    for (const p of m.portals) m.tiles[p.y][p.x] = m.safe ? 2 : 1;
+  }
+  G.Data.Maps = maps;
+  G.Data.Npcs = {
+    chuong_quay: { id: 'chuong_quay', name: 'Chưởng Quầy', shop: 'tapHoa', dialogue: 'chuong_quay' },
+    le_quan: { id: 'le_quan', name: 'Lễ Quan', dialogue: 'le_quan' },
+    su_gia: { id: 'su_gia', name: 'Sứ Giả Chiến Trường', dialogue: 'su_gia' },
+    thuong_nhan: { id: 'thuong_nhan', name: 'Thương Nhân Chợ', dialogue: 'thuong_nhan' },
+  };
+  G.Data.Shops = {
+    tapHoa: { id: 'tapHoa', name: 'Tạp Hóa', tabs: ['Tiện ích', 'Quý Hiếm', 'Thú Cưỡi', 'Quà Tặng', 'Đề Cử'], stock: [
+      { item: 'hp_potion', cur: 'luong', tab: 0 }, { item: 'mp_potion', cur: 'luong', tab: 0 }, { item: 'giay_co', cur: 'luong', tab: 0 }, { item: 'mu_vai', cur: 'luong', tab: 0 }, { item: 'ao_vai', cur: 'luong', tab: 0 }, { item: 'nhan_dong', cur: 'luong', tab: 0 },
+      { item: 'ruong_hong_anh', cur: 'kimBinh', tab: 1, price: 1300 }, { item: 'ruong_dong_sat', cur: 'kimBinh', tab: 1, price: 1300 }, { item: 'the_giao_dich', cur: 'kimBinh', tab: 1, price: 300 },
+      { item: 'ngoc_lo_hoan_lau', cur: 'kimBinh', tab: 1, price: 80 }, { item: 'huyen_tinh', cur: 'kimBinh', tab: 1, price: 40 },
+      { item: 'ngua_xich_tho', cur: 'luong', tab: 2 }, { item: 'ngua_bach_long', cur: 'kimBinh', tab: 2, price: 30 },
+      { item: 'kiem_kim', cur: 'luong', tab: 4 }, { item: 'day_chuyen_ngoc', cur: 'luong', tab: 4 },
+    ] },
+  };
+  G.Data.LevelGuide = [
+    { from: 10, to: 20, maps: ['Dược Vương Cốc', 'Hoa Sơn', 'Mê Cung Đáy Giếng', 'Nam Nhạc Trấn'] },
+    { from: 20, to: 30, maps: ['Mãnh Hổ Động', 'Bạch Thủy Động', 'Phục Lưu Động', 'Hỏa Lang Động'] },
+    { from: 30, to: 40, maps: ['Tuyết Báo Động Tầng 1', 'Khoái Hoạt Lâm', 'Dược Vương Động Tầng 1', 'Tần Lăng'] },
+    { from: 40, to: 50, maps: ['Phục Ngưu Sơn Tây', 'Hoàng Hà Nguyên Đầu', 'Thần Tiên Động', 'Long Cung Động'] },
+    { from: 50, to: 60, maps: ['Thiên Tầm Tháp', 'Hưởng Thủy Động', 'Tương Vân Động', 'Thiết Tháp Mê Cung'] },
+    { from: 60, to: 70, maps: ['Thiên Tầm Tháp Tầng 3', 'Tường Vân Động Tầng 2', 'Lưu Tiên Động Tầng 2'] },
+  ];
+})();
