@@ -19,6 +19,9 @@
     for (const [e, t, a] of [['📅', '7 Ngày', 'daily'], ['🏪', 'Cửa Hàng', 'panel:shop'], ['💎', 'Kỳ Trân Các', 'panel:shop:1']]) {
       const b = el('button', 'rbtn', $('topbtns')); el('span', 'e', b, e); el('span', '', b, t); b.onclick = () => act(a);
     }
+    { const A = G.Audio, b = el('button', 'rbtn', $('topbtns')), ic = el('span', 'e', b, ''), lb = el('span', '', b, 'Âm thanh');
+      const sync = () => { ic.textContent = A.settings().muted ? '🔇' : '🔊'; }; sync();
+      b.onclick = () => { A.setSettings({ muted: !A.settings().muted }); A.saveSettings(); A.unlock(); sync(); if (!A.settings().muted) A.play('click'); }; H.syncSound = sync; lb.title = 'Bật/tắt âm thanh'; }
     // minimap
     const mm = $('minimap'); const mt = el('div', 'mt', mm); R.mapName = el('span', '', mt, ''); R.mapTime = el('span', '', mt, '');
     R.mmCanvas = el('canvas', '', mm); R.mmCanvas.width = 200; R.mmCanvas.height = 124;

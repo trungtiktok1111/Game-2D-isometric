@@ -39,7 +39,7 @@
   function travelTo(id, tile) {
     if (M.loading || !G.Data.Maps[id]) return;
     if (id === S.mapId && !tile) { say('Bạn đang ở bản đồ này rồi.', '#ffd24a'); return; }
-    M.loading = true; S.player.path = []; C.state.target = null;
+    M.loading = true; S.player.path = []; C.state.target = null; G.Audio.play('portal');
     H.showLoading('Đang chuyển đến ' + G.Data.Maps[id].name + '…', 900, () => { loadMap(id, tile); M.loading = false; saveNow(); });
   }
   function saveNow() { if (!M.suppressSave && S.player) G.Save.save(S.player); }
@@ -83,7 +83,7 @@
   }
   function usePotion(id, label) {
     const p = S.player, i = G.Inventory.findItem(p, id);
-    if (i < 0) say('Đã hết ' + label, '#ff6a5a'); else G.Inventory.useItem(p, i);
+    if (i < 0) { say('Đã hết ' + label, '#ff6a5a'); G.Audio.play('error'); } else { G.Inventory.useItem(p, i); G.Audio.play('potion'); }
   }
   function toggleMount() {
     const p = S.player, on = G.Mount.toggle(p);
@@ -148,7 +148,7 @@
     const ent = pickEntity(sx, sy);
     if (ent && ent.isNpc) {
       C.state.target = null;
-      if (cheb(p.tile, ent.tile) <= 2) { p.path = []; P.open('dialogue', ent.npcId); } else { pendingNpc = ent; const path = G.Map.findPath(p.tile, ent.tile); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
+      if (cheb(p.tile, ent.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', ent.npcId); } else { pendingNpc = ent; const path = G.Map.findPath(p.tile, ent.tile); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
       return;
     }
     if (ent && ent.isMonster) { C.state.target = ent; pendingNpc = null; return; }
@@ -177,6 +177,7 @@
     window.addEventListener('keydown', onKey);
     canvas.addEventListener('mousemove', ev => { hoverPos = { x: ev.clientX, y: ev.clientY }; hoverDirty = true; });
     window.addEventListener('beforeunload', saveNow);
+    const unlock = () => G.Audio.unlock(); for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, unlock, { capture: true });
   }
   function updateCursor() {
     if (!hoverDirty || !hoverPos) return; hoverDirty = false;
@@ -199,11 +200,13 @@
   }
 
   // ---------- cập nhật & vẽ ----------
+  let musicCheck = 0;
   function update(dt) {
     const p = S.player, st = C.state;
     if (M.loading) { Cam.follow(p.pos, dt); return; }
-    portalCd -= dt;
-    if (pendingNpc && cheb(p.tile, pendingNpc.tile) <= 2) { p.path = []; P.open('dialogue', pendingNpc.npcId); pendingNpc = null; }
+    portalCd -= dt; G.Audio.tick(dt); musicCheck -= dt;
+    if (musicCheck <= 0) { musicCheck = 1; G.Audio.setMusic(G.Audio.kindFor(G.Map.current, !!(G.Boss.entity && G.Boss.entity.mapId === S.mapId && G.Boss.entity.state !== 'dead' && cheb(p.tile, G.Boss.entity.tile) <= 14))); }
+    if (pendingNpc && cheb(p.tile, pendingNpc.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', pendingNpc.npcId); pendingNpc = null; }
     C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);

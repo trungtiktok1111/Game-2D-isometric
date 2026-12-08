@@ -43,7 +43,12 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 13. **Chiến trường Tống – Kim**: banner hai phe, điểm số, bot phe địch, phần thưởng.
 14. **Cưỡi ngựa**: ô trang bị riêng, tăng tốc độ di chuyển.
 
-Ngoài ra có 22 bot đi lại, chat và chiến đấu để tạo cảm giác đông người, cùng quà đăng nhập 7 ngày.
+Ngoài ra:
+
+- **Hoạt ảnh 8 hướng** (đứng / đi / đánh / bị đánh / chết) cho người chơi, bot, NPC và quái; trang phục đổi theo trang bị (kiếm / đao / côn / quyền, giáp, mũ, giày, ánh sáng ngũ hành).
+- **Hiệu ứng kỹ năng** theo loại vũ khí và hệ ngũ hành (kiếm khí, chưởng ấn, côn quét, hào quang), hạt, rung màn hình khi bạo kích / boss, hiệu ứng lên cấp.
+- **Âm thanh và nhạc nền** tạo bằng Web Audio (không dùng tệp âm thanh): tiếng đánh, kỹ năng theo hệ, nhặt đồ, lên cấp, cổng dịch chuyển… và nhạc ngũ cung riêng cho thành / dã ngoại / boss. Chỉnh âm lượng ở bảng Hệ thống hoặc nút 🔊 trên HUD.
+- 22 bot đi lại, chat và chiến đấu để tạo cảm giác đông người, cùng quà đăng nhập 7 ngày.
 
 ## Cấu trúc
 
@@ -60,7 +65,10 @@ js/inventory.js     túi, trang bị, tooltip, ngựa
 js/economy.js       tiền tệ, cửa hàng, chợ
 js/save.js          lưu/đọc localStorage (chịu được dữ liệu hỏng)
 js/chat.js guild.js dialogue.js bossfight.js pvp.js
-js/render.js        vẽ thực thể, hiệu ứng, cánh hoa
+js/anim.js figure.js hoạt ảnh: hướng, máy trạng thái, trang phục, vẽ người / quái
+js/render.js        vẽ thực thể, cánh hoa
+js/fx.js            hiệu ứng kỹ năng, hạt, rung màn hình
+js/audio.js         SFX + nhạc nền thủ tục (Web Audio)
 js/hud.js panels.js panels-world.js   giao diện
 js/main.js          vòng lặp, input, chuyển map, Debug
 tests/              test đơn vị Node (không cần cài gì) + tests/e2e/smoke.js (Playwright)

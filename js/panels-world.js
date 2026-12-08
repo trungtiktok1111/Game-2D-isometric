@@ -217,6 +217,14 @@
         if (!armed) { rs.textContent = 'Bấm lần nữa để xác nhận xóa'; rs.style.color = '#ff8a7a'; armed = setTimeout(() => { armed = null; rs.textContent = 'Xóa dữ liệu & chơi lại'; rs.style.color = ''; }, 3000); return; }
         clearTimeout(armed); G.Debug ? G.Debug.reset() : (G.Save.clear(), location.reload());
       };
+      el('div', 'mapname', body, 'Âm thanh');
+      const A = G.Audio, cfg = A.settings(), sl = (label, key) => {
+        const r = el('div', 'krow', body); el('span', '', r, label); const i = el('input', '', r); i.type = 'range'; i.min = 0; i.max = 100; i.value = Math.round(cfg[key] * 100); i.style.width = '150px';
+        i.oninput = () => { A.setSettings({ [key]: i.value / 100 }); A.saveSettings(); }; i.onchange = () => { if (key === 'sfx') A.play('hit'); };
+      };
+      sl('Tổng', 'master'); sl('Hiệu ứng', 'sfx'); sl('Nhạc nền', 'music');
+      const mu = el('button', 'gbtn', el('div', 'btnrow', body), cfg.muted ? '🔇 Đang tắt tiếng — bấm để bật' : '🔊 Tắt toàn bộ âm thanh');
+      mu.onclick = () => { A.setSettings({ muted: !A.settings().muted }); A.saveSettings(); mu.textContent = A.settings().muted ? '🔇 Đang tắt tiếng — bấm để bật' : '🔊 Tắt toàn bộ âm thanh'; if (G.HUD.syncSound) G.HUD.syncSound(); };
       el('div', 'mapname', body, 'Phím tắt');
       const keys = [['Click', 'Di chuyển / chọn quái / nói chuyện NPC'], ['1-9', 'Kỹ năng'], ['H', 'Tự động đánh'], ['Alt+Space', 'Tự nhặt đồ'], ['I / C / K', 'Vật phẩm / Nhân vật / Kỹ năng'], ['A', 'Trợ thủ'], ['M', 'Bản đồ đề xuất'], ['Z', 'Cưỡi ngựa'], ['F1 / F2', 'Uống HP / MP'], ['Enter', 'Chat'], ['Esc', 'Đóng bảng']];
       const t = el('div', 'keys', body); for (const [k, d] of keys) { const r = el('div', 'krow', t); el('kbd', '', r, k); el('span', '', r, d); }
