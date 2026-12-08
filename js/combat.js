@@ -1,0 +1,120 @@
+(function () {
+  const G = globalThis.Game;
+  const U = G.Util;
+  const C = G.Combat = {};
+  C.state = { auto: false, autoLoot: false, waypoints: [], wpIndex: 0, range: 500, retargetSec: 3, randomTarget: false, returnToTownOnDeath: false, target: null, atkCd: 0, retargetTimer: 0, deadWait: 0, repath: 0, lootWarn: 0 };
+  const BEATS = { kim: 'moc', moc: 'tho', tho: 'thuy', thuy: 'hoa', hoa: 'kim' };
+  C.elementMultiplier = (a, d) => !a || !d ? 1 : BEATS[a] === d ? 1.3 : BEATS[d] === a ? 0.7 : 1;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const say = (t, c) => { if (G.Chat && G.Chat.system) G.Chat.system(t, c); };
+
+  function stats(e) {
+    if (e.dmgMin !== undefined) return e;
+    if (e.isPlayer) {
+      const b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(e) : {};
+      const base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 };
+      return { dmgMin: base.dmgMin + (b.dmgMin || 0), dmgMax: base.dmgMax + (b.dmgMax || 0), accuracy: b.accuracy || 0, element: b.element || null, def: b.def || 0 };
+    }
+    if (e.def && e.def.dmg) return { dmgMin: Math.round(e.def.dmg * 0.8), dmgMax: Math.round(e.def.dmg * 1.2), element: e.element, accuracy: 0 };
+    return { dmgMin: 2 + (e.level || 1) * 2, dmgMax: 5 + (e.level || 1) * 3, element: null, accuracy: 0 };
+  }
+  C.calcDamage = function (att, def, skill) {
+    const s = stats(att);
+    const hit = U.rand() < U.clamp(0.75 + (s.accuracy || 0), 0.3, 1);
+    if (!hit) return { hit: false, crit: false, amount: 0 };
+    const crit = U.rand() < 0.1;
+    const el = (skill && skill.element) || s.element || null;
+    const amount = Math.max(1, Math.round(U.randInt(s.dmgMin, s.dmgMax) * ((skill && skill.dmgMult) || 1) * C.elementMultiplier(el, def.element) * (crit ? 1.5 : 1)));
+    return { hit, crit, amount };
+  };
+  const rangeTiles = () => C.state.range / G.Const.TILE_W;
+  C.pickTarget = function (player, monsters) {
+    const inr = monsters.filter(m => m.state !== 'dead' && dist(m.tile, player.tile) <= rangeTiles());
+    if (!inr.length) return null;
+    if (C.state.randomTarget) return U.pick(inr);
+    return inr.reduce((a, b) => dist(a.tile, player.tile) <= dist(b.tile, player.tile) ? a : b);
+  };
+
+  C.killMonster = function (ctx, m) {
+    const def = m.def, p = ctx.player;
+    const diff = p.level - def.level, mult = diff > 10 ? 0.3 : 1;
+    const exp = Math.round(def.exp * mult);
+    p.gainExp(exp); G.Economy ? G.Economy.earn(p, 'luong', def.luong) : (p.wallet.luong += def.luong);
+    for (const d of def.drops) if (U.rand() < d.rate) ctx.drops.push({ id: Math.random().toString(36).slice(2), item: d.item, qty: 1, tile: { x: m.tile.x + U.randInt(-1, 1), y: m.tile.y + U.randInt(-1, 1) }, ttl: 60 });
+    say(`Bạn nhận được ${exp} điểm EXP.`, '#ff6a5a');
+    if (C.state.target === m) C.state.target = null;
+    G.Events.emit('monsterKilled', { monster: m, exp });
+  };
+  C.dealDamage = function (ctx, m, r, skill) {
+    G.Events.emit('damage', { target: m, amount: r.amount, crit: r.crit, hit: r.hit, skill });
+    if (r.hit) { if (G.Inventory && G.Inventory.wear) G.Inventory.wear(ctx.player); if (m.takeDamage(r.amount)) C.killMonster(ctx, m); }
+  };
+  C.damagePlayer = function (ctx, raw, element) {
+    const p = ctx.player, b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(p) : {};
+    const dmg = Math.max(1, Math.round(raw * C.elementMultiplier(element, null) - (b.def || 0) * 0.5));
+    p.hp -= dmg; G.Events.emit('damage', { target: p, amount: dmg, crit: false, hit: true });
+    if (p.hp <= 0) C.onPlayerDeath(ctx);
+  };
+  C.onPlayerDeath = function (ctx) {
+    const p = ctx.player, s = C.state;
+    p.exp = Math.max(0, p.exp - Math.floor(p.exp * 0.1));
+    p.path = []; s.target = null; s.deadWait = 2;
+    if (ctx.changeMap) ctx.changeMap('duongchau'); else { G.Map.load('duongchau'); if (ctx.monsters) ctx.monsters.length = 0; }
+    p.mapId = 'duongchau'; p.teleport(G.Data.Maps.duongchau.spawn);
+    p.hp = Math.round(p.maxHp() / 2); p.mp = Math.round(p.maxMp() / 2);
+    say('Bạn đã trọng thương, được đưa về thành. Mất 10% kinh nghiệm.', '#ff6a5a');
+    G.Events.emit('playerDied', {});
+  };
+  C.updateMonsters = function (dt, ctx) {
+    C.ctx = ctx;
+    if (G.Map.current && G.Map.current.safe) return;
+    for (const m of ctx.monsters.slice()) { const r = m.update(dt, ctx.player.tile); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element); }
+  };
+  C.pickup = function (ctx, drop) {
+    const ok = G.Inventory ? G.Inventory.add(ctx.player, drop.item, drop.qty) : true;
+    if (ok) { ctx.drops.splice(ctx.drops.indexOf(drop), 1); const it = G.Data.Items[drop.item]; say(`Bạn nhặt được ${it ? it.name : drop.item}.`, '#ffd24a'); return true; }
+    return false;
+  };
+  const approach = (p, t, s) => {
+    if (!p.path.length || s.repath <= 0) { s.repath = 0.4; const path = G.Map.findPath(p.tile, t); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
+  };
+  C.tick = function (dt, ctx) {
+    C.ctx = ctx;
+    const s = C.state, p = ctx.player;
+    s.atkCd -= dt; s.repath -= dt; s.lootWarn -= dt; s.retargetTimer -= dt; s.potCd = (s.potCd || 0) - dt;
+    for (let i = ctx.drops.length - 1; i >= 0; i--) { ctx.drops[i].ttl -= dt; if (ctx.drops[i].ttl <= 0) ctx.drops.splice(i, 1); }
+    if (s.deadWait > 0) { s.deadWait -= dt; return; }
+    if (G.Map.current && G.Map.current.safe) { s.target = null; return; }
+    if (s.auto && s.potCd <= 0 && p.hp < p.maxHp() * 0.35 && G.Inventory && G.Inventory.findItem) {
+      const i = G.Inventory.findItem(p, 'hp_potion'); if (i >= 0) { G.Inventory.useItem(p, i); s.potCd = 3; }
+    }
+    if (s.target && (s.target.state === 'dead' || dist(s.target.tile, p.tile) > rangeTiles() + 3)) s.target = null;
+    if (s.auto && !s.target) s.target = C.pickTarget(p, ctx.monsters);
+    if (s.auto && s.target && s.randomTarget && s.retargetTimer <= 0) { s.retargetTimer = s.retargetSec; s.target = C.pickTarget(p, ctx.monsters) || s.target; }
+    if (s.autoLoot) {
+      for (const d of ctx.drops.slice()) if (cheb(d.tile, p.tile) <= 2 && !C.pickup(ctx, d) && s.lootWarn <= 0) { s.lootWarn = 5; say('Túi đầy, không thể nhặt thêm vật phẩm.', '#ffd24a'); }
+    }
+    const t = s.target;
+    if (t) {
+      const d = cheb(p.tile, t.tile);
+      let used = false;
+      if (G.Skills && G.Skills.autoUse) { const r = G.Skills.autoUse(p, t); used = !!(r && r.ok); if (used) { p.path = []; s.atkCd = Math.max(s.atkCd, 0.5); } }
+      if (!used) {
+        if (d <= 1) { p.path = []; if (s.atkCd <= 0) { s.atkCd = 0.9; C.dealDamage(ctx, t, C.calcDamage(p, t), null); } }
+        else approach(p, t.tile, s);
+      }
+      return;
+    }
+    if (!s.auto) return;
+    if (s.autoLoot && ctx.drops.length) {
+      const near = ctx.drops.filter(d => cheb(d.tile, p.tile) <= 8).sort((a, b) => dist(a.tile, p.tile) - dist(b.tile, p.tile))[0];
+      if (near) { approach(p, near.tile, s); return; }
+    }
+    if (s.waypoints.length) {
+      let wp = s.waypoints[s.wpIndex % s.waypoints.length];
+      if (cheb(p.tile, wp) <= 1) { s.wpIndex = (s.wpIndex + 1) % s.waypoints.length; wp = s.waypoints[s.wpIndex]; p.path = []; }
+      if (!p.path.length || s.repath <= 0) { s.repath = 1; p.setPath(G.Map.findPath(p.tile, wp)); }
+    }
+  };
+})();
