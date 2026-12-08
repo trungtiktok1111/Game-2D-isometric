@@ -1,0 +1,87 @@
+(function () {
+  const G = globalThis.Game;
+  const { TILE_W, TILE_H } = G.Const;
+  const HW = TILE_W / 2, HH = TILE_H / 2;
+  const M = { current: null, time: 0 };
+  const Cam = { x: 0, y: 0, w: 800, h: 600,
+    resize(w, h) { this.w = w; this.h = h; },
+    follow(t, dt) { const tx = (t.x - t.y) * HW, ty = (t.x + t.y + 1) * HH; if (dt === undefined) { this.x = tx; this.y = ty; } else { const k = 1 - Math.pow(0.001, dt); this.x += (tx - this.x) * k; this.y += (ty - this.y) * k; } } };
+  G.Camera = Cam; G.Map = M;
+
+  M.load = function (id) { M.current = G.Data.Maps[id]; M.minimapCache = null; return M.current; };
+  M.isWalkable = (x, y) => { const m = M.current; return !!m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3; };
+  M.toScreen = (tx, ty, cam) => ({ x: (tx - ty) * HW - cam.x + cam.w / 2, y: (tx + ty + 1) * HH - cam.y + cam.h / 2 });
+  M.toTile = (sx, sy, cam) => {
+    const wx = sx + cam.x - cam.w / 2, wy = sy + cam.y - cam.h / 2;
+    return { x: Math.floor((wx / HW + wy / HH) / 2), y: Math.floor((wy / HH - wx / HW) / 2) };
+  };
+
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const oct = (a, b) => { const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+  M.findPath = function (from, to) {
+    const m = M.current; if (!m) return [];
+    const goal = { x: G.Util.clamp(Math.floor(to.x), 0, m.w - 1), y: G.Util.clamp(Math.floor(to.y), 0, m.h - 1) };
+    if (from.x === goal.x && from.y === goal.y) return [];
+    const k = (x, y) => y * m.w + x;
+    const g = new Map(), parent = new Map(), closed = new Set();
+    const open = []; // binary heap of [f, x, y]
+    const push = e => { open.push(e); let i = open.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (open[p][0] <= open[i][0]) break; [open[p], open[i]] = [open[i], open[p]]; i = p; } };
+    const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, s = i; if (l < open.length && open[l][0] < open[s][0]) s = l; if (r < open.length && open[r][0] < open[s][0]) s = r; if (s === i) break; [open[s], open[i]] = [open[i], open[s]]; i = s; } } return top; };
+    g.set(k(from.x, from.y), 0); push([oct(from, goal), from.x, from.y]);
+    let best = { x: from.x, y: from.y, h: oct(from, goal) }, found = false, exp = 0;
+    while (open.length && exp++ < 8000) {
+      const [, x, y] = pop(); const ck = k(x, y);
+      if (closed.has(ck)) continue; closed.add(ck);
+      const h = oct({ x, y }, goal);
+      if (h < best.h) best = { x, y, h };
+      if (x === goal.x && y === goal.y) { found = true; break; }
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx, ny = y + dy;
+        if (!M.isWalkable(nx, ny)) continue;
+        if (dx && dy && !(M.isWalkable(x + dx, y) && M.isWalkable(x, y + dy))) continue;
+        const nk = k(nx, ny); if (closed.has(nk)) continue;
+        const ng = g.get(ck) + (dx && dy ? 1.414 : 1);
+        if (ng < (g.has(nk) ? g.get(nk) : Infinity)) { g.set(nk, ng); parent.set(nk, ck); push([ng + oct({ x: nx, y: ny }, goal), nx, ny]); }
+      }
+    }
+    const end = found ? goal : best;
+    const path = []; let c = k(end.x, end.y); const start = k(from.x, from.y);
+    while (c !== start && c !== undefined) { path.push({ x: c % m.w, y: Math.floor(c / m.w) }); c = parent.get(c); }
+    return path.reverse();
+  };
+
+  const COL = { 0: ['#4f7a35', '#5a8a3c'], 1: ['#8a6c45', '#7d6140'], 2: ['#6c6c70', '#78787c'], 3: ['#2f5f8f', '#386d9e'], 4: ['#7a5a35', '#6b4d2c'] };
+  const hash = (x, y) => { let h = (x * 73856093) ^ (y * 19349663); h = (h ^ (h >> 13)) >>> 0; return (h % 1000) / 1000; };
+  M.draw = function (ctx, cam) {
+    const m = M.current; if (!m) return; M.time = performance && performance.now ? performance.now() / 1000 : 0;
+    const c = [M.toTile(0, 0, cam), M.toTile(cam.w, 0, cam), M.toTile(0, cam.h, cam), M.toTile(cam.w, cam.h, cam)];
+    const x0 = Math.max(0, Math.min(...c.map(t => t.x)) - 2), x1 = Math.min(m.w - 1, Math.max(...c.map(t => t.x)) + 2);
+    const y0 = Math.max(0, Math.min(...c.map(t => t.y)) - 2), y1 = Math.min(m.h - 1, Math.max(...c.map(t => t.y)) + 2);
+    for (let s = x0 + y0; s <= x1 + y1; s++) for (let ty = y0; ty <= y1; ty++) {
+      const tx = s - ty; if (tx < x0 || tx > x1) continue;
+      const t = m.tiles[ty][tx], p = M.toScreen(tx, ty, cam), r = hash(tx, ty);
+      const col = COL[t][r < 0.5 ? 0 : 1];
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y); ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath(); ctx.fill();
+      if (t === 2) { ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.stroke(); }
+      if (t === 0 && r > 0.82) { ctx.fillStyle = '#6fa04a'; ctx.fillRect(p.x - 2, p.y - 3, 2, 5); ctx.fillRect(p.x + 3, p.y, 2, 4); }
+      if (t === 3) {
+        if (m.safe) { ctx.fillStyle = '#4a4a50'; ctx.fillRect(p.x - 10, p.y - 26, 20, 26); ctx.fillStyle = '#6a3a2a'; ctx.beginPath(); ctx.moveTo(p.x - 14, p.y - 26); ctx.lineTo(p.x, p.y - 36); ctx.lineTo(p.x + 14, p.y - 26); ctx.fill(); }
+        else if (m.tiles[ty][tx] === 3 && (tx > 0 && ty > 0 && tx < m.w - 1 && ty < m.h - 1) && r < 0.5 && cam) { ctx.fillStyle = 'rgba(255,255,255,' + (0.12 + 0.1 * Math.sin(M.time * 2 + tx)) + ')'; ctx.fillRect(p.x - 6, p.y - 1, 12, 2); }
+      }
+      if (t === 4) { ctx.strokeStyle = '#3d2a14'; ctx.beginPath(); ctx.moveTo(p.x - HW / 2, p.y - HH / 2); ctx.lineTo(p.x + HW / 2, p.y + HH / 2); ctx.stroke(); }
+    }
+  };
+  M.drawMinimap = function (ctx, w, h, markers, cam) {
+    const m = M.current; if (!m) return;
+    if (!M.minimapCache && typeof document !== 'undefined') {
+      const cv = document.createElement('canvas'); cv.width = m.w; cv.height = m.h; const c = cv.getContext('2d');
+      const cl = ['#4f7a35', '#8a6c45', '#8a8a90', '#2f5f8f', '#7a5a35'];
+      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { c.fillStyle = cl[m.tiles[y][x]]; c.fillRect(x, y, 1, 1); }
+      M.minimapCache = cv;
+    }
+    const s = Math.min(w / m.w, h / m.h);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+    if (M.minimapCache) { ctx.imageSmoothingEnabled = false; ctx.drawImage(M.minimapCache, 0, 0, m.w * s, m.h * s); }
+    for (const k of markers || []) { ctx.fillStyle = k.color; ctx.fillRect(k.x * s - 1, k.y * s - 1, k.size || 3, k.size || 3); }
+  };
+})();
