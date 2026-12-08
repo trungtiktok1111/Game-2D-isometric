@@ -2,6 +2,7 @@
   const G = globalThis.Game;
   const U = G.Util;
   const R = G.Render = {};
+  const Anim = G.Anim, Figure = G.Figure;
   const { TILE_W, TILE_H } = G.Const;
   const clamp = U.clamp;
   const strHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
@@ -84,40 +85,7 @@
     ctx.strokeStyle = '#2a1a10'; ctx.beginPath(); ctx.moveTo(-17, -16); ctx.quadraticCurveTo(-24, -10, -22, -2); ctx.stroke();
     ctx.fillStyle = '#a32'; ctx.fillRect(-5, -22, 10, 4);
   }
-  function human(ctx, o, t) {
-    const sw = o.moving ? Math.sin(t * 12 + o.seed) : 0, hy = o.mounted ? -10 : o.sit ? 8 : 0;
-    ctx.save(); ctx.translate(0, hy);
-    if (!o.mounted) { ctx.fillStyle = '#26211c'; ctx.fillRect(-4.5 + sw * 2, -10, 4, 10); ctx.fillRect(0.5 - sw * 2, -10, 4, 10); }
-    ctx.fillStyle = o.robe; ctx.beginPath(); ctx.moveTo(-7, -25); ctx.lineTo(7, -25); ctx.lineTo(o.sit ? 12 : 9, -7 + (o.sit ? 6 : 0)); ctx.lineTo(o.sit ? -12 : -9, -7 + (o.sit ? 6 : 0)); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = o.trim; ctx.fillRect(-7.5, -18, 15, 3); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-9, -9, 18, 2);
-    ctx.fillStyle = o.skin; ctx.beginPath(); ctx.arc(0, -30, 5.6, 0, 7); ctx.fill();
-    ctx.fillStyle = o.hair; ctx.beginPath(); ctx.arc(0, -31.5, 5.8, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.arc(0, -37.5, 2.6, 0, 7); ctx.fill();
-    if (o.hat === 1) { ctx.fillStyle = o.trim; ctx.fillRect(-5.8, -33, 11.6, 2); }
-    if (o.hat === 2) { ctx.fillStyle = '#b8964a'; ctx.beginPath(); ctx.moveTo(-11, -33); ctx.lineTo(0, -43); ctx.lineTo(11, -33); ctx.closePath(); ctx.fill(); }
-    ctx.fillStyle = '#222'; ctx.fillRect(1.5, -30, 1.5, 1.6);
-    ctx.strokeStyle = o.robe; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
-    const swing = o.fight ? Math.sin(t * 22) * 7 : 0;
-    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-9, -15 + sw * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(6, -24); ctx.lineTo(10, -17 + swing * 0.2); ctx.stroke();
-    if (o.weapon !== 'none') {
-      ctx.save(); ctx.translate(10, -17); ctx.rotate(o.fight ? -0.9 + Math.sin(t * 22) * 1.1 : -0.25);
-      if (o.weapon === 'staff') { ctx.strokeStyle = '#7a5530'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, -26); ctx.stroke(); }
-      else if (o.weapon === 'blade') { ctx.strokeStyle = '#d8dde4'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(3, -12, 0, -22); ctx.stroke(); ctx.strokeStyle = '#6a4a22'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 5); ctx.stroke(); }
-      else { ctx.strokeStyle = '#e6edf5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -24); ctx.stroke(); ctx.strokeStyle = '#c9a247'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-3, -2); ctx.lineTo(3, -2); ctx.stroke(); }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
   const FAC = { Tong: ['#3b6fd4', '#e8c34a'], Kim: ['#b3382c', '#e8c34a'] };
-  function personStyle(e) {
-    const h = strHash(e.name || 'x');
-    let robe, trim;
-    if (e.isPlayer) { robe = '#ece4cc'; trim = '#c9a247'; }
-    else if (e.isNpc) { robe = e.robe || '#2f7a58'; trim = '#e8c34a'; }
-    else { const gc = e.guild ? G.Guild.colorFor(e) : null; robe = gc ? gc : FAC[e.faction] ? FAC[e.faction][0] : '#667'; trim = FAC[e.faction] ? FAC[e.faction][1] : '#ddd'; }
-    return { robe, trim, skin: SKIN[h % 3], hair: HAIR[(h >> 3) % 4], hat: (h >> 5) % 3, weapon: ['sword', 'blade', 'staff', 'sword'][(h >> 7) % 4], seed: (h % 100) / 10 };
-  }
-
   const MON = {
     heo_trang: (c, t, m) => { c.fillStyle = '#f3c9cf'; c.beginPath(); c.ellipse(0, -9, 12, 8, 0, 0, 7); c.fill(); c.beginPath(); c.arc(11, -11, 6, 0, 7); c.fill(); c.fillStyle = '#e59aa6'; c.beginPath(); c.ellipse(16, -10, 3, 2.4, 0, 0, 7); c.fill(); c.fillRect(-8, -3, 3, 4); c.fillRect(-2, -3, 3, 4); c.fillRect(5, -3, 3, 4); c.fillStyle = '#222'; c.fillRect(11, -14, 1.6, 1.6); },
     soi_xam: (c, t) => { c.fillStyle = '#8a8f97'; c.beginPath(); c.ellipse(0, -11, 15, 7, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(11, -14); c.lineTo(20, -17); c.lineTo(19, -9); c.fill(); c.fillRect(-13, -6, 3, 6); c.fillRect(-5, -6, 3, 6); c.fillRect(6, -6, 3, 6); c.fillRect(11, -6, 3, 6); c.beginPath(); c.moveTo(-14, -13); c.quadraticCurveTo(-24, -14, -22, -6); c.lineTo(-15, -9); c.fill(); c.fillStyle = '#f2d34a'; c.fillRect(16, -15, 2, 2); c.fillStyle = '#6c7078'; c.beginPath(); c.moveTo(16, -17); c.lineTo(15, -23); c.lineTo(19, -18); c.fill(); },
@@ -126,31 +94,41 @@
     hac_ho: (c, t) => { c.fillStyle = '#e08a2a'; c.beginPath(); c.ellipse(0, -13, 17, 9, 0, 0, 7); c.fill(); c.beginPath(); c.arc(15, -17, 7, 0, 7); c.fill(); c.fillStyle = '#1a1a1a'; for (let i = -10; i <= 8; i += 6) c.fillRect(i, -20, 2.5, 9); c.fillRect(-16, -8, 4, 8); c.fillRect(-6, -8, 4, 8); c.fillRect(6, -8, 4, 8); c.fillRect(12, -8, 4, 8); c.fillStyle = '#fff'; c.fillRect(17, -19, 2, 2); c.strokeStyle = '#e08a2a'; c.lineWidth = 4; c.beginPath(); c.moveTo(-16, -15); c.quadraticCurveTo(-28, -22, -24, -8); c.stroke(); },
     moc_nhan: (c, t) => { c.fillStyle = '#9a6a3a'; c.fillRect(-7, -30, 14, 30); c.fillStyle = '#7a4f28'; c.fillRect(-16, -24, 32, 4); c.fillStyle = '#c33'; c.beginPath(); c.arc(0, -18, 5, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -18, 2.5, 0, 7); c.fill(); c.fillStyle = '#6a4222'; c.fillRect(-9, -3, 18, 3); },
   };
-  function drawMonster(ctx, m, t) {
-    const fn = MON[m.def.id];
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 5, 0, 0, 7); ctx.fill();
-    if (m.def.id === 'son_tac') { human(ctx, { robe: '#5b2a2a', trim: '#e33', skin: SKIN[1], hair: '#111', hat: 1, weapon: 'blade', seed: 2, moving: m.state === 'chase', fight: m.state === 'attack' }, t); return; }
-    if (m.isBoss) { human(ctx, { robe: '#3a1020', trim: '#ff6a2a', skin: '#b0836a', hair: '#000', hat: 2, weapon: 'blade', seed: 1, moving: m.state === 'chase', fight: m.state === 'attack' }, t); ctx.fillStyle = '#ff6a2a'; ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(-9, -46); ctx.lineTo(-3, -40); ctx.fill(); ctx.beginPath(); ctx.moveTo(6, -38); ctx.lineTo(9, -46); ctx.lineTo(3, -40); ctx.fill(); return; }
-    (fn || MON.heo_trang)(ctx, t, m);
+  const BOSSLOOK = { robe: '#3a1020', trim: '#ff6a2a', skin: '#b0836a', hair: '#000', hat: 2, hairStyle: 2, weapon: 'blade', glow: '#ff6a2a', boots: '#1a0a0a', shoulder: true, necklace: false, seed: 1 };
+  const BANDIT = { robe: '#5b2a2a', trim: '#e33', skin: SKIN[1], hair: '#111', hat: 1, hairStyle: 2, weapon: 'blade', glow: null, boots: '#26211c', shoulder: false, necklace: false, seed: 2 };
+  const flashCv = typeof document !== 'undefined' ? document.createElement('canvas') : null; // nháy trắng khi trúng đòn
+  function drawMonster(ctx, m, st, V, dir, t) {
+    const humanoid = m.isBoss || m.def.id === 'son_tac';
+    if (humanoid) {
+      Figure.human(ctx, m.isBoss ? BOSSLOOK : BANDIT, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);
+      if (m.isBoss) { ctx.fillStyle = '#ff6a2a'; ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(-9, -46); ctx.lineTo(-3, -40); ctx.lineTo(0, -48); ctx.lineTo(3, -40); ctx.lineTo(9, -46); ctx.lineTo(6, -38); ctx.closePath(); ctx.fill(); }
+      return;
+    }
+    (MON[m.def.id] || MON.heo_trang)(ctx, t, m);
   }
-
   R.drawEntity = function (ctx, e, cam, o) {
     o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);
     if (p.x < -80 || p.y < -120 || p.x > cam.w + 80 || p.y > cam.h + 80) return;
-    if (e.isMonster && e.state === 'dead') return;
-    const moving = e.path && e.path.length > 0, face = (Math.cos(e.facing || 0) - Math.sin(e.facing || 0)) >= 0 ? 1 : -1;
-    const sc = e.isBoss ? 2.2 : (e.isMonster ? 1 : 1);
-    ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y + 2));
-    if (e.isPlayer || o.aura) aura(ctx, 0, 0, e.isPlayer ? 'rgba(255,230,120,.8)' : 'rgba(150,220,255,.7)', t);
-    if (e.isBoss) aura(ctx, 0, 0, 'rgba(255,60,40,.7)', t);
-    ctx.scale(face * sc, sc);
-    if (e.isMonster) { if (e.state === 'attack') ctx.translate(Math.sin(t * 18) * 3, 0); drawMonster(ctx, e, t); }
-    else {
-      const st = personStyle(e);
-      if (e.mounted) horse(ctx, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4');
-      human(ctx, Object.assign(st, { moving, mounted: e.mounted, sit: e.state === 'sit' && !moving, fight: e.state === 'fight' || o.fight }), t);
-    }
+    const st = Anim.state(e); if (st.gone) return;
+    const dir = Anim.dirOf(e.facing), V = Anim.view(dir), off = Anim.offset(e), moving = !!(e.path && e.path.length > 0);
+    const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
+    const body = c => {
+      c.save(); c.translate(lv.x * lung, lv.y * lung * 0.5); c.scale(V.flip * sc, sc);
+      const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !(e.isBoss || e.def.id === 'son_tac') ? Figure.bodyXform(c, st, dir, t, seed) : 1);
+      if (alpha < 1) c.globalAlpha = alpha;
+      if (e.isMonster) drawMonster(c, e, st, V, dir, t);
+      else { if (e.mounted) horse(c, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4'); Figure.human(c, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t); }
+      c.restore();
+    };
+    ctx.save(); ctx.translate(Math.round(p.x + off.x), Math.round(p.y + 2 + off.y));
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, (e.isBoss ? 30 : 14) * (st.name === 'die' ? 1 - st.p * 0.5 : 1), (e.isBoss ? 11 : 5), 0, 0, 7); ctx.fill();
+    if (st.name !== 'die') { if (e.isPlayer || o.aura) aura(ctx, 0, 0, e.isPlayer ? 'rgba(255,230,120,.8)' : 'rgba(150,220,255,.7)', t); if (e.isBoss) aura(ctx, 0, 0, 'rgba(255,60,40,.7)', t); }
+    if (st.name === 'hit' && flashCv && st.p < 0.7) {
+      flashCv.width = 220; flashCv.height = 260; const fc = flashCv.getContext('2d'); fc.setTransform(1, 0, 0, 1, 110, 200); body(fc);
+      fc.globalCompositeOperation = 'source-atop'; fc.fillStyle = `rgba(255,255,255,${0.8 * (1 - st.p / 0.7)})`; fc.fillRect(-110, -200, 220, 260); ctx.drawImage(flashCv, -110, -200);
+    } else body(ctx);
     ctx.restore();
+    if (st.name === 'die') return;
     // overhead
     const top = e.isBoss ? 118 : (e.mounted ? 52 : 46);
     const np = R.nameplate(e);
