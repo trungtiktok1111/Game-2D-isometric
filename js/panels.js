@@ -25,6 +25,10 @@
       pn = P.openPanels[name] = { box, body, title };
     }
     pn.box.style.zIndex = ++zTop; P.refresh(name);
+    if (!pn.fitted) { // kẹp bảng nằm trọn trong cửa sổ sau khi đã có nội dung
+      pn.fitted = true; const b = pn.box;
+      b.style.left = Math.max(0, Math.min(b.offsetLeft, innerWidth - b.offsetWidth)) + 'px'; b.style.top = Math.max(0, Math.min(b.offsetTop, innerHeight - b.offsetHeight)) + 'px';
+    }
   };
   P.close = function (name) { const pn = P.openPanels[name]; if (!pn) return; pn.box.remove(); delete P.openPanels[name]; H.hideTip(); };
   P.toggle = function (name, arg) { if (P.isOpen(name) && arg === undefined) P.close(name); else P.open(name, arg); };

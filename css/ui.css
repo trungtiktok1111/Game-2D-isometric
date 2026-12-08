@@ -151,3 +151,10 @@ select.sel{width:100%;background:#0b0906;border:1px solid #3a2d17;color:#f3e3b5;
 .grow.on{background:linear-gradient(90deg,#4a3a12,#1c1608);border-color:#ffd24a}.glv{min-width:66px;color:#ffd24a}.gmaps{display:flex;flex-wrap:wrap;gap:3px 8px;color:#d8c89a;font-size:12px}
 .ghead{border:1px solid;padding:8px;text-align:center;margin-bottom:6px}.gname{font-size:15px;color:#ffe9a8}.grank{color:#9a8a60;font-size:12px}.gdot{width:10px;height:10px;border-radius:50%}
 .keys{display:flex;flex-direction:column;gap:2px}.krow{display:flex;gap:8px;font-size:12px;color:#d8c89a}.krow kbd{min-width:76px;background:#0b0906;border:1px solid #4a3a1c;padding:0 4px;color:#ffd24a;text-align:center}
+
+/* dev + siege */
+#dev{position:fixed;right:10px;top:176px;z-index:40;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+#dev .devb{background:#2a1a1a;border:1px solid #a33;color:#f99;font-size:10px;padding:1px 6px;border-radius:2px;opacity:.75}#dev .devb:hover{opacity:1}
+#dev .devm{display:none;flex-direction:column;gap:2px;background:rgba(10,8,5,.92);border:1px solid #4a3a1c;padding:4px}
+#siege{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:12;gap:12px;align-items:center;background:rgba(10,8,5,.82);border:1px solid #a98433;padding:4px 16px;color:#ffe9a8;font-size:13px;pointer-events:none}
+#siege .sf{font-weight:bold}#siege .sf.tong{color:#6ab4ff}#siege .sf.kim{color:#ff7a6a}

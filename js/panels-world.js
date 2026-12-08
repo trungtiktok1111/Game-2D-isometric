@@ -153,6 +153,7 @@
     const nx = G.Dialogue.choose(st.npc, st.node.id, idx, p);
     if (nx) { if (nx.id === '_result') say(nx.text, /^Chúc mừng/.test(nx.text) ? '#7be07b' : '#ff6a5a'); st.node = nx; st.sel = 0; P.refresh('dialogue'); } else P.close('dialogue');
   };
+  P.dialoguePick = dlgPick;
   P.define('dialogue', { title: 'Đối thoại', w: 460, pos: (w, h) => [Math.max(10, w / 2 - 230), Math.max(60, h - 330)],
     title2: st => NPCNAME[st.npc] || 'Đối thoại',
     render(body, p, st) {

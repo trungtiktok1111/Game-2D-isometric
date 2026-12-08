@@ -1,0 +1,88 @@
+// Smoke test e2e: node tests/e2e/smoke.js  (cần Playwright + Chromium)
+const { chromium } = require('playwright');
+const path = require('path');
+const URL = 'file://' + path.resolve(__dirname, '../../index.html');
+const SHOT = path.resolve(__dirname, '../../docs/screenshots');
+let failed = 0;
+const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); if (!cond) failed++; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage(); const errors = [];
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL); await page.waitForFunction(() => Game.Main && Game.Main.frames > 5);
+  const shot = n => page.screenshot({ path: path.join(SHOT, n + '.png') });
+
+  // canvas không trống
+  const colors = await page.evaluate(() => { const c = document.getElementById('game'), g = c.getContext('2d'), set = new Set(); for (let x = 0; x < c.width; x += 40) for (let y = 0; y < c.height; y += 40) set.add(Array.from(g.getImageData(x, y, 1, 1).data).join(',')); return set.size; });
+  ok('canvas has varied pixels', colors > 8, colors);
+  await sleep(500); await shot('01-town');
+
+  // click-to-move
+  const before = await page.evaluate(() => ({ x: Game.Main.state.player.tile.x, y: Game.Main.state.player.tile.y }));
+  await page.mouse.click(640 + 220, 360 + 60); await sleep(2000);
+  const after = await page.evaluate(() => ({ x: Game.Main.state.player.tile.x, y: Game.Main.state.player.tile.y }));
+  ok('click-to-move changes tile', before.x !== after.x || before.y !== after.y, [before, after]);
+
+  // click vào ô tường không crash
+  const wall = await page.evaluate(() => { const m = Game.Map.current, p = Game.Main.state.player; for (let r = 1; r < 30; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = p.tile.x + dx, y = p.tile.y + dy; if (x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] === 3) { const s = Game.Map.toScreen(x, y, Game.Camera); if (s.x > 20 && s.x < innerWidth - 20 && s.y > 120 && s.y < innerHeight - 160) return s; } } return null; });
+  const f0 = await page.evaluate(() => Game.Main.frames);
+  if (wall) await page.mouse.click(wall.x, wall.y); await sleep(500);
+  const f1 = await page.evaluate(() => Game.Main.frames);
+  ok('wall click safe (loop still running)', f1 > f0 + 5, { wall, f0, f1 });
+
+  // auto đánh ở Hương Thủy
+  await page.evaluate(() => Game.Debug.teleport('huongthuy')); await page.keyboard.press('KeyH');
+  const autoOn = await page.evaluate(() => Game.Combat.state.auto); ok('H toggles auto', autoOn === true);
+  let exp = 0; for (let i = 0; i < 30 && !exp; i++) { await sleep(1000); exp = await page.evaluate(() => Game.Main.state.player.exp + Game.Main.state.player.level * 1e6 - 1e6); }
+  ok('auto-fight gains exp within 30s', exp > 0, exp); await shot('02-farm');
+  await page.keyboard.press('KeyH');
+
+  // Trợ Thủ + shop + skills screenshots
+  await page.evaluate(() => { Game.Debug.setLevel(40); Game.Panels.open('assist'); }); await sleep(300); await shot('06-assist');
+  await page.evaluate(() => { Game.Panels.closeAll(); Game.Panels.open('skills'); Game.Panels.open('inventory'); }); await sleep(300); await shot('05-skills');
+  await page.evaluate(() => { Game.Panels.closeAll(); Game.Panels.open('shop'); }); await sleep(300); await shot('07-shop');
+  await page.evaluate(() => Game.Panels.closeAll());
+
+  // Lễ Quan mốc 60
+  await page.evaluate(() => Game.Debug.teleport('duongchau'));
+  const claimed = await page.evaluate(() => { Game.Debug.setLevel(60); const P = Game.Panels; P.open('dialogue', 'le_quan'); P.dialoguePick(5); P.dialoguePick(0); const p = Game.Main.state.player; return { claimed: p.milestonesClaimed.includes(60), mount: Game.Inventory.count(p, 'ngua_xich_tho') }; });
+  ok('milestone Lv60 claim works', claimed.claimed && claimed.mount >= 1, claimed);
+  await page.evaluate(() => Game.Panels.closeAll());
+
+  // công thành
+  await page.evaluate(() => Game.Debug.startSiege()); await sleep(800);
+  const siege = await page.evaluate(() => ({ active: Game.PvP.state.active, banners: Game.PvP.state.banners.length, hud: document.getElementById('siege').textContent, shown: getComputedStyle(document.getElementById('siege')).display }));
+  ok('siege shows banners and score', siege.active && siege.banners === 2 && /Tống/.test(siege.hud) && /Kim/.test(siege.hud) && siege.shown !== 'none', siege);
+  await sleep(1500); await shot('04-siege');
+
+  // boss
+  await page.evaluate(() => Game.Debug.spawnBoss()); await sleep(800);
+  const boss = await page.evaluate(() => ({ shown: getComputedStyle(document.getElementById('bossbar')).display, txt: document.getElementById('bossbar').textContent }));
+  ok('boss bar shows cur/max', boss.shown !== 'none' && /\d[\d.,]*\s*\/\s*\d/.test(boss.txt), boss); await shot('03-boss');
+
+  // FPS
+  const fa = await page.evaluate(() => Game.Main.frames); await sleep(3000); const fb = await page.evaluate(() => Game.Main.frames);
+  ok('fps >= 30 with 22 bots', (fb - fa) / 3 >= 30, (fb - fa) / 3);
+  const bots = await page.evaluate(() => Game.Main.state.bots.length); ok('22 bots', bots === 22, bots);
+
+  // 800x600: panel không tràn viewport
+  await page.setViewportSize({ width: 800, height: 600 }); await sleep(400);
+  const over = await page.evaluate(() => { const P = Game.Panels, bad = []; for (const n of Object.keys(P.defs)) { P.closeAll(); if (n === 'dialogue') P.open(n, 'le_quan'); else P.open(n); const b = P.openPanels[n] && P.openPanels[n].box.getBoundingClientRect(); if (b && (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1)) bad.push([n, Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]); } P.closeAll(); return bad; });
+  ok('no panel overflows 800x600', over.length === 0, over);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  ok('no console errors / page errors (main session)', errors.length === 0, errors.slice(0, 5));
+
+  // dữ liệu lưu hỏng vẫn khởi động
+  const p2 = await ctx.newPage(); const err2 = []; p2.on('pageerror', e => err2.push(e.message)); p2.on('console', m => { if (m.type() === 'error') err2.push(m.text()); });
+  await p2.addInitScript(() => { localStorage.setItem('vltk_demo_save_v1', '{x'); });
+  await p2.goto(URL); await p2.waitForFunction(() => Game.Main && Game.Main.frames > 5, null, { timeout: 8000 }).catch(() => {});
+  const survived = await p2.evaluate(() => !!(Game.Main && Game.Main.state.player && Game.Main.frames > 5));
+  ok('corrupt save still boots', survived && err2.length === 0, err2.slice(0, 3));
+
+  await browser.close();
+  console.log(failed ? `\n${failed} FAILED` : '\nALL PASSED'); process.exit(failed ? 1 : 0);
+})().catch(e => { console.error('CRASH', e); process.exit(2); });
