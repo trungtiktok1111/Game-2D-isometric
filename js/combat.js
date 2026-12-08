@@ -38,6 +38,7 @@
 
   C.killMonster = function (ctx, m) {
     const def = m.def, p = ctx.player;
+    if (m.isBoss) { if (C.state.target === m) C.state.target = null; G.Events.emit('monsterKilled', { monster: m, exp: 0 }); return; }
     const diff = p.level - def.level, mult = diff > 10 ? 0.3 : 1;
     const exp = Math.round(def.exp * mult);
     p.gainExp(exp); G.Economy ? G.Economy.earn(p, 'luong', def.luong) : (p.wallet.luong += def.luong);
@@ -47,7 +48,7 @@
     G.Events.emit('monsterKilled', { monster: m, exp });
   };
   C.dealDamage = function (ctx, m, r, skill) {
-    G.Events.emit('damage', { target: m, amount: r.amount, crit: r.crit, hit: r.hit, skill });
+    G.Events.emit('damage', { target: m, amount: r.amount, crit: r.crit, hit: r.hit, skill, source: ctx.player });
     if (r.hit) { if (G.Inventory && G.Inventory.wear) G.Inventory.wear(ctx.player); if (m.takeDamage(r.amount)) C.killMonster(ctx, m); }
   };
   C.damagePlayer = function (ctx, raw, element) {
