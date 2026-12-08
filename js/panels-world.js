@@ -236,6 +236,34 @@
       el('button', 'gbtn', b, 'Thả thú cưng').onclick = () => { if (Pt.release(p)) say(`Đã thả ${d.name}.`, '#ffd24a'); };
     } });
 
+  // ---- thành tựu & xếp hạng ----
+  P.define('achieve', { title: 'Thành Tựu & Xếp Hạng', w: 420, pos: (w, h) => [Math.max(10, w / 2 - 210), 70],
+    render(body, p, st) {
+      const A = G.Achievements; st.tab = st.tab || 0; st.key = st.key || 'level';
+      P.tabs(body, [`Thành Tựu ${A.unlockedCount(p)}/${A.LIST.length}`, 'Xếp Hạng'], st.tab, i => { st.tab = i; P.refresh('achieve'); });
+      if (st.tab === 0) {
+        const list = el('div', 'achlist', body);
+        const sorted = A.LIST.slice().sort((a, b) => (p.ach[b.id] ? 1 : 0) - (p.ach[a.id] ? 1 : 0) || A.progress(p, b).cur / b.need - A.progress(p, a).cur / a.need);
+        for (const d of sorted) {
+          const pr = A.progress(p, d), row = el('div', 'ach' + (pr.done ? ' done' : ''), list);
+          el('div', 'ai', row, pr.done ? '🏆' : '🔒');
+          const mid = el('div', 'am', row); el('div', 'an', mid, d.name); el('div', 'ad', mid, d.desc);
+          const bar = el('div', 'ab', mid), f = el('i', '', bar); f.style.width = (100 * pr.cur / pr.need) + '%';
+          el('div', 'ap', row, pr.done ? 'Đã nhận' : (d.stat === 'luong' ? P.fmtLuong(Math.min(pr.cur, pr.need)).replace(/ lượng$/, '') + ' / 100 vạn' : `${pr.cur}/${pr.need}`));
+        }
+        return;
+      }
+      const sub = el('div', 'btnrow', body);
+      for (const k of Object.keys(G.Rank.KEYS)) { const b = el('button', 'gbtn', sub, G.Rank.KEYS[k]); if (k === st.key) b.style.borderColor = '#ffd24a'; b.onclick = () => { st.key = k; P.refresh('achieve'); }; }
+      const bd = G.Rank.board(p, st.key); el('div', 'note', body, `Hạng của bạn: ${bd.rank}/${bd.total} (${G.Rank.KEYS[st.key]})`);
+      const t = el('div', 'ranklist', body);
+      bd.rows.slice(0, 20).concat(bd.rank > 20 ? [bd.rows[bd.rank - 1]] : []).forEach(r => {
+        const i = bd.rows.indexOf(r), row = el('div', 'rk2' + (r.isPlayer ? ' me' : ''), t);
+        el('span', 'n', row, i < 3 ? ['🥇', '🥈', '🥉'][i] : String(i + 1)); el('span', 'nm', row, r.name); el('span', 'gl', row, r.guild); el('b', '', row, String(r.value));
+      });
+      const me = t.querySelector('.me'); if (me && me.scrollIntoView) me.scrollIntoView({ block: 'nearest' });
+    } });
+
   P.define('dialogue', { title: 'Đối thoại', w: 460, pos: (w, h) => [Math.max(10, w / 2 - 230), Math.max(60, h - 330)],
     title2: st => NPCNAME[st.npc] || 'Đối thoại',
     render(body, p, st) {

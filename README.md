@@ -49,6 +49,7 @@ Ngoài ra:
 - **5 môn phái** (Thiếu Lâm, Võ Đang, Cái Bang, Nga Mi, Đường Môn): gặp Chưởng Môn ở Dương Châu từ cấp 10, mỗi phái có nội công riêng và 5 tuyệt kỹ (lan tỏa, gây choáng, trúng độc, hồi máu, tăng công/thủ). Đổi phái tốn 10.000 Ngân Lượng và mất kỹ năng phái cũ (được hoàn điểm).
 - **Lò rèn** (Thợ Rèn ở Dương Châu): cường hóa trang bị +1…+10 (tỉ lệ giảm dần, từ +5 thất bại sẽ tụt cấp trừ khi dùng Mảnh Sách Rèn bảo hộ), khảm 1 ngọc/món (5 loại × 3 cấp: sát thương, phòng thủ, sinh lực, nội lực, chính xác), ghép 3 ngọc thành 1 viên cấp cao hơn. Ngọc rơi từ quái cấp 5+; Kim Bính mua ngọc sơ cấp.
 - **Thú cưng** (phím O): ấp Trứng Thú Cưng (Kim Bính ở Chưởng Quầy, hoặc boss rơi) ra 1 trong 5 loài; thú đi theo, tự đánh mục tiêu của bạn, nhận nửa EXP quái và tăng sát thương/sinh lực cho chủ theo cấp.
+- **Thành tựu & xếp hạng** (phím Y): 19 thành tựu (quái, boss, cấp độ, cường hóa, ngọc, thú cưng, môn phái, nhiệm vụ, bản đồ, tài sản) tự trao thưởng; bảng xếp hạng Cấp độ / Lực chiến so với các cao thủ giả lập.
 - **Chuỗi nhiệm vụ 13 bước** từ Heo Trắng đến Tuyết Sơn Lão Yêu (nhận ở Quan Sư tại Dương Châu: diệt quái, thu thập, đến bản đồ, nhập môn, hạ boss) cùng 2 nhiệm vụ ngày; tiến độ hiện ở khung Nhiệm vụ và được lưu.
 - **5 bản đồ, 13 loại quái, 3 boss**: thêm Thanh Thành Sơn và Tuyết Sơn Đỉnh (chủ đề tuyết), mỗi nơi có boss riêng.
 - **17 chiêu thức** với tư thế riêng: chém, chém ngược, đâm, bổ, liên hoàn, xoay, nhảy chém (đao); đấm, đấm kép, chưởng hai tay, móc, liên quyền (quyền); quét, bổ, xoay côn (côn); phát khí, vận công, tụ khí (nội công). Mỗi kỹ năng dùng chiêu theo loại và cấp; đánh thường là chuỗi 3 đòn theo vũ khí đang cầm. Quái có đòn riêng: húc, cắn, vồ, quặp, mổ rắn, boss bổ / xoay / nhảy đập đất. Tên kỹ năng hiện trên đầu khi tung chiêu.
@@ -73,6 +74,8 @@ js/save.js          lưu/đọc localStorage (chịu được dữ liệu hỏng
 js/sects.js         môn phái: gia nhập / đổi phái, nội công
 js/forge.js         lò rèn: cường hóa, khảm ngọc, ghép ngọc
 js/pets.js          thú cưng: ấp trứng, đi theo, đòn phối hợp, cộng chỉ số
+js/achievements.js  thành tựu: thống kê, mở khóa, thưởng
+js/rank.js          lực chiến và bảng xếp hạng
 js/quests.js        nhiệm vụ: nhận / tiến độ / trả, nhiệm vụ ngày
 js/chat.js guild.js dialogue.js bossfight.js pvp.js
 js/anim.js figure.js hoạt ảnh: hướng, máy trạng thái, trang phục, vẽ người / quái

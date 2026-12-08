@@ -43,7 +43,7 @@
     if (P.defs[name].title2) pn.title.firstChild.nodeValue = P.defs[name].title2(st);
   };
   P.refreshAll = () => { for (const n of Object.keys(P.openPanels)) P.refresh(n); };
-  for (const ev of ['petChanged', 'inventoryChanged', 'walletChanged', 'equipChanged', 'skillLearned', 'marketChanged', 'levelup', 'buff'])
+  for (const ev of ['achievement', 'petChanged', 'inventoryChanged', 'walletChanged', 'equipChanged', 'skillLearned', 'marketChanged', 'levelup', 'buff'])
     G.Events.on(ev, () => { if (!dirty) { dirty = true; (globalThis.requestAnimationFrame || setTimeout)(() => { dirty = false; P.refreshAll(); }); } });
 
   P.tabs = function (parent, names, cur, onPick) {

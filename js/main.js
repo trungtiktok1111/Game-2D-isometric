@@ -160,7 +160,7 @@
     const path = G.Map.findPath(p.tile, t); if (path.length) { p.setPath(path); mark = { x: t.x, y: t.y, age: 0 }; }
   }
   function cancelMove() { S.player.path = []; C.state.target = null; pendingNpc = null; }
-  const PANELKEY = { KeyI: 'inventory', KeyC: 'character', KeyK: 'skills', KeyM: 'guide', KeyA: 'assist', KeyB: 'shop', KeyT: 'market', KeyG: 'guild', KeyO: 'pet' };
+  const PANELKEY = { KeyI: 'inventory', KeyC: 'character', KeyK: 'skills', KeyM: 'guide', KeyA: 'assist', KeyB: 'shop', KeyT: 'market', KeyG: 'guild', KeyO: 'pet', KeyY: 'achieve' };
   function onKey(e) {
     if (e.key === 'Escape') { if (H.chatFocused()) { document.activeElement.blur(); return; } if (!P.closeTop()) cancelMove(); return; }
     if (H.chatFocused() || M.loading || e.ctrlKey || e.metaKey) return;
@@ -204,7 +204,7 @@
 
   // ---------- cập nhật & vẽ ----------
   const ELCOLS = G.Anim.ELCOL;
-  let musicCheck = 0;
+  let musicCheck = 0, achCheck = 2;
   function update(dt) {
     const p = S.player, st = C.state;
     if (M.loading) { Cam.follow(p.pos, dt); return; }
@@ -214,7 +214,7 @@
     C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
-    G.Pets.tick(dt, S); G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); G.Skills.tick(dt, p); p.regen(dt);
+    G.Pets.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); G.Skills.tick(dt, p); p.regen(dt);
     if (portalCd <= 0 && G.Map.current.portals) for (const pt of G.Map.current.portals) if (cheb(p.tile, pt) <= 1) { travelTo(pt.to, { x: pt.toX, y: pt.toY }); break; }
     if (mark) { mark.age += dt; if (mark.age > 0.8 || !p.path.length) mark = null; }
     Cam.follow(p.pos, dt); H.update(p, dt, S); updateSiege(); updateCursor();
@@ -268,7 +268,7 @@
     if (M.started) return; M.started = true;
     canvas = document.getElementById('game'); g = canvas.getContext('2d'); resize(); window.addEventListener('resize', resize);
     G.Chat.reset(); G.Skills.reset();
-    S.player = loadPlayer(); const p = S.player; G.Pets.attach(p);
+    S.player = loadPlayer(); const p = S.player; G.Pets.attach(p); G.Achievements.attach(p);
     H.init(); P.bind(S); P.initSkillbarDnD();
     siegeEl = document.createElement('div'); siegeEl.id = 'siege'; siegeEl.style.display = 'none'; document.body.appendChild(siegeEl);
     setupInput(); setupDev();
