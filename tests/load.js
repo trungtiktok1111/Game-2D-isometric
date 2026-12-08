@@ -1,0 +1,12 @@
+const path = require('path');
+const ORDER = ['core','data/items','data/skills','data/monsters','data/maps','map','entities','combat','skills','inventory','economy','save','chat','guild','dialogue','bossfight','pvp','render'];
+function loadGame(upTo) {
+  const fs = require('fs');
+  for (const m of ORDER) {
+    const p = path.join(__dirname, '..', 'js', m + '.js');
+    if (fs.existsSync(p)) require(p);
+    if (m === upTo) break;
+  }
+  return globalThis.Game;
+}
+module.exports = { loadGame };
