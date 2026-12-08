@@ -88,12 +88,17 @@
   const FAC = { Tong: ['#3b6fd4', '#e8c34a'], Kim: ['#b3382c', '#e8c34a'] };
   const BOSSLOOK = { robe: '#3a1020', trim: '#ff6a2a', skin: '#b0836a', hair: '#000', hat: 2, hairStyle: 2, weapon: 'blade', glow: '#ff6a2a', boots: '#1a0a0a', shoulder: true, necklace: false, seed: 1 };
   const BANDIT = { robe: '#5b2a2a', trim: '#e33', skin: SKIN[1], hair: '#111', hat: 1, hairStyle: 2, weapon: 'blade', glow: null, boots: '#26211c', shoulder: false, necklace: false, seed: 2 };
+  const ASSASSIN = { robe: '#1d2230', trim: '#7a8aa8', skin: SKIN[0], hair: '#111', hat: 1, hairStyle: 1, weapon: 'sword', glow: '#9fb4ff', boots: '#101218', shoulder: false, necklace: false, seed: 3 };
+  R.HUMAN_MONSTERS = { son_tac: BANDIT, thich_khach: ASSASSIN };
+  R.BOSSLOOKS = { hac_phong: BOSSLOOK,
+    thanh_thanh: { robe: '#1f3a5a', trim: '#e8e8f0', skin: '#e7b98a', hair: '#1a1410', hat: 3, hairStyle: 1, weapon: 'sword', glow: '#e8e8f0', boots: '#10202e', shoulder: true, necklace: true, seed: 4 },
+    tuyet_son: { robe: '#d8e8f4', trim: '#5ab4ff', skin: '#b8d0e0', hair: '#f4f8ff', hat: 2, hairStyle: 2, weapon: 'staff', glow: '#5ab4ff', boots: '#40607a', shoulder: true, necklace: true, seed: 5 } };
   const flashCv = typeof document !== 'undefined' ? document.createElement('canvas') : null; // nháy trắng khi trúng đòn
   function drawMonster(ctx, m, st, V, dir, t) {
-    const humanoid = m.isBoss || m.def.id === 'son_tac';
-    if (humanoid) {
-      Figure.human(ctx, m.isBoss ? BOSSLOOK : BANDIT, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);
-      if (m.isBoss) { ctx.fillStyle = '#ff6a2a'; ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(-9, -46); ctx.lineTo(-3, -40); ctx.lineTo(0, -48); ctx.lineTo(3, -40); ctx.lineTo(9, -46); ctx.lineTo(6, -38); ctx.closePath(); ctx.fill(); }
+    const look = m.isBoss ? (R.BOSSLOOKS[m.def.id] || BOSSLOOK) : R.HUMAN_MONSTERS[m.def.id];
+    if (look) {
+      Figure.human(ctx, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);
+      if (m.isBoss) { ctx.fillStyle = look.glow || '#ff6a2a'; ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(-9, -46); ctx.lineTo(-3, -40); ctx.lineTo(0, -48); ctx.lineTo(3, -40); ctx.lineTo(9, -46); ctx.lineTo(6, -38); ctx.closePath(); ctx.fill(); }
       return;
     }
     Figure.beast(ctx, m.def.id, V, st, t);
@@ -106,7 +111,7 @@
     const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
     const body = c => {
       c.save(); c.translate(lv.x * lung, lv.y * lung * 0.5); c.scale(V.flip * sc, sc);
-      const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !(e.isBoss || e.def.id === 'son_tac') ? Figure.bodyXform(c, st, dir, t, seed) : 1);
+      const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !(e.isBoss || R.HUMAN_MONSTERS[e.def.id]) ? Figure.bodyXform(c, st, dir, t, seed) : 1);
       if (alpha < 1) c.globalAlpha = alpha;
       if (e.isMonster) drawMonster(c, e, st, V, dir, t);
       else { if (e.mounted) horse(c, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4'); Figure.human(c, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t); }

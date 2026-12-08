@@ -36,7 +36,13 @@
       portals: [{ x: 2, y: 25, to: 'duongchau', toX: 45, toY: 25 }, { x: 47, y: 25, to: 'bacthaonguyen', toX: 4, toY: 30 }], npcs: [] },
     bacthaonguyen: { id: 'bacthaonguyen', name: 'Mạc Bắc Thảo Nguyên', w: 60, h: 60, safe: false, spawn: { x: 4, y: 30 }, tiles: field(60, 60, 33, 30),
       monsterSpawns: [{ monster: 'hac_ho', x: 14, y: 14, count: 6 }, { monster: 'son_tac', x: 16, y: 44, count: 7 }, { monster: 'moc_nhan', x: 44, y: 16, count: 7 }, { monster: 'son_tac', x: 46, y: 46, count: 6 }],
-      bossSpawn: { x: 48, y: 30 }, portals: [{ x: 2, y: 30, to: 'huongthuy', toX: 45, toY: 25 }], npcs: [] },
+      bossSpawn: { x: 48, y: 30 }, boss: 'hac_phong', portals: [{ x: 2, y: 30, to: 'huongthuy', toX: 45, toY: 25 }, { x: 57, y: 30, to: 'thanhthanh', toX: 4, toY: 30 }], npcs: [] },
+    thanhthanh: { id: 'thanhthanh', name: 'Thanh Thành Sơn', w: 60, h: 60, safe: false, spawn: { x: 4, y: 30 }, tiles: field(60, 60, 45, 28),
+      monsterSpawns: [{ monster: 'soi_den', x: 14, y: 16, count: 7 }, { monster: 'gau_den', x: 16, y: 44, count: 6 }, { monster: 'thich_khach', x: 40, y: 14, count: 6 }, { monster: 'soi_den', x: 44, y: 46, count: 6 }, { monster: 'gau_den', x: 40, y: 32, count: 5 }],
+      bossSpawn: { x: 50, y: 30 }, boss: 'thanh_thanh', portals: [{ x: 2, y: 30, to: 'bacthaonguyen', toX: 55, toY: 30 }, { x: 57, y: 30, to: 'tuyetson', toX: 4, toY: 30 }], npcs: [] },
+    tuyetson: { id: 'tuyetson', name: 'Tuyết Sơn Đỉnh', w: 60, h: 60, safe: false, theme: 'snow', spawn: { x: 4, y: 30 }, tiles: field(60, 60, 57, 26),
+      monsterSpawns: [{ monster: 'ho_tuyet', x: 14, y: 14, count: 6 }, { monster: 'mang_xa', x: 16, y: 46, count: 6 }, { monster: 'bang_nhan', x: 42, y: 14, count: 6 }, { monster: 'ho_tuyet', x: 44, y: 46, count: 5 }, { monster: 'bang_nhan', x: 38, y: 32, count: 5 }],
+      bossSpawn: { x: 50, y: 30 }, boss: 'tuyet_son', portals: [{ x: 2, y: 30, to: 'thanhthanh', toX: 55, toY: 30 }], npcs: [] },
   };
   for (const m of Object.values(maps)) {
     const pts = [m.spawn, ...m.portals, ...m.monsterSpawns, ...m.npcs, ...(m.bossSpawn ? [m.bossSpawn] : [])];
@@ -65,8 +71,8 @@
     { from: 10, to: 20, maps: ['Dược Vương Cốc', 'Hoa Sơn', 'Mê Cung Đáy Giếng', 'Nam Nhạc Trấn'] },
     { from: 20, to: 30, maps: ['Mãnh Hổ Động', 'Bạch Thủy Động', 'Phục Lưu Động', 'Hỏa Lang Động'] },
     { from: 30, to: 40, maps: ['Tuyết Báo Động Tầng 1', 'Khoái Hoạt Lâm', 'Dược Vương Động Tầng 1', 'Tần Lăng'] },
-    { from: 40, to: 50, maps: ['Phục Ngưu Sơn Tây', 'Hoàng Hà Nguyên Đầu', 'Thần Tiên Động', 'Long Cung Động'] },
+    { from: 40, to: 50, maps: ['Thanh Thành Sơn', 'Phục Ngưu Sơn Tây', 'Hoàng Hà Nguyên Đầu', 'Thần Tiên Động', 'Long Cung Động'] },
     { from: 50, to: 60, maps: ['Thiên Tầm Tháp', 'Hưởng Thủy Động', 'Tương Vân Động', 'Thiết Tháp Mê Cung'] },
-    { from: 60, to: 70, maps: ['Thiên Tầm Tháp Tầng 3', 'Tường Vân Động Tầng 2', 'Lưu Tiên Động Tầng 2'] },
+    { from: 60, to: 70, maps: ['Tuyết Sơn Đỉnh', 'Thiên Tầm Tháp Tầng 3', 'Tường Vân Động Tầng 2', 'Lưu Tiên Động Tầng 2'] },
   ];
 })();

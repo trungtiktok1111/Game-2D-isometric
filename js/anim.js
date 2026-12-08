@@ -31,7 +31,7 @@
     dao: ['slash', 'slashBack', 'thrust', 'overhead', 'flurry', 'spin', 'leap'], quyen: ['punch', 'punch2', 'palm', 'uppercut', 'jab', 'spin', 'leap'],
     con: ['sweep', 'thrust', 'spin', 'smash', 'flurry', 'overhead', 'leap'], chung: ['point', 'qigong', 'channel', 'point', 'qigong', 'channel', 'qigong'],
   };
-  A.BEAST = { heo_trang: 'charge', soi_xam: 'bite', gau_meo: 'claw', ran_doc: 'strike', hac_ho: 'pounce', moc_nhan: 'sway' };
+  A.BEAST = { heo_trang: 'charge', soi_xam: 'bite', gau_meo: 'claw', ran_doc: 'strike', hac_ho: 'pounce', moc_nhan: 'sway', soi_den: 'bite', gau_den: 'claw', ho_tuyet: 'pounce', mang_xa: 'strike', bang_nhan: 'sway' };
   const BOSSMOVES = ['overhead', 'slash', 'spin'], BANDITMOVES = ['slash', 'thrust', 'slashBack'];
   A.moveFor = function (sk) {
     const d = typeof sk === 'string' ? G.Data.Skills[sk] : sk; if (!d) return 'slash';
@@ -74,7 +74,7 @@
   function botWeapon(e) { let w = botCache.get(e); if (!w) { w = A.look(e).weapon; botCache.set(e, w); } return w; }
   function monsterMove(e, n) {
     if (e.isBoss) return BOSSMOVES[Math.floor(n / 1.2) % BOSSMOVES.length];
-    if (e.def && e.def.id === 'son_tac') return BANDITMOVES[Math.floor(n / 1.2) % BANDITMOVES.length];
+    if (e.def && (e.def.id === 'son_tac' || e.def.id === 'thich_khach')) return BANDITMOVES[Math.floor(n / 1.2) % BANDITMOVES.length];
     return A.BEAST[e.def && e.def.id] || 'bite';
   }
   A.offset = function (e) {

@@ -13,7 +13,7 @@
     const m = G.Data.Maps[mapId], s = B.state;
     Object.assign(s, { contributions: {}, respawnIn: 0, killed: false });
     if (!m || !m.bossSpawn) { B.entity = null; s.active = false; return; }
-    const def = Object.assign({}, G.Data.Boss, { aggroRange: 8, speed: 1.5 });
+    const def = Object.assign({}, G.Data.Bosses[m.boss || 'hac_phong'], { aggroRange: 8, speed: 1.5 });
     B.entity = new G.Entities.Monster(def, m.bossSpawn.x, m.bossSpawn.y); B.entity.isBoss = true; B.entity.mapId = mapId;
     sync(); say(`${def.name} xuất hiện tại ${m.name}!`, '#ff4a3a');
   };
@@ -28,7 +28,7 @@
     const died = e.takeDamage(dmg); sync(); if (died) handleKill();
   };
   B.reward = function (p, ctx) {
-    const def = G.Data.Boss, s = B.state, share = (s.contributions[p.name] || 0) / (s.maxHp || def.hp);
+    const def = (B.entity && B.entity.def) || G.Data.Boss, s = B.state, share = (s.contributions[p.name] || 0) / (s.maxHp || def.hp);
     if (share < 0.03) return { exp: 0, luong: 0, items: [] };
     const f = U.clamp(share * 4, 0.2, 1), exp = Math.round(def.exp * f), luong = Math.round(def.luong * f), items = [];
     p.gainExp(exp); G.Economy.earn(p, 'luong', luong);

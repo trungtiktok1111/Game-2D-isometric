@@ -9,7 +9,18 @@
     m('hac_ho', 'Hắc Hổ', 25, 'hoa', [{ item: 'huyen_tinh', rate: 0.2 }, { item: 'dao_moc', rate: 0.03 }, { item: 'ruong_dong_sat', rate: 0.05 }]),
     m('son_tac', 'Sơn Tặc', 32, 'kim', [{ item: 'ruong_hong_anh', rate: 0.04 }, { item: 'giay_van_ly', rate: 0.04 }, { item: 'ngoc_lo_hoan_lau', rate: 0.1 }]),
     m('moc_nhan', 'Mộc Nhân Trận', 38, 'moc', [{ item: 'ao_giap', rate: 0.03 }, { item: 'nhan_bac', rate: 0.05 }, { item: 'huyen_tinh', rate: 0.25 }]),
+    m('soi_den', 'Sói Đen', 42, 'thuy', [{ item: 'huyen_tinh', rate: 0.25 }, { item: 'dao_tho', rate: 0.02 }, { item: 'manh_sach_ren', rate: 0.25 }]),
+    m('gau_den', 'Gấu Đen', 46, 'tho', [{ item: 'ruong_dong_sat', rate: 0.06 }, { item: 'mp_potion', rate: 0.3 }, { item: 'giay_van_ly', rate: 0.04 }]),
+    m('thich_khach', 'Thích Khách', 50, 'kim', [{ item: 'nhan_bac', rate: 0.06 }, { item: 'ruong_hong_anh', rate: 0.05 }, { item: 'huyen_tinh', rate: 0.25 }]),
+    m('ho_tuyet', 'Hổ Tuyết', 58, 'thuy', [{ item: 'ruong_hong_anh', rate: 0.07 }, { item: 'kiem_thai_cuc', rate: 0.02 }, { item: 'huyen_tinh', rate: 0.3 }]),
+    m('mang_xa', 'Mãng Xà', 62, 'moc', [{ item: 'ngoc_lo_hoan_lau', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.3 }, { item: 'ao_giap', rate: 0.05 }]),
+    m('bang_nhan', 'Băng Nhân', 66, 'thuy', [{ item: 'kiem_thai_cuc', rate: 0.03 }, { item: 'ruong_hong_anh', rate: 0.08 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
   ];
   G.Data.Monsters = Object.fromEntries(list.map(x => [x.id, x]));
-  G.Data.Boss = { id: 'hac_phong', name: 'Hắc Phong Trại Chủ', level: 35, element: 'hoa', hp: 60000, dmg: 120, exp: 8000, luong: 5000, drops: [{ item: 'kiem_thuy', rate: 0.5 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_xich_tho', rate: 0.3 }] };
+  G.Data.Bosses = {
+    hac_phong: { id: 'hac_phong', name: 'Hắc Phong Trại Chủ', level: 35, element: 'hoa', hp: 60000, dmg: 120, exp: 8000, luong: 5000, drops: [{ item: 'kiem_thuy', rate: 0.5 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_xich_tho', rate: 0.3 }] },
+    thanh_thanh: { id: 'thanh_thanh', name: 'Thanh Thành Kiếm Chủ', level: 55, element: 'kim', hp: 110000, dmg: 210, exp: 20000, luong: 12000, drops: [{ item: 'kiem_thai_cuc', rate: 0.4 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'nhan_bac', rate: 0.5 }] },
+    tuyet_son: { id: 'tuyet_son', name: 'Tuyết Sơn Lão Yêu', level: 70, element: 'thuy', hp: 180000, dmg: 320, exp: 40000, luong: 25000, drops: [{ item: 'kiem_thai_cuc', rate: 0.6 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_bach_long', rate: 0.2 }] },
+  };
+  G.Data.Boss = G.Data.Bosses.hac_phong;
 })();

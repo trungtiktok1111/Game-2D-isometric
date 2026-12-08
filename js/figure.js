@@ -144,7 +144,12 @@
     gau_meo: { move: BE.gau_meo, kind: 'quad', bl: 13, bh: 9, bw: 10, y: 10, body: '#b5532a', belly: '#c9663a', head: '#f6efe6', headR: 6.5, ears: 'round', earC: '#b5532a', snout: 'small', snoutC: '#222', tail: 'ring', tailC: '#7a2f14', leg: '#5a2a14', legLen: 4, eye: '#222', mask: true },
     hac_ho: { move: BE.hac_ho, kind: 'quad', bl: 17, bh: 9, bw: 11, y: 13, body: '#e08a2a', belly: '#f4d9a8', head: '#e08a2a', headR: 7, ears: 'round', earC: '#e08a2a', snout: 'short', snoutC: '#f4d9a8', tail: 'long', tailC: '#e08a2a', leg: '#e08a2a', legLen: 8, eye: '#fff', stripes: '#1a1a1a', fangs: true },
     ran_doc: { move: BE.ran_doc, kind: 'snake', len: 28, body: '#3f9a4a', head: '#2d7a38', belly: '#9ad07a' },
-    moc_nhan: { move: BE.moc_nhan, kind: 'dummy' },
+    moc_nhan: { move: BE.moc_nhan, kind: 'dummy', wood: '#9a6a3a', arm: '#7a4f28', face: '#c33' },
+    soi_den: { move: BE.soi_den, kind: 'quad', bl: 16, bh: 7.5, bw: 8.5, y: 12, body: '#2e3138', belly: '#4a4e57', head: '#2e3138', headR: 5.8, ears: 'point', earC: '#1d1f24', snout: 'long', snoutC: '#1d1f24', tail: 'bush', tailC: '#262a30', leg: '#1d1f24', legLen: 7, eye: '#ff4a3a', fangs: true },
+    gau_den: { move: BE.gau_den, kind: 'quad', bl: 15, bh: 11, bw: 12, y: 12, body: '#2b2420', belly: '#3d332d', head: '#3a302a', headR: 7.5, ears: 'round', earC: '#2b2420', snout: 'short', snoutC: '#8a7a68', tail: 'curl', tailC: '#2b2420', leg: '#1f1a17', legLen: 5, eye: '#f2d34a' },
+    ho_tuyet: { move: BE.ho_tuyet, kind: 'quad', bl: 18, bh: 9.5, bw: 11.5, y: 14, body: '#eef3f8', belly: '#ffffff', head: '#eef3f8', headR: 7.2, ears: 'round', earC: '#dfe8f0', snout: 'short', snoutC: '#cfd9e4', tail: 'long', tailC: '#eef3f8', leg: '#dfe8f0', legLen: 8, eye: '#5ab4ff', stripes: '#3a6a9a', fangs: true },
+    mang_xa: { move: BE.mang_xa, kind: 'snake', len: 38, body: '#7a3fa0', head: '#5a2a80', belly: '#d8a0e8' },
+    bang_nhan: { move: BE.bang_nhan, kind: 'dummy', wood: '#a8d4ee', arm: '#78b0d8', face: '#2a6ad0' },
   };
 
   function beastPose(S, pose, t) {
@@ -248,11 +253,11 @@
     ctx.translate(0, 0); ctx.rotate(B.wobble);
     const armHalf = lerp(17, 4, s), pw = lerp(8, 6, s), baseW = lerp(10, 7, s);
     ctx.fillStyle = '#6a4222'; ctx.fillRect(-baseW, -3, baseW * 2, 3);
-    ctx.fillStyle = '#9a6a3a'; ctx.fillRect(-pw, -30, pw * 2, 30);
-    ctx.fillStyle = '#7a4f28'; ctx.fillRect(-armHalf, -24, armHalf * 2, 4);
-    ctx.fillStyle = '#b98550'; ctx.fillRect(-pw, -30, 2.2, 30);
+    ctx.fillStyle = S.wood; ctx.fillRect(-pw, -30, pw * 2, 30);
+    ctx.fillStyle = S.arm; ctx.fillRect(-armHalf, -24, armHalf * 2, 4);
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-pw, -30, 2.2, 30);
     if (back) { ctx.strokeStyle = 'rgba(60,30,10,.55)'; ctx.lineWidth = 1; for (const y of [-26, -18, -10]) { ctx.beginPath(); ctx.moveTo(-pw, y); ctx.lineTo(pw, y + 1); ctx.stroke(); } return; }
-    const fx = s * 3.2; ctx.fillStyle = '#c33'; ctx.beginPath(); ctx.ellipse(fx, -18, lerp(5, 3.4, s), 5, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(fx, -18, lerp(2.5, 1.7, s), 2.5, 0, 0, TAU); ctx.fill();
+    const fx = s * 3.2; ctx.fillStyle = S.face; ctx.beginPath(); ctx.ellipse(fx, -18, lerp(5, 3.4, s), 5, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(fx, -18, lerp(2.5, 1.7, s), 2.5, 0, 0, TAU); ctx.fill();
   }
 
   F.beast = function (ctx, id, V, pose, t) {
