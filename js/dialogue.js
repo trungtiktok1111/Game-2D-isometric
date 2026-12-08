@@ -1,0 +1,57 @@
+(function () {
+  const G = globalThis.Game;
+  const D = G.Dialogue = {};
+  const say = (t, c) => { if (G.Chat && G.Chat.system) G.Chat.system(t, c); };
+  const END = { label: 'Kết thúc đối thoại' };
+  const MILES = {
+    10: { luong: 1000, items: [['hp_potion', 10]] }, 20: { luong: 3000, items: [['mp_potion', 20], ['hp_potion', 20]] },
+    30: { luong: 6000, items: [['ruong_dong_sat', 1]] }, 40: { luong: 10000, items: [['huyen_tinh', 10]] },
+    50: { luong: 20000, items: [['ruong_hong_anh', 1]] }, 60: { luong: 40000, items: [['hp_potion', 30], ['ngua_xich_tho', 1]] },
+    80: { luong: 80000, kimBinh: 20, items: [['ruong_hong_anh', 2]] }, 89: { luong: 150000, kimBinh: 50, items: [['ngua_bach_long', 1]] },
+  };
+  D.MILESTONES = MILES;
+  const TREES = {
+    chuong_quay: { start: 'n0', nodes: { n0: { text: 'Khách quan muốn mua gì? Tiểu điếm hàng đủ cả!', options: [{ label: 'Xem cửa hàng', action: 'openShop' }, END] } } },
+    thuong_nhan: { start: 'n0', nodes: { n0: { text: 'Chợ giao dịch mở cửa, mua bán tự do giữa hiệp khách.', options: [{ label: 'Mở chợ giao dịch', action: 'openMarket' }, { label: 'Đến Hương Thủy Động', action: 'travel:huongthuy' }, END] } } },
+    su_gia: { start: 'n0', nodes: { n0: { text: 'Chiến trường Tống - Kim đã mở. Ngươi có dám ra trận?', options: [{ label: 'Tham gia chiến trường', action: 'startSiege' }, END] } } },
+    le_quan: { start: 'n0', nodes: {
+      n0: { text: 'Hiệp lộ tiến bộ, đạt đỉnh cao có thưởng! Lúc này không xông pha thì còn chờ đến bao giờ!', options: [10, 20, 30, 40, 50].map(l => ({ label: `Nhận phần thưởng đạt Lv${l}`, action: 'claim:' + l })).concat([{ label: 'Xem mốc cao hơn', next: 'n1' }, END]) },
+      n1: { text: 'Các mốc cao dành cho đại hiệp thực thụ.', options: [60, 80, 89].map(l => ({ label: `Nhận phần thưởng đạt Lv${l}`, action: 'claim:' + l })).concat([{ label: 'Trở về', next: 'n0' }, END]) },
+    } },
+  };
+  const node = (npc, id, t) => ({ npc, id, text: t.text, options: t.options });
+  let lastResult = null;
+  D.open = function (npcId) { const t = TREES[npcId]; if (!t) return null; return node(npcId, t.start, t.nodes[t.start]); };
+  D.choose = function (npcId, nodeId, idx, player) {
+    const tree = TREES[npcId]; if (!tree) return null;
+    const cur = nodeId === '_result' ? lastResult : tree.nodes[nodeId]; if (!cur) return null;
+    const o = cur.options[idx]; if (!o) return null;
+    if (o.action) {
+      const m = /^claim:(\d+)$/.exec(o.action);
+      if (m) {
+        const r = D.claimMilestone(player, +m[1]);
+        const msg = r.ok ? `Chúc mừng! Ngươi nhận được phần thưởng mốc Lv${m[1]}.` : { level: 'Cấp độ của ngươi chưa đủ.', claimed: 'Ngươi đã nhận phần thưởng này rồi.', bagFull: 'Hành trang đã đầy, hãy dọn bớt rồi quay lại.' }[r.reason] || 'Không thể nhận.';
+        const back = nodeId === '_result' ? lastResult.back : nodeId;
+        lastResult = { npc: npcId, id: '_result', text: msg, options: [{ label: 'Trở về', next: back }, END], back };
+        return lastResult;
+      }
+      G.Events.emit('dialogueAction', { action: o.action, npc: npcId });
+      return null;
+    }
+    if (o.next) return node(npcId, o.next, tree.nodes[o.next]);
+    return null;
+  };
+  D.claimMilestone = function (p, level) {
+    const m = MILES[level]; if (!m) return { ok: false, reason: 'unknown' };
+    if (p.level < level) return { ok: false, reason: 'level' };
+    if (p.milestonesClaimed.includes(level)) return { ok: false, reason: 'claimed' };
+    const snap = JSON.stringify(p.inventory);
+    for (const [id, q] of m.items) if (!G.Inventory.add(p, id, q)) { p.inventory = JSON.parse(snap); say('Túi đầy, chưa thể nhận thưởng mốc Lv' + level + '.', '#ffd24a'); return { ok: false, reason: 'bagFull' }; }
+    G.Economy.earn(p, 'luong', m.luong); if (m.kimBinh) G.Economy.earn(p, 'kimBinh', m.kimBinh);
+    p.milestonesClaimed.push(level); say(`Bạn nhận được phần thưởng mốc Lv${level}.`, '#ffd24a');
+    return { ok: true, reward: m };
+  };
+  D.guideFor = function (level) {
+    const g = G.Data.LevelGuide; return g.find(x => level >= x.from && level < x.to) || (level < g[0].from ? g[0] : g[g.length - 1]);
+  };
+})();
