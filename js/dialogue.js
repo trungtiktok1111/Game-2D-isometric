@@ -13,6 +13,7 @@
   const TREES = {
     chuong_quay: { start: 'n0', nodes: { n0: { text: 'Khách quan muốn mua gì? Tiểu điếm hàng đủ cả!', options: [{ label: 'Xem cửa hàng', action: 'openShop' }, END] } } },
     thuong_nhan: { start: 'n0', nodes: { n0: { text: 'Chợ giao dịch mở cửa, mua bán tự do giữa hiệp khách.', options: [{ label: 'Mở chợ giao dịch', action: 'openMarket' }, { label: 'Đến Hương Thủy Động', action: 'travel:huongthuy' }, END] } } },
+    tho_ren: { start: 'n0', nodes: { n0: { text: 'Lò rèn của ta nổi tiếng khắp Dương Châu. Cường hóa trang bị, khảm ngọc, ghép ngọc — việc gì cũng làm được. Chỉ cần đủ Huyền Tinh và Ngân Lượng!', options: [{ label: 'Vào lò rèn', action: 'openForge' }, END] } } },
     su_gia: { start: 'n0', nodes: { n0: { text: 'Chiến trường Tống - Kim đã mở. Ngươi có dám ra trận?', options: [{ label: 'Tham gia chiến trường', action: 'startSiege' }, END] } } },
     chuong_mon: { start: 'n0', nodes: { n0: { text: 'Mỗi môn phái một con đường. Chọn một phái để học tuyệt kỹ riêng (từ cấp 10). Đổi phái sau này tốn Ngân Lượng và mất kỹ năng cũ.', options: Object.keys(G.Data.Sects).map(id => ({ label: `${G.Data.Sects[id].name}: ${G.Data.Sects[id].desc}`, action: 'sect:' + id })).concat([END]) } } },
     le_quan: { start: 'n0', nodes: {

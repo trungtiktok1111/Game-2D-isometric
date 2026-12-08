@@ -22,6 +22,8 @@
       if (!Array.isArray(o.skillBar) || o.skillBar.length !== 9) o.skillBar = d.skillBar;
       if (!o.equipment || typeof o.equipment !== 'object') o.equipment = d.equipment;
       for (const k of G.Entities.SLOTS) if (!(k in o.equipment)) o.equipment[k] = null;
+      for (const k of Object.keys(o.equipment)) G.Forge.clean(o.equipment[k]);
+      for (const s of o.inventory) G.Forge.clean(s);
       if (!o.wallet || typeof o.wallet !== 'object') o.wallet = d.wallet;
       for (const k of ['luong', 'xu', 'kimBinh']) if (!(o.wallet[k] >= 0)) o.wallet[k] = 0;
       if (o.sect && !G.Data.Sects[o.sect]) o.sect = null;

@@ -30,6 +30,10 @@
     if (it.type === 'ring') return !p.equipment.ring1 ? 'ring1' : !p.equipment.ring2 ? 'ring2' : 'ring1';
     return SLOT_OF[it.type] || null;
   }
+  // cường hóa (plus) và ngọc khảm (gem) đi theo món đồ khi mặc/tháo
+  function withMods(to, from) { if (from.plus > 0) to.plus = from.plus; if (from.gem) to.gem = from.gem; return to; }
+  I.PLUS_STEP = 0.12;
+  I.plusMul = plus => 1 + I.PLUS_STEP * (plus > 0 ? plus : 0);
   I.equip = function (p, index) {
     const s = p.inventory[index]; if (!s) return { ok: false, reason: 'type' };
     const it = items()[s.id], slot = slotFor(p, it); if (!slot) return { ok: false, reason: 'type' };
@@ -38,15 +42,15 @@
     if (a.strength < (it.reqStrength || 0)) return { ok: false, reason: 'strength' };
     if (a.internal < (it.reqInternal || 0)) return { ok: false, reason: 'internal' };
     const old = p.equipment[slot];
-    p.equipment[slot] = { id: s.id, dur: s.dur != null ? s.dur : it.durability };
-    p.inventory[index] = old ? { id: old.id, qty: 1, dur: old.dur } : null;
+    p.equipment[slot] = withMods({ id: s.id, dur: s.dur != null ? s.dur : it.durability }, s);
+    p.inventory[index] = old ? withMods({ id: old.id, qty: 1, dur: old.dur }, old) : null;
     G.Events.emit('inventoryChanged', {}); G.Events.emit('equipChanged', {});
     return { ok: true, slot };
   };
   I.unequip = function (p, slot) {
     const e = p.equipment[slot]; if (!e) return false;
     const i = p.inventory.indexOf(null); if (i < 0) { G.Events.emit('bagFull', {}); return false; }
-    p.inventory[i] = { id: e.id, qty: 1, dur: e.dur }; p.equipment[slot] = null;
+    p.inventory[i] = withMods({ id: e.id, qty: 1, dur: e.dur }, e); p.equipment[slot] = null;
     if (slot === 'mount') p.mounted = false;
     p.hp = Math.min(p.hp, p.maxHp()); p.mp = Math.min(p.mp, p.maxMp());
     G.Events.emit('inventoryChanged', {}); G.Events.emit('equipChanged', {}); return true;
@@ -56,27 +60,36 @@
     for (const [slot, e] of Object.entries(p.equipment)) {
       if (!e || e.dur <= 0 || slot === 'mount') continue;
       const it = items()[e.id];
-      b.dmgMin += it.dmgMin || 0; b.dmgMax += it.dmgMax || 0; b.def += it.def || 0; b.hp += it.hpBonus || 0; b.mp += it.mpBonus || 0; b.accuracy += it.accuracy || 0; b.stun += it.stun || 0;
+      const m = I.plusMul(e.plus);
+      b.dmgMin += Math.round((it.dmgMin || 0) * m); b.dmgMax += Math.round((it.dmgMax || 0) * m); b.def += Math.round((it.def || 0) * m); b.hp += Math.round((it.hpBonus || 0) * m); b.mp += Math.round((it.mpBonus || 0) * m); b.accuracy += it.accuracy || 0; b.stun += it.stun || 0;
+      const g = e.gem && items()[e.gem] && items()[e.gem].gem;
+      if (g) { if (g.stat === 'dmg') { b.dmgMin += g.value; b.dmgMax += g.value; } else if (g.stat === 'acc') b.accuracy += g.value; else b[g.stat] += g.value; }
       if (slot === 'weapon') b.element = it.element;
     }
     return b;
   };
   I.wear = function (p) { const w = p.equipment.weapon; if (w && w.dur > 0) w.dur = Math.max(0, w.dur - 0.05); };
+  const GEMLAB = { dmg: 'Sát thương', def: 'Phòng thủ', hp: 'Sinh lực', mp: 'Nội lực', acc: 'Chính xác' };
+  const gemLine = g => g.stat === 'acc' ? `${GEMLAB.acc} +${Math.round(g.value * 100)}%` : `${GEMLAB[g.stat]} +${g.value}`;
+  I.gemLine = gemLine;
   I.tooltip = function (it, slot) {
-    const L = [], dur = slot && slot.dur != null ? slot.dur : it.durability;
+    const L = [], dur = slot && slot.dur != null ? slot.dur : it.durability, m = I.plusMul(slot && slot.plus), R = v => Math.round(v * m);
+    if (slot && slot.plus > 0) L.push('Cường hóa +' + slot.plus + ': chỉ số gốc ×' + m.toFixed(2));
     if (it.element) L.push('Thuộc tính Ngũ hành: ' + G.Data.Elements[it.element]);
-    if (it.dmgMin !== undefined) { L.push('Sát thương nhỏ nhất: ' + it.dmgMin + ' điểm'); L.push('Sát thương lớn nhất: ' + it.dmgMax + ' điểm'); }
+    if (it.dmgMin !== undefined) { L.push('Sát thương nhỏ nhất: ' + R(it.dmgMin) + ' điểm'); L.push('Sát thương lớn nhất: ' + R(it.dmgMax) + ' điểm'); }
     if (it.accuracy) L.push('Tỉ lệ công kích chính xác: +' + Math.round(it.accuracy * 100) + '%');
-    if (it.def) L.push('Phòng thủ: +' + it.def);
-    if (it.hpBonus) L.push('Sinh lực tối đa: +' + it.hpBonus + ' điểm');
-    if (it.mpBonus) L.push('Nội lực tối đa: +' + it.mpBonus + ' điểm');
+    if (it.def) L.push('Phòng thủ: +' + R(it.def));
+    if (it.hpBonus) L.push('Sinh lực tối đa: +' + R(it.hpBonus) + ' điểm');
+    if (it.mpBonus) L.push('Nội lực tối đa: +' + R(it.mpBonus) + ' điểm');
     if (it.stun) L.push('Thời gian choáng: -' + Math.round(it.stun * 100) + '%');
     if (it.durability) L.push('Độ bền: ' + Math.ceil(dur) + '/' + it.durability);
     if (it.reqLevel) L.push('Yêu cầu cấp: ' + it.reqLevel);
     if (it.reqStrength) L.push('Yêu cầu sức mạnh: ' + it.reqStrength + ' điểm');
     if (it.reqInternal) L.push('Yêu cầu nội lực: ' + it.reqInternal + ' điểm');
+    if (it.gem) L.push(gemLine(it.gem));
     if (it.desc) L.push(it.desc);
-    return { title: it.name, lines: L };
+    if (slot && slot.gem && items()[slot.gem]) L.push('Khảm: ' + items()[slot.gem].name + ' (' + gemLine(items()[slot.gem].gem) + ')');
+    return { title: (slot && slot.plus > 0 ? '+' + slot.plus + ' ' : '') + it.name, lines: L };
   };
   I.useItem = function (p, index) {
     const s = p.inventory[index]; if (!s) return { ok: false, reason: 'empty' };

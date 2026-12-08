@@ -16,6 +16,9 @@
     m('mang_xa', 'Mãng Xà', 62, 'moc', [{ item: 'ngoc_lo_hoan_lau', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.3 }, { item: 'ao_giap', rate: 0.05 }]),
     m('bang_nhan', 'Băng Nhân', 66, 'thuy', [{ item: 'kiem_thai_cuc', rate: 0.03 }, { item: 'ruong_hong_anh', rate: 0.08 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
   ];
+  // ngọc khảm: quái cấp cao rơi ngọc cấp cao hơn
+  const GEMK = ['do', 'lam', 'luc', 'tim', 'vang'];
+  list.forEach((x, i) => { if (x.level >= 5) x.drops.push({ item: `ngoc_${GEMK[i % 5]}_${x.level >= 55 ? 3 : x.level >= 30 ? 2 : 1}`, rate: x.level >= 55 ? 0.06 : 0.1 }); });
   G.Data.Monsters = Object.fromEntries(list.map(x => [x.id, x]));
   G.Data.Bosses = {
     hac_phong: { id: 'hac_phong', name: 'Hắc Phong Trại Chủ', level: 35, element: 'hoa', hp: 60000, dmg: 120, exp: 8000, luong: 5000, drops: [{ item: 'kiem_thuy', rate: 0.5 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_xich_tho', rate: 0.3 }] },

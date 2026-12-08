@@ -146,7 +146,7 @@
     } });
 
   // ---- Hộp thoại NPC ----
-  const NPCNAME = { quan_su: 'Quan Sư', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
+  const NPCNAME = { quan_su: 'Quan Sư', tho_ren: 'Thợ Rèn', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
   const dlgPick = (idx) => {
     const st = P.state.dialogue, p = P.player; if (!st || !st.node) return;
     const o = st.node.options[idx]; if (!o) return;
@@ -154,6 +154,67 @@
     if (nx) { if (nx.id === '_result') say(nx.text, /^(Chúc mừng|Hoàn thành|Ngươi đã nhận|Từ nay)/.test(nx.text) ? '#7be07b' : '#ff6a5a'); st.node = nx; st.sel = 0; P.refresh('dialogue'); } else P.close('dialogue');
   };
   P.dialoguePick = dlgPick;
+  // ---- lò rèn: cường hóa / khảm ngọc / ghép ngọc ----
+  const FSLOT = { weapon: 'Vũ khí', helmet: 'Mũ', armor: 'Áo giáp', boots: 'Giày', necklace: 'Dây chuyền', ring1: 'Nhẫn 1', ring2: 'Nhẫn 2' };
+  const FREASON = { stone: 'Thiếu Huyền Tinh', funds: 'Không đủ Ngân Lượng', max: 'Đã đạt cấp cường hóa tối đa', empty: 'Ô trang bị đang trống', type: 'Không thể rèn món này', scroll: 'Thiếu Mảnh Sách Rèn để bảo hộ', gem: 'Không có viên ngọc đó', count: 'Cần 3 viên cùng cấp', top: 'Ngọc đã ở cấp cao nhất', bagFull: 'Túi đầy' };
+  P.define('forge', { title: 'Lò Rèn', w: 400, pos: (w, h) => [Math.max(10, w / 2 - 200), 80],
+    render(body, p, st) {
+      const F = G.Forge; st.tab = st.tab || 0;
+      P.tabs(body, ['Cường Hóa', 'Khảm Ngọc', 'Ghép Ngọc'], st.tab, i => { st.tab = i; P.refresh('forge'); });
+      const fail = r => say(FREASON[r.reason] || 'Không thể thực hiện', '#ff6a5a');
+      if (st.tab === 2) {
+        const g = el('div', 'shopgrid', body); let any = false;
+        for (const k of ['do', 'lam', 'luc', 'tim', 'vang']) for (let t = 1; t <= 2; t++) {
+          const id = `ngoc_${k}_${t}`, n = G.Inventory.count(p, id); if (!n) continue; any = true;
+          const it = G.Data.Items[id], c = el('div', 'card', g); tipOn(el('div', 'cic', c, it.icon), it, { id, qty: n });
+          el('div', 'cnm', c, `${it.name} ×${n}`);
+          const b = el('button', 'gbtn', c, 'Ghép 3 → 1'); b.disabled = n < 3; b.onclick = () => { const r = F.combine(p, id); if (!r.ok) fail(r); };
+        }
+        if (!any) el('div', 'note', g, 'Chưa có ngọc nào để ghép. Quái cấp 5 trở lên rơi ngọc; Kim Bính mua ngọc sơ cấp ở Chưởng Quầy.');
+        el('div', 'note', body, 'Ghép 3 viên ngọc cùng loại, cùng cấp thành 1 viên cấp cao hơn (tối đa Cao Cấp).');
+        P.money(body, p); return;
+      }
+      const owned = F.SLOTS.filter(k => p.equipment[k]);
+      if (!owned.length) { el('div', 'note', body, 'Bạn chưa mặc trang bị nào. Hãy mặc trang bị rồi quay lại.'); P.money(body, p); return; }
+      if (!owned.includes(st.slot)) st.slot = owned[0];
+      const row = el('div', 'grid', body); row.style.gridTemplateColumns = 'repeat(7,44px)';
+      for (const k of F.SLOTS) {
+        const e = p.equipment[k], c = e ? P.itemCell(row, { id: e.id, qty: 1, dur: e.dur, plus: e.plus, gem: e.gem }) : el('button', 'cell', row, '·');
+        c.style.opacity = e ? 1 : 0.3; if (k === st.slot) c.classList.add('sel');
+        c.onclick = () => { if (e) { st.slot = k; P.refresh('forge'); } };
+      }
+      const e = p.equipment[st.slot], it = G.Data.Items[e.id], plus = e.plus || 0;
+      el('div', 'row', body).append(Object.assign(document.createElement('span'), { textContent: FSLOT[st.slot] }), Object.assign(document.createElement('b'), { textContent: (plus ? '+' + plus + ' ' : '') + it.name }));
+      if (st.tab === 0) {
+        if (plus >= F.MAXPLUS) el('div', 'note', body, 'Món này đã đạt cấp cường hóa tối đa (+' + F.MAXPLUS + ').');
+        else {
+          const c = F.cost(plus, it), rate = Math.round(F.rate(plus) * 100), have = G.Inventory.count(p, 'huyen_tinh'), sc = G.Inventory.count(p, 'manh_sach_ren');
+          const r1 = el('div', 'row', body); el('span', '', r1, `+${plus} → +${plus + 1}`); el('b', '', r1, `Tỉ lệ ${rate}%`);
+          const r2 = el('div', 'row', body); el('span', '', r2, 'Huyền Tinh'); el('b', '', r2, `${have}/${c.stone}`); r2.style.color = have >= c.stone ? '' : '#ff6a5a';
+          const r3 = el('div', 'row', body); el('span', '', r3, 'Ngân Lượng'); el('b', '', r3, P.fmtLuong(c.luong));
+          const risky = plus > F.SAFE;
+          const lab = el('label', 'note', body); const cb = el('input', '', lab); cb.type = 'checkbox'; cb.checked = !!st.protect && risky; cb.disabled = !risky; cb.onchange = () => { st.protect = cb.checked; };
+          lab.append(` Bảo hộ khỏi tụt cấp khi thất bại (tốn ${F.PROTECT} Mảnh Sách Rèn, hiện có ${sc})`);
+          const b = el('div', 'btnrow', body);
+          el('button', 'gbtn', b, 'Cường Hóa').onclick = () => { const r = F.enhance(p, st.slot, { protect: risky && cb.checked }); if (!r.ok) fail(r); };
+          el('div', 'note', body, risky ? `Từ +${F.SAFE + 1} trở lên, thất bại sẽ tụt 1 cấp và mất nguyên liệu (trừ khi bảo hộ).` : `Đến +${F.SAFE} thất bại chỉ mất nguyên liệu, không tụt cấp.`);
+        }
+      } else {
+        const gem = e.gem && G.Data.Items[e.gem];
+        const r1 = el('div', 'row', body); el('span', '', r1, 'Ngọc đang khảm'); el('b', '', r1, gem ? `${gem.name} (${G.Inventory.gemLine(gem.gem)})` : 'Chưa có');
+        const g = el('div', 'shopgrid', body); let any = false;
+        for (const k of ['do', 'lam', 'luc', 'tim', 'vang']) for (let t = 1; t <= 3; t++) {
+          const id = `ngoc_${k}_${t}`, n = G.Inventory.count(p, id); if (!n) continue; any = true;
+          const gi = G.Data.Items[id], c = el('div', 'card', g); tipOn(el('div', 'cic', c, gi.icon), gi, { id, qty: n });
+          el('div', 'cnm', c, `${gi.name} ×${n}`); el('div', 'cpr luong', c, `${F.sockCost(gi)} lượng`);
+          el('button', 'gbtn', c, 'Khảm').onclick = () => { const r = F.socket(p, st.slot, id); if (!r.ok) fail(r); };
+        }
+        if (!any) el('div', 'note', g, 'Chưa có ngọc. Quái cấp 5 trở lên rơi ngọc; Chưởng Quầy bán ngọc sơ cấp bằng Kim Bính.');
+        el('div', 'note', body, 'Mỗi trang bị khảm 1 viên; khảm viên mới sẽ phá viên cũ.');
+      }
+      P.money(body, p);
+    } });
+
   P.define('dialogue', { title: 'Đối thoại', w: 460, pos: (w, h) => [Math.max(10, w / 2 - 230), Math.max(60, h - 330)],
     title2: st => NPCNAME[st.npc] || 'Đối thoại',
     render(body, p, st) {

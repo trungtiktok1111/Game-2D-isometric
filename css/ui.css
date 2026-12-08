@@ -108,6 +108,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cell{position:relative;width:40px;height:40px;background:#0b0906;border:1px solid #3a2d17;border-radius:2px;font-size:21px;line-height:38px;text-align:center;padding:0;overflow:hidden}
 .cell:hover{border-color:#ffd24a}.cell .n{position:absolute;right:2px;bottom:0;font-size:10px;line-height:11px;color:#fff;text-shadow:0 0 2px #000}
 .cell .du{position:absolute;left:2px;right:2px;bottom:1px;height:2px;background:#3a2d17}.cell .du i{display:block;height:100%;background:#7be07b}
+.cell .pl{position:absolute;left:2px;top:0;font-size:10px;line-height:11px;color:#ffd24a;text-shadow:0 0 2px #000}.cell .gm{position:absolute;right:1px;top:0;font-size:9px;line-height:10px}
 .cell.red{background:linear-gradient(#5a1c14,#1a0a08)}.cell.sel{border-color:#7be07b}
 .row{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dotted rgba(201,162,74,.2)}
 .row b{color:#ffd24a;font-weight:normal}

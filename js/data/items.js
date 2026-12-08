@@ -30,6 +30,10 @@
   add({ id: 'ruong_hong_anh', name: 'Rương Hồng Ảnh', type: 'chest', stack: 99, price: 1300, icon: '🎁', desc: 'Mở ra nhận ngẫu nhiên vật phẩm quý.' });
   add({ id: 'the_giao_dich', name: 'Thẻ Giao Dịch', type: 'material', stack: 99, price: 300, icon: '🪪', desc: 'Dùng để mở giao dịch.' });
   add({ id: 'ngoc_lo_hoan_lau', name: 'Túi Ngọc Lộ Hoàn-Lâu', type: 'material', stack: 99, price: 80, icon: '👝', desc: 'Túi ngọc quý.' });
+  const GEMS = { do: ['Hồng Ngọc', 'dmg', [4, 10, 22], '🔴', 'Tăng sát thương'], lam: ['Lam Ngọc', 'def', [4, 10, 22], '🔵', 'Tăng phòng thủ'], luc: ['Lục Ngọc', 'hp', [40, 100, 220], '🟢', 'Tăng sinh lực tối đa'], tim: ['Tử Ngọc', 'mp', [20, 50, 110], '🟣', 'Tăng nội lực tối đa'], vang: ['Hoàng Ngọc', 'acc', [0.01, 0.02, 0.04], '🟡', 'Tăng chính xác'] };
+  const TIERN = ['Sơ', 'Trung', 'Cao'];
+  for (const [k, [nm, stat, vals, icon, d]] of Object.entries(GEMS))
+    vals.forEach((value, i) => add({ id: `ngoc_${k}_${i + 1}`, name: `${nm} ${TIERN[i]} Cấp`, type: 'gem', stack: 99, price: 300 * Math.pow(3, i), icon, gem: { stat, value, tier: i + 1, kind: k }, desc: `Khảm vào trang bị: ${d}. Ghép 3 viên cùng cấp thành 1 viên cấp cao hơn.` }));
   G.Data.Items = I;
   G.Data.Elements = EL;
 })();

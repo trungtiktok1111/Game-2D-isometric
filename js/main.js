@@ -5,7 +5,7 @@
   const S = M.state;
   const say = (t, c) => H.toast(t, c);
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-  const NPCNAME = { quan_su: 'Quan Sư', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
+  const NPCNAME = { quan_su: 'Quan Sư', tho_ren: 'Thợ Rèn', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
   let canvas, g, dpr = 1, last = 0, mark = null, pendingNpc = null, portalCd = 0, hoverDirty = false, hoverPos = null;
 
   // ---------- thế giới ----------
@@ -116,7 +116,7 @@
   G.Events.on('ui', e => doAction(e.action));
   G.Events.on('dialogueAction', e => {
     P.close('dialogue');
-    if (e.action === 'openShop') P.open('shop'); else if (e.action === 'openMarket') P.open('market');
+    if (e.action === 'openShop') P.open('shop'); else if (e.action === 'openMarket') P.open('market'); else if (e.action === 'openForge') P.open('forge');
     else if (e.action === 'startSiege') startSiege(); else if (e.action.startsWith('travel:')) travelTo(e.action.slice(7));
   });
   const BOTREPLY = ['Chào đại hiệp!', 'Đang cày quái, lát nói chuyện nhé.', 'Ai đi boss không?', 'Hehe, mình cũng vừa lên cấp.', 'Bang mình đang tuyển người, qua đây!'];

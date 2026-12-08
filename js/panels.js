@@ -60,6 +60,8 @@
     const c = el('button', 'cell', parent); if (!slot) return c;
     const it = G.Data.Items[slot.id]; el('span', '', c, it.icon);
     if (slot.qty > 1) el('span', 'n', c, String(slot.qty));
+    if (slot.plus > 0) el('span', 'pl', c, '+' + slot.plus);
+    if (slot.gem) el('span', 'gm', c, G.Data.Items[slot.gem].icon);
     if (it.durability && slot.dur != null) { const d = el('span', 'du', c); const i = el('i', '', d); i.style.width = (100 * slot.dur / it.durability) + '%'; if (slot.dur <= 0) c.classList.add('red'); }
     c.addEventListener('mouseenter', ev => { const t = G.Inventory.tooltip(it, slot); H.tip(t.title + (slot.dur <= 0 ? ' (hỏng)' : ''), t.lines, ev.clientX, ev.clientY); });
     c.addEventListener('mousemove', ev => { const t = $('tooltip'); t.style.left = Math.min(ev.clientX + 14, innerWidth - t.offsetWidth - 6) + 'px'; t.style.top = Math.min(ev.clientY + 14, innerHeight - t.offsetHeight - 6) + 'px'; });
@@ -115,7 +117,7 @@
         const d = el('div', 'doll', body); el('div', 'sil', d, '🧍');
         for (const k of G.Entities.SLOTS) {
           const s = p.equipment[k], pos = SLOTPOS[k];
-          const c = s ? P.itemCell(d, { id: s.id, qty: 1, dur: s.dur }) : el('button', 'cell', d, SLOTICON[k]);
+          const c = s ? P.itemCell(d, { id: s.id, qty: 1, dur: s.dur, plus: s.plus, gem: s.gem }) : el('button', 'cell', d, SLOTICON[k]);
           if (!s) c.style.opacity = 0.4;
           c.style.left = pos[0] + 'px'; c.style.top = pos[1] + 'px'; c.style.width = c.style.height = '48px'; c.style.lineHeight = '46px';
           c.onclick = () => { if (!s) return; H.hideTip(); if (!G.Inventory.unequip(p, k)) say('Túi đầy', '#ff6a5a'); };

@@ -30,7 +30,7 @@
   const maps = {
     duongchau: { id: 'duongchau', name: 'Dương Châu', w: 50, h: 50, safe: true, spawn: { x: 25, y: 25 }, tiles: town(50, 50, 11), monsterSpawns: [],
       portals: [{ x: 47, y: 25, to: 'huongthuy', toX: 4, toY: 25 }],
-      npcs: [{ id: 'quan_su', x: 23, y: 25 }, { id: 'chuong_mon', x: 25, y: 20 }, { id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }] },
+      npcs: [{ id: 'quan_su', x: 23, y: 25 }, { id: 'tho_ren', x: 26, y: 25 }, { id: 'chuong_mon', x: 25, y: 20 }, { id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }] },
     huongthuy: { id: 'huongthuy', name: 'Hương Thủy Động', w: 50, h: 50, safe: false, spawn: { x: 4, y: 25 }, tiles: field(50, 50, 21, 24),
       monsterSpawns: [{ monster: 'heo_trang', x: 10, y: 20, count: 6 }, { monster: 'soi_xam', x: 12, y: 32, count: 6 }, { monster: 'gau_meo', x: 36, y: 18, count: 6 }, { monster: 'ran_doc', x: 38, y: 34, count: 5 }, { monster: 'hac_ho', x: 40, y: 10, count: 4 }],
       portals: [{ x: 2, y: 25, to: 'duongchau', toX: 45, toY: 25 }, { x: 47, y: 25, to: 'bacthaonguyen', toX: 4, toY: 30 }], npcs: [] },
@@ -55,6 +55,7 @@
     quan_su: { id: 'quan_su', name: 'Quan Sư', dialogue: 'quan_su' },
     chuong_mon: { id: 'chuong_mon', name: 'Chưởng Môn', dialogue: 'chuong_mon' },
     chuong_quay: { id: 'chuong_quay', name: 'Chưởng Quầy', shop: 'tapHoa', dialogue: 'chuong_quay' },
+    tho_ren: { id: 'tho_ren', name: 'Thợ Rèn', dialogue: 'tho_ren' },
     le_quan: { id: 'le_quan', name: 'Lễ Quan', dialogue: 'le_quan' },
     su_gia: { id: 'su_gia', name: 'Sứ Giả Chiến Trường', dialogue: 'su_gia' },
     thuong_nhan: { id: 'thuong_nhan', name: 'Thương Nhân Chợ', dialogue: 'thuong_nhan' },
@@ -63,7 +64,7 @@
     tapHoa: { id: 'tapHoa', name: 'Tạp Hóa', tabs: ['Tiện ích', 'Quý Hiếm', 'Thú Cưỡi', 'Quà Tặng', 'Đề Cử'], stock: [
       { item: 'hp_potion', cur: 'luong', tab: 0 }, { item: 'mp_potion', cur: 'luong', tab: 0 }, { item: 'giay_co', cur: 'luong', tab: 0 }, { item: 'mu_vai', cur: 'luong', tab: 0 }, { item: 'ao_vai', cur: 'luong', tab: 0 }, { item: 'nhan_dong', cur: 'luong', tab: 0 },
       { item: 'ruong_hong_anh', cur: 'kimBinh', tab: 1, price: 1300 }, { item: 'ruong_dong_sat', cur: 'kimBinh', tab: 1, price: 1300 }, { item: 'the_giao_dich', cur: 'kimBinh', tab: 1, price: 300 },
-      { item: 'ngoc_lo_hoan_lau', cur: 'kimBinh', tab: 1, price: 80 }, { item: 'huyen_tinh', cur: 'kimBinh', tab: 1, price: 40 },
+      { item: 'ngoc_lo_hoan_lau', cur: 'kimBinh', tab: 1, price: 80 }, ...['do', 'lam', 'luc', 'tim', 'vang'].map(k => ({ item: `ngoc_${k}_1`, cur: 'kimBinh', tab: 1, price: 6 })), { item: 'huyen_tinh', cur: 'kimBinh', tab: 1, price: 40 },
       { item: 'ngua_xich_tho', cur: 'luong', tab: 2 }, { item: 'ngua_bach_long', cur: 'kimBinh', tab: 2, price: 30 },
       { item: 'kiem_kim', cur: 'luong', tab: 4 }, { item: 'day_chuyen_ngoc', cur: 'luong', tab: 4 },
     ] },
