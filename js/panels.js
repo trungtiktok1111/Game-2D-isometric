@@ -102,7 +102,7 @@
   P.define('character', { title: 'Thông tin nhân vật', w: 330, pos: (w, h) => [60, 90],
     render(body, p, st) {
       st.tab = st.tab || 0; P.tabs(body, ['Thuộc Tính', 'Trang Bị'], st.tab, i => { st.tab = i; P.refresh('character'); });
-      const r1 = el('div', 'row', body); el('span', '', r1, 'Tên: ' + p.name); el('span', '', r1, 'Điểm PK: ' + (p.pk || 0));
+      const r1 = el('div', 'row', body); el('span', '', r1, 'Tên: ' + p.name); el('span', '', r1, 'Điểm PK: ' + (p.pk || 0)); el('span', '', r1, 'Môn phái: ' + (p.sect ? G.Data.Sects[p.sect].name : 'Chưa có'));
       const r2 = el('div', 'row', body); el('span', '', r2, 'D.Hiệu: ' + (G.Guild.titleFor(p) || 'Chưa có')); el('span', '', r2, p.faction === 'Kim' ? 'Phe Kim' : 'Phe Tống');
       if (st.tab === 0) {
         const b = G.Inventory.bonus(p), a = G.Inventory.attrs(p), need = G.Entities.expToNext(p.level);
@@ -130,8 +130,11 @@
   P.define('skills', { title: 'Kỹ Năng', w: 520, pos: (w, h) => [Math.max(10, w / 2 - 260), 110],
     render(body, p, st) {
       const ws = Object.keys(G.Data.SkillWeapons); st.tab = st.tab || 0;
-      P.tabs(body, ws.map(k => G.Data.SkillWeapons[k]), st.tab, i => { st.tab = i; P.refresh('skills'); });
-      const g = el('div', 'skgrid', body); const list = Object.values(G.Data.Skills).filter(s => s.weapon === ws[st.tab]).sort((a, b) => a.tier - b.tier);
+      const sectTab = ws.length, sd = p.sect && G.Data.Sects[p.sect];
+      P.tabs(body, ws.map(k => G.Data.SkillWeapons[k]).concat(sd ? 'Môn Phái: ' + sd.name : 'Môn Phái'), st.tab, i => { st.tab = i; P.refresh('skills'); });
+      if (st.tab === sectTab && !sd) { el('div', 'note', body, `Chưa gia nhập môn phái. Gặp Chưởng Môn ở Dương Châu (từ cấp ${G.Sects.MINLV}) để chọn Thiếu Lâm, Võ Đang, Cái Bang, Nga Mi hoặc Đường Môn.`); el('div', 'skfoot', body, `Điểm kỹ năng còn: ${p.skillPoints}`); return; }
+      const g = el('div', 'skgrid', body); g.style.gridTemplateColumns = st.tab === sectTab ? 'repeat(5,92px)' : '';
+      const list = Object.values(G.Data.Skills).filter(s => st.tab === sectTab ? s.sect === p.sect : (s.weapon === ws[st.tab] && !s.sect)).sort((a, b) => a.tier - b.tier);
       for (const s of list) el('div', 'skh', g, TIERLAB[s.tier]);
       for (const s of list) {
         const c = el('div', 'skc', g), rank = p.learnedSkills[s.id] || 0;
@@ -140,7 +143,7 @@
         const can = G.Skills.canLearn(p, s.id), plus = el('button', 'plus', c, '+'); plus.disabled = !can.ok; plus.title = 'Học / nâng cấp';
         plus.onclick = () => { if (G.Skills.learn(p, s.id)) say(`Đã học ${s.name}`, '#7be07b'); };
         if (rank) { cell.draggable = true; cell.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', s.id)); cell.onclick = () => { const i = p.skillBar.indexOf(s.id) >= 0 ? -1 : p.skillBar.indexOf(null); if (i >= 0) { G.Skills.assign(p, i, s.id); say(`Gắn ${s.name} vào ô ${i + 1}`, '#7be07b'); } else say('Kéo kỹ năng vào ô trên thanh kỹ năng', '#ffd24a'); }; }
-        cell.addEventListener('mouseenter', ev => H.tip(s.name, [`Vũ khí: ${G.Data.SkillWeapons[s.weapon]}`, `Cấp tối đa: ${s.maxRank}`, `Nội lực: ${s.mpCost}`, `Hồi chiêu: ${s.cooldown.toFixed(1)}s`, `Sát thương: x${s.dmgMult.toFixed(2)}`, s.element ? 'Thuộc tính Ngũ hành: ' + G.Data.Elements[s.element] : 'Không thuộc tính', s.weapon === 'chung' ? 'Kỹ năng hỗ trợ (buff)' : 'Tầm đánh: ' + s.range, s.name && s.tier > p.level ? 'Yêu cầu cấp: ' + s.tier : ''].filter(Boolean), ev.clientX, ev.clientY));
+        cell.addEventListener('mouseenter', ev => H.tip(s.name, [`Vũ khí: ${G.Data.SkillWeapons[s.weapon]}`, `Cấp tối đa: ${s.maxRank}`, `Nội lực: ${s.mpCost}`, `Hồi chiêu: ${s.cooldown.toFixed(1)}s`, `Sát thương: x${s.dmgMult.toFixed(2)}`, ...(s.aoe ? [`Lan tỏa: ${s.aoe} ô`] : []), ...(s.stun ? [`Gây choáng ${s.stun}s`] : []), ...(s.poison ? [`Trúng độc ${s.poison.t}s`] : []), ...(s.heal ? [`Hồi ${Math.round(s.heal * 100)}% sinh lực`] : []), ...(s.buffFx ? [`Tăng${s.buffFx.atk ? ' công ' + Math.round(s.buffFx.atk * 100) + '%' : ''}${s.buffFx.def ? ' thủ ' + Math.round(s.buffFx.def * 100) + '%' : ''} trong ${s.buffFx.dur}s`] : []), s.element ? 'Thuộc tính Ngũ hành: ' + G.Data.Elements[s.element] : 'Không thuộc tính', s.weapon === 'chung' ? 'Kỹ năng hỗ trợ (buff)' : 'Tầm đánh: ' + s.range, s.name && s.tier > p.level ? 'Yêu cầu cấp: ' + s.tier : ''].filter(Boolean), ev.clientX, ev.clientY));
         cell.addEventListener('mouseleave', H.hideTip);
       }
       el('div', 'skfoot', body, `Điểm kỹ năng còn: ${p.skillPoints}`);

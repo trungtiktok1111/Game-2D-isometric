@@ -46,6 +46,7 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 Ngoài ra:
 
 - **Hoạt ảnh 8 hướng** (đứng / đi / đánh / bị đánh / chết) cho người chơi, bot, NPC **và mọi loại quái** (heo, sói, gấu mèo, hổ, rắn, mộc nhân đều có mặt trước / hông / chéo / lưng; nhân vật và quái tự quay mặt về đối thủ khi đánh); trang phục đổi theo trang bị (kiếm / đao / côn / quyền, giáp, mũ, giày, ánh sáng ngũ hành).
+- **5 môn phái** (Thiếu Lâm, Võ Đang, Cái Bang, Nga Mi, Đường Môn): gặp Chưởng Môn ở Dương Châu từ cấp 10, mỗi phái có nội công riêng và 5 tuyệt kỹ (lan tỏa, gây choáng, trúng độc, hồi máu, tăng công/thủ). Đổi phái tốn 10.000 Ngân Lượng và mất kỹ năng phái cũ (được hoàn điểm).
 - **17 chiêu thức** với tư thế riêng: chém, chém ngược, đâm, bổ, liên hoàn, xoay, nhảy chém (đao); đấm, đấm kép, chưởng hai tay, móc, liên quyền (quyền); quét, bổ, xoay côn (côn); phát khí, vận công, tụ khí (nội công). Mỗi kỹ năng dùng chiêu theo loại và cấp; đánh thường là chuỗi 3 đòn theo vũ khí đang cầm. Quái có đòn riêng: húc, cắn, vồ, quặp, mổ rắn, boss bổ / xoay / nhảy đập đất. Tên kỹ năng hiện trên đầu khi tung chiêu.
 - **Hiệu ứng kỹ năng** theo loại vũ khí và hệ ngũ hành (kiếm khí, chưởng ấn, côn quét, hào quang), hạt, rung màn hình khi bạo kích / boss, hiệu ứng lên cấp.
 - **Âm thanh và nhạc nền** tạo bằng Web Audio (không dùng tệp âm thanh): tiếng đánh, kỹ năng theo hệ, nhặt đồ, lên cấp, cổng dịch chuyển… và nhạc ngũ cung riêng cho thành / dã ngoại / boss. Chỉnh âm lượng ở bảng Hệ thống hoặc nút 🔊 trên HUD.
@@ -65,6 +66,7 @@ js/skills.js        học/gán/dùng kỹ năng, cooldown
 js/inventory.js     túi, trang bị, tooltip, ngựa
 js/economy.js       tiền tệ, cửa hàng, chợ
 js/save.js          lưu/đọc localStorage (chịu được dữ liệu hỏng)
+js/sects.js         môn phái: gia nhập / đổi phái, nội công
 js/chat.js guild.js dialogue.js bossfight.js pvp.js
 js/anim.js figure.js hoạt ảnh: hướng, máy trạng thái, trang phục, vẽ người / quái
 js/render.js        vẽ thực thể, cánh hoa

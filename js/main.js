@@ -5,7 +5,7 @@
   const S = M.state;
   const say = (t, c) => H.toast(t, c);
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-  const NPCNAME = { chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
+  const NPCNAME = { chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
   let canvas, g, dpr = 1, last = 0, mark = null, pendingNpc = null, portalCd = 0, hoverDirty = false, hoverPos = null;
 
   // ---------- thế giới ----------
@@ -130,6 +130,7 @@
     if (!e.hit) { R.floatText(t.pos.x, t.pos.y - 0.5, 'Trượt', '#cfcfcf', false); return; }
     R.floatText(t.pos.x, t.pos.y - 0.5, (e.crit ? 'Bạo ' : '') + e.amount, e.crit ? '#ffd24a' : '#ffffff', !!e.crit);
   });
+  G.Events.on('sectJoined', () => P.refreshAll());
   G.Events.on('skillUsed', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name + '!', ELCOLS[sk.element] || '#ffe9a8', true); });
   G.Events.on('buff', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name, '#9fe8ff', false); });
   G.Events.on('bossKilled', () => { const r = G.Boss.reward(S.player, S); if (r.exp || r.luong) say(`Thưởng đánh boss: +${r.exp} EXP, +${r.luong} lượng`, '#ffd24a'); else say('Bạn đóng góp quá ít sát thương nên không nhận được thưởng.', '#ff6a5a'); });

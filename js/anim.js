@@ -102,7 +102,7 @@
       const a = it('armor'); if (a && a.id === 'ao_giap') { L.robe = '#c9a247'; L.trim = '#fff2b0'; L.shoulder = true; }
       const hm = it('helmet'); L.hat = !hm ? 0 : hm.id === 'mu_sat' ? 3 : 1;
       const b = it('boots'); if (b && BOOTS[b.id]) L.boots = BOOTS[b.id];
-      L.necklace = !!it('necklace');
+      L.necklace = !!it('necklace'); if (e.sect && G.Data.Sects && G.Data.Sects[e.sect]) L.trim = G.Data.Sects[e.sect].color;
     } else if (e.isNpc) { L.robe = e.robe || '#2f7a58'; L.trim = '#e8c34a'; L.weapon = 'none'; }
     else {
       const gc = e.guild ? G.Guild.colorFor(e) : null;

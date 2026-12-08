@@ -14,12 +14,13 @@ test('items count and required entries', () => {
 test('skills tiers and weapon columns', () => {
   const tiers = new Set([0,10,20,30,40,50,60]);
   for (const s of Object.values(D.Skills)) assert.ok(tiers.has(s.tier), s.id);
+  const common = Object.values(D.Skills).filter(s => !s.sect);
   for (const w of ['quyen','con','dao','chung']) {
-    const list = Object.values(D.Skills).filter(s => s.weapon === w);
+    const list = common.filter(s => s.weapon === w);
     assert.ok(list.length >= 4, w);
     assert.equal(new Set(list.map(s => s.tier)).size, list.length);
   }
-  assert.equal(new Set(Object.values(D.Skills).map(s => s.tier)).size, 7);
+  assert.equal(new Set(common.map(s => s.tier)).size, 7);
 });
 test('monsters valid', () => {
   const ms = Object.values(D.Monsters);

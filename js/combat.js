@@ -13,12 +13,13 @@
     if (e.dmgMin !== undefined) return e;
     if (e.isPlayer) {
       const b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(e) : {};
-      const base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 };
-      return { dmgMin: base.dmgMin + (b.dmgMin || 0), dmgMax: base.dmgMax + (b.dmgMax || 0), accuracy: b.accuracy || 0, element: b.element || null, def: b.def || 0 };
+      const base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 }, mul = 1 + e.sectPassive().dmgPct + (e.buffs || []).reduce((a, x) => a + (x.atk || 0), 0);
+      return { dmgMin: Math.round((base.dmgMin + (b.dmgMin || 0)) * mul), dmgMax: Math.round((base.dmgMax + (b.dmgMax || 0)) * mul), accuracy: b.accuracy || 0, element: b.element || null, def: b.def || 0 };
     }
     if (e.def && e.def.dmg) return { dmgMin: Math.round(e.def.dmg * 0.8), dmgMax: Math.round(e.def.dmg * 1.2), element: e.element, accuracy: 0 };
     return { dmgMin: 2 + (e.level || 1) * 2, dmgMax: 5 + (e.level || 1) * 3, element: null, accuracy: 0 };
   }
+  C.playerStats = stats;
   C.calcDamage = function (att, def, skill) {
     const s = stats(att);
     const hit = U.rand() < U.clamp(0.75 + (s.accuracy || 0), 0.3, 1);
@@ -54,7 +55,7 @@
   };
   C.damagePlayer = function (ctx, raw, element) {
     const p = ctx.player, b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(p) : {};
-    const dmg = Math.max(1, Math.round(raw * C.elementMultiplier(element, null) - (b.def || 0) * 0.5));
+    const guard = Math.min(0.6, (p.buffs || []).reduce((a, x) => a + (x.def || 0), 0)), dmg = Math.max(1, Math.round((raw * C.elementMultiplier(element, null) - (b.def || 0) * 0.5) * (1 - guard)));
     p.hp -= dmg; G.Events.emit('damage', { target: p, amount: dmg, crit: false, hit: true });
     if (p.hp <= 0) C.onPlayerDeath(ctx);
   };
@@ -71,7 +72,13 @@
   C.updateMonsters = function (dt, ctx) {
     C.ctx = ctx;
     if (G.Map.current && G.Map.current.safe) return;
-    for (const m of ctx.monsters.slice()) { const r = m.update(dt, ctx.player.tile); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element); }
+    for (const m of ctx.monsters.slice()) {
+      if (m.poison && m.state !== 'dead') {
+        const step = Math.min(dt, m.poison.t); m.poison.t -= step; m.poison.acc = (m.poison.acc || 0) + step; let dead = false;
+        while (m.poison.acc >= 1 - 1e-6 && !dead) { m.poison.acc -= 1; G.Events.emit('damage', { target: m, amount: Math.round(m.poison.dps), hit: true, crit: false, skill: null }); if (m.takeDamage(Math.round(m.poison.dps))) { C.killMonster(ctx, m); dead = true; } }
+        if (dead || m.poison.t <= 1e-9) m.poison = null;
+      }
+      const r = m.update(dt, ctx.player.tile); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element); }
   };
   const GEAR = { weapon: 1, helmet: 1, armor: 1, boots: 1, necklace: 1, ring: 1 };
   const isJunk = d => { const it = G.Data.Items[d.item]; return !!it && it.price * d.qty < 40; };

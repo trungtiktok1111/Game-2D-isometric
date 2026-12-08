@@ -14,6 +14,7 @@
     chuong_quay: { start: 'n0', nodes: { n0: { text: 'Khách quan muốn mua gì? Tiểu điếm hàng đủ cả!', options: [{ label: 'Xem cửa hàng', action: 'openShop' }, END] } } },
     thuong_nhan: { start: 'n0', nodes: { n0: { text: 'Chợ giao dịch mở cửa, mua bán tự do giữa hiệp khách.', options: [{ label: 'Mở chợ giao dịch', action: 'openMarket' }, { label: 'Đến Hương Thủy Động', action: 'travel:huongthuy' }, END] } } },
     su_gia: { start: 'n0', nodes: { n0: { text: 'Chiến trường Tống - Kim đã mở. Ngươi có dám ra trận?', options: [{ label: 'Tham gia chiến trường', action: 'startSiege' }, END] } } },
+    chuong_mon: { start: 'n0', nodes: { n0: { text: 'Mỗi môn phái một con đường. Chọn một phái để học tuyệt kỹ riêng (từ cấp 10). Đổi phái sau này tốn Ngân Lượng và mất kỹ năng cũ.', options: Object.keys(G.Data.Sects).map(id => ({ label: `${G.Data.Sects[id].name}: ${G.Data.Sects[id].desc}`, action: 'sect:' + id })).concat([END]) } } },
     le_quan: { start: 'n0', nodes: {
       n0: { text: 'Hiệp lộ tiến bộ, đạt đỉnh cao có thưởng! Lúc này không xông pha thì còn chờ đến bao giờ!', options: [10, 20, 30, 40, 50].map(l => ({ label: `Nhận phần thưởng đạt Lv${l}`, action: 'claim:' + l })).concat([{ label: 'Xem mốc cao hơn', next: 'n1' }, END]) },
       n1: { text: 'Các mốc cao dành cho đại hiệp thực thụ.', options: [60, 80, 89].map(l => ({ label: `Nhận phần thưởng đạt Lv${l}`, action: 'claim:' + l })).concat([{ label: 'Trở về', next: 'n0' }, END]) },
@@ -34,6 +35,13 @@
         const back = nodeId === '_result' ? lastResult.back : nodeId;
         lastResult = { npc: npcId, id: '_result', text: msg, options: [{ label: 'Trở về', next: back }, END], back };
         return lastResult;
+      }
+      const sm = /^sect:(\w+)$/.exec(o.action);
+      if (sm) {
+        const r = G.Sects.join(player, sm[1]), nm = G.Data.Sects[sm[1]].name;
+        const msg = r.ok ? `Từ nay ngươi là đệ tử ${nm}! Mở bảng Kỹ Năng (K), tab Môn Phái để học tuyệt kỹ.` : { level: `Cấp của ngươi chưa đủ, cần đạt cấp ${G.Sects.MINLV} mới được nhập môn.`, already: `Ngươi đã là đệ tử ${nm} rồi.`, money: `Đổi môn phái cần ${G.Sects.CHANGE_COST} Ngân Lượng, ngươi chưa đủ.`, unknown: 'Môn phái này không tồn tại.' }[r.reason];
+        const back = nodeId === '_result' ? lastResult.back : nodeId;
+        lastResult = { npc: npcId, id: '_result', text: msg, options: [{ label: 'Trở về', next: back }, END], back }; return lastResult;
       }
       G.Events.emit('dialogueAction', { action: o.action, npc: npcId });
       return null;

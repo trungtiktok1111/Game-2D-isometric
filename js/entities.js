@@ -30,14 +30,15 @@
       Object.assign(this, {
         isPlayer: true, name: 'HiệpKhách', level: 1, exp: 0, stamina: 100, skillPoints: 1, learnedSkills: {}, skillBar: Array(9).fill(null),
         inventory: Array(G.Const.BAG).fill(null), equipment: Object.fromEntries(SLOTS.map(k => [k, null])),
-        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], pk: 0, mapId: 'duongchau', dead: false,
+        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, pk: 0, mapId: 'duongchau', dead: false,
       }, s || {});
       if (s && s.tile) this.teleport(s.tile);
       this.hp = s && s.hp != null ? s.hp : this.maxHp(); this.mp = s && s.mp != null ? s.mp : this.maxMp();
     }
     bonus() { return (G.Inventory && G.Inventory.bonus) ? G.Inventory.bonus(this) : { hp: 0, mp: 0 }; }
-    maxHp() { return 100 + 20 * (this.level - 1) + (this.bonus().hp || 0); }
-    maxMp() { return 50 + 10 * (this.level - 1) + (this.bonus().mp || 0); }
+    maxHp() { return Math.round((100 + 20 * (this.level - 1) + (this.bonus().hp || 0)) * (1 + this.sectPassive().hpPct)); }
+    maxMp() { return Math.round((50 + 10 * (this.level - 1) + (this.bonus().mp || 0)) * (1 + this.sectPassive().mpPct)); }
+    sectPassive() { return G.Sects ? G.Sects.passive(this) : { hpPct: 0, mpPct: 0, dmgPct: 0 }; }
     speedMul() { return (G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1; }
     gainExp(n) {
       if (this.level >= G.Const.MAXLV) { this.exp = 0; return 0; }
@@ -69,7 +70,8 @@
     }
     update(dt, playerTile) {
       this.atkCd -= dt;
-      if (this.state === 'dead') { this.respawnIn -= dt; if (this.respawnIn <= 0) { this.hp = this.maxHp; this.state = 'idle'; this.provoked = false; this.teleport(this.spawn); } return null; }
+      if (this.state === 'dead') { this.respawnIn -= dt; if (this.respawnIn <= 0) { this.hp = this.maxHp; this.state = 'idle'; this.provoked = false; this.poison = null; this.stunned = 0; this.teleport(this.spawn); } return null; }
+      if (this.stunned > 0) { this.stunned -= dt; this.path = []; return null; } // bị choáng: đứng yên, không đánh
       const d = playerTile ? dist(this.tile, playerTile) : Infinity;
       const far = dist(this.tile, this.spawn) > 14;
       if (far) { this.provoked = false; this.state = 'idle'; this.setPath(G.Map.findPath(this.tile, this.spawn)); this.hp = this.maxHp; }

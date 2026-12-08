@@ -30,7 +30,7 @@
   const maps = {
     duongchau: { id: 'duongchau', name: 'Dương Châu', w: 50, h: 50, safe: true, spawn: { x: 25, y: 25 }, tiles: town(50, 50, 11), monsterSpawns: [],
       portals: [{ x: 47, y: 25, to: 'huongthuy', toX: 4, toY: 25 }],
-      npcs: [{ id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }] },
+      npcs: [{ id: 'chuong_mon', x: 25, y: 20 }, { id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }] },
     huongthuy: { id: 'huongthuy', name: 'Hương Thủy Động', w: 50, h: 50, safe: false, spawn: { x: 4, y: 25 }, tiles: field(50, 50, 21, 24),
       monsterSpawns: [{ monster: 'heo_trang', x: 10, y: 20, count: 6 }, { monster: 'soi_xam', x: 12, y: 32, count: 6 }, { monster: 'gau_meo', x: 36, y: 18, count: 6 }, { monster: 'ran_doc', x: 38, y: 34, count: 5 }, { monster: 'hac_ho', x: 40, y: 10, count: 4 }],
       portals: [{ x: 2, y: 25, to: 'duongchau', toX: 45, toY: 25 }, { x: 47, y: 25, to: 'bacthaonguyen', toX: 4, toY: 30 }], npcs: [] },
@@ -46,6 +46,7 @@
   }
   G.Data.Maps = maps;
   G.Data.Npcs = {
+    chuong_mon: { id: 'chuong_mon', name: 'Chưởng Môn', dialogue: 'chuong_mon' },
     chuong_quay: { id: 'chuong_quay', name: 'Chưởng Quầy', shop: 'tapHoa', dialogue: 'chuong_quay' },
     le_quan: { id: 'le_quan', name: 'Lễ Quan', dialogue: 'le_quan' },
     su_gia: { id: 'su_gia', name: 'Sứ Giả Chiến Trường', dialogue: 'su_gia' },
