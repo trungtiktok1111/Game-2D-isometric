@@ -130,6 +130,11 @@
       const near = ctx.drops.filter(d => !(s.skipJunk && isJunk(d)) && cheb(d.tile, p.tile) <= 8).sort((a, b) => dist(a.tile, p.tile) - dist(b.tile, p.tile))[0];
       if (near) { approach(p, near.tile, s); return; }
     }
+    if (!s.waypoints.length) { // không có waypoint: tự đi tìm con quái còn sống gần nhất trên bản đồ
+      const ign = s.ignore || {}, live = ctx.monsters.filter(m => m.state !== 'dead' && !m.isBoss && !ign[m.def && m.def.id]);
+      if (live.length) { const near = live.reduce((a, b) => dist(a.tile, p.tile) <= dist(b.tile, p.tile) ? a : b); approach(p, near.tile, s); }
+      return;
+    }
     if (s.waypoints.length) {
       let wp = s.waypoints[s.wpIndex % s.waypoints.length];
       if (cheb(p.tile, wp) <= 1) { s.wpIndex = (s.wpIndex + 1) % s.waypoints.length; wp = s.waypoints[s.wpIndex]; p.path = []; }

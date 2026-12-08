@@ -212,7 +212,11 @@
     render(body, p) {
       const b = el('div', 'btnrow', body);
       el('button', 'gbtn', b, 'Lưu ngay').onclick = () => say(G.Save.save(p) ? 'Đã lưu tiến trình' : 'Không thể lưu (trình duyệt chặn lưu trữ)', G.Save.save(p) ? '#7be07b' : '#ff6a5a');
-      el('button', 'gbtn', b, 'Xóa dữ liệu & chơi lại').onclick = () => { if (confirm('Xóa toàn bộ tiến trình và chơi lại từ đầu?')) { G.Save.clear(); location.reload(); } };
+      const rs = el('button', 'gbtn', b, 'Xóa dữ liệu & chơi lại'); let armed = null; // xác nhận hai bước (confirm() bị chặn trong khung artifact)
+      rs.onclick = () => {
+        if (!armed) { rs.textContent = 'Bấm lần nữa để xác nhận xóa'; rs.style.color = '#ff8a7a'; armed = setTimeout(() => { armed = null; rs.textContent = 'Xóa dữ liệu & chơi lại'; rs.style.color = ''; }, 3000); return; }
+        clearTimeout(armed); G.Debug ? G.Debug.reset() : (G.Save.clear(), location.reload());
+      };
       el('div', 'mapname', body, 'Phím tắt');
       const keys = [['Click', 'Di chuyển / chọn quái / nói chuyện NPC'], ['1-9', 'Kỹ năng'], ['H', 'Tự động đánh'], ['Alt+Space', 'Tự nhặt đồ'], ['I / C / K', 'Vật phẩm / Nhân vật / Kỹ năng'], ['A', 'Trợ thủ'], ['M', 'Bản đồ đề xuất'], ['Z', 'Cưỡi ngựa'], ['F1 / F2', 'Uống HP / MP'], ['Enter', 'Chat'], ['Esc', 'Đóng bảng']];
       const t = el('div', 'keys', body); for (const [k, d] of keys) { const r = el('div', 'krow', t); el('kbd', '', r, k); el('span', '', r, d); }

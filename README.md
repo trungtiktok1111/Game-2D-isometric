@@ -1,0 +1,80 @@
+# Võ Lâm Demo — Game 2D Isometric Kiếm Hiệp
+
+Bản demo **single-player** chạy ngay trong trình duyệt, lấy cảm hứng từ bố cục và hệ thống của các MMORPG kiếm hiệp isometric (Võ Lâm Truyền Kỳ 2.0). Toàn bộ đồ họa là **hình khối/emoji tự vẽ bằng canvas**, không dùng asset của game gốc. Không cần server, không cần build.
+
+## Chơi thử
+
+- **Mở trực tiếp:** double-click `index.html` (chạy được cả qua `file://`).
+- **Hoặc chạy server tĩnh:** `python3 -m http.server 8000` rồi vào `http://localhost:8000`.
+- **GitHub Pages:** bật Pages cho nhánh `main`, thư mục gốc.
+
+Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) tự lưu vào `localStorage` mỗi 10 giây. Nút **DEV** ở góc phải giúp xem nhanh mọi hệ thống: Lv60/99, thêm tiền, gọi Boss, mở Công thành, bộ đồ + ngựa, xóa dữ liệu.
+
+## Điều khiển
+
+| Phím / thao tác | Chức năng |
+|---|---|
+| Click trái | Di chuyển (tự tìm đường); click quái để chọn mục tiêu; click NPC để nói chuyện |
+| Chuột phải / `Esc` | Hủy di chuyển, đóng bảng trên cùng |
+| `1`–`9` | Dùng kỹ năng ở thanh kỹ năng |
+| `H` | Bật/tắt Tự động đánh |
+| `Alt+Space` | Bật/tắt Tự động nhặt |
+| `I` `C` `K` | Vật phẩm / Nhân vật / Kỹ năng |
+| `A` `M` `B` `T` `G` | Trợ Thủ / Bản đồ đề xuất / Cửa hàng / Chợ / Bang hội |
+| `P` | Bắt đầu chiến trường Tống – Kim |
+| `Z` | Lên/xuống ngựa |
+| `F1` `F2` | Uống Kim Sang Dược / Hồi Khí Tán |
+| `Enter` | Gõ chat |
+
+## Các hệ thống đã có
+
+1. **Bản đồ isometric** 3 map (Dương Châu, Hương Thủy Động, Mạc Bắc Thảo Nguyên), camera mượt, minimap, cổng chuyển map có thanh tiến trình, tìm đường A\* 8 hướng.
+2. **HUD**: HP / MP / Thể lực / EXP, icon buff, đèn lồng, nhiệm vụ theo dõi, thông báo nổi.
+3. **Chat nhiều tab** (Tổng Hợp / Mật / Tên / Bang hội / Môn phái / Khác) với tin nhắn giả lập từ bot.
+4. **Thanh kỹ năng + cây kỹ năng** 28 kỹ năng (4 vũ khí × 7 bậc), điểm kỹ năng, cooldown, kéo-thả.
+5. **Auto-combat + auto-farm theo tọa độ**: tự chọn mục tiêu, tự nhặt, tự uống thuốc, đi qua tối đa 5 waypoint; bảng **Trợ Thủ Kiếm Hiệp** đủ tùy chọn.
+6. **Quái vật có AI**: lang thang, aggro, đuổi, đánh, chết, rớt đồ, hồi sinh.
+7. **Trang bị paper-doll, tooltip nhiều dòng, hệ ngũ hành** (Kim › Mộc › Thổ › Thủy › Hỏa › Kim: ×1.3 / ×0.7), độ bền.
+8. **Bản đồ đề xuất** theo mốc 10 cấp, tự đánh dấu mốc hiện tại.
+9. **NPC hội thoại phân nhánh** và **thưởng mốc cấp** (Lv10 … Lv89).
+10. **Boss thế giới** Hắc Phong Trại Chủ với thanh máu lớn, đòn AoE, chia thưởng theo đóng góp.
+11. **Chợ + Cửa hàng + 3 loại tiền** (Ngân lượng / Xu / Kim Bính), rao bán, đánh giá, hủy bán, bot mua bán.
+12. **Bang hội**: tên + chức danh trên đầu nhân vật, bot cùng bang, gia nhập bang.
+13. **Chiến trường Tống – Kim**: banner hai phe, điểm số, bot phe địch, phần thưởng.
+14. **Cưỡi ngựa**: ô trang bị riêng, tăng tốc độ di chuyển.
+
+Ngoài ra có 22 bot đi lại, chat và chiến đấu để tạo cảm giác đông người, cùng quà đăng nhập 7 ngày.
+
+## Cấu trúc
+
+```
+index.html          khung trang, nạp script bằng <script> thường (không ES module)
+css/ui.css          toàn bộ giao diện HUD và panel
+js/core.js          Events, Util, Const, Data
+js/data/            dữ liệu tĩnh: items, skills, monsters, maps
+js/map.js           tile map, camera, A*, minimap
+js/entities.js      Player, Monster, Bot
+js/combat.js        tính sát thương, ngũ hành, auto-combat, auto-farm
+js/skills.js        học/gán/dùng kỹ năng, cooldown
+js/inventory.js     túi, trang bị, tooltip, ngựa
+js/economy.js       tiền tệ, cửa hàng, chợ
+js/save.js          lưu/đọc localStorage (chịu được dữ liệu hỏng)
+js/chat.js guild.js dialogue.js bossfight.js pvp.js
+js/render.js        vẽ thực thể, hiệu ứng, cánh hoa
+js/hud.js panels.js panels-world.js   giao diện
+js/main.js          vòng lặp, input, chuyển map, Debug
+tests/              test đơn vị Node (không cần cài gì) + tests/e2e/smoke.js (Playwright)
+docs/               thiết kế, kế hoạch, ảnh chụp màn hình
+```
+
+## Kiểm thử
+
+```bash
+node tests/run.js          # test đơn vị, chỉ cần Node
+node tests/e2e/smoke.js    # smoke test trình duyệt, cần Playwright + Chromium
+```
+
+## Ghi chú
+
+- Dự án chỉ mang tính học tập/demo; không có kết nối mạng, không có thanh toán thật (Kim Bính chỉ là số ảo).
+- Mọi tên kỹ năng, vật phẩm, quái vật đều tự đặt, không dùng asset hay âm thanh có bản quyền.

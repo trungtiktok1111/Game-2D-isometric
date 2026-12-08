@@ -84,3 +84,18 @@ test('useSkills=false keeps skills on the bar untouched during auto fight', () =
   Object.assign(C.state, { auto: true, useSkills: false }); for (let i = 0; i < 40; i++) frame(ctx, 0.1);
   assert.equal(G.Skills.cooldownOf('quyen_0'), 0); C.state.useSkills = true; C.state.auto = false;
 });
+test('auto with no monster in range and no waypoints walks toward the nearest living monster', () => {
+  const ctx = mk({ monsters: [['heo_trang', 30, 20]] }); C.state.auto = true; const x0 = ctx.player.tile.x;
+  for (let i = 0; i < 60; i++) frame(ctx, 0.1);
+  assert.ok(ctx.player.tile.x > x0 + 3, 'moved to ' + ctx.player.tile.x); C.state.auto = false;
+});
+test('auto seek ignores ignored monster types and does nothing when none remain', () => {
+  const ctx = mk({ monsters: [['heo_trang', 30, 20]] }); Object.assign(C.state, { auto: true, ignore: { heo_trang: true } }); const x0 = ctx.player.tile.x;
+  for (let i = 0; i < 30; i++) frame(ctx, 0.1);
+  assert.equal(ctx.player.tile.x, x0); C.state.auto = false; C.state.ignore = {};
+});
+test('auto seek never walks toward a world boss on its own', () => {
+  const ctx = mk({ monsters: [['heo_trang', 30, 20]] }); ctx.monsters[0].isBoss = true; C.state.auto = true; const x0 = ctx.player.tile.x;
+  for (let i = 0; i < 30; i++) frame(ctx, 0.1);
+  assert.equal(ctx.player.tile.x, x0); C.state.auto = false;
+});

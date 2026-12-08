@@ -84,7 +84,7 @@
         };
         c.oncontextmenu = e => {
           e.preventDefault(); if (!s) return;
-          if (P.isOpen('market')) { const price = Math.max(1, Math.round(prompt('Giá rao bán (lượng):', String(G.Economy.Market.appraise(G.Data.Items[s.id], s))) || 0)); if (price > 0) { const r = G.Economy.Market.list(p, i, price, 'luong', s.qty); say(r.ok ? 'Đã đăng bán lên chợ' : 'Không thể rao bán (' + r.reason + ')', r.ok ? '#7be07b' : '#ff6a5a'); } }
+          if (P.isOpen('market')) { const m = P.state.market = P.state.market || {}; m.tab = 1; m.sel = i; m.qty = m.price = null; P.refresh('market'); say('Chọn giá và bấm Đăng bán trong Chợ', '#ffd24a'); }
           else { const r = G.Economy.sell(p, i, s.qty); if (r.ok) say(`Đã bán nhanh +${r.gained} lượng`, '#ffd24a'); }
         };
       });
