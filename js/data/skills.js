@@ -8,11 +8,11 @@
   };
   const tiers = [0, 10, 20, 30, 40, 50, 60];
   const els = { quyen: 'kim', con: 'moc', dao: 'hoa', chung: 'thuy' };
-  const icons = { quyen: '👊', con: '🥢', dao: '🔪', chung: '🌀' };
+  const icons = { quyen: ['👊', '🥊', '🐅', '🐉', '✊', '☸️', '💥'], con: ['🥢', '🪵', '🌪️', '⚡', '🐲', '🔱', '👑'], dao: ['🔪', '🗡️', '🌬️', '⛰️', '🩸', '☯️', '⚔️'], chung: ['👆', '🪽', '🛡️', '🍃', '🔮', '✨', '🌟'] };
   const S = {};
   for (const w of Object.keys(names)) tiers.forEach((tier, i) => {
     const id = `${w}_${tier}`;
-    S[id] = { id, name: names[w][i], weapon: w, tier, maxRank: 5 + Math.floor(i / 2), mpCost: 5 + i * 6, cooldown: 1 + i * 0.7, dmgMult: 1.2 + i * 0.35, element: i % 2 ? els[w] : null, range: 2 + (i > 3 ? 2 : 0), icon: icons[w] };
+    S[id] = { id, name: names[w][i], weapon: w, tier, maxRank: 5 + Math.floor(i / 2), mpCost: 5 + i * 6, cooldown: 1 + i * 0.7, dmgMult: 1.2 + i * 0.35, element: i % 2 ? els[w] : null, range: 2 + (i > 3 ? 2 : 0), icon: icons[w][i] };
   });
   G.Data.Skills = S;
   G.Data.SkillTiers = tiers;

@@ -49,7 +49,7 @@
     for (const [k, id, a] of [['F1', 'hp_potion', 'potion:hp'], ['F2', 'mp_potion', 'potion:mp']]) { const s = el('button', 'slot has', pot); el('span', 'k', s, k); el('span', 'ic', s, G.Data.Items[id].icon); R.pot[id] = el('span', 'n', s, '0'); s.onclick = () => act(a); }
     const grp = el('div', 'group', sb);
     for (let i = 0; i < 9; i++) {
-      const s = el('button', 'slot', grp); const k = el('span', 'k', s, String(i + 1)); const ic = el('span', 'ic', s); const n = el('span', 'n', s); const cd = el('span', 'cd', s); const cdt = el('span', 'cdt', s);
+      const s = el('button', 'slot', grp); s.dataset.i = i; const k = el('span', 'k', s, String(i + 1)); const ic = el('span', 'ic', s); const n = el('span', 'n', s); const cd = el('span', 'cd', s); const cdt = el('span', 'cdt', s);
       s.onclick = () => act('skill:' + i); s.addEventListener('mouseenter', ev => H.tipSkill(i, ev)); s.addEventListener('mouseleave', () => H.hideTip());
       R.slots.push({ s, ic, n, cd, cdt, id: undefined });
     }
