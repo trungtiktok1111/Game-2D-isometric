@@ -60,13 +60,24 @@
     for (let s = x0 + y0; s <= x1 + y1; s++) for (let ty = y0; ty <= y1; ty++) {
       const tx = s - ty; if (tx < x0 || tx > x1) continue;
       const t = m.tiles[ty][tx], p = M.toScreen(tx, ty, cam), r = hash(tx, ty);
-      const col = COL[t][r < 0.5 ? 0 : 1];
+      let col = COL[t][r < 0.5 ? 0 : 1];
+      if (t === 3) { const bl = (x, y) => y < 0 || x < 0 || y >= m.h || x >= m.w || m.tiles[y][x] === 3; const n = bl(tx - 1, ty) + bl(tx + 1, ty) + bl(tx, ty - 1) + bl(tx, ty + 1); col = m.safe ? COL[2][0] : (n >= 2 && tx > 0 && ty > 0 && tx < m.w - 1 && ty < m.h - 1 ? COL[3][r < 0.5 ? 0 : 1] : COL[0][r < 0.5 ? 0 : 1]); }
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y); ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath(); ctx.fill();
       if (t === 2) { ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.stroke(); }
       if (t === 0 && r > 0.82) { ctx.fillStyle = '#6fa04a'; ctx.fillRect(p.x - 2, p.y - 3, 2, 5); ctx.fillRect(p.x + 3, p.y, 2, 4); }
       if (t === 3) {
-        if (m.safe) { ctx.fillStyle = '#4a4a50'; ctx.fillRect(p.x - 10, p.y - 26, 20, 26); ctx.fillStyle = '#6a3a2a'; ctx.beginPath(); ctx.moveTo(p.x - 14, p.y - 26); ctx.lineTo(p.x, p.y - 36); ctx.lineTo(p.x + 14, p.y - 26); ctx.fill(); }
-        else if (m.tiles[ty][tx] === 3 && (tx > 0 && ty > 0 && tx < m.w - 1 && ty < m.h - 1) && r < 0.5 && cam) { ctx.fillStyle = 'rgba(255,255,255,' + (0.12 + 0.1 * Math.sin(M.time * 2 + tx)) + ')'; ctx.fillRect(p.x - 6, p.y - 1, 12, 2); }
+        const blocked = (x, y) => y < 0 || x < 0 || y >= m.h || x >= m.w || m.tiles[y][x] === 3;
+        const nb = blocked(tx - 1, ty) + blocked(tx + 1, ty) + blocked(tx, ty - 1) + blocked(tx, ty + 1);
+        if (m.safe) {
+          ctx.fillStyle = '#4a4038'; ctx.fillRect(p.x - 13, p.y - 24, 26, 26); ctx.fillStyle = '#6b5a4a'; ctx.fillRect(p.x - 13, p.y - 24, 13, 26);
+          ctx.fillStyle = '#7a2e22'; ctx.beginPath(); ctx.moveTo(p.x - 20, p.y - 22); ctx.lineTo(p.x, p.y - 38); ctx.lineTo(p.x + 20, p.y - 22); ctx.lineTo(p.x, p.y - 16); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#e8c34a'; ctx.fillRect(p.x - 2, p.y - 12, 5, 8);
+        } else if (nb >= 2 && tx > 0 && ty > 0 && tx < m.w - 1 && ty < m.h - 1) {
+          ctx.fillStyle = 'rgba(255,255,255,' + (0.14 + 0.1 * Math.sin(M.time * 2 + tx + ty)) + ')'; ctx.fillRect(p.x - 8, p.y - 2 + Math.sin(M.time + tx) * 2, 14, 2);
+        } else {
+          ctx.fillStyle = '#4b3220'; ctx.fillRect(p.x - 2, p.y - 12, 4, 12);
+          ctx.fillStyle = r < 0.5 ? '#2f6a2a' : '#3a7a30'; ctx.beginPath(); ctx.arc(p.x, p.y - 22, 13, 0, 7); ctx.fill(); ctx.fillStyle = '#4a8a3a'; ctx.beginPath(); ctx.arc(p.x - 5, p.y - 26, 8, 0, 7); ctx.fill();
+        }
       }
       if (t === 4) { ctx.strokeStyle = '#3d2a14'; ctx.beginPath(); ctx.moveTo(p.x - HW / 2, p.y - HH / 2); ctx.lineTo(p.x + HW / 2, p.y + HH / 2); ctx.stroke(); }
     }

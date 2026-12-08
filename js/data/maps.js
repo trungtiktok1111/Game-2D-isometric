@@ -11,7 +11,7 @@
   }
   function town(w, h, seed) {
     const t = grid(w, h, (x, y) => border(x, y, w, h) ? 3 : (hash(x, y, seed) < 0.06 ? 3 : 2));
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (Math.abs(x - w / 2) < 3 || Math.abs(y - h / 2) < 3) t[y][x] = hash(x, y, 2) < 0.5 ? 1 : 2;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (Math.abs(x - w / 2) < 3 || Math.abs(y - h / 2) < 3) t[y][x] = 1;
     return t;
   }
   function field(w, h, seed, riverX) {
