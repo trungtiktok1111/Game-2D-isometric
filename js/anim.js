@@ -98,6 +98,7 @@
     if (e.isPlayer) {
       const eq = e.equipment || {}, items = G.Data.Items, it = id => (eq[id] && items[eq[id].id]) || null;
       Object.assign(L, { robe: '#ece4cc', trim: '#c9a247', hat: 0 });
+      if (e.look && G.Create && G.Create.validateLook(e.look)) Object.assign(L, { robe: e.look.robe, skin: e.look.skin, hair: e.look.hair, hairStyle: e.look.hairStyle });
       const w = it('weapon'); L.weapon = !w ? 'fist' : w.id.startsWith('dao') ? 'blade' : w.id.startsWith('con') ? 'staff' : 'sword'; L.glow = w && w.element ? ELCOL[w.element] : null;
       const a = it('armor'); if (a && a.id === 'ao_giap') { L.robe = '#c9a247'; L.trim = '#fff2b0'; L.shoulder = true; }
       const hm = it('helmet'); L.hat = !hm ? 0 : hm.id === 'mu_sat' ? 3 : 1;

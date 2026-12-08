@@ -16,6 +16,7 @@
     sect: { label: 'Gia nhập môn phái', get: p => (p.sect ? 1 : 0) },
     quests: { label: 'Nhiệm vụ hoàn thành', get: p => ((p.quests && p.quests.done) || []).length },
     luong: { label: 'Ngân Lượng', get: p => p.wallet.luong },
+    clears: { label: 'Phó bản đã vượt', get: p => (p.dungeon ? p.dungeon.clears : 0) },
   };
   const a = (id, name, desc, stat, need, reward) => ({ id, name, desc, stat, need, reward });
   A.LIST = [
@@ -37,6 +38,8 @@
     a('quest_5', 'Hiệp Khách Nhiệt Tình', 'Hoàn thành 5 nhiệm vụ.', 'quests', 5, { luong: 10000 }),
     a('quest_13', 'Hoàn Thành Hành Trình', 'Hoàn thành 13 nhiệm vụ.', 'quests', 13, { luong: 80000, kimBinh: 20 }),
     a('maps_5', 'Bước Chân Khắp Nơi', 'Đặt chân đến cả 5 bản đồ.', 'maps', 5, { luong: 30000, kimBinh: 10 }),
+    a('dungeon_1', 'Xông Hang Huyết Ma', 'Vượt phó bản lần đầu.', 'clears', 1, { luong: 15000, kimBinh: 5 }),
+    a('dungeon_10', 'Thường Khách Phó Bản', 'Vượt phó bản 10 lần.', 'clears', 10, { luong: 80000, kimBinh: 15 }),
     a('rich_1m', 'Đại Gia Võ Lâm', 'Sở hữu 1.000.000 Ngân Lượng.', 'luong', 1000000, { kimBinh: 20 }),
   ];
   const fresh = () => ({ kills: 0, bosses: 0, gems: 0, pets: 0, maxPlus: 0, maps: [] });

@@ -146,7 +146,7 @@
     } });
 
   // ---- Hộp thoại NPC ----
-  const NPCNAME = { quan_su: 'Quan Sư', tho_ren: 'Thợ Rèn', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
+  const NPCNAME = { quan_su: 'Quan Sư', tho_ren: 'Thợ Rèn', quan_phoban: 'Quản Phó Bản', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
   const dlgPick = (idx) => {
     const st = P.state.dialogue, p = P.player; if (!st || !st.node) return;
     const o = st.node.options[idx]; if (!o) return;
@@ -336,7 +336,34 @@
       const mu = el('button', 'gbtn', el('div', 'btnrow', body), cfg.muted ? '🔇 Đang tắt tiếng — bấm để bật' : '🔊 Tắt toàn bộ âm thanh');
       mu.onclick = () => { A.setSettings({ muted: !A.settings().muted }); A.saveSettings(); mu.textContent = A.settings().muted ? '🔇 Đang tắt tiếng — bấm để bật' : '🔊 Tắt toàn bộ âm thanh'; if (G.HUD.syncSound) G.HUD.syncSound(); };
       el('div', 'mapname', body, 'Phím tắt');
-      const keys = [['Click', 'Di chuyển / chọn quái / nói chuyện NPC'], ['1-9', 'Kỹ năng'], ['H', 'Tự động đánh'], ['Alt+Space', 'Tự nhặt đồ'], ['I / C / K', 'Vật phẩm / Nhân vật / Kỹ năng'], ['A', 'Trợ thủ'], ['M', 'Bản đồ đề xuất'], ['Z', 'Cưỡi ngựa'], ['F1 / F2', 'Uống HP / MP'], ['Enter', 'Chat'], ['Esc', 'Đóng bảng']];
-      const t = el('div', 'keys', body); for (const [k, d] of keys) { const r = el('div', 'krow', t); el('kbd', '', r, k); el('span', '', r, d); }
+      const fixed = [['Click / chạm', 'Di chuyển / chọn quái / nói chuyện NPC'], ['W A S D / ←↑↓→', 'Đi bộ (cần ảo trên điện thoại)'], ['1-9', 'Kỹ năng'], ['Alt+Space', 'Tự nhặt đồ'], ['Enter', 'Mở khung chat'], ['Esc', 'Đóng bảng / hủy']];
+      const t = el('div', 'keys', body); for (const [k, d] of fixed) { const r = el('div', 'krow', t); el('kbd', '', r, k); el('span', '', r, d); }
+      const In = G.Input, nice = c => c.replace(/^Key/, '');
+      el('div', 'clab', body, 'Bấm vào phím để đổi (WASD, mũi tên, số 1-9 không đổi được):');
+      const kt = el('div', 'keys kgrid', body);
+      for (const a of Object.keys(In.bindings())) {
+        const r = el('div', 'krow', kt); el('span', '', r, In.LABELS[a]); const b = el('button', 'kb', r, nice(In.bindings()[a]));
+        b.onclick = () => {
+          b.textContent = 'Nhấn phím…'; b.classList.add('wait');
+          const h = ev => {
+            ev.preventDefault(); ev.stopPropagation(); window.removeEventListener('keydown', h, true);
+            if (ev.code === 'Escape') { P.refresh('settings'); return; }
+            const res = In.rebind(a, ev.code);
+            if (!res.ok) say('Không dùng được phím này', '#ff6a5a'); else { In.save(); say(res.swapped ? `Đã đổi, hoán đổi với "${In.LABELS[res.swapped]}"` : 'Đã đổi phím', '#7be07b'); }
+            P.refresh('settings');
+          };
+          window.addEventListener('keydown', h, true);
+        };
+      }
+      el('button', 'gbtn', el('div', 'btnrow', body), 'Khôi phục phím mặc định').onclick = () => { In.reset(); In.save(); P.refresh('settings'); };
+      el('div', 'mapname', body, 'Sao lưu dữ liệu');
+      const ta = el('textarea', 'dataio', body); ta.placeholder = 'Mã sao lưu hiện ở đây — hoặc dán mã để nhập'; ta.addEventListener('keydown', e => e.stopPropagation());
+      const bb = el('div', 'btnrow', body);
+      el('button', 'gbtn', bb, 'Xuất').onclick = () => { ta.value = G.Save.exportString(p); ta.select(); try { navigator.clipboard.writeText(ta.value); say('Đã tạo mã sao lưu (và sao chép nếu được)', '#7be07b'); } catch (e) { say('Đã tạo mã sao lưu, hãy sao chép thủ công', '#7be07b'); } };
+      el('button', 'gbtn', bb, 'Nhập').onclick = () => {
+        if (!G.Save.importString(ta.value)) { say('Mã sao lưu không hợp lệ', '#ff6a5a'); return; }
+        if (G.Main) G.Main.suppressSave = true;
+        if (G.Save.applyImport(ta.value)) location.reload(); else { if (G.Main) G.Main.suppressSave = false; say('Không thể lưu (trình duyệt chặn lưu trữ)', '#ff6a5a'); }
+      };
     } });
 })();

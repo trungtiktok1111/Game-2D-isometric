@@ -1,7 +1,7 @@
 // Smoke test e2e: node tests/e2e/smoke.js  (cần Playwright + Chromium)
 const { chromium } = require('playwright');
 const path = require('path');
-const URL = 'file://' + path.resolve(__dirname, '../../index.html');
+const URL = 'file://' + path.resolve(__dirname, '../../index.html') + '#quick';
 const SHOT = path.resolve(__dirname, '../../docs/screenshots');
 let failed = 0;
 const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); if (!cond) failed++; };
@@ -82,6 +82,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p2.goto(URL); await p2.waitForFunction(() => Game.Main && Game.Main.frames > 5, null, { timeout: 8000 }).catch(() => {});
   const survived = await p2.evaluate(() => !!(Game.Main && Game.Main.state.player && Game.Main.frames > 5));
   ok('corrupt save still boots', survived && err2.length === 0, err2.slice(0, 3));
+
+  // tạo nhân vật (không có #quick), WASD, cần cảm ứng, phím tùy chỉnh, phó bản
+  const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: true }); const p3 = await ctx3.newPage(); const err3 = [];
+  p3.on('pageerror', e => err3.push(e.message)); p3.on('console', m => { if (m.type() === 'error') err3.push(m.text()); });
+  await p3.goto(URL.replace('#quick', '')); await p3.waitForSelector('#create', { timeout: 8000 }).catch(() => {});
+  ok('new game shows character creation', await p3.isVisible('#create').catch(() => false));
+  ok('create button disabled until a valid name', await p3.isDisabled('#cgo').catch(() => false));
+  await p3.fill('#cname', 'Kiếm Khách'); await p3.click('[data-k=hairStyle][data-v="1"]'); await p3.click('#cgo');
+  await p3.waitForFunction(() => Game.Main && Game.Main.frames > 5, null, { timeout: 8000 }).catch(() => {});
+  const me = await p3.evaluate(() => { const p = Game.Main.state.player; return p && { n: p.name, h: p.look.hairStyle, c: p.created }; });
+  ok('created character is in game with chosen name/look', me && me.n === 'Kiếm Khách' && me.h === 1 && me.c === true, me);
+  const w0 = await p3.evaluate(() => ({ ...Game.Main.state.player.tile })); await p3.keyboard.down('KeyD'); await sleep(900); await p3.keyboard.up('KeyD'); await sleep(400);
+  const w1 = await p3.evaluate(() => ({ ...Game.Main.state.player.tile })); ok('hold D walks the character right on screen', w1.x > w0.x && w1.y < w0.y, [w0, w1]);
+  ok('touch joystick is shown on touch devices', await p3.isVisible('#joy').catch(() => false));
+  const jb = await p3.locator('#joy').boundingBox(); const jx = jb.x + jb.width / 2, jy = jb.y + jb.height / 2;
+  await p3.evaluate(([x, y]) => { const j = document.getElementById('joy'); const ev = (t, dx, dy) => j.dispatchEvent(new PointerEvent(t, { pointerId: 5, clientX: x + dx, clientY: y + dy, bubbles: true, pointerType: 'touch' })); ev('pointerdown', 0, 0); ev('pointermove', 0, -50); }, [jx, jy]);
+  const j0 = await p3.evaluate(() => ({ ...Game.Main.state.player.tile })); await sleep(900);
+  await p3.evaluate(([x, y]) => document.getElementById('joy').dispatchEvent(new PointerEvent('pointerup', { pointerId: 5, clientX: x, clientY: y, bubbles: true })), [jx, jy]);
+  const j1 = await p3.evaluate(() => ({ ...Game.Main.state.player.tile })); ok('stick up walks up the screen', j1.x < j0.x || j1.y < j0.y, [j0, j1]);
+  await p3.evaluate(() => { Game.Input.rebind('inventory', 'KeyN'); }); await p3.keyboard.press('KeyN'); await sleep(200);
+  ok('remapped hotkey opens the inventory', await p3.evaluate(() => Game.Panels.isOpen('inventory')));
+  await p3.evaluate(() => { Game.Panels.closeAll(); Game.Input.reset(); Game.Main.state.player.level = 30; Game.Events.emit('dialogueAction', { action: 'enterDungeon', npc: 'quan_phoban' }); });
+  await p3.waitForFunction(() => Game.Main.state.mapId === 'phoban_hang', null, { timeout: 8000 }).catch(() => {}); await sleep(1200);
+  const dg = await p3.evaluate(() => ({ map: Game.Main.state.mapId, phase: Game.Dungeon.state && Game.Dungeon.state.phase, n: Game.Main.state.monsters.filter(m => m.noRespawn).length, hud: document.getElementById('dungeonhud').textContent }));
+  ok('dungeon entered with first wave and HUD', dg.map === 'phoban_hang' && dg.phase === 'wave' && dg.n === 5 && /Đợt 1\/3/.test(dg.hud), dg);
+  ok('no errors in new-game session', err3.length === 0, err3.slice(0, 5));
 
   await browser.close();
   console.log(failed ? `\n${failed} FAILED` : '\nALL PASSED'); process.exit(failed ? 1 : 0);

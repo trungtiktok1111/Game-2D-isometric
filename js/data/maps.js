@@ -30,7 +30,7 @@
   const maps = {
     duongchau: { id: 'duongchau', name: 'Dương Châu', w: 50, h: 50, safe: true, spawn: { x: 25, y: 25 }, tiles: town(50, 50, 11), monsterSpawns: [],
       portals: [{ x: 47, y: 25, to: 'huongthuy', toX: 4, toY: 25 }],
-      npcs: [{ id: 'quan_su', x: 23, y: 25 }, { id: 'tho_ren', x: 26, y: 25 }, { id: 'chuong_mon', x: 25, y: 20 }, { id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }] },
+      npcs: [{ id: 'quan_su', x: 23, y: 25 }, { id: 'tho_ren', x: 26, y: 25 }, { id: 'quan_phoban', x: 25, y: 29 }, { id: 'chuong_mon', x: 25, y: 20 }, { id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }] },
     huongthuy: { id: 'huongthuy', name: 'Hương Thủy Động', w: 50, h: 50, safe: false, spawn: { x: 4, y: 25 }, tiles: field(50, 50, 21, 24),
       monsterSpawns: [{ monster: 'heo_trang', x: 10, y: 20, count: 6 }, { monster: 'soi_xam', x: 12, y: 32, count: 6 }, { monster: 'gau_meo', x: 36, y: 18, count: 6 }, { monster: 'ran_doc', x: 38, y: 34, count: 5 }, { monster: 'hac_ho', x: 40, y: 10, count: 4 }],
       portals: [{ x: 2, y: 25, to: 'duongchau', toX: 45, toY: 25 }, { x: 47, y: 25, to: 'bacthaonguyen', toX: 4, toY: 30 }], npcs: [] },
@@ -44,6 +44,8 @@
       monsterSpawns: [{ monster: 'ho_tuyet', x: 14, y: 14, count: 6 }, { monster: 'mang_xa', x: 16, y: 46, count: 6 }, { monster: 'bang_nhan', x: 42, y: 14, count: 6 }, { monster: 'ho_tuyet', x: 44, y: 46, count: 5 }, { monster: 'bang_nhan', x: 38, y: 32, count: 5 }],
       bossSpawn: { x: 50, y: 30 }, boss: 'tuyet_son', portals: [{ x: 2, y: 30, to: 'thanhthanh', toX: 55, toY: 30 }], npcs: [] },
   };
+  maps.phoban_hang = { id: 'phoban_hang', name: 'Hang Huyết Ma (Phó Bản)', w: 36, h: 36, safe: false, dungeon: true, theme: 'snow', spawn: { x: 4, y: 18 }, tiles: grid(36, 36, (x, y) => border(x, y, 36, 36) ? 3 : (hash(x, y, 91) < 0.08 ? 3 : (hash(x, y, 92) < 0.25 ? 1 : 0))), monsterSpawns: [],
+      portals: [{ x: 2, y: 18, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
   for (const m of Object.values(maps)) {
     const pts = [m.spawn, ...m.portals, ...m.monsterSpawns, ...m.npcs, ...(m.bossSpawn ? [m.bossSpawn] : [])];
     for (const p of pts) clear(m.tiles, p.x, p.y, 2, m.safe ? 2 : 0);
@@ -55,6 +57,7 @@
     quan_su: { id: 'quan_su', name: 'Quan Sư', dialogue: 'quan_su' },
     chuong_mon: { id: 'chuong_mon', name: 'Chưởng Môn', dialogue: 'chuong_mon' },
     chuong_quay: { id: 'chuong_quay', name: 'Chưởng Quầy', shop: 'tapHoa', dialogue: 'chuong_quay' },
+    quan_phoban: { id: 'quan_phoban', name: 'Quản Phó Bản', dialogue: 'quan_phoban' },
     tho_ren: { id: 'tho_ren', name: 'Thợ Rèn', dialogue: 'tho_ren' },
     le_quan: { id: 'le_quan', name: 'Lễ Quan', dialogue: 'le_quan' },
     su_gia: { id: 'su_gia', name: 'Sứ Giả Chiến Trường', dialogue: 'su_gia' },

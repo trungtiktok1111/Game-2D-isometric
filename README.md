@@ -20,7 +20,7 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 | `H` | Bật/tắt Tự động đánh |
 | `Alt+Space` | Bật/tắt Tự động nhặt |
 | `I` `C` `K` | Vật phẩm / Nhân vật / Kỹ năng |
-| `A` `M` `B` `T` `G` | Trợ Thủ / Bản đồ đề xuất / Cửa hàng / Chợ / Bang hội |
+| `J` `M` `B` `T` `G` | Trợ Thủ / Bản đồ đề xuất / Cửa hàng / Chợ / Bang hội |
 | `P` | Bắt đầu chiến trường Tống – Kim |
 | `Z` | Lên/xuống ngựa |
 | `F1` `F2` | Uống Kim Sang Dược / Hồi Khí Tán |
@@ -49,7 +49,11 @@ Ngoài ra:
 - **5 môn phái** (Thiếu Lâm, Võ Đang, Cái Bang, Nga Mi, Đường Môn): gặp Chưởng Môn ở Dương Châu từ cấp 10, mỗi phái có nội công riêng và 5 tuyệt kỹ (lan tỏa, gây choáng, trúng độc, hồi máu, tăng công/thủ). Đổi phái tốn 10.000 Ngân Lượng và mất kỹ năng phái cũ (được hoàn điểm).
 - **Lò rèn** (Thợ Rèn ở Dương Châu): cường hóa trang bị +1…+10 (tỉ lệ giảm dần, từ +5 thất bại sẽ tụt cấp trừ khi dùng Mảnh Sách Rèn bảo hộ), khảm 1 ngọc/món (5 loại × 3 cấp: sát thương, phòng thủ, sinh lực, nội lực, chính xác), ghép 3 ngọc thành 1 viên cấp cao hơn. Ngọc rơi từ quái cấp 5+; Kim Bính mua ngọc sơ cấp.
 - **Thú cưng** (phím O): ấp Trứng Thú Cưng (Kim Bính ở Chưởng Quầy, hoặc boss rơi) ra 1 trong 5 loài; thú đi theo, tự đánh mục tiêu của bạn, nhận nửa EXP quái và tăng sát thương/sinh lực cho chủ theo cấp.
-- **Thành tựu & xếp hạng** (phím Y): 19 thành tựu (quái, boss, cấp độ, cường hóa, ngọc, thú cưng, môn phái, nhiệm vụ, bản đồ, tài sản) tự trao thưởng; bảng xếp hạng Cấp độ / Lực chiến so với các cao thủ giả lập.
+- **Thành tựu & xếp hạng** (phím Y): 21 thành tựu (quái, boss, cấp độ, cường hóa, ngọc, thú cưng, môn phái, nhiệm vụ, bản đồ, tài sản) tự trao thưởng; bảng xếp hạng Cấp độ / Lực chiến so với các cao thủ giả lập.
+- **Phó bản Hang Huyết Ma** (Quản Phó Bản ở Dương Châu, từ cấp 20, 3 lượt/ngày): 3 đợt quái rồi trùm, giới hạn 10 phút, quái co giãn theo cấp bạn; thưởng EXP, Ngân Lượng, Rương Hồng Ảnh, Huyền Tinh, Ngọc, có thể có Trứng Thú Cưng. Có HUD đếm đợt/thời gian và lưu thời gian vượt nhanh nhất.
+- **Tạo nhân vật** khi chơi mới: đặt tên (2-12 ký tự), 3 kiểu tóc, màu tóc/áo/da, chọn phe Tống hoặc Kim, xem trước xoay 8 hướng.
+- **Điều khiển**: WASD hoặc mũi tên để đi bộ (8 hướng), cần ảo cảm ứng trên điện thoại/máy tính bảng, và phím tắt tùy chỉnh trong Hệ thống (⚙). Phím mặc định của Trợ Thủ đổi từ A sang J để nhường cho WASD.
+- **Lưu trữ**: file lưu có số phiên bản (v2) và tự nâng cấp từ v1; Hệ thống có Xuất/Nhập mã sao lưu một dòng. Thêm `#quick` vào URL để bỏ qua màn tạo nhân vật.
 - **Chuỗi nhiệm vụ 13 bước** từ Heo Trắng đến Tuyết Sơn Lão Yêu (nhận ở Quan Sư tại Dương Châu: diệt quái, thu thập, đến bản đồ, nhập môn, hạ boss) cùng 2 nhiệm vụ ngày; tiến độ hiện ở khung Nhiệm vụ và được lưu.
 - **5 bản đồ, 13 loại quái, 3 boss**: thêm Thanh Thành Sơn và Tuyết Sơn Đỉnh (chủ đề tuyết), mỗi nơi có boss riêng.
 - **17 chiêu thức** với tư thế riêng: chém, chém ngược, đâm, bổ, liên hoàn, xoay, nhảy chém (đao); đấm, đấm kép, chưởng hai tay, móc, liên quyền (quyền); quét, bổ, xoay côn (côn); phát khí, vận công, tụ khí (nội công). Mỗi kỹ năng dùng chiêu theo loại và cấp; đánh thường là chuỗi 3 đòn theo vũ khí đang cầm. Quái có đòn riêng: húc, cắn, vồ, quặp, mổ rắn, boss bổ / xoay / nhảy đập đất. Tên kỹ năng hiện trên đầu khi tung chiêu.
@@ -76,6 +80,11 @@ js/forge.js         lò rèn: cường hóa, khảm ngọc, ghép ngọc
 js/pets.js          thú cưng: ấp trứng, đi theo, đòn phối hợp, cộng chỉ số
 js/achievements.js  thành tựu: thống kê, mở khóa, thưởng
 js/rank.js          lực chiến và bảng xếp hạng
+js/dungeon.js       phó bản: lượt/ngày, đợt quái, trùm, thưởng
+js/input.js         phím tắt tùy chỉnh, WASD, cần cảm ứng (logic)
+js/touch.js         cần ảo trên thiết bị cảm ứng (DOM)
+js/create.js        tạo nhân vật: kiểm tra tên/ngoại hình
+js/createui.js      màn hình tạo nhân vật
 js/quests.js        nhiệm vụ: nhận / tiến độ / trả, nhiệm vụ ngày
 js/chat.js guild.js dialogue.js bossfight.js pvp.js
 js/anim.js figure.js hoạt ảnh: hướng, máy trạng thái, trang phục, vẽ người / quái

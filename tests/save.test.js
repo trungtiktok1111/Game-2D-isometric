@@ -23,7 +23,7 @@ test('throwing storage is survived', () => {
 });
 test('serialize holds only player state', () => {
   const s = S.serialize(new E.Player()); for (const k of ['bots', 'monsters', 'listings']) assert.ok(!s.includes('"' + k + '"'));
-  assert.equal(JSON.parse(s).v, 1);
+  assert.equal(JSON.parse(s).v, S.VERSION);
 });
 test('corrupt inventory shape is repaired to defaults', () => {
   const st = fake(); st.setItem(S.KEY, JSON.stringify({ v: 1, level: 5, inventory: 'x', equipment: null, wallet: null, skillBar: 3 }));
