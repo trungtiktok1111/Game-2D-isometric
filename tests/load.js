@@ -1,5 +1,5 @@
 const path = require('path');
-const ORDER = ['core','data/items','data/skills','data/sects','data/monsters','data/maps','data/quests','map','entities','combat','skills','sects','inventory','forge','pets','achievements','rank','input','create','dungeon','economy','quests','save','chat','guild','dialogue','bossfight','pvp','anim','figure','render','fx','audio'];
+const ORDER = ['core','data/items','data/sprites','data/skills','data/sects','data/monsters','data/maps','data/quests','map','entities','combat','skills','sects','inventory','forge','pets','achievements','rank','input','create','dungeon','economy','quests','save','chat','guild','dialogue','bossfight','pvp','anim','sprites','figure','render','fx','audio'];
 function loadGame(upTo) {
   const fs = require('fs');
   for (const m of ORDER) {

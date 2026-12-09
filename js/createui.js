@@ -16,12 +16,14 @@
     };
     el('div', 'clab', form, 'Kiểu tóc'); const hs = el('div', 'csw', form);
     for (let i = 0; i < C.STYLES; i++) { const b = el('button', 'gbtn', hs, 'Kiểu ' + (i + 1)); b.onclick = () => { st.look.hairStyle = i; sync(); }; b.dataset.k = 'hairStyle'; b.dataset.v = i; }
+    el('div', 'clab', form, 'Trang phục'); const os = el('div', 'csw', form);
+    for (const [k, n] of [['basic', 'Hiệp khách'], ['thieulam', 'Tăng nhân Thiếu Lâm']]) { const b = el('button', 'gbtn', os, n); b.onclick = () => { st.look.outfit = k; sync(); }; b.dataset.k = 'outfit'; b.dataset.v = k; }
     swatches('Màu tóc', C.HAIR, 'hair'); swatches('Màu áo', C.ROBE, 'robe'); swatches('Màu da', C.SKIN, 'skin');
     el('div', 'clab', form, 'Phe'); const fs = el('div', 'csw', form);
     for (const [k, n] of [['Tong', 'Tống (xanh)'], ['Kim', 'Kim (đỏ)']]) { const b = el('button', 'gbtn', fs, n); b.onclick = () => { st.faction = k; sync(); }; b.dataset.k = 'faction'; b.dataset.v = k; }
     const go = el('button', 'gbtn cbig', box, 'Vào Giang Hồ'); go.id = 'cgo';
     function sync() {
-      for (const b of wrap.querySelectorAll('[data-k]')) { const k = b.dataset.k, cur = k === 'faction' ? st.faction : st.look[k]; b.classList.toggle('on', String(cur) === b.dataset.v); }
+      for (const b of wrap.querySelectorAll('[data-k]')) { const k = b.dataset.k, cur = k === 'faction' ? st.faction : (k === 'outfit' ? (st.look.outfit || 'basic') : st.look[k]); b.classList.toggle('on', String(cur) === b.dataset.v); }
       const v = C.validateName(inp.value); msg.textContent = inp.value && !v.ok ? C.NAME_MSG[v.reason] : ''; go.disabled = !v.ok;
     }
     inp.oninput = sync; sync();
@@ -31,8 +33,11 @@
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
       const g = c.createRadialGradient(110, 200, 10, 110, 200, 110); g.addColorStop(0, 'rgba(255,230,160,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 220, 260);
       const fake = { isPlayer: true, name: inp.value || 'x', look: st.look, equipment: {}, sect: null };
-      c.translate(110, 215); c.scale(3.4, 3.4); const V = G.Anim.view(st.dir); c.scale(V.flip, 1);
-      G.Figure.human(c, G.Anim.look(fake), V, { name: 'idle', p: 0 }, t); requestAnimationFrame(draw);
+      c.translate(110, 215); const sk = G.Sprites.skinFor(fake);
+      if (sk) G.Sprites.load(sk);
+      if (sk && G.Sprites.ready(sk)) { c.scale(2.6, 2.6); G.Sprites.draw(c, sk, st.dir, G.Sprites.pose({ name: 'walk', p: 0 }, st.dir, t, sk), {}); }   // xem trước: chạy 8 hướng
+      else { c.scale(3.4, 3.4); const V = G.Anim.view(st.dir); c.scale(V.flip, 1); G.Figure.human(c, G.Anim.look(fake), V, { name: 'idle', p: 0 }, t); }
+      requestAnimationFrame(draw);
     };
     cv.onclick = () => { st.dir = (st.dir + 1) % 8; };
     draw();

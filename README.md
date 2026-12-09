@@ -88,6 +88,8 @@ js/createui.js      màn hình tạo nhân vật
 js/quests.js        nhiệm vụ: nhận / tiến độ / trả, nhiệm vụ ngày
 js/chat.js guild.js dialogue.js bossfight.js pvp.js
 js/anim.js figure.js hoạt ảnh: hướng, máy trạng thái, trang phục, vẽ người / quái
+js/sprites.js data/sprites.js nhân vật hoạt ảnh sprite 8 hướng (Tăng nhân Thiếu Lâm): atlas `assets/sprites/thieulam_run.png` 10 khung × 8 hướng; tự áp dụng khi vào phái Thiếu Lâm hoặc chọn trang phục lúc tạo nhân vật
+tools/build_sprites.py matte.py cắt 8 ảnh chạy AI → atlas + js/data/sprites.js (`python3 tools/build_sprites.py SRC_DIR OUT_PNG OUT_JS`)
 js/render.js        vẽ thực thể, cánh hoa
 js/fx.js            hiệu ứng kỹ năng, hạt, rung màn hình
 js/audio.js         SFX + nhạc nền thủ tục (Web Audio)

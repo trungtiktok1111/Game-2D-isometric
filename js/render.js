@@ -120,12 +120,18 @@
     if (p.x < -80 || p.y < -120 || p.x > cam.w + 80 || p.y > cam.h + 80) return;
     const st = Anim.state(e); if (st.gone) return;
     const dir = Anim.dirOf(e.facing), V = Anim.view(dir), off = Anim.offset(e), moving = !!(e.path && e.path.length > 0);
+    const skin = G.Sprites.skinFor(e), sprite = skin && G.Sprites.ready(skin) ? skin : null;
     const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
     const body = c => {
       c.save(); c.translate(lv.x * lung, lv.y * lung * 0.5); c.scale(V.flip * sc, sc);
       const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !(e.isBoss || R.HUMAN_MONSTERS[e.def.id]) ? Figure.bodyXform(c, st, dir, t, seed) : 1);
       if (alpha < 1) c.globalAlpha = alpha;
       if (e.isMonster) drawMonster(c, e, st, V, dir, t);
+      else if (sprite) { // nhân vật hoạt ảnh sprite 8 hướng: đã có đủ hướng nên huỷ phép lật của thân procedural
+        if (e.mounted) horse(c, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4');
+        c.scale(V.flip, 1); const ps = e.mounted || st.name === 'die' ? { name: 'idle', p: 0 } : st, sx = lv.x - lv.y;
+        G.Sprites.draw(c, sprite, dir, G.Sprites.pose(ps, dir, t, sprite), { lift: e.mounted ? 11 : 0, leanDir: sx < 0 ? -1 : 1 });
+      }
       else { if (e.mounted) horse(c, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4'); Figure.human(c, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t); }
       c.restore();
     };
@@ -139,7 +145,7 @@
     ctx.restore();
     if (st.name === 'die') return;
     // overhead
-    const top = e.isBoss ? 118 : (e.mounted ? 52 : 46);
+    const top = e.isBoss ? 118 : (sprite ? (e.mounted ? 70 : 62) : (e.mounted ? 52 : 46));
     const np = R.nameplate(e);
     ctx.save(); ctx.translate(p.x, p.y - top); ctx.textAlign = 'center'; ctx.font = '11px Tahoma, "Segoe UI", sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.lineJoin = 'round';
     if (e.isNpc) { const b = Math.sin(t * 3) * 3; ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(0, -22 + b); ctx.lineTo(6, -16 + b); ctx.lineTo(0, -10 + b); ctx.lineTo(-6, -16 + b); ctx.closePath(); ctx.fill(); }

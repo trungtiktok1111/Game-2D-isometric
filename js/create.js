@@ -16,7 +16,8 @@
     if (G.Guild && G.Guild.NAMES.some(n => n.toLowerCase() === name.toLowerCase())) return { ok: false, reason: 'taken' };
     return { ok: true, name };
   };
-  C.validateLook = l => !!l && typeof l === 'object' && C.HAIR.includes(l.hair) && C.ROBE.includes(l.robe) && C.SKIN.includes(l.skin) && Number.isInteger(l.hairStyle) && l.hairStyle >= 0 && l.hairStyle < C.STYLES;
+  C.OUTFITS = ['basic', 'thieulam'];
+  C.validateLook = l => !!l && typeof l === 'object' && (l.outfit === undefined || C.OUTFITS.includes(l.outfit)) && C.HAIR.includes(l.hair) && C.ROBE.includes(l.robe) && C.SKIN.includes(l.skin) && Number.isInteger(l.hairStyle) && l.hairStyle >= 0 && l.hairStyle < C.STYLES;
   C.NAME_MSG = { short: `Tên cần ít nhất ${C.NAME_MIN} ký tự.`, long: `Tên tối đa ${C.NAME_MAX} ký tự.`, chars: 'Tên chỉ gồm chữ, số và khoảng trắng.', taken: 'Tên này đã có người dùng, hãy chọn tên khác.' };
   C.make = function (o) {
     const v = C.validateName(o && o.name); if (!v.ok) return null;
