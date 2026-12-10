@@ -122,8 +122,12 @@
     if (e.isNpc) return sprite ? 100 : 82;
     return sprite ? (e.mounted ? 106 : 100) : (e.mounted ? 105 : 82);
   };
-  // Rương Chứa Đồ: rương gỗ viền đồng, nắp khép, ổ khóa vàng
+  const chestArt = new Image(); chestArt.src = 'assets/environment/painted_chest.webp';
+  // Rương Chứa Đồ: dùng ảnh vẽ tay; hình cũ chỉ hiện khi ảnh chưa tải xong.
   function drawChest(c, t) {
+    if (chestArt.complete && chestArt.naturalWidth) {
+      c.drawImage(chestArt, -35, -47, 70, 47); return;
+    }
     c.fillStyle = '#6b3f1e'; c.fillRect(-17, -26, 34, 24); c.fillStyle = '#8a5428'; c.fillRect(-17, -36, 34, 12); c.fillStyle = '#4a2a12'; c.fillRect(-17, -26, 34, 2);
     c.fillStyle = '#c8943a'; for (const x of [-17, 12]) { c.fillRect(x, -36, 5, 34); } c.fillRect(-17, -37, 34, 2);
     c.fillStyle = '#ffd24a'; c.fillRect(-4, -30, 8, 8); c.fillStyle = '#4a2a12'; c.fillRect(-1, -27, 2, 4);
