@@ -1,10 +1,11 @@
 (function () {
   const G = globalThis.Game;
-  const S = G.Save = { KEY: 'vltk_demo_save_v1', VERSION: 2 };
-  const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'guildContrib', 'guildPaid', 'autoCfg', 'party', 'faction', 'milestonesClaimed', 'sect', 'pet', 'stats', 'ach', 'look', 'created', 'dungeon', 'quests', 'pk', 'mapId', 'mounted'];
+  const S = G.Save = { KEY: 'vltk_demo_save_v1', VERSION: 3 };
+  const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'guildContrib', 'guildPaid', 'autoCfg', 'party', 'faction', 'milestonesClaimed', 'sect', 'pet', 'stats', 'ach', 'look', 'created', 'dungeon', 'quests', 'pk', 'mapId', 'mounted', 'chest', 'lastTown'];
   const store = () => { try { return globalThis.localStorage || null; } catch (e) { return null; } };
   // Mỗi bước nâng đúng một phiên bản; thêm bước mới ở cuối khi đổi định dạng.
   const STEPS = {
+    2: o => Object.assign(o, { v: 3 }), // v3: rương chứa đồ + thành trì gần nhất (hai trường mới được làm sạch khi nạp)
     1: o => Object.assign(o, { v: 2 }), // v2: ngoại hình, phó bản, thú cưng, thành tựu (đã được làm sạch khi nạp)
   };
   S.migrate = function (o) {
@@ -31,6 +32,7 @@
       for (const k of G.Entities.SLOTS) if (!(k in o.equipment)) o.equipment[k] = null;
       for (const k of Object.keys(o.equipment)) G.Forge.clean(o.equipment[k]);
       for (const s of o.inventory) G.Forge.clean(s);
+      o.chest = G.Chest.sanitize(o.chest); if (!(G.Data.Maps[o.lastTown] && G.Data.Maps[o.lastTown].town)) o.lastTown = 'duongchau';
       if (!o.wallet || typeof o.wallet !== 'object') o.wallet = d.wallet;
       for (const k of ['luong', 'xu', 'kimBinh']) if (!(o.wallet[k] >= 0)) o.wallet[k] = 0;
       if (o.sect && !G.Data.Sects[o.sect]) o.sect = null;

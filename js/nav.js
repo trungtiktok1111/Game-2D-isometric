@@ -2,7 +2,7 @@
   // Điều hướng bấm-để-đi: từ dòng nhiệm vụ / thành viên tổ đội, nhân vật tự đi (qua cổng nhiều bản đồ) tới nơi cần đến.
   const G = globalThis.Game, D = G.Data, C = G.Combat;
   const Nav = G.Nav = { cur: null, host: {}, repath: 0 };
-  Nav.NPCNAME = { quan_su: 'Quan Sư', tho_ren: 'Thợ Rèn', quan_phoban: 'Quản Phó Bản', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
+  Nav.NPCNAME = { quan_su: 'Quan Sư', tho_ren: 'Thợ Rèn', quan_phoban: 'Quản Phó Bản', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan', ruong_chua_do: 'Rương Chứa Đồ' };
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
   const mname = id => (D.Maps[id] && D.Maps[id].name) || id;
   const say = (t, c) => { if (Nav.host.say) Nav.host.say(t, c); else if (G.Chat && G.Chat.system) G.Chat.system(t, c); };

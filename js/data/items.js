@@ -52,6 +52,8 @@
   add({ id: 'manh_sach_ren', name: 'Mảnh Sách Rèn', type: 'material', stack: 99, price: 20, icon: '📜', desc: 'Ghép đủ mảnh thành Sách Rèn.' });
   add({ id: 'ruong_dong_sat', name: 'Rương Đồng Sắt', type: 'chest', stack: 99, price: 1300, icon: '🧰', desc: 'Mở ra nhận ngẫu nhiên vật phẩm.' });
   add({ id: 'ruong_hong_anh', name: 'Rương Hồng Ảnh', type: 'chest', stack: 99, price: 1300, icon: '🎁', desc: 'Mở ra nhận ngẫu nhiên vật phẩm quý.' });
+  add({ id: 'hoi_thanh_phu', name: 'Hồi Thành Phù', type: 'scroll', stack: 99, price: 100, icon: '🔖', desc: 'Dùng để quay về thành trì mà bạn giao dịch hay gửi đồ vào rương gần nhất. Dùng một lần.' });
+  add({ id: 'thong_thien_lenh', name: 'Thông Thiên Lệnh', type: 'token', stack: 1, price: 20, icon: '🎫', noSell: true, desc: 'Lệnh bài dùng vô hạn số lần: dịch chuyển tức thời đến bất cứ nơi nào trong thế giới (nơi có điều kiện vào thì vẫn phải đủ điều kiện). Không thể bán.' });
   add({ id: 'the_giao_dich', name: 'Thẻ Giao Dịch', type: 'material', stack: 99, price: 300, icon: '🪪', desc: 'Dùng để mở giao dịch.' });
   add({ id: 'ngoc_lo_hoan_lau', name: 'Túi Ngọc Lộ Hoàn-Lâu', type: 'material', stack: 99, price: 80, icon: '👝', desc: 'Túi ngọc quý.' });
   add({ id: 'trung_thu_cung', name: 'Trứng Thú Cưng', type: 'egg', stack: 99, price: 600, icon: '🥚', desc: 'Dùng để ấp ra một thú cưng ngẫu nhiên. Thú cưng đi theo, hỗ trợ đánh quái và tăng sức mạnh cho chủ.' });

@@ -19,12 +19,12 @@
     const total = X.priceOf(e) * qty;
     if (!X.spend(p, e.cur, total)) return { ok: false, reason: 'funds' };
     if (!G.Inventory.add(p, itemId, qty)) { X.earn(p, e.cur, total); return { ok: false, reason: 'bagFull' }; }
-    return { ok: true, paid: total, cur: e.cur };
+    G.Travel.touch(p, G.Map.current && G.Map.current.id); return { ok: true, paid: total, cur: e.cur };
   };
   X.sell = function (p, index, qty = 1) {
-    const s = p.inventory[index]; if (!s || s.qty < qty || qty < 1) return { ok: false, gained: 0 };
+    const s = p.inventory[index]; if (!s || s.qty < qty || qty < 1 || G.Data.Items[s.id].noSell) return { ok: false, gained: 0 };
     const gained = Math.floor(G.Data.Items[s.id].price * 0.25 * qty);
-    G.Inventory.remove(p, index, qty); X.earn(p, 'luong', gained); return { ok: true, gained };
+    G.Inventory.remove(p, index, qty); X.earn(p, 'luong', gained); G.Travel.touch(p, G.Map.current && G.Map.current.id); return { ok: true, gained };
   };
 
   let nextId = 1;
@@ -33,10 +33,10 @@
     appraise(it, slot) { const f = slot && slot.dur != null && it.durability ? slot.dur / it.durability : 1; return Math.max(1, Math.round(it.price * 0.6 * f)); },
     list(p, index, price, cur, qty = 1) {
       const s = p.inventory[index];
-      if (!s || !CUR.includes(cur) || !(price > 0) || qty < 1 || s.qty < qty) return { ok: false, reason: 'invalid' };
+      if (!s || !CUR.includes(cur) || !(price > 0) || qty < 1 || s.qty < qty || G.Data.Items[s.id].noSell) return { ok: false, reason: 'invalid' };
       if (X.Market.listings.length >= 30) return { ok: false, reason: 'full' };
       const l = { id: nextId++, seller: p.name, sellerRef: p, item: s.id, qty, dur: s.dur, price: Math.floor(price), cur };
-      G.Inventory.remove(p, index, qty); X.Market.listings.push(l); G.Events.emit('marketChanged', {}); return { ok: true, id: l.id };
+      G.Inventory.remove(p, index, qty); G.Travel.touch(p, G.Map.current && G.Map.current.id); X.Market.listings.push(l); G.Events.emit('marketChanged', {}); return { ok: true, id: l.id };
     },
     buy(p, id) {
       const L = X.Market.listings, i = L.findIndex(l => l.id === id); if (i < 0) return { ok: false, reason: 'gone' };

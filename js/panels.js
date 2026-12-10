@@ -43,7 +43,7 @@
     if (P.defs[name].title2) pn.title.firstChild.nodeValue = P.defs[name].title2(st);
   };
   P.refreshAll = () => { for (const n of Object.keys(P.openPanels)) P.refresh(n); };
-  for (const ev of ['achievement', 'petChanged', 'inventoryChanged', 'walletChanged', 'equipChanged', 'skillLearned', 'marketChanged', 'levelup', 'buff'])
+  for (const ev of ['achievement', 'petChanged', 'inventoryChanged', 'walletChanged', 'equipChanged', 'skillLearned', 'marketChanged', 'chestChanged', 'levelup', 'buff'])
     G.Events.on(ev, () => { if (!dirty) { dirty = true; (globalThis.requestAnimationFrame || setTimeout)(() => { dirty = false; P.refreshAll(); }); } });
 
   P.tabs = function (parent, names, cur, onPick) {
@@ -81,6 +81,7 @@
           if (!s) return; H.hideTip();
           const it = G.Data.Items[s.id];
           if (P.isOpen('shop') && it.type !== 'potion' && !P.state.inventory.noSell) { const r = G.Economy.sell(p, i, s.qty); if (r.ok) say(`Đã bán ${it.name} được ${r.gained} lượng`, '#ffd24a'); return; }
+          if (P.isOpen('chest')) { const r = G.Chest.deposit(p, i, s.qty); if (!r.ok) say(G.Chest.REASON[r.reason] || 'Không gửi được', '#ff6a5a'); return; }
           const r = G.Inventory.useItem(p, i);
           if (r.ok === false) say(REASON[r.reason] || (r.reason === 'bagFull' ? 'Túi đầy, không thể mở rương' : 'Không thể dùng'), '#ff6a5a');
         };
@@ -94,7 +95,7 @@
       const b = el('div', 'btnrow', body);
       const sort = el('button', 'gbtn', b, 'Sắp xếp'); sort.onclick = () => { const items = p.inventory.filter(Boolean).sort((a, c) => G.Data.Items[a.id].type.localeCompare(G.Data.Items[c.id].type) || a.id.localeCompare(c.id)); p.inventory = items.concat(Array(36 - items.length).fill(null)); P.refresh('inventory'); };
       el('button', 'gbtn', b, 'Chợ').onclick = () => P.open('market'); el('button', 'gbtn', b, 'Cửa hàng').onclick = () => P.open('shop');
-      el('div', 'note', body, 'Click: dùng / mặc. Chuột phải: bán nhanh (hoặc rao bán khi mở Chợ). Mở Cửa hàng rồi click để bán.');
+      el('div', 'note', body, 'Click: dùng / mặc (khi Rương Chứa Đồ mở: gửi vào rương). Chuột phải: bán nhanh (hoặc rao bán khi mở Chợ). Mở Cửa hàng rồi click để bán.');
     } });
 
   // ---- character ----

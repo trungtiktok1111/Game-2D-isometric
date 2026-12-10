@@ -9,7 +9,7 @@ const LIM = {
   MSG_PER_SEC: 40, FLOOD_KICK: 600,           // tin/giây mỗi kết nối; số tin bị chặn trong một giây thì ngắt kết nối
   LOGIN_FAILS: 5, LOCK_MS: 60000, REG_PER_HOUR_IP: 20, TOKEN_MS: 7 * 86400000,
   SLOTS: 3, CHAT_GAP: 1500, WHISPER_GAP: 500, CHAT_LEN: 120, SAVE_GAP: 5000,
-  TOWN_GAP: 10000, MAX_SPEED: 8,                                // ô/giây tối đa chấp nhận (đi bộ 4, cưỡi ngựa 6.4, còn dư để trừ trễ mạng)
+  TOWN_GAP: 10000, TELE_GAP: 3000, MAX_SPEED: 8,                                // ô/giây tối đa chấp nhận (đi bộ 4, cưỡi ngựa 6.4, còn dư để trừ trễ mạng)
   POS_SLACK: 1.6, MAX_DT: 3, MIN_DT: 0.2,      // dung sai: cho phép thêm vài ô; thời gian tính tối đa 3 giây, tối thiểu 0.2 giây
   CHEAT_N: 10, CHEAT_WINDOW: 10000,
   AOI: 40, SNAP_EVERY: 0.2, IDLE_MS: 90000, AUTOSAVE_S: 30,
@@ -108,7 +108,7 @@ function createHub(opts) {
       if (players.has(id)) return fail(conn, m, 'already_in_world');
       let mapId = Maps[c.mapId] && !isInstanceMap(c.mapId) ? c.mapId : 'duongchau', x = c.tile && c.tile.x, y = c.tile && c.tile.y;
       if (!walkable(mapId, x, y)) { x = spawnOf(mapId).x; y = spawnOf(mapId).y; }
-      const p = { id, conn, name: c.name, level: c.level, look: c.look, faction: c.faction, mapId, x, y, f: 0, lastPosT: now(), viol: [], lastChat: -1e9, lastWhisper: -1e9, lastTown: -1e9, lastSave: -1e9, seen: new Map(), ver: 1 };
+      const p = { id, conn, name: c.name, level: c.level, look: c.look, faction: c.faction, mapId, x, y, f: 0, lastPosT: now(), viol: [], lastChat: -1e9, lastWhisper: -1e9, lastTown: -1e9, lastTele: -1e9, lastSave: -1e9, seen: new Map(), ver: 1 };
       players.set(id, p); byName.set(p.name.toLowerCase(), p); conn.player = p; joinWorld(p);
       res(conn, m, Object.assign(enterInfo(p), { state: c.state || null, t: now() }));
     },
@@ -126,6 +126,12 @@ function createHub(opts) {
     },
     travel(conn, m) {
       const p = conn.player; if (!p) return fail(conn, m, 'not_in_world'); if (typeof m.to !== 'string' || !Maps[m.to] || isInstanceMap(m.to)) return fail(conn, m, 'invalid');
+      if (m.via === 'tele') {                      // Thông Thiên Lệnh / Hồi Thành Phù: tới bản đồ thường bất kỳ, không cần cổng (có/không có lệnh bài do bản lưu của khách, không kiểm chứng được)
+        if (isInstanceMap(p.mapId) || p.mapId === m.to) return fail(conn, m, 'invalid');
+        const rq = Maps[m.to].req; if (rq && rq.level && p.level < rq.level) return fail(conn, m, 'level');
+        if (now() - p.lastTele < LIM.TELE_GAP) return fail(conn, m, 'too_often');
+        p.lastTele = now(); placeIn(p, m.to, spawnOf(m.to).x, spawnOf(m.to).y); return res(conn, m, enterInfo(p));
+      }
       if (m.to === TOWN) {                         // về thành (chết, hồi thành): từ bất cứ đâu, nhưng không liên tục
         if (p.mapId === TOWN) return fail(conn, m, 'invalid'); if (now() - p.lastTown < LIM.TOWN_GAP) return fail(conn, m, 'too_often');
         p.lastTown = now(); placeIn(p, TOWN, spawnOf(TOWN).x, spawnOf(TOWN).y); return res(conn, m, enterInfo(p));
@@ -199,6 +205,7 @@ function createHub(opts) {
   }
 
   const world = {
+    maps: Maps,
     teleportForTest(id, x, y) { const p = players.get(id); p.x = x; p.y = y; p.lastPosT = now(); p.ver++; return p; },
     setMapForTest(id, mapId) { const p = players.get(id); placeIn(p, mapId, spawnOf(mapId).x, spawnOf(mapId).y); },
     visibleTo(id) { const p = players.get(id); return p ? inRoom(p).map(pub) : []; },

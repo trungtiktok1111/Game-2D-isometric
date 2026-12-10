@@ -19,6 +19,8 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 | Chuột phải / `Esc` | Hủy di chuyển, đóng bảng trên cùng |
 | `1`–`9` | Dùng kỹ năng ở thanh kỹ năng |
 | `H` | Bật/tắt Tự động đánh (khi đang chạy Hành Trình thì dừng hẳn Hành Trình) |
+| `L` | Bảng **Thông Thiên Lệnh** (dịch chuyển tức thời) |
+| `F3` | Dùng **Hồi Thành Phù** |
 | `U` | Bật/tắt **Tự Động Hành Trình** (người chơi tự làm mọi việc) |
 | `Alt+Space` | Bật/tắt Tự động nhặt |
 | `I` `C` `K` | Vật phẩm / Nhân vật / Kỹ năng |
@@ -47,6 +49,10 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 15. **Tự Động Hành Trình** (phím `U`, bảng Trợ Thủ › tab *Hành Trình*): nhân vật tự chơi như người thật, đi bộ qua cổng giữa các bản đồ, tự bấm mọi việc. Chọn **mục tiêu**: *Tự do* (nhiệm vụ → phó bản → boss → luyện cấp ở bản đồ hợp cấp), *Chạy chuỗi nhiệm vụ*, *Cày một bản đồ*, *Săn một boss*, *Chạy phó bản*, *Chiến trường* — kèm **dừng khi đạt cấp N**. Các việc phụ bật/tắt riêng: nhận/làm/trả nhiệm vụ, về thành mua thuốc khi sắp hết, mặc đồ tốt nhất + mua đồ + bán đồ thừa + mở rương, học và xếp kỹ năng, vào môn phái, phó bản mỗi ngày, săn boss khi đủ mạnh, cường hóa/khảm/ghép ngọc (không vượt mức an toàn khi thiếu sách bảo hộ), ấp trứng thú cưng, quà ngày + mốc cấp + lương bang, chiến trường định kỳ, cưỡi ngựa khi đi xa. Có ngưỡng uống thuốc HP/MP, số thuốc mua, tiền giữ lại. An toàn: chết nhiều ở một nơi thì tránh nơi đó hoặc quay về *Tự do*, boss mà chết liên tiếp thì tạm bỏ, không bỏ boss giữa trận chỉ vì máu tụt nhẹ, kẹt không lên EXP thì đánh mọi quái còn sống. Bạn click / WASD thì Hành Trình tự nhường vài giây. Cấu hình được lưu theo nhân vật (luôn tắt khi mở lại game).
 16. **Chữ bấm được**: nhấp dòng trong *Nhiệm vụ Theo Dấu* và nhân vật tự đi (qua cổng, nhiều bản đồ) tới Quan Sư để nhận/trả, hoặc tới đúng khu quái / trùm / bản đồ cần đến; tới nơi NPC thì tự mở hội thoại. Nhấp **tên người trong chat** hoặc click người trên bản đồ để mở bảng *Thông tin hiệp khách* (cấp, phe, bang, môn phái, chiến lực, vị trí cập nhật sống, trang bị; nút Đi tới / Nhắn riêng / Mời vào tổ đội). Trang bị của bot được suy ra ổn định từ tên + cấp. Mọi thao tác di chuyển tay hủy chuyến tự đi.
 17. **Tổ đội thật** (tối đa 5 người): lập bằng nút *Mời vào tổ đội*, lệnh chat `/moi tên`, `/roi` (lần đầu tự gom bạn cùng bang/phe). Đồng đội đi theo qua mọi bản đồ (đến sau vài giây), **cùng đánh quái**: người chơi nhận **+10% EXP mỗi đồng đội ở gần (tối đa +40%)**, quái đồng đội hạ chia cho bạn 50% EXP, vẫn rơi đồ và **tính vào nhiệm vụ diệt quái đang làm**. Đồng đội không tụt quá 8 cấp so với bạn. Nhiệm vụ tổ đội ở Quan Sư (*Đồng Đội Trừ Hại* diệt 60 quái, *Cùng Hạ Trùm*, *Cùng Vượt Phó Bản*): làm lại mỗi ngày, thưởng nhân theo số người. Nhấp thành viên trong khung tổ đội để xem họ ở đâu (bản đồ nhỏ nhấp nháy chỉ chỗ). Tự Động Hành Trình cũng nhận/trả/làm nhiệm vụ tổ đội.
+18. **Hồi Thành Phù, Rương Chứa Đồ, Thông Thiên Lệnh** (phím `F3` dùng phù, `L` mở bảng Thông Thiên Lệnh):
+    - **Hồi Thành Phù** (Tạp Hóa, Ng.lượng, dùng một lần): về **thành trì gần nhất bạn giao dịch (mua/bán/đăng chợ) hoặc gửi đồ vào rương** — hiện chỉ có Dương Châu là thành trì (`town:true` trong `js/data/maps.js`, thêm thành mới chỉ cần đặt cờ này). Không dùng được trong phó bản/chiến trường; phù chỉ mất khi đi thành công.
+    - **Rương Chứa Đồ** (NPC ở Dương Châu, 48 ô, lưu theo nhân vật, lưu game v3): khác túi ở chỗ **chỉ gửi/lấy được khi đứng gần điểm rương**; ở ngoài đồng thì không lấy ra được. Giữ nguyên độ bền/cường hóa/ngọc khảm. Mở rương rồi bấm món trong túi để gửi, bấm món trong rương để lấy.
+    - **Thông Thiên Lệnh** (Tạp Hóa, 20 Kim Bính, không bán được): dùng **vô hạn lần**, dịch chuyển tức thời tới mọi bản đồ thường (thành trì ↔ vùng luyện cấp), chờ 3 giây giữa hai lần. Bản đồ có điều kiện (`req: {level, sect}` trên bản đồ; phó bản theo luật riêng: cấp 20 + 3 lượt/ngày) thì ngoài lệnh bài vẫn phải đủ điều kiện, bảng hiện rõ lý do khóa. Chiến trường chỉ vào qua sự kiện. Online: máy chủ nhận `travel {to, via:'tele'}` (kiểm cấp bản đồ, giới hạn tần suất, không dịch chuyển ra khỏi phó bản); việc *có* lệnh bài/phù trong túi do bản lưu của khách quyết định nên máy chủ chưa kiểm chứng được.
 
 Ngoài ra:
 
@@ -124,6 +130,7 @@ js/main.js          vòng lặp, input, chuyển map, Debug
 js/auto.js          Tự Động Hành Trình: kế hoạch mục tiêu, đi giữa các bản đồ, việc vặt ở thành, an toàn
 js/nav.js           bấm-để-đi: tìm đích của nhiệm vụ / người, tự đi qua cổng nhiều bản đồ, mở hội thoại NPC khi tới
 js/charinfo.js      hồ sơ nhân vật: cấp, bang, môn phái, vị trí, trang bị (bot sinh ổn định từ tên + cấp)
+js/travel.js chest.js panels-travel.js   Hồi Thành Phù, Thông Thiên Lệnh, điều kiện vào bản đồ; Rương Chứa Đồ + hai bảng giao diện
 js/party.js         tổ đội thật: đồng đội đi theo, đánh quái, chia EXP, nhiệm vụ tổ đội
 js/net.js online.js loginui.js   online: kết nối WebSocket, người chơi thật + chat qua máy chủ, màn đăng nhập/chọn nhân vật
 server/             máy chủ online (Node + ws): hub.js, store.js, auth.js, index.js
@@ -136,6 +143,7 @@ docs/               thiết kế, kế hoạch, ảnh chụp màn hình
 ```bash
 node tests/run.js          # test đơn vị, chỉ cần Node
 node tests/e2e/smoke.js    # smoke test trình duyệt, cần Playwright + Chromium
+node tests/e2e/travel-chest.js # Hồi Thành Phù, rương gửi/lấy, bảng Thông Thiên Lệnh
 node tests/e2e/hud-hide.js # ẩn/hiện khung chat, tổ đội, nhiệm vụ, bản đồ nhỏ; nhớ trạng thái
 node tests/sim/run.js 6 70 1   # G.Auto chơi một mình (không giao diện) đi hết hành trình (Lv99 sau ~4–5 giờ chơi): [giờ] [cấp dừng] [seed] → nhịp lên cấp, số lần chết, nhiệm vụ, trang bị, chỗ kẹt
 ```

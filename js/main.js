@@ -25,13 +25,15 @@
     return { isNpc: true, npcId: n.id, name: NPCNAME[n.id] || n.id, level: 99, hp: 1, maxHp: 1, tile: { x: n.x, y: n.y }, pos: { x: n.x, y: n.y }, path: [], facing: 0, mounted: false, faction: 'Tong' };
   }
   // Online: đổi bản đồ phải được máy chủ cho phép (cổng, phụ bản, về thành); máy chủ trả vị trí và người chơi trong bản đồ mới.
-  const TRAVEL_WHY = { not_near_portal: 'Hãy đến gần cổng dịch chuyển rồi hãy đi.', too_often: 'Bạn vừa về thành, hãy đợi vài giây.', invalid: 'Không thể đến nơi này.', closed: 'Mất kết nối máy chủ.', offline: 'Mất kết nối máy chủ.', timeout: 'Máy chủ không trả lời.' };
+  const TRAVEL_WHY = { not_near_portal: 'Hãy đến gần cổng dịch chuyển rồi hãy đi.', too_often: 'Bạn vừa về thành, hãy đợi vài giây.', invalid: 'Không thể đến nơi này.', level: 'Chưa đủ cấp để vào nơi này.', closed: 'Mất kết nối máy chủ.', offline: 'Mất kết nối máy chủ.', timeout: 'Máy chủ không trả lời.' };
+  let pendingVia = null;   // 'tele' | 'scroll': lần đổi bản đồ tới là dịch chuyển bằng lệnh bài/phù, không qua cổng
   function changeOnline(id, tile, done) {
     const O = G.Online, md = G.Data.Maps[id]; if (O.busy) { if (done) done(); return; }
-    O.busy = true; O.flushPos(S.player);
-    G.Net.request(md.dungeon || md.battleground ? 'instance' : 'travel', md.dungeon || md.battleground ? { map: id } : { to: id }, r => {
+    const via = pendingVia; pendingVia = null; O.busy = true; O.flushPos(S.player);
+    G.Net.request(md.dungeon || md.battleground ? 'instance' : 'travel', md.dungeon || md.battleground ? { map: id } : via ? { to: id, via: 'tele' } : { to: id }, r => {
       O.busy = false;
       if (!r.ok) {
+        if (via === 'scroll') G.Inventory.add(S.player, 'hoi_thanh_phu', 1); if (via) G.Travel.reset();
         say(TRAVEL_WHY[r.err] || 'Không thể sang bản đồ này.', '#ff6a5a'); portalCd = 1.5; if (md.dungeon && G.Dungeon.state && !G.Dungeon.state.entered) G.Dungeon.state = null;
         if (done) done(); return;
       }
@@ -119,6 +121,16 @@
     if (S.mapId !== 'chientruong') loadMap('chientruong'); // chiến trường là bản đồ riêng ngoài thành: dùng được kỹ năng
     return G.PvP.start(S.player, S.bots);
   }
+  // Hồi Thành Phù (via 'scroll') và Thông Thiên Lệnh (via 'tele'): luật nằm ở G.Travel, ở đây chỉ thực hiện chuyến đi
+  function jump(to, via) { if (M.online) pendingVia = via; travelTo(to, null); if (!M.loading) pendingVia = null; }
+  G.Events.on('travelRequest', e => { if (e.via === 'scroll') say('Hồi Thành Phù bừng sáng, đưa bạn về ' + G.Data.Maps[e.to].name + '.', '#9fe8ff'); jump(e.to, e.via); });
+  G.Events.on('openTele', () => P.toggle('tele'));
+  function useScrollKey() { const p = S.player, i = G.Inventory.findItem(p, 'hoi_thanh_phu'); if (i < 0) { say(G.Travel.REASON.noItem, '#ffd24a'); return; } G.Inventory.useItem(p, i); }
+  function teleTo(id) {
+    const p = S.player, r = G.Travel.tele(p, id, S.mapId); if (!r.ok) { G.Travel.say(r.reason); return; }
+    if (r.dungeon) { const e = G.Dungeon.enter(p); if (!e.ok) { G.Travel.say(e.reason); return; } }
+    P.close('tele'); say('Thông Thiên Lệnh phát sáng, bạn biến mất trong ánh chớp…', '#9fe8ff'); jump(id, 'tele');
+  }
   function doAction(a) {
     const p = S.player; if (M.loading) return;
     if (a === 'toggleAuto') { if (G.Auto.cfg.on) { G.Auto.setOn(false, S); P.refresh('assist'); return p; } C.state.auto = !C.state.auto; if (!C.state.auto) C.state.target = null; P.refresh('assist'); }
@@ -133,12 +145,14 @@
     else if (a.startsWith('panel:')) openPanel(a.slice(6));
     else if (a.startsWith('skill:')) useSlot(+a.slice(6));
     else if (a.startsWith('travel:')) travelTo(a.slice(7));
+    else if (a.startsWith('tele:')) teleTo(a.slice(5));
     return p;
   }
   G.Events.on('ui', e => doAction(e.action));
   G.Events.on('dialogueAction', e => {
     P.close('dialogue');
     if (e.action === 'openShop') P.open('shop'); else if (e.action === 'openMarket') P.open('market'); else if (e.action === 'openForge') P.open('forge');
+    else if (e.action === 'openChest') { P.open('chest'); P.open('inventory'); }
     else if (e.action === 'enterDungeon') { const c = G.Dungeon.canEnter(S.player); if (!c.ok) say(G.Dungeon.REASON[c.reason], '#ff6a5a'); else { G.Dungeon.enter(S.player); travelTo(G.Dungeon.MAP); } }
     else if (e.action === 'startSiege') startSiege(); else if (e.action.startsWith('travel:')) travelTo(e.action.slice(7));
   });
@@ -197,7 +211,7 @@
     if (t) p.path.push(t);
   }
   function cancelMove() { S.player.path = []; C.state.target = null; pendingNpc = null; G.Nav.cancel('user'); }
-  const PANELS = new Set(['inventory', 'character', 'skills', 'guide', 'assist', 'shop', 'market', 'guild', 'pet', 'achieve']);
+  const PANELS = new Set(['tele', 'inventory', 'character', 'skills', 'guide', 'assist', 'shop', 'market', 'guild', 'pet', 'achieve']);
   const keysDown = new Set();
   function onKeyUp(e) { keysDown.delete(e.code); }
   function onKey(e) {
@@ -212,7 +226,7 @@
     if (e.altKey) return;
     const act = G.Input.actionFor(e.code);
     if (act === 'auto') doAction('toggleAuto'); else if (act === 'mount') toggleMount(); else if (act === 'hp') { usePotion('hp_potion', 'Kim Sang Dược'); e.preventDefault(); }
-    else if (act === 'mp') { usePotion('mp_potion', 'Hồi Khí Tán'); e.preventDefault(); } else if (act === 'siege') startSiege(); else if (act === 'autopilot') doAction('autopilot');
+    else if (act === 'mp') { usePotion('mp_potion', 'Hồi Khí Tán'); e.preventDefault(); } else if (act === 'scroll') { useScrollKey(); e.preventDefault(); } else if (act === 'siege') startSiege(); else if (act === 'autopilot') doAction('autopilot');
     else if (PANELS.has(act)) P.toggle(act);
     else if (G.Input.moveVec(new Set([e.code])).x || G.Input.moveVec(new Set([e.code])).y) e.preventDefault();
   }

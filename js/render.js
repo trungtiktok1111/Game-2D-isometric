@@ -122,6 +122,13 @@
     if (e.isNpc) return sprite ? 100 : 82;
     return sprite ? (e.mounted ? 106 : 100) : (e.mounted ? 105 : 82);
   };
+  // Rương Chứa Đồ: rương gỗ viền đồng, nắp khép, ổ khóa vàng
+  function drawChest(c, t) {
+    c.fillStyle = '#6b3f1e'; c.fillRect(-17, -26, 34, 24); c.fillStyle = '#8a5428'; c.fillRect(-17, -36, 34, 12); c.fillStyle = '#4a2a12'; c.fillRect(-17, -26, 34, 2);
+    c.fillStyle = '#c8943a'; for (const x of [-17, 12]) { c.fillRect(x, -36, 5, 34); } c.fillRect(-17, -37, 34, 2);
+    c.fillStyle = '#ffd24a'; c.fillRect(-4, -30, 8, 8); c.fillStyle = '#4a2a12'; c.fillRect(-1, -27, 2, 4);
+    const g = 0.5 + 0.5 * Math.sin(t * 3); c.fillStyle = `rgba(255,230,140,${0.25 + 0.25 * g})`; c.beginPath(); c.ellipse(0, -20, 26, 14, 0, 0, 7); c.fill();
+  }
   R.drawEntity = function (ctx, e, cam, o) {
     if (e.isPet) return drawPet(ctx, e, cam);
     o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);
@@ -136,7 +143,8 @@
       const animalRun = animalSkin && st.name === 'walk';
       const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !animalRun && (animalSkin || !(e.isBoss || R.HUMAN_MONSTERS[e.def.id])) ? Figure.bodyXform(c, st, dir, t, seed) : 1);
       if (alpha < 1) c.globalAlpha = alpha;
-      if (e.isMonster) drawMonster(c, e, st, V, dir, t);
+      if (e.isNpc && e.npcId === 'ruong_chua_do') drawChest(c, t);
+      else if (e.isMonster) drawMonster(c, e, st, V, dir, t);
       else if (e.mounted && st.name !== 'die' && G.MountSprites) {
         c.scale(V.flip, 1); // Atlas có đủ 8 hướng, không lật ảnh ngựa/người.
         if (!G.MountSprites.draw(c, e, sprite, look, dir, st, t, V)) {

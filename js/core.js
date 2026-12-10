@@ -16,6 +16,6 @@
     pick: arr => arr[Math.floor(rnd() * arr.length)],
     chance: p => rnd() < p,
   };
-  G.Const = { TILE_W: 64, TILE_H: 32, BAG: 36, STACK: 99, MAXLV: 99 };
+  G.Const = { TILE_W: 64, TILE_H: 32, BAG: 36, CHEST: 48, STACK: 99, MAXLV: 99 };
   G.Data = G.Data || {};
 })();

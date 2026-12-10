@@ -17,9 +17,9 @@ test('input: rebind moves a key, swaps on conflict, rejects reserved and unknown
   In.reset(); assert.equal(In.actionFor('KeyK'), 'skills');
 });
 test('input: bindings persist and bad stored data falls back to defaults', () => {
-  const st = mem(); In.reset(); In.rebind('pet', 'KeyL'); assert.equal(In.save(st), true);
-  In.reset(); In.load(st); assert.equal(In.actionFor('KeyL'), 'pet');
-  st.setItem(In.KEY, '{"pet":"KeyW","inventory":"KeyL","skills":5}'); In.reset(); In.load(st); assert.equal(In.actionFor('KeyW'), null); assert.equal(In.actionFor('KeyK'), 'skills'); assert.equal(new Set(Object.values(In.bindings())).size, Object.keys(In.bindings()).length);
+  const st = mem(); In.reset(); In.rebind('pet', 'KeyQ'); assert.equal(In.save(st), true);
+  In.reset(); In.load(st); assert.equal(In.actionFor('KeyQ'), 'pet');
+  st.setItem(In.KEY, '{"pet":"KeyW","inventory":"KeyQ","skills":5}'); In.reset(); In.load(st); assert.equal(In.actionFor('KeyW'), null); assert.equal(In.actionFor('KeyK'), 'skills'); assert.equal(new Set(Object.values(In.bindings())).size, Object.keys(In.bindings()).length);
   st.setItem(In.KEY, 'not json'); In.reset(); In.load(st); assert.equal(In.actionFor('KeyI'), 'inventory'); assert.equal(In.save({ setItem() { throw new Error('x'); } }), false);
 });
 test('input: movement keys map to screen directions then to isometric tile steps', () => {

@@ -29,7 +29,7 @@
       super((s && s.tile) || G.Data.Maps.duongchau.spawn);
       Object.assign(this, {
         isPlayer: true, name: 'HiệpKhách', level: 1, exp: 0, stamina: 100, skillPoints: 1, learnedSkills: {}, skillBar: Array(9).fill(null),
-        inventory: Array(G.Const.BAG).fill(null), equipment: Object.fromEntries(SLOTS.map(k => [k, null])),
+        inventory: Array(G.Const.BAG).fill(null), chest: Array(G.Const.CHEST).fill(null), lastTown: 'duongchau', equipment: Object.fromEntries(SLOTS.map(k => [k, null])),
         wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, guildContrib: 0, guildPaid: '', autoCfg: null, party: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, pet: null, look: null, created: false, dungeon: null, stats: null, ach: {}, quests: { done: [], active: {}, daily: {} }, pk: 0, mapId: 'duongchau', dead: false,
       }, s || {});
       if (s && s.tile) this.teleport(s.tile);

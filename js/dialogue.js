@@ -12,6 +12,7 @@
   D.MILESTONES = MILES;
   const TREES = {
     chuong_quay: { start: 'n0', nodes: { n0: { text: 'Khách quan muốn mua gì? Tiểu điếm hàng đủ cả!', options: [{ label: 'Xem cửa hàng', action: 'openShop' }, END] } } },
+    ruong_chua_do: { start: 'n0', nodes: { n0: { text: 'Đồ gửi ở đây an toàn lắm. Chỉ lấy ra được tại các điểm Rương Chứa Đồ ở thôn, thành trì và môn phái thôi nhé.', options: [{ label: 'Mở rương chứa đồ', action: 'openChest' }, END] } } },
     thuong_nhan: { start: 'n0', nodes: { n0: { text: 'Chợ giao dịch mở cửa, mua bán tự do giữa hiệp khách.', options: [{ label: 'Mở chợ giao dịch', action: 'openMarket' }, { label: 'Đến Hương Thủy Động', action: 'travel:huongthuy' }, END] } } },
     quan_phoban: { start: 'n0', nodes: { n0: { text: 'Hang Huyết Ma đầy yêu quái: 3 đợt quái rồi tới trùm, giới hạn 10 phút. Mỗi ngày được vào 3 lượt, cần đạt cấp 20. Phần thưởng: EXP, Ngân Lượng, Rương Hồng Ảnh, Huyền Tinh, Ngọc và có thể cả Trứng Thú Cưng. Ngươi đã sẵn sàng?', options: [{ label: 'Vào Hang Huyết Ma', action: 'enterDungeon' }, END] } } },
     tho_ren: { start: 'n0', nodes: { n0: { text: 'Lò rèn của ta nổi tiếng khắp Dương Châu. Cường hóa trang bị, khảm ngọc, ghép ngọc — việc gì cũng làm được. Chỉ cần đủ Huyền Tinh và Ngân Lượng!', options: [{ label: 'Vào lò rèn', action: 'openForge' }, END] } } },

@@ -114,6 +114,17 @@ test('server: returning to town works from any map (death, recall) but not const
   hub.__world.setMapForTest(a.me.id, 'huongthuy'); const r = a.req('travel', { to: 'duongchau' }); assert.ok(r.ok && r.me.mapId === 'duongchau' && r.me.x === GD.Data.Maps.duongchau.spawn.x);
   hub.__world.setMapForTest(a.me.id, 'huongthuy'); assert.equal(a.req('travel', { to: 'duongchau' }).err, 'too_often'); clock += 11000; assert.ok(a.req('travel', { to: 'duongchau' }).ok);
 });
+test('server: Thông Thiên Lệnh / Hồi Thành Phù jump (via tele): any normal map from anywhere, not constantly, never into an instance, level gates still hold', () => {
+  const { hub } = mk(); const a = inWorld(hub, 'Alpha'); const M = GD.Data.Maps;
+  let r = a.req('travel', { to: 'hoa_dia', via: 'tele' }); assert.ok(r.ok && r.me.mapId === 'hoa_dia' && r.me.x === M.hoa_dia.spawn.x && r.me.y === M.hoa_dia.spawn.y, 'far across the world without any portal');
+  assert.equal(a.req('travel', { to: 'sa_mac', via: 'tele' }).err, 'too_often'); clock += 4000; assert.ok(a.req('travel', { to: 'sa_mac', via: 'tele' }).ok);
+  clock += 4000; assert.equal(a.req('travel', { to: 'sa_mac', via: 'tele' }).err, 'invalid', 'already there'); assert.equal(a.req('travel', { to: 'khong_co', via: 'tele' }).err, 'invalid');
+  assert.equal(a.req('travel', { to: 'chientruong', via: 'tele' }).err, 'invalid'); assert.equal(a.req('travel', { to: 'phoban_hang', via: 'tele' }).err, 'invalid');
+  assert.equal(a.req('travel', { to: 'huongthuy' }).err, 'not_near_portal', 'without via the portal rule still applies');
+  const HM = hub.__world.maps; HM.hoa_dia.req = { level: 99 };
+  try { clock += 4000; assert.equal(a.req('travel', { to: 'hoa_dia', via: 'tele' }).err, 'level'); } finally { delete HM.hoa_dia.req; }
+  assert.ok(a.req('instance', { map: 'chientruong' }).ok); clock += 4000; assert.equal(a.req('travel', { to: 'huongthuy', via: 'tele' }).err, 'invalid', 'cannot tele out of an instance');
+});
 test('server: inside a private instance the client may reposition freely (respawn at the camp), but never into walls or out of the map', () => {
   const { hub } = mk(); const a = inWorld(hub, 'Alpha'); assert.ok(a.req('instance', { map: 'chientruong' }).ok); clock += 300;
   const M = GD.Data.Maps.chientruong; let spot = null; for (let x = M.w - 3; x > 0 && !spot; x--) if (M.tiles[M.spawn.y][x] !== 3) spot = { x, y: M.spawn.y };
