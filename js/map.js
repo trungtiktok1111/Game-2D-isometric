@@ -94,7 +94,7 @@
   const wx = (x, y) => (x - y) * HW, wy = (x, y) => (x + y + 1) * HH;
   M.minimapView = function (w, h, focus, k) {
     k = k || M.MM_K; const fx = wx(focus.x, focus.y), fy = wy(focus.x, focus.y), x0 = fx - w / 2 / k, y0 = fy - h / 2 / k;
-    return { k, x0, y0, project: (x, y) => ({ x: (wx(x, y) - x0) * k, y: (wy(x, y) - y0) * k }) };
+    return { k, x0, y0, project: (x, y) => ({ x: (wx(x, y) - x0) * k, y: (wy(x, y) - y0) * k }), viewRect: cam => ({ x: (cam.x - cam.w / 2 - x0) * k, y: (cam.y - cam.h / 2 - y0) * k, w: cam.w * k, h: cam.h * k }) };
   };
   function buildScene(m) {
     const S = M.MM_K * 2, minX = -m.h * HW, maxX = m.w * HW, maxY = (m.w + m.h) * HH;
@@ -106,12 +106,13 @@
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(8,6,3,.16)'; c.fillRect(0, 0, cv.width, cv.height);   // tối nhẹ cho dễ thấy chấm đánh dấu
     return { cv, minX, S };
   }
-  M.drawMinimap = function (ctx, w, h, markers, focus, k) {
+  M.drawMinimap = function (ctx, w, h, markers, focus, k, cam) {
     const m = M.current; if (!m || !focus) return; k = k || M.MM_K;
     if (!M.minimapCache && typeof document !== 'undefined') M.minimapCache = buildScene(m);
     ctx.fillStyle = '#050403'; ctx.fillRect(0, 0, w, h);
     const v = M.minimapView(w, h, focus, k), sc = M.minimapCache;
     if (sc) { ctx.imageSmoothingEnabled = true; ctx.drawImage(sc.cv, (v.x0 - sc.minX) * sc.S, v.y0 * sc.S, w / k * sc.S, h / k * sc.S, 0, 0, w, h); }
+    if (cam) { const r = v.viewRect(cam); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(220,240,120,.85)'; ctx.strokeRect(Math.round(r.x) + 0.5, Math.round(r.y) + 0.5, Math.round(r.w), Math.round(r.h)); ctx.restore(); }   // khung = vùng màn hình game đang thấy
     for (const q0 of markers || []) {
       const q = v.project(q0.x, q0.y); if (q.x < -8 || q.y < -8 || q.x > w + 8 || q.y > h + 8) continue; const r = Math.max(1.6, (q0.size || 3) / 2 + 0.4);
       if (q0.kind === 'arrow') {   // người chơi: mũi tên đỏ viền trắng, quay theo hướng nhìn (đổi sang hệ chiếu của màn hình)

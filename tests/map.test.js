@@ -46,6 +46,13 @@ test('camera follows and resizes', () => {
   const s = G.Map.toScreen(10, 10, G.Camera);
   assert.ok(Math.abs(s.x - 500) < 1 && Math.abs(s.y - 350) < 40);
 });
+test('minimap shows the game screen as a rectangle centred on the camera, at the minimap scale', () => {
+  const f = { x: 20, y: 30 }, v = G.Map.minimapView(220, 132, f), W = G.Const.TILE_W / 2, H = G.Const.TILE_H / 2, cam = { x: (f.x - f.y) * W, y: (f.x + f.y + 1) * H, w: 1280, h: 720 };
+  const r = v.viewRect(cam); assert.ok(Math.abs(r.w - 1280 * v.k) < 1e-9 && Math.abs(r.h - 720 * v.k) < 1e-9, 'rectangle = screen size x minimap scale');
+  assert.ok(Math.abs(r.x + r.w / 2 - 110) < 1e-6 && Math.abs(r.y + r.h / 2 - 66) < 1e-6, 'camera on the player => rectangle centred in the box');
+  assert.ok(r.w < 220 && r.h < 132, 'screen fits inside the normal minimap (it shows more than one screen)');
+  const o = v.viewRect({ x: cam.x + 500, y: cam.y, w: 1280, h: 720 }); assert.ok(Math.abs(o.x - r.x - 500 * v.k) < 1e-9, 'rectangle follows the camera');
+});
 test('minimap is a window onto the real scene around the player: the player is at its centre, it sees several screens wide, and a box twice as big sees twice as much at the same scale', () => {
   const K = G.Map.MM_K, f = { x: 20, y: 30 }, v = G.Map.minimapView(220, 132, f), c = v.project(f.x, f.y), W = G.Const.TILE_W / 2, H = G.Const.TILE_H / 2;
   assert.ok(Math.abs(c.x - 110) < 1e-6 && Math.abs(c.y - 66) < 1e-6, 'focus tile (its centre) sits in the middle of the box');

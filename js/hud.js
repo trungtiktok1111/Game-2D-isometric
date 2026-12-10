@@ -159,7 +159,7 @@
     R.mmCanvas.width = Math.round(w * d); R.mmCanvas.height = Math.round(h * d); R.mmCanvas.style.width = w + 'px'; R.mmCanvas.style.height = h + 'px';
     document.getElementById('minimap').style.width = (w + 12) + 'px'; document.body.classList.toggle('mmbig', !!big); if (G.Map.current && G.Main && G.Main.state && G.Main.state.player) H.renderMinimap(G.Main.state.player, G.Main.state);
   };
-  H.mmDraw = function (c, mk, p) { const b = H.mmBox; c.setTransform(b.d, 0, 0, b.d, 0, 0); G.Map.drawMinimap(c, b.w, b.h, mk, { x: p.pos.x, y: p.pos.y }); };
+  H.mmDraw = function (c, mk, p) { const b = H.mmBox; c.setTransform(b.d, 0, 0, b.d, 0, 0); G.Map.drawMinimap(c, b.w, b.h, mk, { x: p.pos.x, y: p.pos.y }, undefined, G.Camera && G.Camera.w ? G.Camera : null); };
   H.renderMinimap = function (p, ctx) {
     const c = R.mmCanvas.getContext('2d'), m = G.Map.current, mk = [];
     for (const d of ctx.drops || []) mk.push({ x: d.tile.x, y: d.tile.y, color: '#ffd24a', size: 2 });
