@@ -20,8 +20,13 @@
     hp_potion: [3, 0], mp_potion: [0, 1],
     ngua_xich_tho: [2, 0], ngua_bach_long: [2, 0]
   };
-  A.source = entry => entry && (exact[entry.id] ||
-    (entry.id === 'huyen_tinh' ? 'top:0,1' : atlas[entry.id] && 'atlas:' + atlas[entry.id].join(',')));
+  A.source = entry => {
+    if (!entry) return undefined;
+    const gem = /^ngoc_(do|lam|luc|tim|vang)_[123]$/.exec(entry.id);
+    if (gem) return gem[1] === 'lam' ? 'top:0,1' : file('ngoc_' + gem[1]);
+    return exact[entry.id] ||
+      (entry.id === 'huyen_tinh' ? 'top:0,1' : atlas[entry.id] && 'atlas:' + atlas[entry.id].join(','));
+  };
   A.apply = (node, entry) => {
     const source = A.source(entry);
     if (!source) return node;
