@@ -130,7 +130,10 @@
       else if (sprite) { // nhân vật hoạt ảnh sprite 8 hướng: đã có đủ hướng nên huỷ phép lật của thân procedural
         if (e.mounted) horse(c, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4');
         c.scale(V.flip, 1); const ps = e.mounted || st.name === 'die' ? { name: 'idle', p: 0 } : st, sx = lv.x - lv.y;
+        const gear = st.name === 'die' || e.mounted ? null : (e.isPlayer ? look : e.isNpc ? null : { weapon: look.weapon, glow: look.glow }); // người chơi mang đủ đồ; bot chỉ cầm vũ khí
+        if (gear) G.SpriteEquip.draw(c, gear, dir, ps, t, 'back');
         G.Sprites.draw(c, sprite, dir, G.Sprites.pose(ps, dir, t, sprite), { lift: e.mounted ? 11 : 0, leanDir: sx < 0 ? -1 : 1 });
+        if (gear) G.SpriteEquip.draw(c, gear, dir, ps, t, 'front');
       }
       else { if (e.mounted) horse(c, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4'); Figure.human(c, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t); }
       c.restore();
