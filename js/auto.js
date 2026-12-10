@@ -30,6 +30,8 @@
     ['pet', 'Ấp trứng thú cưng', 'Mở Trứng Thú Cưng khi chưa có thú'],
     ['daily', 'Quà ngày & mốc cấp', 'Nhận quà đăng nhập, thưởng mốc cấp, lương bang'],
     ['siege', 'Chiến trường định kỳ', 'Cứ 30 phút vào Chiến trường một lần'],
+    ['tele', 'Dùng Thông Thiên Lệnh', 'Đi tức thì tới bản đồ cần đến (lệnh bài không hao); tự mua bằng Kim Bính nếu chưa có'],
+    ['scroll', 'Dùng Hồi Thành Phù', 'Về thành bằng phù khi ở xa; tự mua dự trữ ở Tạp Hóa'],
     ['mount', 'Cưỡi ngựa khi đi xa', 'Lên ngựa lúc di chuyển, xuống ngựa khi đánh'],
   ];
   const fresh = () => ({
@@ -93,15 +95,30 @@
     while (q.length) { const [m, d] = q.shift(); for (const pt of (D.Maps[m] && D.Maps[m].portals) || []) { if (pt.to === to) return d + 1; if (!seen.has(pt.to) && D.Maps[pt.to] && !D.Maps[pt.to].dungeon) { seen.add(pt.to); q.push([pt.to, d + 1]); } } }
     return 1;
   };
+  const inTown = S => !!(D.Maps[S.mapId] && D.Maps[S.mapId].town);   // phù đưa về thành gần nhất (không nhất thiết Dương Châu): việc vặt làm được ở bất kỳ thành nào
   const free = p => p.inventory.filter(x => !x).length;
   // đi tới bản đồ `id`; true khi đã ở đó
   function goMap(S, id) {
     const p = S.player; if (S.mapId === id) return true;
     const nx = A.nextHop(S.mapId, id); if (!nx) return false;
     if (A.host.warp) { A.host.warp(id); return false; }
+    if (viaItem(S, id)) return false;     // dùng lệnh bài / đang chờ hồi chiêu
     const pt = D.Maps[S.mapId].portals.find(q => q.to === nx); if (!pt) return false;
     C.state.auto = false; C.state.target = null;
     if (!p.path.length || A.st.repath <= 0) { A.st.repath = 1.5; p.setPath(G.Map.findPath(p.tile, pt)); }
+    return false;
+  }
+  // đi bằng lệnh bài thay vì chạy bộ. Thông Thiên Lệnh (không hao) đi thẳng tới bản đồ đích; Hồi Thành Phù chỉ để về thành khi còn xa.
+  // true = đã dịch chuyển hoặc đang chờ hồi chiêu (đừng chạy bộ lúc này)
+  function viaItem(S, id) {
+    const p = S.player, j = A.cfg.jobs, T = G.Travel, here = D.Maps[S.mapId]; if (!T || !here || here.dungeon || here.battleground || !D.Maps[id] || D.Maps[id].dungeon || D.Maps[id].battleground) return false;
+    if (j.tele && A.host.tele && I.count(p, 'thong_thien_lenh') > 0 && T.entryCheck(p, id).ok) {
+      const r = A.host.tele(id); if (r === 'ok') { A.st.cur = null; p.path = []; return true; } if (r === 'cooldown' || r === 'busy') return true;
+    }
+    if (j.scroll && A.host.scroll && id === TOWN && I.count(p, 'hoi_thanh_phu') > 0 && T.lastTown(p) !== S.mapId && A.distance(S.mapId, TOWN) >= 2) {
+      if (T.now() - T.last < T.COOLDOWN) return true;
+      if (A.host.scroll()) { p.path = []; return true; }
+    }
     return false;
   }
   function travel(id) { if (A.host.travel) A.host.travel(id); else if (A.host.warp) A.host.warp(id); }
@@ -249,12 +266,15 @@
       const c = F.cost(plus, D.Items[e.id]); return I.count(p, 'huyen_tinh') >= c.stone && G.Economy.balance(p, 'luong') - c.luong >= Math.max(A.cfg.reserve, 1000);
     });
   }
+  const SCROLLS = 3;
   function buyPotions(p) {
     const cfg = A.cfg, buy = (id, want) => {
       const e = D.Shops.tapHoa.stock.find(x => x.item === id); if (!e || want <= 0) return;
       const n = Math.min(want, Math.floor(G.Economy.balance(p, e.cur) / G.Economy.priceOf(e))); if (n > 0) G.Economy.buy(p, 'tapHoa', id, n);
     };
     buy('hp_potion', cfg.hpStock - I.count(p, 'hp_potion')); buy('mp_potion', cfg.mpStock - I.count(p, 'mp_potion'));
+    if (cfg.jobs.tele && I.count(p, 'thong_thien_lenh') < 1) buy('thong_thien_lenh', 1);                       // Kim Bính: mua một lần dùng mãi
+    if (cfg.jobs.scroll && I.count(p, 'thong_thien_lenh') < 1) buy('hoi_thanh_phu', SCROLLS - I.count(p, 'hoi_thanh_phu'));   // đã có lệnh bài thì khỏi tốn phù
   }
   // cường hóa đến mức đã chọn (không bao giờ tụt quá mức an toàn), khảm ngọc, ghép ngọc
   A.forgeAll = function (p) {
@@ -335,10 +355,10 @@
     st.cur = a;
     if (a.kind === 'town') {
       setStatus('Về thành: ' + a.why);
-      if (S.mapId === TOWN) { if (p.mounted && G.Mount) G.Mount.toggle(p); A.town(S); return; }
+      if (inTown(S)) { if (p.mounted && G.Mount) G.Mount.toggle(p); A.town(S); return; }
       mount(p); goMap(S, TOWN); return;
     }
-    if (a.kind === 'rest') { setStatus('Nghỉ hồi sức ở thành'); if (goMap(S, TOWN)) { C.state.auto = false; C.state.target = null; if (p.mounted && G.Mount) G.Mount.toggle(p); } else mount(p); return; }
+    if (a.kind === 'rest') { setStatus('Nghỉ hồi sức ở thành'); if (inTown(S) || goMap(S, TOWN)) { C.state.auto = false; C.state.target = null; if (p.mounted && G.Mount) G.Mount.toggle(p); } else mount(p); return; }
     if (a.kind === 'dungeon') {
       const r = G.Dungeon.enter(p); if (!r.ok) { st.dungeonCd = 600; return; }
       st.inDungeon = 1; st.dTime = 0; st.busy = A.host.warp ? 40 : 0; setStatus('Vào phó bản'); say('Vào phó bản.'); travel(G.Dungeon.MAP); return;

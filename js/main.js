@@ -131,6 +131,12 @@
     if (r.dungeon) { const e = G.Dungeon.enter(p); if (!e.ok) { G.Travel.say(e.reason); return; } }
     P.close('tele'); say('Thông Thiên Lệnh phát sáng, bạn biến mất trong ánh chớp…', '#9fe8ff'); jump(id, 'tele');
   }
+  // Tự Động Hành Trình dùng lệnh bài: trả 'ok' hoặc lý do không đi được (xem G.Travel.REASON)
+  function autoTele(id) {
+    if (M.loading) return 'busy'; const p = S.player, r = G.Travel.tele(p, id, S.mapId); if (!r.ok) return r.reason;
+    say('Thông Thiên Lệnh phát sáng, Tự Động Hành Trình dịch chuyển tới ' + G.Data.Maps[id].name + '…', '#9fe8ff'); jump(id, 'tele'); return 'ok';
+  }
+  function autoScroll() { if (M.loading) return false; const p = S.player, n = G.Inventory.count(p, 'hoi_thanh_phu'); G.Inventory.useItem(p, G.Inventory.findItem(p, 'hoi_thanh_phu')); return G.Inventory.count(p, 'hoi_thanh_phu') < n; }
   function doAction(a) {
     const p = S.player; if (M.loading) return;
     if (a === 'toggleAuto') { if (G.Auto.cfg.on) { G.Auto.setOn(false, S); P.refresh('assist'); return p; } C.state.auto = !C.state.auto; if (!C.state.auto) C.state.target = null; P.refresh('assist'); }
@@ -376,7 +382,7 @@
     siegeEl = document.createElement('div'); siegeEl.id = 'siege'; siegeEl.style.display = 'none'; document.body.appendChild(siegeEl);
     chipEl = document.createElement('div'); chipEl.id = 'apchip'; chipEl.style.display = 'none'; chipEl.title = 'Tự Động Hành Trình (U) — nhấn để mở bảng'; chipEl.onclick = () => P.open('assist'); document.body.appendChild(chipEl);
     G.Nav.host = { say, busy: () => M.loading, openNpc: id => { G.Audio.play('npc'); P.open('dialogue', id); } };
-    G.Auto.host = { loading: () => M.loading, travel: id => travelTo(id), claimDaily: () => claimDaily(true), startSiege: () => startSiege() };
+    G.Auto.host = { loading: () => M.loading, travel: id => travelTo(id), tele: id => autoTele(id), scroll: () => autoScroll(), claimDaily: () => claimDaily(true), startSiege: () => startSiege() };
     p.autoCfg = G.Auto.cfg = G.Auto.sanitize(p.autoCfg); G.Auto.reset();
     dunEl = document.createElement('div'); dunEl.id = 'dungeonhud'; dunEl.style.display = 'none'; document.body.appendChild(dunEl);
     G.Touch.init(); setupInput(); setupDev();
