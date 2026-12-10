@@ -198,7 +198,9 @@
   R.drawDrop = function (ctx, d, cam) {
     const p = G.Map.toScreen(d.tile.x, d.tile.y, cam), t = T0(), b = Math.sin(t * 4 + d.tile.x) * 3, it = G.Data.Items[d.item];
     ctx.save(); ctx.fillStyle = 'rgba(255,220,80,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 12, 6, 0, 0, 7); ctx.fill();
-    ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(it ? it.icon : '📦', p.x, p.y + 2);
+    if (!G.ArtIcons.draw(ctx, it, p.x, p.y - 4, 24)) {
+      ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(it ? it.icon : '📦', p.x, p.y + 2);
+    }
     ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(p.x, p.y - 28 + b); ctx.lineTo(p.x + 5, p.y - 22 + b); ctx.lineTo(p.x, p.y - 16 + b); ctx.lineTo(p.x - 5, p.y - 22 + b); ctx.closePath(); ctx.fill();
     ctx.restore();
   };

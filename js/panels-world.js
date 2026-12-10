@@ -72,7 +72,7 @@
         const bar = el('div', 'grid', box); bar.style.gridTemplateColumns = 'repeat(9,34px)'; bar.style.marginTop = '6px';
         for (let i = 0; i < 9; i++) {
           const id = p.skillBar[i], sk = id && G.Data.Skills[id]; const c = el('div', 'cell sm', bar); c.style.width = c.style.height = '34px'; c.style.lineHeight = '32px';
-          if (sk) { el('span', '', c, sk.icon); c.title = `${i + 1}: ${sk.name}`; } else c.title = `${i + 1}: trống`;
+          if (sk) { P.art(el('span', '', c, sk.icon), sk); c.title = `${i + 1}: ${sk.name}`; } else c.title = `${i + 1}: trống`;
         }
         el('div', 'note', box, 'Kéo kỹ năng từ bảng Kỹ Năng (K) vào thanh kỹ năng. Trợ Thủ dùng kỹ năng theo thứ tự ô khi đủ nội lực.');
       } else if (st.tab === 3) {
@@ -111,7 +111,7 @@
       const g = el('div', 'shopgrid', body);
       if (!stock.length) el('div', 'note', g, 'Hiện chưa có hàng.');
       for (const e of stock.slice(st.page * PAGE, st.page * PAGE + PAGE)) {
-        const it = G.Data.Items[e.item], c = el('div', 'card', g); const ic = el('div', 'cic', c, it.icon); tipOn(ic, it, { id: it.id, qty: 1, dur: it.durability });
+        const it = G.Data.Items[e.item], c = el('div', 'card', g); const ic = P.art(el('div', 'cic', c, it.icon), it); tipOn(ic, it, { id: it.id, qty: 1, dur: it.durability });
         el('div', 'cnm', c, it.name);
         const pr = G.Economy.priceOf(e); el('div', 'cpr ' + e.cur, c, `${pr} ${curName(e.cur)}`);
         el('button', 'gbtn', c, 'Mua').onclick = () => {
@@ -134,7 +134,7 @@
       const M = G.Economy.Market; st.tab = st.tab || 0;
       P.tabs(body, ['Chợ', 'Rao Bán', 'Đánh Giá', 'Giao Dịch'], st.tab, i => { st.tab = i; P.refresh('market'); });
       const row = (l, parent, btn) => {
-        const it = G.Data.Items[l.item], r = el('div', 'mrow', parent); const ic = el('span', 'mic', r, it.icon); tipOn(ic, it, { id: l.item, qty: l.qty, dur: l.dur });
+        const it = G.Data.Items[l.item], r = el('div', 'mrow', parent); const ic = P.art(el('span', 'mic', r, it.icon), it); tipOn(ic, it, { id: l.item, qty: l.qty, dur: l.dur });
         el('span', 'mnm', r, `${it.name}${l.qty > 1 ? ' ×' + l.qty : ''}`); el('span', 'msl', r, l.seller);
         el('span', 'mpr ' + l.cur, r, `${l.price} ${curName(l.cur)}`); btn(r);
       };
@@ -157,7 +157,7 @@
         sel.onchange = () => { st.sel = +sel.value; P.refresh('market'); };
         const slot = p.inventory[st.sel], it = G.Data.Items[slot.id], ap = M.appraise(it, slot);
         if (st.tab === 2) {
-          const c = el('div', 'appr', body); el('div', 'cic', c, it.icon); el('div', 'cnm', c, it.name); el('div', 'cpr luong', c, `Giá thị trường: ${ap} lượng`);
+          const c = el('div', 'appr', body); P.art(el('div', 'cic', c, it.icon), it); el('div', 'cnm', c, it.name); el('div', 'cpr luong', c, `Giá thị trường: ${ap} lượng`);
           const t = G.Inventory.tooltip(it, slot); for (const ln of t.lines) el('div', 'note', c, typeof ln === 'string' ? ln : (ln.text || ''));
         } else {
           const qty = num(body, 'Số lượng', () => Math.min(st.qty || 1, slot.qty), v => { st.qty = v; }, 1, slot.qty, 1);
@@ -199,7 +199,7 @@
         const g = el('div', 'shopgrid', body); let any = false;
         for (const k of ['do', 'lam', 'luc', 'tim', 'vang']) for (let t = 1; t <= 2; t++) {
           const id = `ngoc_${k}_${t}`, n = G.Inventory.count(p, id); if (!n) continue; any = true;
-          const it = G.Data.Items[id], c = el('div', 'card', g); tipOn(el('div', 'cic', c, it.icon), it, { id, qty: n });
+          const it = G.Data.Items[id], c = el('div', 'card', g); tipOn(P.art(el('div', 'cic', c, it.icon), it), it, { id, qty: n });
           el('div', 'cnm', c, `${it.name} ×${n}`);
           const b = el('button', 'gbtn', c, 'Ghép 3 → 1'); b.disabled = n < 3; b.onclick = () => { const r = F.combine(p, id); if (!r.ok) fail(r); };
         }
@@ -238,7 +238,7 @@
         const g = el('div', 'shopgrid', body); let any = false;
         for (const k of ['do', 'lam', 'luc', 'tim', 'vang']) for (let t = 1; t <= 3; t++) {
           const id = `ngoc_${k}_${t}`, n = G.Inventory.count(p, id); if (!n) continue; any = true;
-          const gi = G.Data.Items[id], c = el('div', 'card', g); tipOn(el('div', 'cic', c, gi.icon), gi, { id, qty: n });
+          const gi = G.Data.Items[id], c = el('div', 'card', g); tipOn(P.art(el('div', 'cic', c, gi.icon), gi), gi, { id, qty: n });
           el('div', 'cnm', c, `${gi.name} ×${n}`); el('div', 'cpr luong', c, `${F.sockCost(gi)} lượng`);
           el('button', 'gbtn', c, 'Khảm').onclick = () => { const r = F.socket(p, st.slot, id); if (!r.ok) fail(r); };
         }

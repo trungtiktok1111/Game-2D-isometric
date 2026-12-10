@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "purpose": "Painted item and skill thumbnails for UI panels; front three-quarter view is allowed here, unlike world sprites",
+  "runtimeDisplayPx": [24, 46],
+  "exportMaxPx": [128, 128],
+  "alpha": "verified RGBA with transparent pixels before WebP export",
+  "status": "draft pending visual review in game",
+  "assets": {
+    "mu_vai": { "file": "mu_vai.webp", "source": "generated hand-painted cloth cap", "uses": ["inventory", "shop", "character", "forge", "market"] },
+    "ao_vai": { "file": "ao_vai.webp", "source": "generated hand-painted martial robe", "uses": ["inventory", "shop", "character", "forge", "market"] },
+    "giay_co": { "file": "giay_co.webp", "source": "generated hand-painted straw boots", "uses": ["inventory", "shop", "character", "forge", "market"] },
+    "quyen_0": { "file": "quyen_0.webp", "source": "generated hand-painted basic fist technique", "uses": ["skills", "quickbar", "assistant"] }
+  }
+}
