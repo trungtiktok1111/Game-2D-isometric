@@ -185,3 +185,7 @@ body.touch .slot{width:48px;height:48px}body.touch .rbtn{min-width:46px;min-heig
 .pbody{max-height:calc(100vh - 70px);overflow:auto}
 .keys.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.keys.kgrid .krow{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .gbar{height:8px;background:#1c160c;border:1px solid #6a5222;margin:4px 0}.gfill{height:100%;background:linear-gradient(#e8c34a,#a8821e)}
+#apchip{position:fixed;left:50%;top:38px;transform:translateX(-50%);z-index:12;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(8,20,32,.85);border:1px solid #4a9fd8;border-radius:12px;padding:2px 12px;color:#bfe4ff;font-size:12px;cursor:pointer}
+.apbig{width:100%;margin:2px 0 6px;font-size:14px;padding:6px 0}.apbig.on{background:#7a2a22;border-color:#e07a6a}
+.apstat{color:#8fd0ff;font-size:12px;margin:2px 0 6px;min-height:16px}.aplog{max-height:84px;overflow:auto;background:rgba(0,0,0,.25);padding:4px 6px;font-size:11px;color:#9ab;line-height:14px;margin-top:6px}
+.assbox{max-height:calc(100vh - 200px);overflow-y:auto;padding-right:4px}.assbox select{background:#1c1610;color:#ffe9a8;border:1px solid #6a5424;padding:2px 4px;max-width:200px}.assbox .rowc select{margin-left:auto}.assbox h4{margin:8px 0 3px;color:#ffd24a;font-size:12px;font-weight:normal;border-bottom:1px solid #4a3a18}

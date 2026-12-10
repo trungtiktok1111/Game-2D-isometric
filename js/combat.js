@@ -86,13 +86,17 @@
   };
   const GEAR = { weapon: 1, helmet: 1, armor: 1, boots: 1, necklace: 1, ring: 1 };
   const isJunk = d => { const it = G.Data.Items[d.item]; return !!it && it.price * d.qty < 40; };
-  // Món đáng giữ: thuộc một bộ, hoặc mặc được (≤ cấp+5) và mạnh hơn món đang mặc ở ô đó
+  // Món đáng giữ: chưa sở hữu bản nào mà (thuộc một bộ, hoặc mặc được (≤ cấp+5) và mạnh hơn món đang mặc ở ô đó).
+  // `owned` = số bản khác đã có (mặc hoặc trong túi); bỏ trống thì tự đếm.
   const power = it => it ? (it.type === 'weapon' ? (it.dmgMin + it.dmgMax) / 2 : it.def || 0) : 0;
-  C.worthKeeping = function (p, it) {
+  const slotsOf = it => it.type === 'ring' ? ['ring1', 'ring2'] : [it.type];
+  C.worthKeeping = function (p, it, owned) {
+    if (owned == null) owned = Object.values(p.equipment || {}).filter(e => e && e.id === it.id).length + (G.Inventory ? G.Inventory.count(p, it.id) : 0);
+    if (owned > 0) return false;
     if (it.set) return true;
     if ((it.reqLevel || 1) > p.level + 5) return false;
-    const cur = p.equipment && p.equipment[it.type], curIt = cur && G.Data.Items[cur.id];
-    return power(it) > power(curIt);
+    const cur = Math.min(...slotsOf(it).map(k => { const e = p.equipment && p.equipment[k]; return e ? power(G.Data.Items[e.id]) : 0; }));
+    return power(it) > cur;
   };
   C.pickup = function (ctx, drop) {
     const it0 = G.Data.Items[drop.item];
@@ -123,8 +127,11 @@
     for (let i = ctx.drops.length - 1; i >= 0; i--) { ctx.drops[i].ttl -= dt; if (ctx.drops[i].ttl <= 0) ctx.drops.splice(i, 1); }
     if (s.deadWait > 0) { s.deadWait -= dt; return; }
     if (G.Map.current && G.Map.current.safe) { s.target = null; return; }
-    if (s.auto && s.potCd <= 0 && p.hp < p.maxHp() * 0.35 && G.Inventory && G.Inventory.findItem) {
-      const i = G.Inventory.findItem(p, 'hp_potion'); if (i >= 0) { G.Inventory.useItem(p, i); s.potCd = 3; }
+    // uống thuốc khi đang tự đánh hoặc đang chạy Hành Trình: máu dưới hpPct (mặc định 35%), nội lực dưới mpPct (mặc định tắt)
+    if ((s.auto || (G.Auto && G.Auto.cfg.on)) && s.potCd <= 0 && G.Inventory && G.Inventory.findItem) {
+      const hpPct = s.hpPct == null ? 0.35 : s.hpPct, mpPct = s.mpPct || 0;
+      const id = p.hp < p.maxHp() * hpPct ? 'hp_potion' : (mpPct && p.mp < p.maxMp() * mpPct ? 'mp_potion' : null);
+      const i = id ? G.Inventory.findItem(p, id) : -1; if (i >= 0) { G.Inventory.useItem(p, i); s.potCd = 3; }
     }
     if (s.target && (s.target.state === 'dead' || dist(s.target.tile, p.tile) > rangeTiles() + 3)) s.target = null;
     if (s.auto && !s.target) s.target = C.pickTarget(p, ctx.monsters);

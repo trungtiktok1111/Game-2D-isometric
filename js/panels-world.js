@@ -19,21 +19,54 @@
     i.onchange = () => { const v = Number(i.value); if (isFinite(v)) { set(Math.max(min, Math.min(max, v))); i.value = get(); } else i.value = get(); }; return i;
   };
 
+  const sel = (parent, label, options, get, set) => {
+    const r = el('label', 'rowc', parent); el('span', '', r, label); const i = el('select', '', r);
+    for (const [v, t] of options) { const o = el('option', '', i, t); o.value = v; }
+    i.value = get(); i.onchange = () => { set(i.value); P.refresh('assist'); }; return i;
+  };
+  // Tab "Hành Trình": bật/tắt người chơi tự động, chọn mục tiêu và các việc phụ
+  function autopilotTab(box, p, st) {
+    const A = G.Auto, c = A.cfg, D = G.Data;
+    const big = el('button', 'gbtn apbig' + (c.on ? ' on' : ''), box, c.on ? '■ Dừng Tự Động Hành Trình (U)' : '▶ Bật Tự Động Hành Trình (U)');
+    big.onclick = () => { A.setOn(!c.on, G.Main.state); P.refresh('assist'); };
+    st.statusEl = el('div', 'apstat', box, c.on ? (A.st.status || '…') : 'Đang tắt');
+    el('h4', '', box, 'Mục tiêu');
+    sel(box, 'Làm gì', A.GOALS.map(g => [g.id, g.name]), () => c.goal, v => { c.goal = v; A.st.think = 0; });
+    el('div', 'note', box, (A.GOALS.find(g => g.id === c.goal) || A.GOALS[0]).desc);
+    if (c.goal === 'farm') sel(box, 'Bản đồ', Object.values(D.Maps).filter(m => !m.safe && !m.dungeon).map(m => [m.id, m.name]), () => c.farmMap, v => { c.farmMap = v; });
+    if (c.goal === 'boss') sel(box, 'Boss', A.bossMaps().map(m => [m.boss, `${D.Bosses[m.boss].name} (Lv${D.Bosses[m.boss].level})`]), () => c.bossId, v => { c.bossId = v; });
+    num(box, 'Dừng khi đạt cấp (0 = không)', () => c.stopLevel, v => { c.stopLevel = v; }, 0, 99, 1);
+    sel(box, 'Môn phái sẽ vào', Object.values(D.Sects).map(x => [x.id, x.name]), () => c.sect, v => { c.sect = v; });
+    el('h4', '', box, 'Việc tự làm kèm theo');
+    for (const [id, name, hint] of A.JOBS) { const row = check(box, name, () => c.jobs[id], v => { c.jobs[id] = v; A.st.think = 0; }); row.parentNode.title = hint; el('em', '', row.parentNode, hint); }
+    el('h4', '', box, 'Thiết lập');
+    num(box, 'Uống thuốc HP khi dưới (%)', () => c.hpPct, v => { c.hpPct = v; }, 5, 90, 5);
+    num(box, 'Uống thuốc MP khi dưới (%, 0 = tắt)', () => c.mpPct, v => { c.mpPct = v; }, 0, 90, 5);
+    num(box, 'Mua thuốc HP đến (cái)', () => c.hpStock, v => { c.hpStock = v; }, 10, 200, 10);
+    num(box, 'Mua thuốc MP đến (cái)', () => c.mpStock, v => { c.mpStock = v; }, 0, 100, 5);
+    num(box, 'Giữ lại Ngân Lượng', () => c.reserve, v => { c.reserve = v; }, 0, 1e7, 1000);
+    num(box, 'Cường hóa đến +', () => c.enhanceTo, v => { c.enhanceTo = v; }, 0, G.Forge.MAXPLUS, 1);
+    el('div', 'note', box, `Cường hóa quá +${G.Forge.SAFE} chỉ làm khi có Mảnh Sách Rèn bảo hộ. Tự điều khiển (click, WASD) sẽ tạm dừng Hành Trình vài giây; phím H dừng hẳn.`);
+    if (A.st.log.length) { const lg = el('div', 'aplog', box); for (const l of A.st.log.slice(-8)) el('div', '', lg, l); lg.scrollTop = 1e6; }
+  }
+
   // ---- Trợ Thủ Kiếm Hiệp ----
   P.define('assist', { title: 'Trợ Thủ Kiếm Hiệp', w: 360, pos: (w, h) => [Math.max(10, w / 2 - 180), 90],
     render(body, p, st) {
       const s = G.Combat.state; st.tab = st.tab || 0;
-      P.tabs(body, ['Cơ bản', 'Kỹ Năng', 'Treo máy', 'Khác'], st.tab, i => { st.tab = i; P.refresh('assist'); });
+      P.tabs(body, ['Hành Trình', 'Cơ bản', 'Kỹ Năng', 'Treo máy', 'Khác'], st.tab, i => { st.tab = i; P.refresh('assist'); });
       const box = el('div', 'assbox', body);
-      if (st.tab === 0) {
+      if (st.tab === 0) autopilotTab(box, p, st);
+      else if (st.tab === 1) {
         check(box, 'Tự động đánh', () => s.auto, v => { s.auto = v; if (!v) { s.target = null; } }, 'H');
         check(box, 'Chọn mục tiêu ngẫu nhiên', () => s.randomTarget, v => { s.randomTarget = v; });
         check(box, 'Tự về thành khi chết', () => s.returnToTownOnDeath, v => { s.returnToTownOnDeath = v; });
         check(box, 'Tự động nhặt vật phẩm', () => s.autoLoot, v => { s.autoLoot = v; }, 'Alt+Space');
         num(box, 'Khoảng cách (px)', () => s.range, v => { s.range = v; }, 100, 1200, 50);
         num(box, 'Đổi mục tiêu (giây)', () => s.retargetSec, v => { s.retargetSec = v; }, 1, 30, 1);
-        el('div', 'note', box, 'Tự uống Kim Sang Dược khi sinh lực dưới 35%.');
-      } else if (st.tab === 1) {
+        num(box, 'Uống Kim Sang Dược khi HP dưới (%)', () => Math.round((s.hpPct == null ? 0.35 : s.hpPct) * 100), v => { s.hpPct = v / 100; G.Auto.cfg.hpPct = v; }, 5, 90, 5);
+        num(box, 'Uống Hồi Khí Tán khi MP dưới (%, 0 = tắt)', () => Math.round((s.mpPct || 0) * 100), v => { s.mpPct = v / 100; G.Auto.cfg.mpPct = v; }, 0, 90, 5);
+      } else if (st.tab === 2) {
         check(box, 'Tự dùng kỹ năng trên thanh kỹ năng', () => s.useSkills !== false, v => { s.useSkills = v; });
         check(box, 'Tự động buff', () => s.autoBuff, v => { s.autoBuff = v; });
         const bar = el('div', 'grid', box); bar.style.gridTemplateColumns = 'repeat(9,34px)'; bar.style.marginTop = '6px';
@@ -42,7 +75,7 @@
           if (sk) { el('span', '', c, sk.icon); c.title = `${i + 1}: ${sk.name}`; } else c.title = `${i + 1}: trống`;
         }
         el('div', 'note', box, 'Kéo kỹ năng từ bảng Kỹ Năng (K) vào thanh kỹ năng. Trợ Thủ dùng kỹ năng theo thứ tự ô khi đủ nội lực.');
-      } else if (st.tab === 2) {
+      } else if (st.tab === 3) {
         el('div', 'mapname', box, 'Bản đồ: ' + (G.Map.current ? G.Map.current.name : '—'));
         const t = el('div', 'wptable', box);
         const hd = el('div', 'wprow hd', t); for (const x of ['#', 'X', 'Y', '', '']) el('span', '', hd, x);

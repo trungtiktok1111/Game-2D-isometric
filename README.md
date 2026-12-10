@@ -17,7 +17,8 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 | Click trái | Di chuyển (tự tìm đường); click quái để chọn mục tiêu; click NPC để nói chuyện |
 | Chuột phải / `Esc` | Hủy di chuyển, đóng bảng trên cùng |
 | `1`–`9` | Dùng kỹ năng ở thanh kỹ năng |
-| `H` | Bật/tắt Tự động đánh |
+| `H` | Bật/tắt Tự động đánh (khi đang chạy Hành Trình thì dừng hẳn Hành Trình) |
+| `U` | Bật/tắt **Tự Động Hành Trình** (người chơi tự làm mọi việc) |
 | `Alt+Space` | Bật/tắt Tự động nhặt |
 | `I` `C` `K` | Vật phẩm / Nhân vật / Kỹ năng |
 | `J` `M` `B` `T` `G` | Trợ Thủ / Bản đồ đề xuất / Cửa hàng / Chợ / Bang hội |
@@ -42,6 +43,7 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 12. **Bang hội**: tên + chức danh trên đầu nhân vật, bot cùng bang, gia nhập / chuyển / rời bang (nhấn hai lần để xác nhận). **Điểm cống hiến** tăng khi giết quái, hạ boss, qua phó bản, chiến trường, nhiệm vụ ngày; đủ điểm thì thăng chức Bang Chúng → Đường Chủ → Trưởng Lão → Phó Bang, mỗi chức cộng % EXP và có **lương bang ngày** Ngân Lượng.
 13. **Chiến trường Tống – Kim** (180 giây): phe Tống và Kim cân bằng quân số, **cướp cờ** bằng cách đứng đông hơn quanh cờ địch (thanh tiến độ trên cờ, cờ bị cướp nghỉ 20 giây), bị hạ thì nằm 5 giây rồi hồi sinh ở cờ nhà, tính **chiến công** (hạ địch, cướp cờ) để nhận thêm Ngân Lượng, EXP, rương và Huyền Tinh khi kết thúc.
 14. **Cưỡi ngựa**: ô trang bị riêng, tăng tốc độ di chuyển.
+15. **Tự Động Hành Trình** (phím `U`, bảng Trợ Thủ › tab *Hành Trình*): nhân vật tự chơi như người thật, đi bộ qua cổng giữa các bản đồ, tự bấm mọi việc. Chọn **mục tiêu**: *Tự do* (nhiệm vụ → phó bản → boss → luyện cấp ở bản đồ hợp cấp), *Chạy chuỗi nhiệm vụ*, *Cày một bản đồ*, *Săn một boss*, *Chạy phó bản*, *Chiến trường* — kèm **dừng khi đạt cấp N**. Các việc phụ bật/tắt riêng: nhận/làm/trả nhiệm vụ, về thành mua thuốc khi sắp hết, mặc đồ tốt nhất + mua đồ + bán đồ thừa + mở rương, học và xếp kỹ năng, vào môn phái, phó bản mỗi ngày, săn boss khi đủ mạnh, cường hóa/khảm/ghép ngọc (không vượt mức an toàn khi thiếu sách bảo hộ), ấp trứng thú cưng, quà ngày + mốc cấp + lương bang, chiến trường định kỳ, cưỡi ngựa khi đi xa. Có ngưỡng uống thuốc HP/MP, số thuốc mua, tiền giữ lại. An toàn: chết nhiều ở một nơi thì tránh nơi đó hoặc quay về *Tự do*, boss mà chết liên tiếp thì tạm bỏ, không bỏ boss giữa trận chỉ vì máu tụt nhẹ, kẹt không lên EXP thì đánh mọi quái còn sống. Bạn click / WASD thì Hành Trình tự nhường vài giây. Cấu hình được lưu theo nhân vật (luôn tắt khi mở lại game).
 
 Ngoài ra:
 
@@ -99,6 +101,7 @@ js/fx.js            hiệu ứng kỹ năng, hạt, rung màn hình
 js/audio.js         SFX + nhạc nền thủ tục (Web Audio)
 js/hud.js panels.js panels-world.js   giao diện
 js/main.js          vòng lặp, input, chuyển map, Debug
+js/auto.js          Tự Động Hành Trình: kế hoạch mục tiêu, đi giữa các bản đồ, việc vặt ở thành, an toàn
 tests/              test đơn vị Node (không cần cài gì) + tests/e2e/smoke.js (Playwright) + tests/sim/ (mô phỏng người chơi tự động)
 docs/               thiết kế, kế hoạch, ảnh chụp màn hình
 ```
@@ -108,7 +111,7 @@ docs/               thiết kế, kế hoạch, ảnh chụp màn hình
 ```bash
 node tests/run.js          # test đơn vị, chỉ cần Node
 node tests/e2e/smoke.js    # smoke test trình duyệt, cần Playwright + Chromium
-node tests/sim/run.js 6 70 1   # người chơi giả lập đi hết hành trình: [giờ] [cấp dừng] [seed] → nhịp lên cấp, số lần chết, nhiệm vụ, trang bị, chỗ kẹt
+node tests/sim/run.js 6 70 1   # G.Auto chơi một mình (không giao diện) đi hết hành trình (Lv99 sau ~4–5 giờ chơi): [giờ] [cấp dừng] [seed] → nhịp lên cấp, số lần chết, nhiệm vụ, trang bị, chỗ kẹt
 ```
 
 ## Ghi chú

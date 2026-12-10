@@ -58,10 +58,10 @@
   const DKEY = 'vltk_demo_daily';
   const dstore = () => { try { return globalThis.localStorage; } catch (e) { return null; } };
   const today = () => new Date().toISOString().slice(0, 10);
-  function claimDaily() {
+  function claimDaily(quiet) {
     const p = S.player, st = dstore(); let d = { last: '', day: 0 };
     try { d = JSON.parse(st.getItem(DKEY)) || d; } catch (e) { /* mặc định */ }
-    if (d.last === today()) { say(`Hôm nay bạn đã nhận quà rồi (ngày ${(d.day % 7) || 7}/7). Hãy quay lại vào ngày mai!`, '#ffd24a'); return false; }
+    if (d.last === today()) { if (quiet) return false; say(`Hôm nay bạn đã nhận quà rồi (ngày ${(d.day % 7) || 7}/7). Hãy quay lại vào ngày mai!`, '#ffd24a'); return false; }
     const r = DAILY[d.day % 7], snap = JSON.stringify(p.inventory);
     for (const [id, q] of r.items || []) if (!G.Inventory.add(p, id, q)) { p.inventory = JSON.parse(snap); say('Túi đầy, chưa thể nhận quà đăng nhập.', '#ff6a5a'); return false; }
     for (const k of ['luong', 'xu', 'kimBinh']) if (r[k]) G.Economy.earn(p, k, r[k]);
@@ -96,13 +96,14 @@
   }
   function doAction(a) {
     const p = S.player; if (M.loading) return;
-    if (a === 'toggleAuto') { C.state.auto = !C.state.auto; if (!C.state.auto) C.state.target = null; P.refresh('assist'); }
+    if (a === 'toggleAuto') { if (G.Auto.cfg.on) { G.Auto.setOn(false, S); P.refresh('assist'); return p; } C.state.auto = !C.state.auto; if (!C.state.auto) C.state.target = null; P.refresh('assist'); }
     else if (a === 'toggleLoot') { C.state.autoLoot = !C.state.autoLoot; say(C.state.autoLoot ? 'Bật tự động nhặt' : 'Tắt tự động nhặt', '#ffd24a'); P.refresh('assist'); }
     else if (a === 'mount') toggleMount();
     else if (a === 'potion:hp') usePotion('hp_potion', 'Kim Sang Dược');
     else if (a === 'potion:mp') usePotion('mp_potion', 'Hồi Khí Tán');
     else if (a === 'toggleQuest') H.toggleQuest();
     else if (a === 'daily') claimDaily();
+    else if (a === 'autopilot') { G.Auto.setOn(!G.Auto.cfg.on, S); P.refresh('assist'); }
     else if (a === 'siege') startSiege();
     else if (a.startsWith('panel:')) openPanel(a.slice(6));
     else if (a.startsWith('skill:')) useSlot(+a.slice(6));
@@ -147,6 +148,7 @@
       if (cheb(p.tile, ent.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', ent.npcId); } else { pendingNpc = ent; const path = G.Map.findPath(p.tile, ent.tile); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
       return;
     }
+    G.Auto.interrupt(8);
     if (ent && ent.isMonster) { C.state.target = ent; pendingNpc = null; return; }
     const t = G.Map.toTile(sx, sy, Cam); pendingNpc = null; C.state.target = null; C.state.auto = false;
     if (!G.Map.current || t.x < 0 || t.y < 0 || t.x >= G.Map.current.w || t.y >= G.Map.current.h) return;
@@ -157,7 +159,7 @@
     if (p.dead || P.isOpen('dialogue')) return;
     const kv = G.Input.moveVec(keysDown), tv = G.Touch ? G.Touch.vec() : { x: 0, y: 0 };
     const v = (kv.x || kv.y) ? kv : G.Input.snap8(tv); if (!v.x && !v.y) return;
-    C.state.auto = false; C.state.target = null; pendingNpc = null; mark = null;
+    G.Auto.interrupt(8); C.state.auto = false; C.state.target = null; pendingNpc = null; mark = null;
     if (p.path.length >= 2) return;
     const base = p.path.length ? p.path[p.path.length - 1] : p.tile, t = G.Input.walkTarget({ tile: base }, G.Input.tileStep(v));
     if (t) p.path.push(t);
@@ -178,7 +180,7 @@
     if (e.altKey) return;
     const act = G.Input.actionFor(e.code);
     if (act === 'auto') doAction('toggleAuto'); else if (act === 'mount') toggleMount(); else if (act === 'hp') { usePotion('hp_potion', 'Kim Sang Dược'); e.preventDefault(); }
-    else if (act === 'mp') { usePotion('mp_potion', 'Hồi Khí Tán'); e.preventDefault(); } else if (act === 'siege') startSiege();
+    else if (act === 'mp') { usePotion('mp_potion', 'Hồi Khí Tán'); e.preventDefault(); } else if (act === 'siege') startSiege(); else if (act === 'autopilot') doAction('autopilot');
     else if (PANELS.has(act)) P.toggle(act);
     else if (G.Input.moveVec(new Set([e.code])).x || G.Input.moveVec(new Set([e.code])).y) e.preventDefault();
   }
@@ -215,6 +217,15 @@
     siegeEl.innerHTML = `<span class="sf tong">宋 Tống ${s.score.Tong}</span><span class="st">Chiến trường ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}<small> · Hạ ${st.kills || 0} · Cướp cờ ${st.captures || 0} · Chiến công ${st.honor || 0}</small>${dn > 0 ? `<b class="sd"> · Gục! hồi sinh sau ${dn}s</b>` : ''}</span><span class="sf kim">${s.score.Kim} Kim 金</span>`;
   }
 
+  // ---------- chip trạng thái Tự Động Hành Trình ----------
+  let chipEl = null, chipT = 0;
+  function updateAutoChip(dt) {
+    chipT -= dt; if (chipT > 0 || !chipEl) return; chipT = 0.4;
+    const A = G.Auto, on = A.cfg.on, txt = on ? '🤖 ' + (A.st.status || 'Đang suy nghĩ…') : '';
+    if (chipEl.textContent !== txt) chipEl.textContent = txt; chipEl.style.display = on ? 'block' : 'none';
+    const as = P.state.assist; if (as && as.statusEl && as.statusEl.isConnected) as.statusEl.textContent = on ? (A.st.status || '…') : 'Đang tắt';
+  }
+
   // ---------- cập nhật & vẽ ----------
   const ELCOLS = G.Anim.ELCOL;
   let musicCheck = 0, achCheck = 2;
@@ -224,10 +235,10 @@
     portalCd -= dt; G.Audio.tick(dt); musicCheck -= dt;
     if (musicCheck <= 0) { musicCheck = 1; G.Audio.setMusic(G.Audio.kindFor(G.Map.current, !!(G.Boss.entity && G.Boss.entity.mapId === S.mapId && G.Boss.entity.state !== 'dead' && cheb(p.tile, G.Boss.entity.tile) <= 14))); }
     if (pendingNpc && cheb(p.tile, pendingNpc.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', pendingNpc.npcId); pendingNpc = null; }
-    driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
+    G.Auto.tick(dt, S); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
-    G.Pets.tick(dt, S); G.Dungeon.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); G.Skills.tick(dt, p); p.regen(dt);
+    G.Pets.tick(dt, S); G.Dungeon.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); updateAutoChip(dt); G.Skills.tick(dt, p); p.regen(dt);
     if (portalCd <= 0 && G.Map.current.portals && !(G.Map.current.dungeon && C.state.auto)) for (const pt of G.Map.current.portals) if (cheb(p.tile, pt) <= 1) { travelTo(pt.to, { x: pt.toX, y: pt.toY }); break; }
     if (mark) { mark.age += dt; if (mark.age > 0.8 || !p.path.length) mark = null; }
     Cam.follow(p.pos, dt); H.update(p, dt, S); updateSiege(); updateDungeon(); updateCursor();
@@ -288,6 +299,9 @@
     S.player = isNew ? withGuild(first) : first; G.Guild.me = S.player; const p = S.player; G.Pets.attach(p); G.Achievements.attach(p); G.Input.load(); G.Sprites.preload(G.Sprites.skinFor(p));
     H.init(); P.bind(S); P.initSkillbarDnD();
     siegeEl = document.createElement('div'); siegeEl.id = 'siege'; siegeEl.style.display = 'none'; document.body.appendChild(siegeEl);
+    chipEl = document.createElement('div'); chipEl.id = 'apchip'; chipEl.style.display = 'none'; chipEl.title = 'Tự Động Hành Trình (U) — nhấn để mở bảng'; chipEl.onclick = () => P.open('assist'); document.body.appendChild(chipEl);
+    G.Auto.host = { loading: () => M.loading, travel: id => travelTo(id), claimDaily: () => claimDaily(true), startSiege: () => startSiege() };
+    p.autoCfg = G.Auto.cfg = G.Auto.sanitize(p.autoCfg); G.Auto.reset();
     dunEl = document.createElement('div'); dunEl.id = 'dungeonhud'; dunEl.style.display = 'none'; document.body.appendChild(dunEl);
     G.Touch.init(); setupInput(); setupDev();
     loadMap(G.Data.Maps[p.mapId] ? p.mapId : 'duongchau', p.mapId && G.Data.Maps[p.mapId] ? { x: p.tile.x, y: p.tile.y } : undefined);

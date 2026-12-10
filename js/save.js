@@ -1,7 +1,7 @@
 (function () {
   const G = globalThis.Game;
   const S = G.Save = { KEY: 'vltk_demo_save_v1', VERSION: 2 };
-  const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'guildContrib', 'guildPaid', 'faction', 'milestonesClaimed', 'sect', 'pet', 'stats', 'ach', 'look', 'created', 'dungeon', 'quests', 'pk', 'mapId', 'mounted'];
+  const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'guildContrib', 'guildPaid', 'autoCfg', 'faction', 'milestonesClaimed', 'sect', 'pet', 'stats', 'ach', 'look', 'created', 'dungeon', 'quests', 'pk', 'mapId', 'mounted'];
   const store = () => { try { return globalThis.localStorage || null; } catch (e) { return null; } };
   // Mỗi bước nâng đúng một phiên bản; thêm bước mới ở cuối khi đổi định dạng.
   const STEPS = {
@@ -36,7 +36,7 @@
       if (o.sect && !G.Data.Sects[o.sect]) o.sect = null;
       if (!o.guild || !G.Guild.GUILDS.some(g => g.name === o.guild)) { o.guild = null; o.rank = null; o.guildContrib = 0; o.guildPaid = ''; } else { o.guildContrib = Number.isFinite(o.guildContrib) && o.guildContrib > 0 ? Math.floor(o.guildContrib) : 0; o.guildPaid = typeof o.guildPaid === 'string' ? o.guildPaid.slice(0, 10) : ''; o.rank = G.Guild.RANK_STEPS.some(s => s.rank === o.rank) ? o.rank : G.Guild.rankFor(o.guildContrib); }
       o.quests = G.Quests.sanitize(o.quests); o.pet = G.Pets.clean(o.pet); Object.assign(o, G.Achievements.sanitize(o));
-      o.dungeon = G.Dungeon.sanitize(o.dungeon);
+      o.dungeon = G.Dungeon.sanitize(o.dungeon); o.autoCfg = G.Auto ? G.Auto.sanitize(o.autoCfg) : null;
       const nm = G.Create.validateName(o.name); o.name = nm.ok ? nm.name : (typeof o.name === 'string' && o.name === d.name ? o.name : d.name);
       o.look = G.Create.validateLook(o.look) ? o.look : G.Create.defaults(); o.created = o.created === true;
       if (!G.Data.Maps[o.mapId]) { o.mapId = 'duongchau'; o.tile = G.Data.Maps.duongchau.spawn; }
