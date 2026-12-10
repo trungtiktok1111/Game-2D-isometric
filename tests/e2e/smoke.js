@@ -66,7 +66,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // FPS
   const fa = await page.evaluate(() => Game.Main.frames); await sleep(3000); const fb = await page.evaluate(() => Game.Main.frames);
   ok('fps >= 30 with 22 bots', (fb - fa) / 3 >= 30, (fb - fa) / 3);
-  const bots = await page.evaluate(() => Game.Main.state.bots.length); ok('22 bots', bots === 22, bots);
+  const bots = await page.evaluate(() => Game.Main.state.bots.filter(b => !b.isParty).length); ok('22 bots', bots === 22, bots);
 
   // 800x600: panel không tràn viewport
   await page.setViewportSize({ width: 800, height: 600 }); await sleep(400);

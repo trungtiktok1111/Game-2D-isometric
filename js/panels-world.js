@@ -319,6 +319,48 @@
     else if (e.key === 'Enter') { dlgPick(st.sel || 0); e.preventDefault(); }
   });
 
+  // ---- Thông tin hiệp khách: nhấp tên trong chat / đồng đội / người trong bản đồ ----
+  P.define('charinfo', { title: 'Thông tin hiệp khách', w: 340, pos: (w, h) => [Math.max(10, w / 2 - 170), 110],
+    render(body, p, st) {
+      const S = P.ctx, CI = G.CharInfo, pr = CI.profile(st.arg, S); st.live = null;
+      if (!pr) { el('div', 'note', body, 'Không có thông tin.'); return; }
+      const col = G.Guild.colorFor(pr) !== '#cfcfcf' ? G.Guild.colorFor(pr) : (pr.faction === 'Kim' ? '#b3382c' : '#3b6fd4');
+      const top = el('div', 'ciHead', body), av = el('div', 'ciAv', top, pr.name[0]); av.style.background = col;
+      const nm = el('div', 'ciName', top); el('b', '', nm, pr.name); el('span', '', nm, ` Lv${pr.level}`);
+      const tag = { player: 'Chính là bạn', party: 'Đồng đội', bot: 'Hiệp khách cùng bản đồ', unknown: 'Chưa gặp ở bản đồ này' }[pr.kind]; el('div', 'ciTag ' + pr.kind, nm, tag);
+      const info = el('div', 'ciInfo', body);
+      for (const [k, v] of [['Phe', CI.factionName(pr.faction)], ['Bang hội', pr.guild ? `${pr.guild} · ${pr.rank || 'Bang Chúng'}` : 'Chưa có'], ['Môn phái', pr.sectName || 'Chưa có'], ['Chiến lực', String(pr.power)]]) { const r = el('div', 'row', info); el('span', '', r, k); el('b', '', r, v); }
+      if (pr.maxHp) { const hb = el('div', 'ciHp', body), i = el('i', '', hb); i.style.width = (100 * G.Util.clamp(pr.hp / pr.maxHp, 0, 1)) + '%'; el('span', '', hb, `${Math.ceil(pr.hp)}/${pr.maxHp}`); }
+      // vị trí (cập nhật sống mỗi nửa giây)
+      el('div', 'ciSec', body, '📍 Vị trí');
+      const loc = el('div', 'ciLoc', body);
+      const fill = () => {
+        const q = CI.profile(st.arg, S); loc.textContent = ''; if (!q) return;
+        const w = q.where; if (!w) { el('div', 'note', loc, 'Không rõ người này đang ở đâu (không có trong bản đồ này).'); return; }
+        for (const [k, v] of [['Bản đồ', w.mapName], ['Tọa độ', w.tile ? `${w.tile.x}, ${w.tile.y}` : '—'], ['Cách bạn', w.dist == null ? '—' : w.here && w.dist === 0 ? 'ngay cạnh' : w.dist + ' ô'], ['Trạng thái', w.status]]) { const r = el('div', 'row', loc); el('span', '', r, k); el('b', '', r, v); }
+      };
+      fill(); st.live = fill;
+      if (pr.kind !== 'player') {
+        const acts = el('div', 'ciActs', body), btn = (t, fn, dis) => { const b = el('button', 'gbtn sm', acts, t); if (dis) b.disabled = true; else b.onclick = fn; return b; };
+        const w = pr.where;
+        btn('🧭 Đi tới', () => {
+          if (!w) return; const find = () => { const e = (S.bots || []).find(b => b.name === pr.name); return e ? e.tile : w.tile; };
+          const r = G.Nav.goTo(S, { mapId: w.mapId, tile: w.here ? find : w.tile, reach: 2, label: pr.name }); if (!r.ok) say({ dead: 'Bạn đang trọng thương, chưa thể đi.', dungeon: 'Đang ở phó bản, hãy ra khỏi phó bản trước.' }[r.reason] || 'Không đi được tới đó.', '#ffd24a');
+        }, !w || (w.here && w.dist != null && w.dist <= 2));
+        btn('💬 Nhắn riêng', () => { H.whisperTo(pr.name); }, pr.kind === 'unknown');
+        if (pr.kind === 'party') btn('➖ Mời ra khỏi đội', () => { G.Party.kick(p, pr.name, S); P.refresh('charinfo'); });
+        else btn('➕ Mời vào tổ đội', () => { const r = G.Party.invite(p, pr.name, S); if (!r.ok) say(G.Party.WHY[r.reason] || 'Không mời được.', '#ffd24a'); P.refresh('charinfo'); }, pr.kind === 'unknown');
+      }
+      el('div', 'ciSec', body, '🎽 Trang bị');
+      const eq = el('div', 'ciEq', body);
+      for (const r of CI.rows(pr)) {
+        const row = el('div', 'ciRow', eq); el('span', 'ciSl', row, r.label);
+        if (r.item) { const c = P.itemCell(row, { id: r.item.id, qty: 1, dur: r.item.dur, plus: r.item.plus, gem: r.item.gem }); c.style.width = c.style.height = '34px'; const it = G.Data.Items[r.item.id]; const n = el('span', 'ciIt', row, r.name + (r.item.plus > 0 ? ` +${r.item.plus}` : '')); n.style.color = it.set ? '#7be07b' : '#e8dcb8'; }
+        else el('span', 'ciNone', row, 'Chưa có');
+      }
+      if (pr.kind !== 'player') el('div', 'note', body, 'Trang bị của người khác được suy ra từ cấp độ của họ.');
+    } });
+
   // ---- Bản đồ đề xuất ----
   P.define('guide', { title: 'Bản đồ đề xuất', w: 400, pos: (w, h) => [Math.max(10, w / 2 - 200), 100],
     render(body, p) {

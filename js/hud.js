@@ -64,7 +64,13 @@
 
   function addLine(m) {
     const d = el('div', '', R.msgs); d.style.color = m.color || '#eee';
-    if (m.system) d.textContent = '❗Thông báo: ' + m.text; else { const s = el('span', '', d, '[' + (m.to ? (G.Chat.me && m.sender === G.Chat.me.name ? 'Bạn → ' + m.to : m.sender + ' → bạn') : m.sender) + '] '); s.style.color = '#8fd0ff'; d.appendChild(document.createTextNode(m.text)); }
+    if (m.system) d.textContent = '❗Thông báo: ' + m.text;
+    else {
+      const s = el('span', 'pre', d); s.style.color = '#8fd0ff'; s.appendChild(document.createTextNode('['));
+      const who = n => { const w = el('span', 'cn', s, n); w.title = 'Nhấp để xem thông tin và trang bị'; w.onclick = () => G.Events.emit('inspect', { name: n }); };
+      if (m.to) { if (G.Chat.me && m.sender === G.Chat.me.name) { s.appendChild(document.createTextNode('Bạn → ')); who(m.to); } else { who(m.sender); s.appendChild(document.createTextNode(' → bạn')); } } else who(m.sender);
+      s.appendChild(document.createTextNode('] ')); d.appendChild(document.createTextNode(m.text));
+    }
     while (R.msgs.childNodes.length > 120) R.msgs.removeChild(R.msgs.firstChild);
     R.msgs.scrollTop = R.msgs.scrollHeight;
   }
@@ -72,6 +78,7 @@
   const HINT = { mat: 'Nhắn riêng: tên nội dung (hoặc /w tên nội dung)', ten: '@tên nội dung — nhắc tên người trong bản đồ', banghoi: 'Chat với bang hội…', monphai: 'Chat với môn phái…' };
   H.setTab = function (id) { H.chatTab = id; for (const k in R.tabs) R.tabs[k].className = k === id ? 'on' : ''; R.input.placeholder = HINT[id] || 'Nhấn Enter để chat… (/help xem lệnh)'; H.renderChat(); };
   H.focusChat = () => R.input.focus();
+  H.whisperTo = function (name) { H.setTab('mat'); R.input.value = name + ' '; R.input.focus(); };
   H.chatFocused = () => document.activeElement === R.input;
 
   H.toast = function (text, color) {
@@ -118,7 +125,7 @@
     setText(R.coord, `${p.tile.x}/${p.tile.y}`); setText(R.mapName, G.Map.current.name); setText(R.mapTime, new Date().toTimeString().slice(0, 5));
     acc.buffs += dt; acc.party += dt; acc.mini += dt; acc.quest += dt;
     if (acc.buffs > 0.25) { acc.buffs = 0; H.renderBuffs(p); }
-    if (acc.party > 0.5 && ctx) { acc.party = 0; H.renderParty(p, ctx.bots || []); }
+    if (acc.party > 0.5 && ctx) { acc.party = 0; H.renderParty(p, ctx.bots || []); const ci = G.Panels && G.Panels.state.charinfo; if (G.Panels && G.Panels.isOpen('charinfo') && ci && ci.live) ci.live(); }
     if (acc.mini > 0.2 && ctx) { acc.mini = 0; H.renderMinimap(p, ctx); }
     if (acc.quest > 0.5) { acc.quest = 0; H.renderQuests(p); }
     H.setBoss(G.Boss.state);
@@ -130,17 +137,29 @@
     for (const x of list) { const b = el('div', 'buff frame', box, x.icon); el('small', '', b, x.t); }
   };
   H.renderParty = function (p, bots) {
-    const box = $('party'); box.textContent = ''; const col = { Tong: '#3b6fd4', Kim: '#b3382c' };
-    for (const b of G.Guild.party(p, bots)) { const m = el('div', 'm', box); const av = el('div', 'av', m, b.name[0]); av.style.background = G.Guild.colorFor(b) !== '#cfcfcf' ? G.Guild.colorFor(b) : col[b.faction]; const r = el('div', '', m); el('div', 'nm', r, b.name); const pb = el('div', 'pb', r); const i = el('i', '', pb); i.style.width = (100 * G.Util.clamp(b.hp / b.maxHp, 0, 1)) + '%'; }
+    const box = $('party'); box.textContent = ''; const col = { Tong: '#3b6fd4', Kim: '#b3382c' }, ms = G.Party ? G.Party.members(p) : [];
+    el('div', 'pt', box, `Tổ Đội ${ms.length + 1}/${G.Party ? G.Party.MAX + 1 : 5}`);
+    if (!ms.length) { el('div', 'pe', box, 'Chưa có tổ đội. Nhấp tên người trong chat hoặc trên bản đồ để mời.'); return; }
+    for (const mem of ms) {
+      const b = bots.find(x => x.isParty && x.name === mem.name), m = el('div', 'm', box); m.title = 'Nhấp để xem vị trí và trang bị';
+      m.onclick = () => { H.pingPlayer(mem.name); G.Events.emit('inspect', { name: mem.name }); };
+      const av = el('div', 'av', m, mem.name[0]); av.style.background = G.Guild.colorFor(mem) !== '#cfcfcf' ? G.Guild.colorFor(mem) : col[mem.faction]; const r = el('div', '', m);
+      el('div', 'nm', r, `${mem.name} Lv${mem.level}`); const pb = el('div', 'pb', r); const i = el('i', '', pb); i.style.width = b ? (100 * G.Util.clamp(b.hp / b.maxHp, 0, 1)) + '%' : '100%';
+      if (!b || mem.eta > 0) el('div', 'lc', r, mem.eta > 0 ? `Đang tới (${Math.ceil(mem.eta)}s)` : `Ở ${G.Data.Maps[mem.mapId].name}`);
+    }
   };
+  // chấm sáng nhấp nháy trên bản đồ nhỏ để chỉ chỗ một người
+  H.pingPlayer = function (name) { H.ping = { name, until: Date.now() + 8000 }; };
   H.renderMinimap = function (p, ctx) {
     const c = R.mmCanvas.getContext('2d'), m = G.Map.current, mk = [];
     for (const d of ctx.drops || []) mk.push({ x: d.tile.x, y: d.tile.y, color: '#ffd24a', size: 2 });
     for (const x of ctx.monsters || []) if (x.state !== 'dead') mk.push({ x: x.tile.x, y: x.tile.y, color: x.isBoss ? '#ff2a1a' : '#e04a3a', size: x.isBoss ? 6 : 3 });
     for (const x of ctx.npcs || []) mk.push({ x: x.tile.x, y: x.tile.y, color: '#ffe14a', size: 4 });
-    for (const x of ctx.bots || []) mk.push({ x: x.tile.x, y: x.tile.y, color: x.faction === 'Kim' && G.PvP.state.active ? '#ff6a5a' : '#6ee06e', size: 3 });
+    for (const x of ctx.bots || []) mk.push({ x: x.tile.x, y: x.tile.y, color: x.isParty ? '#4ff0d0' : x.faction === 'Kim' && G.PvP.state.active ? '#ff6a5a' : '#6ee06e', size: x.isParty ? 5 : 3 });
+    const pg = H.ping && H.ping.until > Date.now() ? (ctx.bots || []).find(x => x.name === H.ping.name) : null; if (pg && Math.floor(Date.now() / 300) % 2) mk.push({ x: pg.tile.x, y: pg.tile.y, color: '#ffffff', size: 8 });
     for (const x of m.portals) mk.push({ x: x.x, y: x.y, color: '#6ab0ff', size: 5 });
     for (const b of (G.PvP.state.active ? G.PvP.state.banners : [])) mk.push({ x: b.x, y: b.y, color: b.faction === 'Tong' ? '#3b8de0' : '#e0453a', size: 6 });
+    const wp = G.Nav && G.Nav.waypoint(ctx); if (wp) mk.push({ x: wp.x, y: wp.y, color: Math.floor(Date.now() / 350) % 2 ? '#ffe14a' : '#ff6a1a', size: 7 });
     mk.push({ x: p.tile.x, y: p.tile.y, color: '#ffffff', size: 5 });
     G.Map.drawMinimap(c, 200, 124, mk);
   };
@@ -148,12 +167,12 @@
     const q = $('quest'), Q = H.quests; if (q.dataset.hidden === '1') { q.style.display = 'none'; return; } q.style.display = 'block'; q.textContent = '';
     const t = el('div', 'qt', q); el('span', '', t, 'Nhiệm vụ Theo Dấu'); el('span', '', t, '◂');
     const next = Object.keys(G.Dialogue.MILESTONES).map(Number).find(l => !p.milestonesClaimed.includes(l));
-    const line = (h, body, ok) => { const d = el('div', 'q', q); el('span', 'h', d, h + ': '); el('span', ok ? 'ok' : 'b', d, body); };
-    if (next) line('Nhiệm Vụ Tân Thủ', p.level >= next ? `Đã đạt Lv${next}, hãy gặp Lễ Quan nhận thưởng.` : `Đạt Lv${next} rồi nói chuyện với Lễ Quan (${p.level}/${next})`, p.level >= next);
+    const line = (h, body, ok, nav) => { const d = el('div', 'q' + (nav ? ' link' : ''), q); el('span', 'h', d, h + ': '); el('span', ok ? 'ok' : 'b', d, body); if (nav) { d.title = 'Nhấp để tự đi tới nơi nhận / làm nhiệm vụ'; d.onclick = () => G.Events.emit('navQuest', { id: nav }); } };
+    if (next) line('Nhiệm Vụ Tân Thủ', p.level >= next ? `Đã đạt Lv${next}, hãy gặp Lễ Quan nhận thưởng.` : `Đạt Lv${next} rồi nói chuyện với Lễ Quan (${p.level}/${next})`, p.level >= next, '_newbie');
     else line('Nhiệm Vụ Tân Thủ', 'Đã hoàn thành mọi mốc.', true);
     const tr = G.Quests.tracked(p);
-    if (!tr.length) line('Nhiệm vụ', 'Gặp Quan Sư ở Dương Châu để nhận nhiệm vụ.', false);
-    for (const t of tr.slice(0, 4)) line(t.name, t.text, t.ready);
+    if (!tr.length) line('Nhiệm vụ', 'Gặp Quan Sư ở Dương Châu để nhận nhiệm vụ.', false, '_none');
+    for (const t of tr.concat(G.Party ? G.Party.tracked(p) : []).slice(0, 5)) line(t.name, t.text, t.ready, t.id);
   };
   H.toggleQuest = function () { const q = $('quest'); q.dataset.hidden = q.dataset.hidden === '1' ? '0' : '1'; q.style.display = q.dataset.hidden === '1' ? 'none' : 'block'; };
 })();

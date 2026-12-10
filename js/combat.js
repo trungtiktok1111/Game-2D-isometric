@@ -38,16 +38,17 @@
     return inr.reduce((a, b) => dist(a.tile, player.tile) <= dist(b.tile, player.tile) ? a : b);
   };
 
-  C.killMonster = function (ctx, m) {
-    const def = m.def, p = ctx.player;
+  // opt = { by, share }: đồng đội hạ quái (người chơi nhận `share` phần). Người chơi tự hạ thì được cộng thêm theo số đồng đội ở gần.
+  C.killMonster = function (ctx, m, opt) {
+    const def = m.def, p = ctx.player, by = opt && opt.by;
     if (m.isBoss) { if (C.state.target === m) C.state.target = null; G.Events.emit('monsterKilled', { monster: m, exp: 0 }); return; }
-    const diff = p.level - def.level, mult = diff > 10 ? 0.3 : 1;
-    const exp = Math.round(def.exp * mult);
-    p.gainExp(exp); G.Economy ? G.Economy.earn(p, 'luong', def.luong) : (p.wallet.luong += def.luong);
+    const diff = p.level - def.level, mult = diff > 10 ? 0.3 : 1, share = by ? (opt.share || 0.5) : 1, pm = !by && G.Party ? G.Party.expMult(ctx) : 1;
+    const exp = Math.round(def.exp * mult * share * pm), luong = Math.round(def.luong * share);
+    p.gainExp(exp); G.Economy ? G.Economy.earn(p, 'luong', luong) : (p.wallet.luong += luong);
     for (const d of def.drops) if (U.rand() < d.rate) ctx.drops.push({ id: Math.random().toString(36).slice(2), item: d.item, qty: 1, tile: { x: m.tile.x + U.randInt(-1, 1), y: m.tile.y + U.randInt(-1, 1) }, ttl: 60 });
-    say(`Bạn nhận được ${exp} điểm EXP.`, '#ff6a5a');
+    say(by ? `${by} hạ ${def.name}: bạn được chia ${exp} EXP.` : `Bạn nhận được ${exp} điểm EXP.` + (pm > 1 ? ` (tổ đội +${Math.round((pm - 1) * 100)}%)` : ''), by ? '#7be0c8' : '#ff6a5a');
     if (C.state.target === m) C.state.target = null;
-    G.Events.emit('monsterKilled', { monster: m, exp });
+    G.Events.emit('monsterKilled', { monster: m, exp, by: by || null });
   };
   C.dealDamage = function (ctx, m, r, skill) {
     G.Events.emit('damage', { target: m, amount: r.amount, crit: r.crit, hit: r.hit, skill, source: ctx.player });

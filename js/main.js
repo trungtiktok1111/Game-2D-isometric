@@ -5,7 +5,7 @@
   const S = M.state;
   const say = (t, c) => H.toast(t, c);
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-  const NPCNAME = { quan_su: 'Quan Sư', tho_ren: 'Thợ Rèn', quan_phoban: 'Quản Phó Bản', chuong_mon: 'Chưởng Môn', chuong_quay: 'Chưởng Quầy', thuong_nhan: 'Thương Nhân', su_gia: 'Sứ Giả Chiến Trường', le_quan: 'Lễ Quan' };
+  const NPCNAME = G.Nav.NPCNAME;
   let canvas, g, dpr = 1, last = 0, mark = null, pendingNpc = null, portalCd = 0, hoverDirty = false, hoverPos = null;
 
   // ---------- thế giới ----------
@@ -30,7 +30,7 @@
     G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
     S.drops = []; S.monsters = spawnMonsters(md); S.npcs = (md.npcs || []).map(mkNpc);
     G.Boss.spawn(id, true); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
-    S.bots = md.dungeon ? [] : G.Guild.spawnBots(22, id); G.Chat.bind(p, S.bots, id);
+    S.bots = md.dungeon ? [] : G.Guild.spawnBots(22, id, G.Party.members(p).map(m => m.name)); G.Party.onMapLoad(p, S); G.Chat.bind(p, S.bots, id);
     Object.assign(C.state, { target: null, wpIndex: 0, waypoints: [], deadWait: 0 }); C.ctx = S;
     Cam.follow(p.pos); R.clearFx(); G.FX.clear(); pendingNpc = null; G.Events.emit('mapEntered', { map: id }); mark = null; portalCd = 1.5;
     P.refreshAll();
@@ -117,6 +117,9 @@
     else if (e.action === 'enterDungeon') { const c = G.Dungeon.canEnter(S.player); if (!c.ok) say(G.Dungeon.REASON[c.reason], '#ff6a5a'); else { G.Dungeon.enter(S.player); travelTo(G.Dungeon.MAP); } }
     else if (e.action === 'startSiege') startSiege(); else if (e.action.startsWith('travel:')) travelTo(e.action.slice(7));
   });
+  G.Events.on('inspect', e => { if (!e || !e.name) return; H.pingPlayer(e.name); P.open('charinfo', e.name); });
+  G.Events.on('navQuest', e => { if (S.player && !M.loading) G.Nav.goQuest(S, e.id); });
+  G.Events.on('navStart', () => { pendingNpc = null; });
   G.Events.on('chatSend', e => { G.Chat.bind(S.player, S.bots, S.mapId); G.Chat.send(S.player, e.channel, e.text); });
   G.Events.on('damage', e => {
     const t = e.target; if (!t || !t.pos) return;
@@ -136,10 +139,12 @@
     let best = null, bd = 34;
     const list = S.npcs.concat(S.monsters.filter(m => m.state !== 'dead'));
     for (const e of list) { const p = screenOf(e), d = Math.hypot(sx - p.x, sy - (p.y - 24)); if (d < bd) { bd = d; best = e; } }
+    if (!best) { bd = 26; for (const e of S.bots) { const p = screenOf(e), d = Math.hypot(sx - p.x, sy - (p.y - 24)); if (d < bd) { bd = d; best = e; } } }
     return best;
   }
   function onClick(ev) {
     if (M.loading || ev.target !== canvas) return;
+    G.Nav.cancel('user');
     const p = S.player, r = canvas.getBoundingClientRect(), sx = ev.clientX - r.left, sy = ev.clientY - r.top;
     if (H.chatFocused()) document.activeElement.blur();
     const ent = pickEntity(sx, sy);
@@ -148,6 +153,7 @@
       if (cheb(p.tile, ent.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', ent.npcId); } else { pendingNpc = ent; const path = G.Map.findPath(p.tile, ent.tile); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
       return;
     }
+    if (ent && ent.isBot) { G.Events.emit('inspect', { name: ent.name }); return; }
     G.Auto.interrupt(8);
     if (ent && ent.isMonster) { C.state.target = ent; pendingNpc = null; return; }
     const t = G.Map.toTile(sx, sy, Cam); pendingNpc = null; C.state.target = null; C.state.auto = false;
@@ -159,12 +165,12 @@
     if (p.dead || P.isOpen('dialogue')) return;
     const kv = G.Input.moveVec(keysDown), tv = G.Touch ? G.Touch.vec() : { x: 0, y: 0 };
     const v = (kv.x || kv.y) ? kv : G.Input.snap8(tv); if (!v.x && !v.y) return;
-    G.Auto.interrupt(8); C.state.auto = false; C.state.target = null; pendingNpc = null; mark = null;
+    G.Auto.interrupt(8); G.Nav.cancel('user'); C.state.auto = false; C.state.target = null; pendingNpc = null; mark = null;
     if (p.path.length >= 2) return;
     const base = p.path.length ? p.path[p.path.length - 1] : p.tile, t = G.Input.walkTarget({ tile: base }, G.Input.tileStep(v));
     if (t) p.path.push(t);
   }
-  function cancelMove() { S.player.path = []; C.state.target = null; pendingNpc = null; }
+  function cancelMove() { S.player.path = []; C.state.target = null; pendingNpc = null; G.Nav.cancel('user'); }
   const PANELS = new Set(['inventory', 'character', 'skills', 'guide', 'assist', 'shop', 'market', 'guild', 'pet', 'achieve']);
   const keysDown = new Set();
   function onKeyUp(e) { keysDown.delete(e.code); }
@@ -235,7 +241,7 @@
     portalCd -= dt; G.Audio.tick(dt); musicCheck -= dt;
     if (musicCheck <= 0) { musicCheck = 1; G.Audio.setMusic(G.Audio.kindFor(G.Map.current, !!(G.Boss.entity && G.Boss.entity.mapId === S.mapId && G.Boss.entity.state !== 'dead' && cheb(p.tile, G.Boss.entity.tile) <= 14))); }
     if (pendingNpc && cheb(p.tile, pendingNpc.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', pendingNpc.npcId); pendingNpc = null; }
-    G.Auto.tick(dt, S); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
+    G.Nav.tick(dt, S); G.Party.tick(dt, S); G.Auto.tick(dt, S); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
     G.Pets.tick(dt, S); G.Dungeon.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); updateAutoChip(dt); G.Skills.tick(dt, p); p.regen(dt);
@@ -300,6 +306,7 @@
     H.init(); P.bind(S); P.initSkillbarDnD();
     siegeEl = document.createElement('div'); siegeEl.id = 'siege'; siegeEl.style.display = 'none'; document.body.appendChild(siegeEl);
     chipEl = document.createElement('div'); chipEl.id = 'apchip'; chipEl.style.display = 'none'; chipEl.title = 'Tự Động Hành Trình (U) — nhấn để mở bảng'; chipEl.onclick = () => P.open('assist'); document.body.appendChild(chipEl);
+    G.Nav.host = { say, busy: () => M.loading, openNpc: id => { G.Audio.play('npc'); P.open('dialogue', id); } };
     G.Auto.host = { loading: () => M.loading, travel: id => travelTo(id), claimDaily: () => claimDaily(true), startSiege: () => startSiege() };
     p.autoCfg = G.Auto.cfg = G.Auto.sanitize(p.autoCfg); G.Auto.reset();
     dunEl = document.createElement('div'); dunEl.id = 'dungeonhud'; dunEl.style.display = 'none'; document.body.appendChild(dunEl);

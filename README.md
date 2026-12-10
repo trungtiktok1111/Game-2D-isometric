@@ -14,7 +14,8 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 
 | Phím / thao tác | Chức năng |
 |---|---|
-| Click trái | Di chuyển (tự tìm đường); click quái để chọn mục tiêu; click NPC để nói chuyện |
+| Click trái | Di chuyển (tự tìm đường); click quái để chọn mục tiêu; click NPC để nói chuyện; click một hiệp khách để xem thông tin + trang bị |
+| Click chữ trên màn hình | Dòng nhiệm vụ ở khung *Nhiệm vụ Theo Dấu* → tự đi tới nơi nhận/làm nhiệm vụ; **tên người trong chat** → bảng thông tin + trang bị; **thành viên tổ đội** → xem họ đang ở đâu |
 | Chuột phải / `Esc` | Hủy di chuyển, đóng bảng trên cùng |
 | `1`–`9` | Dùng kỹ năng ở thanh kỹ năng |
 | `H` | Bật/tắt Tự động đánh (khi đang chạy Hành Trình thì dừng hẳn Hành Trình) |
@@ -44,6 +45,8 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 13. **Chiến trường Tống – Kim** (180 giây): phe Tống và Kim cân bằng quân số, **cướp cờ** bằng cách đứng đông hơn quanh cờ địch (thanh tiến độ trên cờ, cờ bị cướp nghỉ 20 giây), bị hạ thì nằm 5 giây rồi hồi sinh ở cờ nhà, tính **chiến công** (hạ địch, cướp cờ) để nhận thêm Ngân Lượng, EXP, rương và Huyền Tinh khi kết thúc.
 14. **Cưỡi ngựa**: ô trang bị riêng, tăng tốc độ di chuyển.
 15. **Tự Động Hành Trình** (phím `U`, bảng Trợ Thủ › tab *Hành Trình*): nhân vật tự chơi như người thật, đi bộ qua cổng giữa các bản đồ, tự bấm mọi việc. Chọn **mục tiêu**: *Tự do* (nhiệm vụ → phó bản → boss → luyện cấp ở bản đồ hợp cấp), *Chạy chuỗi nhiệm vụ*, *Cày một bản đồ*, *Săn một boss*, *Chạy phó bản*, *Chiến trường* — kèm **dừng khi đạt cấp N**. Các việc phụ bật/tắt riêng: nhận/làm/trả nhiệm vụ, về thành mua thuốc khi sắp hết, mặc đồ tốt nhất + mua đồ + bán đồ thừa + mở rương, học và xếp kỹ năng, vào môn phái, phó bản mỗi ngày, săn boss khi đủ mạnh, cường hóa/khảm/ghép ngọc (không vượt mức an toàn khi thiếu sách bảo hộ), ấp trứng thú cưng, quà ngày + mốc cấp + lương bang, chiến trường định kỳ, cưỡi ngựa khi đi xa. Có ngưỡng uống thuốc HP/MP, số thuốc mua, tiền giữ lại. An toàn: chết nhiều ở một nơi thì tránh nơi đó hoặc quay về *Tự do*, boss mà chết liên tiếp thì tạm bỏ, không bỏ boss giữa trận chỉ vì máu tụt nhẹ, kẹt không lên EXP thì đánh mọi quái còn sống. Bạn click / WASD thì Hành Trình tự nhường vài giây. Cấu hình được lưu theo nhân vật (luôn tắt khi mở lại game).
+16. **Chữ bấm được**: nhấp dòng trong *Nhiệm vụ Theo Dấu* và nhân vật tự đi (qua cổng, nhiều bản đồ) tới Quan Sư để nhận/trả, hoặc tới đúng khu quái / trùm / bản đồ cần đến; tới nơi NPC thì tự mở hội thoại. Nhấp **tên người trong chat** hoặc click người trên bản đồ để mở bảng *Thông tin hiệp khách* (cấp, phe, bang, môn phái, chiến lực, vị trí cập nhật sống, trang bị; nút Đi tới / Nhắn riêng / Mời vào tổ đội). Trang bị của bot được suy ra ổn định từ tên + cấp. Mọi thao tác di chuyển tay hủy chuyến tự đi.
+17. **Tổ đội thật** (tối đa 5 người): lập bằng nút *Mời vào tổ đội*, lệnh chat `/moi tên`, `/roi` (lần đầu tự gom bạn cùng bang/phe). Đồng đội đi theo qua mọi bản đồ (đến sau vài giây), **cùng đánh quái**: người chơi nhận **+10% EXP mỗi đồng đội ở gần (tối đa +40%)**, quái đồng đội hạ chia cho bạn 50% EXP, vẫn rơi đồ và **tính vào nhiệm vụ diệt quái đang làm**. Đồng đội không tụt quá 8 cấp so với bạn. Nhiệm vụ tổ đội ở Quan Sư (*Đồng Đội Trừ Hại* diệt 60 quái, *Cùng Hạ Trùm*, *Cùng Vượt Phó Bản*): làm lại mỗi ngày, thưởng nhân theo số người. Nhấp thành viên trong khung tổ đội để xem họ ở đâu (bản đồ nhỏ nhấp nháy chỉ chỗ). Tự Động Hành Trình cũng nhận/trả/làm nhiệm vụ tổ đội.
 
 Ngoài ra:
 
@@ -102,6 +105,9 @@ js/audio.js         SFX + nhạc nền thủ tục (Web Audio)
 js/hud.js panels.js panels-world.js   giao diện
 js/main.js          vòng lặp, input, chuyển map, Debug
 js/auto.js          Tự Động Hành Trình: kế hoạch mục tiêu, đi giữa các bản đồ, việc vặt ở thành, an toàn
+js/nav.js           bấm-để-đi: tìm đích của nhiệm vụ / người, tự đi qua cổng nhiều bản đồ, mở hội thoại NPC khi tới
+js/charinfo.js      hồ sơ nhân vật: cấp, bang, môn phái, vị trí, trang bị (bot sinh ổn định từ tên + cấp)
+js/party.js         tổ đội thật: đồng đội đi theo, đánh quái, chia EXP, nhiệm vụ tổ đội
 tests/              test đơn vị Node (không cần cài gì) + tests/e2e/smoke.js (Playwright) + tests/sim/ (mô phỏng người chơi tự động)
 docs/               thiết kế, kế hoạch, ảnh chụp màn hình
 ```

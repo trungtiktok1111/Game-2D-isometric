@@ -16,8 +16,8 @@
     const m = G.Data.Maps[mapId]; if (!m || m.safe || !(m.monsterSpawns || []).length) return [10, 70];
     const ml = m.monsterSpawns.map(s => G.Data.Monsters[s.monster].level); return [Math.min(...ml) - 3, Math.max(...ml) + 3];
   };
-  Gd.spawnBots = function (n = 22, mapId) {
-    const m = G.Data.Maps[mapId], [lo, hi] = Gd.levelRange(mapId), names = Gd.NAMES.slice();
+  Gd.spawnBots = function (n = 22, mapId, avoid) {
+    const m = G.Data.Maps[mapId], [lo, hi] = Gd.levelRange(mapId), names = Gd.NAMES.filter(x => !(avoid || []).includes(x));
     for (let i = names.length - 1; i > 0; i--) { const j = U.randInt(0, i); [names[i], names[j]] = [names[j], names[i]]; }
     const bots = [], used = {};
     for (let i = 0; i < n; i++) {
@@ -32,6 +32,7 @@
     return bots;
   };
   Gd.party = function (player, bots) {
+    if (player.party && player.party.formed) return bots.filter(b => b.isParty); // tổ đội thật đã lập (kể cả rỗng)
     const pool = player.guild ? bots.filter(b => b.guild === player.guild) : bots.filter(b => b.faction === player.faction);
     return pool.slice(0, 5);
   };

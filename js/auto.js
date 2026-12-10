@@ -62,6 +62,7 @@
   A.say = say;
   const setStatus = t => { A.st.status = t; };
 
+  A.bandMap = p => bandMap(p);
   A.setOn = function (on, S) {
     const p = S && S.player || (G.Main && G.Main.state && G.Main.state.player);
     A.cfg.on = !!on; A.st.think = 0; A.st.pause = 0;
@@ -130,7 +131,8 @@
   }
   // nhiệm vụ: trả về việc cần làm kế tiếp, hoặc null
   function questActivity(p) {
-    const Q = G.Quests;
+    const Q = G.Quests, Pt = G.Party, pq = Pt && Pt.questProgress(p);
+    if (pq && pq.ready && A.st.questBlock <= A.st.clock) return { kind: 'town', why: 'trả nhiệm vụ tổ đội' };
     for (const id of Object.keys(p.quests.active)) {
       if (Q.status(p, id) === 'ready' && A.st.questBlock <= A.st.clock) return { kind: 'town', why: 'trả nhiệm vụ' };
       if (Q.status(p, id) === 'ready') continue;
@@ -147,6 +149,7 @@
         if (o.type === 'sect') return { kind: 'town', why: 'vào môn phái' };
       }
     }
+    if (pq && !pq.ready && D.PartyQuests[pq.id].type === 'kill' && Pt.members(p).length) return { kind: 'grind', map: bandMap(p), why: 'nhiệm vụ tổ đội' };
     const next = Object.values(D.Quests).find(q => !q.daily && !p.quests.done.includes(q.id) && !p.quests.active[q.id]);
     if (next && Q.status(p, next.id) === 'available' && p.level >= next.minLevel) return { kind: 'town', why: 'nhận nhiệm vụ' };
     return null;
@@ -297,6 +300,10 @@
       for (const id of Object.keys(p.quests.active)) if (Q.status(p, id) === 'ready' && Q.turnIn(p, id).ok) { moved = true; notes.push('trả ' + D.Quests[id].name); }
       for (const id of Q.offered(p, 'quan_su')) if (Q.status(p, id) === 'available' && p.level >= D.Quests[id].minLevel && Q.accept(p, id).ok) { moved = true; notes.push('nhận ' + D.Quests[id].name); }
       if (!moved) break;
+    }
+    if ((j.quests || cfg.goal === 'quests') && G.Party) { // nhiệm vụ tổ đội: trả khi xong, nhận cái mới khi có đồng đội
+      const Pt = G.Party, pq = Pt.questProgress(p); if (pq && pq.ready && Pt.questTurnIn(p).ok) notes.push('trả NV tổ đội ' + pq.name);
+      for (const x of Pt.questList(p)) if (x.status === 'available' && p.level >= x.minLevel && Pt.questAccept(p, x.id).ok) { notes.push('nhận NV tổ đội ' + x.name); break; }
     }
     if (j.supplies) buyPotions(p);
     if (j.gear) { const b = buyGear(p); A.equipBest(p); const s = declutter(p); if (b) notes.push('mua ' + b + ' món'); if (s) notes.push('bán ' + s + ' món'); }

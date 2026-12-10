@@ -80,3 +80,7 @@ test('guild: contribution and stipend date survive save and load; bad values are
   const o = JSON.parse(G.Save.serialize(p)); o.guildContrib = -5; o.guildPaid = 12; const z = G.Save.fromJSON(JSON.stringify(o)); assert.equal(z.guildContrib, 0); assert.equal(z.guildPaid, '');
   o.guild = 'Bang Ma'; const y = G.Save.fromJSON(JSON.stringify(o)); assert.equal(y.guild, null, 'unknown guild is dropped'); assert.equal(y.guildContrib, 0);
 });
+test('spawnBots keeps the crowd at n and leaves out the names it is told to avoid', () => {
+  G.Map.load('duongchau'); const avoid = ['TieuPham', 'LaoMap', 'StoneCold', 'BumVyy']; const bots = Gd.spawnBots(22, 'duongchau', avoid);
+  assert.equal(bots.length, 22); for (const n of avoid) assert.ok(!bots.some(b => b.name === n), n); assert.equal(new Set(bots.map(b => b.name)).size, 22);
+});

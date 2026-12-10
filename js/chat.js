@@ -58,13 +58,21 @@
     later(1 + U.rand() * 2, () => C.post('mat', bot.name, C.replyText(bot, text, me), { to: me.name }));
     return { ok: true, kind: 'whisper' };
   }
-  const HELP = ['Lệnh chat: /w tên nội dung — nhắn riêng; /r nội dung — trả lời người vừa nhắn;', '@tên nội dung — nhắc tên người trong bản đồ; /help — xem lại bảng này.', 'Kênh Bang hội cần gia nhập bang (phím G); kênh Môn phái cần gia nhập môn phái.'];
+  const HELP = ['Lệnh chat: /w tên nội dung — nhắn riêng; /r nội dung — trả lời người vừa nhắn;', '@tên nội dung — nhắc tên người trong bản đồ; /moi tên — mời vào tổ đội; /roi — rời tổ đội; /help — xem lại bảng này.', 'Kênh Bang hội cần gia nhập bang (phím G); kênh Môn phái cần gia nhập môn phái.'];
+  function party(me, what, arg) {
+    const Pt = G.Party; if (!Pt) return { ok: false, reason: 'noparty' };
+    if (what === 'leave') { if (Pt.size(me) < 2) { sys('Bạn chưa có tổ đội.'); return { ok: false, reason: 'none' }; } Pt.leave(me); return { ok: true, kind: 'party' }; }
+    if (!arg) { sys('Cú pháp: /moi tên — mời người trong bản đồ vào tổ đội.'); return { ok: false, reason: 'syntax' }; }
+    const r = Pt.invite(me, arg); if (!r.ok) { sys(Pt.WHY[r.reason] || 'Không mời được.'); return { ok: false, reason: r.reason }; } return { ok: true, kind: 'party' };
+  }
   C.send = function (me, channel, raw) {
     const text = String(raw == null ? '' : raw).trim().slice(0, 120); if (!text || !me) return { ok: false, reason: 'empty' };
     let m;
     if ((m = /^\/(w|t|whisper)\s+(\S+)\s*(.*)$/i.exec(text))) return whisper(me, m[2], m[3].trim());
     if (/^\/(w|t|whisper)\b/i.test(text)) { sys('Cú pháp: /w tên nội dung'); return { ok: false, reason: 'syntax' }; }
     if ((m = /^\/r(?:\s+(.*))?$/i.exec(text))) { if (!C.lastWhisper) { sys('Chưa có ai nhắn riêng cho bạn.'); return { ok: false, reason: 'nobody' }; } return whisper(me, C.lastWhisper, (m[1] || '').trim()); }
+    if ((m = /^\/(moi|invite)\b\s*(\S*)/i.exec(text))) return party(me, 'invite', m[2]);
+    if (/^\/(roi|leave)\b/i.test(text)) return party(me, 'leave');
     if (/^\/help\b/i.test(text)) { HELP.forEach(sys); return { ok: true, kind: 'help' }; }
     if (text[0] === '/') { sys('Lệnh không đúng. Gõ /help để xem các lệnh.'); return { ok: false, reason: 'unknown' }; }
     if (channel === 'mat') { // tab Mật: "tên nội dung"

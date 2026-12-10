@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #strip button:hover{filter:brightness(1.35)}
 #quest{position:fixed;top:212px;right:40px;width:min(240px,26vw);padding:6px 8px;z-index:5;max-height:34vh;overflow:hidden}
 #quest .qt{font-size:13px;color:#fff;border-bottom:1px solid rgba(201,162,74,.4);padding-bottom:3px;margin-bottom:4px;display:flex;justify-content:space-between}
-#quest .q{margin:3px 0;line-height:15px}.q .h{color:#ffd24a}.q .b{color:#7be07b}.q .ok{color:#7be07b}
+#quest .q{margin:3px 0;line-height:15px}#quest .q.link{cursor:pointer;border-radius:3px;padding:0 2px}#quest .q.link:hover{background:rgba(255,210,74,.16);text-decoration:underline}.q .h{color:#ffd24a}.q .b{color:#7be07b}.q .ok{color:#7be07b}
 #bossbar{position:fixed;top:30px;left:50%;transform:translateX(-50%);width:min(540px,52vw);z-index:6;display:none;text-align:center}
 #bossbar .bn{font-size:13px;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;margin-bottom:1px}
 #bossbar .bb{position:relative;height:18px;background:#1b0907;border:2px solid #b8903b;border-radius:9px;overflow:hidden;box-shadow:0 0 10px rgba(255,60,40,.5)}
@@ -189,3 +189,15 @@ body.touch .slot{width:48px;height:48px}body.touch .rbtn{min-width:46px;min-heig
 .apbig{width:100%;margin:2px 0 6px;font-size:14px;padding:6px 0}.apbig.on{background:#7a2a22;border-color:#e07a6a}
 .apstat{color:#8fd0ff;font-size:12px;margin:2px 0 6px;min-height:16px}.aplog{max-height:84px;overflow:auto;background:rgba(0,0,0,.25);padding:4px 6px;font-size:11px;color:#9ab;line-height:14px;margin-top:6px}
 .assbox{max-height:calc(100vh - 200px);overflow-y:auto;padding-right:4px}.assbox select{background:#1c1610;color:#ffe9a8;border:1px solid #6a5424;padding:2px 4px;max-width:200px}.assbox .rowc select{margin-left:auto}.assbox h4{margin:8px 0 3px;color:#ffd24a;font-size:12px;font-weight:normal;border-bottom:1px solid #4a3a18}
+
+#party .m{cursor:pointer}#party .m:hover{border-color:#ffd24a;background:rgba(40,30,14,.75)}
+#party .pt{font-size:11px;color:#ffd24a;text-shadow:1px 1px 0 #000;padding-left:2px}
+#party .pe{font-size:10px;color:#cdbf94;background:rgba(10,8,6,.55);border:1px dashed rgba(201,162,74,.4);border-radius:3px;padding:3px 4px;line-height:12px}
+#party .lc{font-size:9px;color:#8fd0ff;line-height:10px}
+#chat .cn{cursor:pointer;color:#8fd0ff}#chat .cn:hover{text-decoration:underline;color:#fff}
+.ciHead{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ciAv{width:40px;height:40px;border-radius:5px;border:1px solid #000;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;color:#fff}
+.ciName b{font-size:15px;color:#ffe9a8}.ciName span{color:#ffd24a}.ciTag{font-size:11px;color:#9ad0ff}.ciTag.party{color:#4ff0d0}.ciTag.unknown{color:#b8a98a}.ciTag.player{color:#ffd24a}
+.ciHp{position:relative;height:12px;background:#2a0c0a;border:1px solid #000;margin:5px 0}.ciHp i{display:block;height:100%;background:linear-gradient(#ff6a5a,#b81f14)}.ciHp span{position:absolute;inset:0;text-align:center;font-size:10px;line-height:12px;color:#fff}
+.ciSec{margin:8px 0 3px;color:#ffd24a;border-bottom:1px solid rgba(201,162,74,.4);padding-bottom:2px}
+.ciActs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.ciRow{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px dotted rgba(201,162,74,.2)}.ciSl{width:64px;color:#cdbf94;font-size:11px}.ciIt{font-size:12px}.ciNone{color:#7a6e55;font-size:11px}

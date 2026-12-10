@@ -33,15 +33,30 @@
       else if (st === 'active') options.push({ label: `${tag}(Đang làm) ${q.name} — ${Qs.progress(p, id).filter(o => !o.done).map(o => `${o.label} ${o.cur}/${o.need}`).join('; ')}`, action: 'q:info:' + id });
       else options.push({ label: `${tag}Nhận: ${q.name}${p.level < q.minLevel ? ` (cần Lv${q.minLevel})` : ''}`, action: 'q:accept:' + id });
     }
+    const Pt = G.Party;
+    if (Pt) for (const x of Pt.questList(p)) {
+      const q = G.Data.PartyQuests[x.id], pr = Pt.questProgress(p);
+      if (x.status === 'ready') options.push({ label: `[Tổ Đội] Trả nhiệm vụ: ${q.name}`, action: 'pq:turnin:' + x.id });
+      else if (x.status === 'active') options.push({ label: `[Tổ Đội] (Đang làm) ${q.name} — ${pr.text}`, action: 'pq:info:' + x.id });
+      else options.push({ label: `[Tổ Đội] Nhận: ${q.name}${p.level < q.minLevel ? ` (cần Lv${q.minLevel})` : ''}`, action: 'pq:accept:' + x.id });
+    }
     options.push(END);
-    return { npc: 'quan_su', id: '_quest', text: ids.length ? 'Giang hồ nhiều việc cần người. Đại hiệp muốn nhận hay trả nhiệm vụ nào?' : 'Hiện chưa có nhiệm vụ mới. Hãy tu luyện thêm rồi quay lại.', options };
+    return { npc: 'quan_su', id: '_quest', text: ids.length || (Pt && Pt.questList(p).length) ? 'Giang hồ nhiều việc cần người. Đại hiệp muốn nhận hay trả nhiệm vụ nào?' : 'Hiện chưa có nhiệm vụ mới. Hãy tu luyện thêm rồi quay lại.', options };
   }
   const QMSG = { level: 'Cấp của ngươi chưa đủ cho nhiệm vụ này.', sect: 'Cần gia nhập môn phái trước.', active: 'Ngươi đang làm nhiệm vụ này rồi.', doneToday: 'Hôm nay ngươi đã làm xong nhiệm vụ này, mai quay lại.', done: 'Ngươi đã hoàn thành nhiệm vụ này.', locked: 'Hãy hoàn thành nhiệm vụ trước đã.', bagFull: 'Hành trang đã đầy, hãy dọn bớt rồi quay lại.', notReady: 'Ngươi chưa hoàn thành đủ yêu cầu.', notActive: 'Ngươi chưa nhận nhiệm vụ này.', unknown: 'Không có nhiệm vụ này.' };
+  const PQMSG = { size: 'Nhiệm vụ này cần có đồng đội: hãy lập tổ đội (nhấp tên người trong chat để mời, hoặc gõ /moi tên) rồi quay lại.', level: 'Cấp của ngươi chưa đủ cho nhiệm vụ tổ đội này.', active: 'Ngươi đang làm một nhiệm vụ tổ đội rồi, hãy hoàn thành trước.', doneToday: 'Hôm nay cả đội đã làm xong nhiệm vụ này, mai quay lại.', none: 'Ngươi chưa nhận nhiệm vụ tổ đội nào.', notReady: 'Cả đội chưa hoàn thành nhiệm vụ.', bagFull: 'Hành trang đã đầy, hãy dọn bớt rồi quay lại.' };
   D.open = function (npcId, player) { if (npcId === 'quan_su') return player ? questNode(player) : null; const t = TREES[npcId]; if (!t) return null; return node(npcId, t.start, t.nodes[t.start]); };
   D.choose = function (npcId, nodeId, idx, player) {
     if (npcId === 'quan_su') {
       const cur = nodeId === '_result' ? lastResult : questNode(player), o = cur && cur.options[idx]; if (!o) return null;
       if (o.next === '_quest') return questNode(player);
+      const pm = o.action && /^pq:(accept|turnin|info):(\w+)$/.exec(o.action);
+      if (pm) {
+        const Pt = G.Party, pq = G.Data.PartyQuests[pm[2]]; let msg;
+        if (pm[1] === 'info') msg = pq.desc;
+        else { const r = pm[1] === 'accept' ? Pt.questAccept(player, pm[2]) : Pt.questTurnIn(player); msg = r.ok ? (pm[1] === 'accept' ? `Ngươi đã nhận nhiệm vụ tổ đội "${pq.name}". ${pq.desc}` : `Hoàn thành "${pq.name}"! Nhận ${r.reward.exp} EXP và ${r.reward.luong} Ngân Lượng, thưởng thêm theo số người trong tổ đội.`) : PQMSG[r.reason] || 'Không làm được việc này.'; }
+        lastResult = { npc: npcId, id: '_result', text: msg, options: [{ label: 'Trở về', next: '_quest' }, END], back: '_quest' }; return lastResult;
+      }
       const m = o.action && /^q:(accept|turnin|info):(\w+)$/.exec(o.action); if (!m) return null;
       const Qs = G.Quests, q = G.Data.Quests[m[2]]; let msg;
       if (m[1] === 'info') msg = q.desc;
