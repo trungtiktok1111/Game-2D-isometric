@@ -23,7 +23,7 @@
     const im = surface[name]; if (!im || !im.complete || !im.naturalWidth) return null;
     if (!pattern[name]) pattern[name] = ctx.createPattern(im, 'repeat');
     if (pattern[name].setTransform)
-      pattern[name].setTransform(new DOMMatrix().translate(-cam.x + cam.w / 2, -cam.y + cam.h / 2).scale(.5, .25));
+      pattern[name].setTransform(new DOMMatrix().translate(-cam.x + cam.w / 2, -cam.y + cam.h / 2).scale(.22, .11));
     return pattern[name];
   }
   for (const [key, file] of Object.entries(ART)) {
@@ -170,7 +170,7 @@
       if (texture) {
         ctx.save(); ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y);
         ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath();
-        ctx.globalAlpha = material === 2 ? .72 : .48; ctx.fillStyle = texture; ctx.fill(); ctx.restore();
+        ctx.globalAlpha = material === 2 ? .52 : .42; ctx.fillStyle = texture; ctx.fill(); ctx.restore();
       }
       if (t === 4) {
         ctx.strokeStyle = '#4c3729b0'; ctx.lineWidth = 1.4;
