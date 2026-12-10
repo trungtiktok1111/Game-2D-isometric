@@ -1,6 +1,7 @@
 const path = require('path');
 const ORDER = ['core','data/items','data/sprites','data/skills','data/sects','data/monsters','data/maps','data/props','data/places','data/world','data/quests','map','entities','combat','skills','sects','inventory','forge','pets','achievements','rank','input','create','dungeon','economy','quests','save','chat','guild','dialogue','bossfight','pvp','auto','nav','charinfo','forge','party','chest','travel','net','online','anim','sprites','spriteequip','figure','render','fx','audio'];
 function loadGame(upTo) {
+  if (typeof globalThis.Image === 'undefined') globalThis.Image = class { set src(v) { this._src = v; } get src() { return this._src; } }; // render.js tạo ảnh lúc nạp
   const fs = require('fs');
   for (const m of ORDER) {
     const p = path.join(__dirname, '..', 'js', m + '.js');
