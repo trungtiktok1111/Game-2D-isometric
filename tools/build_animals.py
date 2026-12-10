@@ -20,6 +20,7 @@ ANIMALS = (
     "soi_xam", "soi_den", "hoa_lang", "gau_meo", "ran_doc", "hac_ho", "bo_cap", "gau_den",
     "nhim_gai", "linh_duong", "thach_quy", "bach_vien", "bang_bao", "sa_bao", "viem_tich", "viem_long",
     "thach_quy_vuong",
+    "mang_xa", "sa_xa", "hoa_xa", "heo_trang", "ho_tuyet",
 )
 
 

@@ -20,7 +20,12 @@
     sa_bao: { scale: .42, fps: 11 },
     viem_tich: { scale: .44, fps: 10 },
     viem_long: { scale: .50, fps: 10 },
-    thach_quy_vuong: { scale: .48, fps: 7, boss: true }
+    thach_quy_vuong: { scale: .48, fps: 7, boss: true },
+    mang_xa: { scale: .42, fps: 9 },
+    sa_xa: { scale: .42, fps: 9 },
+    hoa_xa: { scale: .42, fps: 10 },
+    heo_trang: { scale: .43, fps: 9 },
+    ho_tuyet: { scale: .45, fps: 11 }
   };
   const images = {};
   A.has = id => !!data[id];

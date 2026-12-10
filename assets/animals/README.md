@@ -21,7 +21,12 @@ Mỗi tệp `<id>_run.png` là PNG RGBA 640×1280, gồm 8 hàng hướng và 4 
 | Viêm Tích | `viem_tich` | 10 |
 | Ấu Viêm Long | `viem_long` | 10 |
 | Boss Thạch Quy Vương | `thach_quy_vuong` | 7 |
+| Mãng Xà | `mang_xa` | 9 |
+| Hoàng Sa Cự Xà | `sa_xa` | 9 |
+| Hỏa Xà | `hoa_xa` | 10 |
+| Heo Trắng | `heo_trang` | 9 |
+| Hổ Tuyết | `ho_tuyet` | 11 |
 
-`js/animal-sprites.js` chọn atlas theo ID quái; `js/render.js` vẽ sprite theo cả 8 hướng. Khi đi/chạy, game lặp bốn khung chuyển động thật. Khi đứng, đánh hoặc chết, game tạm dùng một tư thế từ atlas và phép biến dạng hiện có; các trạng thái này chưa có bộ khung vẽ riêng. Nếu ảnh chưa nạp, game dùng hình vẽ sẵn. Những loài khác vẫn dùng hệ vẽ hiện có. Boss Thạch Quy Vương ở Hương Thủy Động, năm boss cũ tiếp tục ở các vùng sau.
+`js/animal-sprites.js` chọn atlas theo ID quái; `js/render.js` vẽ sprite theo cả 8 hướng. Khi đi/chạy, game lặp bốn khung chuyển động thật. Khi đứng, đánh hoặc chết, game tạm dùng một tư thế từ atlas và phép biến dạng hiện có; các trạng thái này chưa có bộ khung vẽ riêng. Nếu ảnh chưa nạp, game dùng hình vẽ sẵn. Bảy loại quái hình người vẫn dùng hệ vẽ hiện có. Boss Thạch Quy Vương ở Hương Thủy Động, năm boss cũ tiếp tục ở các vùng sau.
 
 Để thêm loài: chuẩn bị ảnh nguồn 4 cột × 8 hàng với đủ 32 tư thế, chạy `python tools/build_animals.py <source-dir> assets/animals` (cần Pillow, NumPy, SciPy), rồi khai báo ID/tỉ lệ ở `js/animal-sprites.js`. Script chỉ đóng gói các khung đã vẽ, không sinh thêm tư thế.
