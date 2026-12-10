@@ -97,6 +97,8 @@
     k = k || M.MM_K; const fx = wx(focus.x, focus.y), fy = wy(focus.x, focus.y), x0 = fx - w / 2 / k, y0 = fy - h / 2 / k;
     return { k, x0, y0, project: (x, y) => ({ x: (wx(x, y) - x0) * k, y: (wy(x, y) - y0) * k }), viewRect: cam => ({ x: (cam.x - cam.w / 2 - x0) * k, y: (cam.y - cam.h / 2 - y0) * k, w: cam.w * k, h: cam.h * k }) };
   };
+  M.sceneStale = (sc, ready) => !sc || (!sc.ready && !!ready);   // cảnh vẽ lúc ảnh chưa tải xong (hình dự phòng) thì vẽ lại khi ảnh đã sẵn sàng
+  const artReady = () => !M.assetsReady || M.assetsReady();
   function buildScene(m) {
     const S = M.MM_K * 2, minX = -m.h * HW, maxX = m.w * HW, maxY = (m.w + m.h) * HH;
     const cv = document.createElement('canvas'); cv.width = Math.ceil((maxX - minX) * S); cv.height = Math.ceil(maxY * S); const c = cv.getContext('2d');
@@ -105,11 +107,11 @@
     M.draw(c, cam);
     if (M.visibleScenery && M.drawScenery) for (const o of M.visibleScenery(cam).sort((a, b) => (a.x + a.y + (a.kind === 'shop' || a.kind === 'pavilion' ? .75 : 0)) - (b.x + b.y + (b.kind === 'shop' || b.kind === 'pavilion' ? .75 : 0)))) M.drawScenery(c, o, cam);
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(8,6,3,.16)'; c.fillRect(0, 0, cv.width, cv.height);   // tối nhẹ cho dễ thấy chấm đánh dấu
-    return { cv, minX, S };
+    return { cv, minX, S, ready: artReady() };
   }
   M.drawMinimap = function (ctx, w, h, markers, focus, k, cam) {
     const m = M.current; if (!m || !focus) return; k = k || M.MM_K;
-    if (!M.minimapCache && typeof document !== 'undefined') M.minimapCache = buildScene(m);
+    if (typeof document !== 'undefined' && M.sceneStale(M.minimapCache, artReady())) M.minimapCache = buildScene(m);
     ctx.fillStyle = '#050403'; ctx.fillRect(0, 0, w, h);
     const v = M.minimapView(w, h, focus, k), sc = M.minimapCache;
     if (sc) { ctx.imageSmoothingEnabled = true; ctx.drawImage(sc.cv, (v.x0 - sc.minX) * sc.S, v.y0 * sc.S, w / k * sc.S, h / k * sc.S, 0, 0, w, h); }

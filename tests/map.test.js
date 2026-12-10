@@ -62,3 +62,10 @@ test('minimap is a window onto the real scene around the player: the player is a
   const big = G.Map.minimapView(440, 264, f); assert.ok(Math.abs((440 / big.k) / (220 / v.k) - 2) < 1e-9 && big.k === v.k, 'twice the box, twice the view, same scale');
   const far = G.Map.minimapView(220, 132, { x: 40, y: 10 }); assert.ok(far.x0 > v.x0, 'the window follows the player');
 });
+test('minimap scene built before the scenery art finished loading is rebuilt once the art is ready', () => {
+  const M = G.Map;
+  assert.ok(M.sceneStale(null, true), 'no scene yet: build one');
+  assert.ok(!M.sceneStale({ ready: true }, true), 'scene built with all art: keep it');
+  assert.ok(M.sceneStale({ ready: false }, true), 'scene built with placeholders, art now loaded: rebuild it');
+  assert.ok(!M.sceneStale({ ready: false }, false), 'art still loading: do not rebuild every frame');
+});

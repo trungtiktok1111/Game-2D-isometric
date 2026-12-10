@@ -19,6 +19,7 @@
     img.src = 'assets/environment/' + file + '.webp';
     images[key] = img;
   }
+  M.assetsReady = () => Object.values(images).every(i => i.complete);   // bản đồ nhỏ cần biết ảnh đã tải xong chưa để vẽ lại cảnh
   const hash = (x, y, k = 0) => {
     let n = Math.imul(x + 1729, 374761393) ^ Math.imul(y + 8191, 668265263) ^ Math.imul(k + 11, 1274126177);
     n = Math.imul(n ^ (n >>> 13), 2246822519);
