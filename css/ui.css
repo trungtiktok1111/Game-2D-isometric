@@ -41,6 +41,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #topbtns{position:fixed;top:4px;right:calc(var(--mmw,160px) + 20px);display:flex;gap:4px;z-index:5}
 .rbtn{width:52px;height:52px;border-radius:50%;border:2px solid #a98433;background:radial-gradient(circle at 40% 30%,#6b5226,#1c150a);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;line-height:11px;color:#ffe9a8;box-shadow:0 2px 6px #000}
 .rbtn:hover{filter:brightness(1.3)}.rbtn .e{font-size:20px;line-height:22px}
+.rbtn .e{display:block;width:27px;height:27px;overflow:hidden;text-indent:-9999px;font-size:0;line-height:0;color:transparent;background-image:url('../assets/ui/top-icons.webp');background-size:200% 200%;background-repeat:no-repeat}
+.rbtn:nth-child(1) .e{background-position:0 0}
+.rbtn:nth-child(2) .e{background-position:100% 0}
+.rbtn:nth-child(3) .e{background-position:0 100%}
+.rbtn:nth-child(4) .e{background-position:100% 100%}
 #minimap{position:fixed;top:2px;right:2px;width:208px;padding:3px 3px 0;z-index:5;background:#1a130a;border:2px solid #4a3a1c;border-radius:2px;box-shadow:0 0 0 1px #0a0704,inset 0 0 0 1px #8a6b2c,0 2px 6px rgba(0,0,0,.6)}
 #minimap .mw{position:relative}
 #minimap canvas{display:block;background:#000;border:1px solid #6a5222}
