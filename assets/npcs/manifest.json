@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "projection": "2:1 dimetric screen mapping",
+  "tile_px": [
+    64,
+    32
+  ],
+  "cameraConvention": {
+    "type": "orthographic visual specification; no real 3D camera in runtime",
+    "azimuth_deg": 45,
+    "elevation_above_ground_deg": 30,
+    "screen_ground_axis_vectors_px": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "screen_edge_angle_deg": 26.565
+  },
+  "direction_order": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "foot_anchor": "bottom center on ground",
+  "npc_display_height_px": 65,
+  "world_sprite_status": "needs_camera_angle_redraw_and_in_game_review",
+  "assets": [
+    {
+      "id": "quan_su",
+      "file": "quan_su.webp",
+      "status": "legacy_wrong_view_angle"
+    },
+    {
+      "id": "tho_ren",
+      "file": "tho_ren.webp",
+      "status": "legacy_wrong_view_angle"
+    },
+    {
+      "id": "quan_phoban",
+      "file": "quan_phoban.webp",
+      "status": "legacy_wrong_view_angle"
+    },
+    {
+      "id": "chuong_mon",
+      "file": "chuong_mon.webp",
+      "status": "legacy_wrong_view_angle"
+    },
+    {
+      "id": "chuong_quay",
+      "file": "chuong_quay.webp",
+      "status": "legacy_wrong_view_angle"
+    },
+    {
+      "id": "le_quan",
+      "file": "le_quan.webp",
+      "status": "legacy_wrong_view_angle"
+    },
+    {
+      "id": "su_gia",
+      "file": "su_gia.webp",
+      "status": "legacy_wrong_view_angle"
+    },
+    {
+      "id": "thuong_nhan",
+      "file": "thuong_nhan.webp",
+      "status": "legacy_wrong_view_angle"
+    }
+  ],
+  "ui_front_view_allowed": true
+}
