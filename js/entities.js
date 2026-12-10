@@ -30,7 +30,7 @@
       Object.assign(this, {
         isPlayer: true, name: 'HiệpKhách', level: 1, exp: 0, stamina: 100, skillPoints: 1, learnedSkills: {}, skillBar: Array(9).fill(null),
         inventory: Array(G.Const.BAG).fill(null), equipment: Object.fromEntries(SLOTS.map(k => [k, null])),
-        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, pet: null, look: null, created: false, dungeon: null, stats: null, ach: {}, quests: { done: [], active: {}, daily: {} }, pk: 0, mapId: 'duongchau', dead: false,
+        wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, guildContrib: 0, guildPaid: '', faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, pet: null, look: null, created: false, dungeon: null, stats: null, ach: {}, quests: { done: [], active: {}, daily: {} }, pk: 0, mapId: 'duongchau', dead: false,
       }, s || {});
       if (s && s.tile) this.teleport(s.tile);
       this.hp = s && s.hp != null ? s.hp : this.maxHp(); this.mp = s && s.mp != null ? s.mp : this.maxMp();
@@ -43,7 +43,7 @@
     speedMul() { return (G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1; }
     gainExp(n) {
       if (this.level >= G.Const.MAXLV) { this.exp = 0; return 0; }
-      this.exp += n; let gained = 0;
+      n = Math.round(n * (G.Guild && G.Guild.expMult ? G.Guild.expMult(this) : 1)); this.exp += n; let gained = 0;
       while (this.level < G.Const.MAXLV && this.exp >= E.expToNext(this.level)) { this.exp -= E.expToNext(this.level); this.level++; this.skillPoints++; gained++; }
       if (this.level >= G.Const.MAXLV) this.exp = 0;
       if (gained) { this.hp = this.maxHp(); this.mp = this.maxMp(); G.Events.emit('levelup', { level: this.level }); }

@@ -182,6 +182,9 @@
     ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = '#5a3a1a'; ctx.fillRect(-2, -86, 4, 86);
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(2, -84); ctx.lineTo(40 + Math.sin(t * 3) * 3, -80); ctx.lineTo(38, -48 + Math.sin(t * 3 + 1) * 3); ctx.lineTo(2, -50); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#e8c34a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 22px serif'; ctx.textAlign = 'center'; ctx.fillText(b.faction === 'Tong' ? '宋' : '金', 21, -58);
+    // tiến độ bị cướp (vòng đỏ) hoặc thời gian cờ đang "nguội" sau khi bị cướp
+    if (b.progress > 0.01) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(-22, 8, 44, 6); ctx.fillStyle = '#ff5a3c'; ctx.fillRect(-21, 9, 42 * Math.min(1, b.progress), 4); }
+    else if (b.cd > 0) { ctx.globalAlpha = 0.7; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(-22, 8, 44, 6); ctx.fillStyle = '#8aa'; ctx.fillRect(-21, 9, 42 * Math.min(1, b.cd / 20), 4); ctx.globalAlpha = 1; }
     ctx.restore();
   };
 })();

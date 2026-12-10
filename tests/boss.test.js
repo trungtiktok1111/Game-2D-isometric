@@ -46,3 +46,44 @@ test('reward scales with contribution and respects full bag via ground drops', (
 test('Combat.killMonster does not double-reward boss', () => {
   const ctx = mkctx(); B.spawn('bacthaonguyen'); const lu = ctx.player.wallet.luong; G.Combat.killMonster(ctx, B.entity); assert.equal(ctx.player.wallet.luong, lu);
 });
+
+// ---- boss giữ máu khi người chơi chết / rời map; bot đến đánh cùng thật ----
+const Gd = G.Guild;
+const fresh = () => { B.spawn('huongthuy'); B.forgetAll(); }; // quên mọi trận trước
+const warm = () => { fresh(); G.Map.load('bacthaonguyen'); B.spawn('bacthaonguyen', true); return B.entity; };
+test('boss: health and contributions survive the player dying and coming back', () => {
+  warm(); B.hit('Me', B.state.maxHp * 0.4); const hp = B.entity.hp; assert.ok(Math.abs(hp / B.state.maxHp - 0.6) < 0.01);
+  B.spawn('bacthaonguyen', true); // người chơi chết, tải lại bản đồ
+  assert.ok(Math.abs(B.entity.hp / B.entity.maxHp - 0.6) < 0.02, 'still about 60%: ' + B.entity.hp / B.entity.maxHp); assert.ok(B.state.contributions.Me > 0, 'contribution kept');
+});
+test('boss: slowly heals while you are away and forgets the fight after ten minutes', () => {
+  warm(); B.hit('Me', B.state.maxHp * 0.5); const hp0 = B.entity.hp; B.spawn('huongthuy', true); for (let i = 0; i < 60; i++) B.tick(1, { player: null, bots: [] }); // rời map 60s
+  B.spawn('bacthaonguyen', true); const hp1 = B.entity.hp; assert.ok(hp1 > hp0, 'regenerated a bit'); assert.ok(hp1 < B.entity.maxHp * 0.6, 'but nowhere near full');
+  B.hit('Me', B.entity.maxHp * 0.3); B.spawn('huongthuy', true); for (let i = 0; i < B.FORGET + 5; i++) B.tick(1, { player: null, bots: [] });
+  B.spawn('bacthaonguyen', true); assert.equal(B.entity.hp, B.entity.maxHp, 'full again after the window'); assert.deepEqual(B.state.contributions, {});
+});
+test('boss: a killed boss is not remembered, and each boss keeps its own state', () => {
+  warm(); B.hit('Me', B.state.maxHp * 2); assert.equal(B.entity.state, 'dead'); B.spawn('bacthaonguyen', true); assert.equal(B.entity.hp, B.entity.maxHp, 'fresh after a kill');
+  fresh(); B.spawn('bacthaonguyen', true); B.hit('Me', B.state.maxHp * 0.3); B.spawn('thanhthanh', true); assert.equal(B.entity.hp, B.entity.maxHp, 'other boss untouched'); B.hit('Me', B.state.maxHp * 0.5);
+  B.spawn('bacthaonguyen', true); assert.ok(Math.abs(B.entity.hp / B.entity.maxHp - 0.7) < 0.02); B.spawn('thanhthanh', true); assert.ok(Math.abs(B.entity.hp / B.entity.maxHp - 0.5) < 0.02);
+});
+test('boss: without the restore flag spawn still starts full (dungeon / debug callers)', () => { warm(); B.hit('Me', B.state.maxHp * 0.5); B.spawn('bacthaonguyen'); assert.equal(B.entity.hp, B.entity.maxHp); });
+test('boss: your party bots walk over and fight it when you are at the boss, and stay home when you are far away', () => {
+  const e = warm(); const bots = Gd.spawnBots(22, 'bacthaonguyen'); const p = new E.Player({ name: 'Me', level: 40, guild: bots.find(b => b.guild).guild, tile: { x: e.tile.x - 6, y: e.tile.y } });
+  bots.forEach((b, i) => b.teleport({ x: e.tile.x - 16 - (i % 5), y: e.tile.y - 2 + (i % 5) })); const crew = Gd.party(p, bots).slice(0, 4);
+  const ctx = { player: p, bots, monsters: [], drops: [] };
+  for (let i = 0; i < 400; i++) { B.tick(0.1, ctx); for (const b of bots) b.update(0.1); p.hp = p.maxHp(); }
+  const near = crew.filter(b => Math.max(Math.abs(b.tile.x - e.tile.x), Math.abs(b.tile.y - e.tile.y)) <= 8); assert.ok(near.length >= Math.min(2, crew.length), `crew near boss ${near.length}/${crew.length}`);
+  assert.ok(crew.some(b => B.state.contributions[b.name] > 0), 'bots damaged the boss');
+  warm(); const far = new E.Player({ name: 'Me', level: 40, tile: { x: 5, y: 5 } }), bots2 = Gd.spawnBots(22, 'bacthaonguyen'); bots2.forEach(b => b.teleport({ x: 8, y: 8 }));
+  for (let i = 0; i < 300; i++) { B.tick(0.1, { player: far, bots: bots2, monsters: [], drops: [] }); for (const b of bots2) b.update(0.1); }
+  assert.ok(Object.keys(B.state.contributions).length === 0, 'nobody fights a boss the player is nowhere near');
+});
+test('boss: the crew helps but does not carry — four bots take well under a quarter of the boss per minute', () => {
+  for (const [map, id] of [['bacthaonguyen', 'hac_phong'], ['thanhthanh', 'thanh_thanh'], ['tuyetson', 'tuyet_son'], ['hoa_dia', 'long_de']]) {
+    fresh(); G.Map.load(map); B.spawn(map, true); const e = B.entity, bots = Gd.spawnBots(22, map).slice(0, 4); bots.forEach(b => b.teleport({ x: e.tile.x - 2, y: e.tile.y }));
+    const p = new E.Player({ name: 'Me', level: 40, tile: { x: e.tile.x - 3, y: e.tile.y } }); const hp0 = e.hp;
+    for (let i = 0; i < 600; i++) B.tick(0.1, { player: p, bots, monsters: [], drops: [] });
+    assert.ok((hp0 - e.hp) / e.maxHp < 0.25, `${id}: bots took ${Math.round((hp0 - e.hp) / e.maxHp * 100)}% in 60s`); assert.ok(hp0 - e.hp > 0, id + ' bots do something');
+  }
+});

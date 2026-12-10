@@ -48,3 +48,26 @@ test('equip: render shows the equipped gear on a sprite character, and a naked o
   assert.ok(armed > bare + 4, `gear adds drawing (${bare} -> ${armed})`);
   S._inject('vodang_nam', undefined);
 });
+
+// ---- giày / áo / nhẫn hiện trên nhân vật sprite ----
+const kinds = (look, d) => { const p = EQ.plan(look, d, IDLE); return [...p.back, ...p.front].map(x => x.kind).sort(); };
+test('equip: boots show as a pair of shoes in the boot colour, sash for armour, one band per ring', () => {
+  const L = { weapon: 'fist', hat: 0, boots: '#2b6f77', bootsOn: true, sashOn: true, robe: '#5a3a8a', trim: '#e8d070', rings: ['#ffd24a', '#5ae0b8'] };
+  for (let d = 0; d < 8; d++) assert.deepEqual(kinds(L, d), ['boot', 'boot', 'ring', 'ring', 'sash'], 'dir ' + d);
+  assert.ok(EQ.plan(L, 2, IDLE).front.filter(x => x.kind === 'boot').every(b => b.color === '#2b6f77'));
+  assert.deepEqual(kinds({ weapon: 'fist', hat: 0, boots: '#222' }, 2), [], 'nothing equipped, nothing drawn');
+});
+test('equip: every new part paints something without throwing', () => {
+  const L = { weapon: 'fist', hat: 0, boots: '#2b6f77', bootsOn: true, sashOn: true, robe: '#5a3a8a', trim: '#e8d070', rings: ['#ffd24a'] };
+  for (let d = 0; d < 8; d++) { const r = rec(); EQ.draw(r.ctx, L, d, IDLE, 0, 'back'); EQ.draw(r.ctx, L, d, IDLE, 0, 'front'); assert.ok(paints(r.calls) >= 4, 'dir ' + d); }
+});
+test('equip: Anim.look reports boots tier colour, armour sash and ring colours for the player', () => {
+  const p = new E.Player({ tile: { x: 1, y: 1 } }); const none = G.Anim.look(p);
+  assert.ok(!none.bootsOn && !none.sashOn && (!none.rings || none.rings.length === 0));
+  const give = (slot, id) => { p.equipment[slot] = { id, uid: 'u' + id }; };
+  give('boots', 'giay_co'); give('armor', 'phi_van_bao'); give('ring1', 'nhan_dong'); give('ring2', 'nhan_vang');
+  const L = G.Anim.look(p);
+  assert.ok(L.bootsOn && L.sashOn && L.rings.length === 2 && L.rings[0] !== L.rings[1]);
+  const a = G.Anim.look(Object.assign(p, { equipment: { boots: { id: 'giay_co', uid: 'a' } } })).boots, b = G.Anim.look(Object.assign(p, { equipment: { boots: { id: 'hai_cuu_thien', uid: 'b' } } })).boots;
+  assert.notEqual(a, b, 'a Lv80 boot looks different from a Lv1 boot');
+});

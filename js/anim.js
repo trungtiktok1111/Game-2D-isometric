@@ -92,6 +92,10 @@
   const strHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
   A.strHash = strHash;
   const BOOTS = { giay_co: '#6a4a2a', giay_van_ly: '#2b6f77' };
+  // màu giày theo cấp (giày không có màu riêng thì lấy theo bậc) và màu nhẫn theo phẩm
+  const BOOT_TIER = ['#6a4a2a', '#4a5a3a', '#2b6f77', '#3a4a7a', '#5a3a8a', '#1f6a5a', '#20202c', '#c9ccd8', '#9a1f3a'];
+  const bootColor = it => BOOTS[it.id] || BOOT_TIER[Math.min(BOOT_TIER.length - 1, Math.floor((it.reqLevel || 1) / 10))];
+  const ringColor = it => (it.reqLevel || 1) < 25 ? '#c97a3a' : it.reqLevel < 45 ? '#d6dde6' : it.reqLevel < 65 ? '#ffd24a' : '#5ae0b8';
   A.look = function (e) {
     const h = strHash(e.name || 'x');
     const L = { robe: '#667', trim: '#ddd', skin: SKIN[h % 3], hair: HAIR[(h >> 3) % 4], hat: (h >> 5) % 3, hairStyle: (h >> 9) % 3, weapon: ['sword', 'blade', 'staff', 'sword'][(h >> 7) % 4], glow: null, boots: '#26211c', shoulder: false, necklace: false, seed: (h % 100) / 10, mounted: !!e.mounted };
@@ -102,7 +106,9 @@
       const w = it('weapon'); L.weapon = !w ? 'fist' : w.id.startsWith('dao') ? 'blade' : w.id.startsWith('con') ? 'staff' : 'sword'; L.glow = w && w.element ? ELCOL[w.element] : null;
       const a = it('armor'); if (a && a.look) Object.assign(L, { robe: a.look.robe, trim: a.look.trim, shoulder: !!a.look.shoulder });
       const hm = it('helmet'); L.hat = !hm ? 0 : hm.look && hm.look.hat === 'iron' ? 3 : 1;
-      const b = it('boots'); if (b && BOOTS[b.id]) L.boots = BOOTS[b.id];
+      const b = it('boots'); if (b) { L.boots = bootColor(b); L.bootsOn = true; }
+      if (a && a.look) L.sashOn = true;
+      L.rings = ['ring1', 'ring2'].map(it).filter(Boolean).map(ringColor);
       L.necklace = !!it('necklace'); if (e.sect && G.Data.Sects && G.Data.Sects[e.sect]) L.trim = G.Data.Sects[e.sect].color;
     } else if (e.isNpc) { L.robe = e.robe || '#2f7a58'; L.trim = '#e8c34a'; L.weapon = 'none'; }
     else {

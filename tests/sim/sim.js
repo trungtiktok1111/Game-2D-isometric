@@ -13,7 +13,7 @@ function createSim(opts) {
   const spawnMonsters = md => { const out = []; for (const sp of md.monsterSpawns || []) { const def = D.Monsters[sp.monster]; for (let i = 0; i < sp.count; i++) { const t = walkableNear(sp.x + U.randInt(-4, 4), sp.y + U.randInt(-4, 4)); out.push(new G.Entities.Monster(def, t.x, t.y)); } } return out; };
   const loadMap = (id, tile) => {
     const md = D.Maps[id], p = S.player; G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
-    S.drops = []; S.monsters = spawnMonsters(md); S.bots = md.dungeon ? [] : G.Guild.spawnBots(22, id); G.Boss.spawn(id); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
+    S.drops = []; S.monsters = spawnMonsters(md); S.bots = md.dungeon ? [] : G.Guild.spawnBots(22, id); G.Boss.spawn(id, true); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
     Object.assign(C.state, { target: null, wpIndex: 0, waypoints: [], deadWait: 0 }); C.ctx = S; G.Events.emit('mapEntered', { map: id });
   };
   S.changeMap = id => loadMap(id);

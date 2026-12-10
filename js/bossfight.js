@@ -5,20 +5,34 @@
   const say = (t, c) => { if (G.Chat && G.Chat.system) G.Chat.system(t, c); };
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
   let aoeTimer = 6;
+  // Boss nhớ trận đánh: chết hoặc rời bản đồ rồi quay lại trong FORGET giây thì còn nguyên phần máu đã đánh (hồi dần REGEN/giây)
+  B.clock = 0; B.FORGET = 600; B.REGEN = 0.001; B.CREW = 4; B.JOIN_RANGE = 24;
+  const memory = {};
+  B.forgetAll = () => { for (const k of Object.keys(memory)) delete memory[k]; };
+  function remember() {
+    const e = B.entity; if (!e || !e.def || e.state === 'dead' || e.hp >= e.maxHp) return;
+    memory[e.def.id] = { hp: e.hp, contributions: Object.assign({}, B.state.contributions), t: B.clock };
+  }
+  B.botDamage = b => Math.round(b.level * 1.2 + U.randInt(0, 8));
   function sync() {
     const e = B.entity, s = B.state; if (!e) { s.active = false; return; }
     s.name = e.name; s.level = e.level; s.hp = e.hp; s.maxHp = e.maxHp; s.active = e.state !== 'dead';
   }
-  B.spawn = function (mapId) {
+  B.spawn = function (mapId, restore) {
     const m = G.Data.Maps[mapId], s = B.state;
+    if (restore) remember();
     Object.assign(s, { contributions: {}, respawnIn: 0, killed: false });
     if (!m || !m.bossSpawn) { B.entity = null; s.active = false; return; }
     const def = Object.assign({}, G.Data.Bosses[m.boss || 'hac_phong'], { aggroRange: 8, speed: 1.5 });
     B.entity = new G.Entities.Monster(def, m.bossSpawn.x, m.bossSpawn.y); B.entity.isBoss = true; B.entity.mapId = mapId;
-    sync(); say(`${def.name} xuất hiện tại ${m.name}!`, '#ff4a3a');
+    const mem = restore && memory[def.id];
+    if (mem && B.clock - mem.t <= B.FORGET) {
+      B.entity.hp = Math.min(B.entity.maxHp, mem.hp + B.REGEN * B.entity.maxHp * (B.clock - mem.t)); s.contributions = Object.assign({}, mem.contributions);
+      sync(); say(`${def.name} vẫn đang bị thương: còn ${Math.round(B.entity.hp / B.entity.maxHp * 100)}% sinh lực.`, '#ff4a3a');
+    } else { if (mem) delete memory[def.id]; sync(); say(`${def.name} xuất hiện tại ${m.name}!`, '#ff4a3a'); }
   };
   function handleKill() {
-    const s = B.state; if (s.killed) return; s.killed = true; B.entity.respawnIn = 120; sync();
+    const s = B.state; if (s.killed) return; s.killed = true; if (B.entity.def) delete memory[B.entity.def.id]; B.entity.respawnIn = 120; sync();
     say(`${B.entity.name} đã bị hạ gục!`, '#ffd24a');
     G.Events.emit('bossKilled', { contributions: Object.assign({}, s.contributions), boss: B.entity });
   }
@@ -40,7 +54,7 @@
     return { exp, luong, items };
   };
   B.tick = function (dt, ctx) {
-    const e = B.entity; if (!e) return;
+    B.clock += dt; const e = B.entity; if (!e) return;
     const s = B.state;
     if (e.state === 'dead') {
       if (!s.killed) handleKill();
@@ -49,10 +63,16 @@
       sync(); return;
     }
     sync();
+    // đồng đội (bang hội / cùng phe) kéo tới đánh cùng khi người chơi đang ở gần boss
+    const pl = ctx.player, crew = pl && ctx.bots && cheb(pl.tile, e.tile) <= B.JOIN_RANGE ? G.Guild.party(pl, ctx.bots).slice(0, B.CREW) : [];
+    for (const b of crew) {
+      b.joinCd = (b.joinCd || 0) - dt;
+      if (cheb(b.tile, e.tile) > 5 && b.joinCd <= 0) { b.joinCd = 3; const path = G.Map.findPath(b.tile, { x: e.tile.x - 2 + U.randInt(-1, 1), y: e.tile.y + U.randInt(-2, 2) }); if (path.length) { b.setPath(path.slice(0, 20)); b.state = 'walk'; } }
+    }
     for (const b of ctx.bots || []) {
       if (cheb(b.tile, e.tile) > 8) continue;
       b.hitTimer = (b.hitTimer || 0) - dt;
-      if (b.hitTimer <= 0) { b.hitTimer = 1; b.state = 'fight'; b.fx = 0.5; B.hit(b.name, b.level * 10 + U.randInt(0, 40)); }
+      if (b.hitTimer <= 0) { b.hitTimer = 1; b.state = 'fight'; b.fx = 0.5; B.hit(b.name, B.botDamage(b)); }
     }
     aoeTimer -= dt;
     if (aoeTimer <= 0) {

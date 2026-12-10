@@ -37,7 +37,7 @@
     R.input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const t = R.input.value.trim(); if (t) G.Events.emit('chatSend', { channel: H.chatTab, text: t }); R.input.value = ''; R.input.blur(); } if (e.key === 'Escape') R.input.blur(); });
     const send = el('button', 'gbtn', inp, '➤'); send.onclick = () => { const e = new KeyboardEvent('keydown', { key: 'Enter' }); R.input.dispatchEvent(e); };
     G.Events.on('chat', m => {
-      if (m.channel === H.chatTab || (m.system && H.chatTab === 'tonghop')) addLine(m);
+      if (m.channel === H.chatTab || (m.system && (H.chatTab === 'tonghop' || m.notice))) addLine(m);
       else if (R.tabs[m.channel]) R.tabs[m.channel].classList.add('new');
     });
     H.renderChat();
@@ -64,12 +64,13 @@
 
   function addLine(m) {
     const d = el('div', '', R.msgs); d.style.color = m.color || '#eee';
-    if (m.system) d.textContent = '❗Thông báo: ' + m.text; else { const s = el('span', '', d, '[' + m.sender + '] '); s.style.color = '#8fd0ff'; d.appendChild(document.createTextNode(m.text)); }
+    if (m.system) d.textContent = '❗Thông báo: ' + m.text; else { const s = el('span', '', d, '[' + (m.to ? (G.Chat.me && m.sender === G.Chat.me.name ? 'Bạn → ' + m.to : m.sender + ' → bạn') : m.sender) + '] '); s.style.color = '#8fd0ff'; d.appendChild(document.createTextNode(m.text)); }
     while (R.msgs.childNodes.length > 120) R.msgs.removeChild(R.msgs.firstChild);
     R.msgs.scrollTop = R.msgs.scrollHeight;
   }
   H.renderChat = function () { R.msgs.textContent = ''; for (const m of G.Chat.get(H.chatTab).slice(-60)) addLine(m); };
-  H.setTab = function (id) { H.chatTab = id; for (const k in R.tabs) R.tabs[k].className = k === id ? 'on' : ''; H.renderChat(); };
+  const HINT = { mat: 'Nhắn riêng: tên nội dung (hoặc /w tên nội dung)', ten: '@tên nội dung — nhắc tên người trong bản đồ', banghoi: 'Chat với bang hội…', monphai: 'Chat với môn phái…' };
+  H.setTab = function (id) { H.chatTab = id; for (const k in R.tabs) R.tabs[k].className = k === id ? 'on' : ''; R.input.placeholder = HINT[id] || 'Nhấn Enter để chat… (/help xem lệnh)'; H.renderChat(); };
   H.focusChat = () => R.input.focus();
   H.chatFocused = () => document.activeElement === R.input;
 

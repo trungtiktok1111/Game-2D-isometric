@@ -163,6 +163,7 @@ select.sel{width:100%;background:#0b0906;border:1px solid #3a2d17;color:#f3e3b5;
 #dev .devm{display:none;flex-direction:column;gap:2px;background:rgba(10,8,5,.92);border:1px solid #4a3a1c;padding:4px}
 #siege{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:12;gap:12px;align-items:center;background:rgba(10,8,5,.82);border:1px solid #a98433;padding:4px 16px;color:#ffe9a8;font-size:13px;pointer-events:none}
 #dungeonhud{position:fixed;left:50%;top:100px;transform:translateX(-50%);z-index:12;background:rgba(10,8,5,.82);border:1px solid #a98433;padding:4px 14px;color:#ffe9a8;font-size:13px;pointer-events:none}
+#siege small{font-weight:normal;color:#d9c48a;font-size:11px}#siege .sd{color:#ff7a6a}
 #siege .sf{font-weight:bold}#siege .sf.tong{color:#6ab4ff}#siege .sf.kim{color:#ff7a6a}
 
 /* tạo nhân vật, cần cảm ứng, phím tắt */
@@ -183,3 +184,4 @@ body.touch .slot{width:48px;height:48px}body.touch .rbtn{min-width:46px;min-heig
 .clab{color:#c9b88a;font-size:12px;margin:6px 0 2px}
 .pbody{max-height:calc(100vh - 70px);overflow:auto}
 .keys.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.keys.kgrid .krow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.gbar{height:8px;background:#1c160c;border:1px solid #6a5222;margin:4px 0}.gfill{height:100%;background:linear-gradient(#e8c34a,#a8821e)}

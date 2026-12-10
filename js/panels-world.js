@@ -299,20 +299,31 @@
     } });
 
   // ---- Bang hội ----
-  P.define('guild', { title: 'Bang hội', w: 380, pos: (w, h) => [Math.max(10, w / 2 - 190), 90],
-    render(body, p) {
+  P.define('guild', { title: 'Bang hội', w: 400, pos: (w, h) => [Math.max(10, w / 2 - 200), 90],
+    render(body, p, st) {
       const Gd = G.Guild, bots = (P.ctx && P.ctx.bots) || [];
       const h = el('div', 'ghead', body); h.style.borderColor = Gd.colorFor(p);
-      el('div', 'gname', h, p.guild || 'Chưa gia nhập bang'); el('div', 'grank', h, p.guild ? `Chức danh: ${p.rank || 'Bang Chúng'}` : 'Hãy gia nhập một bang hội bên dưới');
+      el('div', 'gname', h, p.guild || 'Chưa gia nhập bang'); el('div', 'grank', h, p.guild ? `Chức danh: ${p.rank || 'Bang Chúng'}  ·  Cống hiến: ${p.guildContrib || 0}` : 'Hãy gia nhập một bang hội bên dưới');
+      if (p.guild) {
+        const nx = Gd.nextStep(p), cur = Gd.RANK_STEPS.find(x => x.rank === p.rank) || Gd.RANK_STEPS[0];
+        if (nx) { const bar = el('div', 'gbar', body); const fill = el('div', 'gfill', bar); fill.style.width = Math.min(100, Math.round(((p.guildContrib || 0) - cur.need) / (nx.need - cur.need) * 100)) + '%'; el('div', 'note', body, `Còn ${nx.need - (p.guildContrib || 0)} điểm cống hiến để thăng ${nx.rank}.`); }
+        else el('div', 'note', body, 'Bạn đã đạt chức cao nhất mà hiệp khách có thể giữ: Phó Bang.');
+        el('div', 'note', body, `Lợi ích: +${Math.round(cur.exp * 100)}% EXP, bổng lộc ngày ${cur.stipend} Ngân Lượng. Cống hiến nhận từ: đánh quái, hạ boss, phó bản, chiến trường, nhiệm vụ ngày.`);
+        const row = el('div', 'btnrow', body), ready = Gd.stipendReady(p);
+        const pay = el('button', 'gbtn', row, ready ? `Nhận bổng lộc (+${cur.stipend})` : 'Đã nhận bổng lộc hôm nay'); pay.disabled = !ready; pay.onclick = () => { Gd.claimStipend(p); P.refresh('guild'); };
+        const lv = el('button', 'gbtn', row, st.leaveArmed ? 'Bấm lần nữa để rời bang' : 'Rời bang'); if (st.leaveArmed) lv.style.color = '#ff8a7a';
+        lv.onclick = () => { if (!st.leaveArmed) { st.leaveArmed = true; setTimeout(() => { st.leaveArmed = false; P.refresh('guild'); }, 4000); P.refresh('guild'); return; } st.leaveArmed = false; Gd.leave(p); P.refresh('guild'); };
+      }
       el('div', 'mapname', body, 'Các bang hội');
       for (const g of Gd.GUILDS) {
         const r = el('div', 'mrow', body); const dot = el('span', 'gdot', r); dot.style.background = g.color; el('span', 'mnm', r, g.name); el('span', 'msl', r, g.faction === 'Tong' ? 'Tống' : 'Kim');
-        const b = el('button', 'gbtn sm', r, p.guild === g.name ? 'Đã vào' : 'Gia nhập'); b.disabled = p.guild === g.name;
-        b.onclick = () => { p.guild = g.name; p.rank = 'Bang Chúng'; p.faction = g.faction; say('Bạn đã gia nhập ' + g.name, '#ffd24a'); P.refresh('guild'); };
+        const b = el('button', 'gbtn sm', r, p.guild === g.name ? 'Đã vào' : (p.guild ? 'Chuyển' : 'Gia nhập')); b.disabled = p.guild === g.name;
+        b.onclick = () => { Gd.join(p, g.name); P.refresh('guild'); };
       }
+      if (p.guild) el('div', 'note', body, 'Chuyển sang bang khác sẽ mất điểm cống hiến.');
       el('div', 'mapname', body, 'Thành viên đang hoạt động');
       const mem = p.guild ? bots.filter(b => b.guild === p.guild) : [];
-      if (!mem.length) el('div', 'note', body, p.guild ? 'Chưa có thành viên nào trực tuyến.' : 'Gia nhập bang để thấy thành viên.');
+      if (!mem.length) el('div', 'note', body, p.guild ? 'Chưa có thành viên nào trực tuyến ở bản đồ này.' : 'Gia nhập bang để thấy thành viên.');
       for (const b of mem.slice(0, 12)) { const r = el('div', 'mrow', body); el('span', 'mnm', r, b.name); el('span', 'msl', r, b.rank || 'Bang Chúng'); el('span', 'mpr', r, 'Lv' + b.level); }
       el('div', 'note', body, 'Chức danh: ' + Gd.RANKS.join(' › '));
     } });

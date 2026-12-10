@@ -84,7 +84,7 @@ test('sect buffs and heals play their motif around the caster at once', () => {
 });
 test('sect effects throw their own kind of debris', () => {
   for (const [sect, shape] of Object.entries(SHAPE)) {
-    FX.clear(); FX.cast(FX.planForSkill(G.Data.Skills[sect + '_20']), { x: 5, y: 5 }, { x: 7, y: 5 }); FX.step(0.45);
+    FX.clear(); for (let k = 0; k < 6 && !FX.parts.some(p => p.shape === shape); k++) { FX.cast(FX.planForSkill(G.Data.Skills[sect + '_20']), { x: 5, y: 5 }, { x: 7, y: 5 }); FX.step(0.45); } // hạt ngẫu nhiên: thử vài lần
     assert.ok(FX.parts.some(p => p.shape === shape), `${sect} throws ${shape}`);
   }
   for (const shape of ['petal', 'bubble', 'needle']) { const a = counting(); FX.clear(); FX.parts.push({ x: 6, y: 6, ox: 0, oy: -10, vx: 0, vy: 0, g: 0, life: 1, age: 0.2, size: 3, color: '#fff', shape, rot: 0.3, vr: 0 }); FX.draw(a.ctx, cam, 0.01); assert.ok(a.calls.some(c => c === 'fill' || c === 'stroke'), shape + ' is drawn'); }

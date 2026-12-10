@@ -5,7 +5,7 @@ const S = G.Save, E = G.Entities;
 const fake = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, removeItem: k => { delete m[k]; }, _m: m }; };
 test('roundtrip keeps player state', () => {
   const p = new E.Player({ name: 'Trung', level: 33 }); p.exp = 777; p.wallet.xu = 99; p.milestonesClaimed = [10, 20];
-  p.learnedSkills = { quyen_0: 3 }; p.skillBar[0] = 'quyen_0'; G.Inventory.add(p, 'hp_potion', 12); p.equipment.weapon = { id: 'kiem_kim', dur: 55 }; p.mapId = 'huongthuy'; p.tile = { x: 9, y: 8 }; p.guild = 'Thiên Địa';
+  p.learnedSkills = { quyen_0: 3 }; p.skillBar[0] = 'quyen_0'; G.Inventory.add(p, 'hp_potion', 12); p.equipment.weapon = { id: 'kiem_kim', dur: 55 }; p.mapId = 'huongthuy'; p.tile = { x: 9, y: 8 }; p.guild = 'Thiên Địa Hội'; p.rank = 'Bang Chúng';
   const st = fake(); assert.equal(S.save(p, st), true); const q = S.load(st);
   for (const k of ['name', 'level', 'exp', 'wallet', 'inventory', 'equipment', 'learnedSkills', 'milestonesClaimed', 'skillBar', 'mapId', 'guild']) assert.deepEqual(q[k], p[k], k);
   assert.deepEqual(q.tile, { x: 9, y: 8 }); assert.ok(q.hp > 0);

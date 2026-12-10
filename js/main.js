@@ -29,8 +29,8 @@
     if (G.PvP.state.active) G.PvP.stop();
     G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
     S.drops = []; S.monsters = spawnMonsters(md); S.npcs = (md.npcs || []).map(mkNpc);
-    G.Boss.spawn(id); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
-    S.bots = md.dungeon ? [] : G.Guild.spawnBots(22, id); G.Chat.botNames = S.bots.map(b => b.name);
+    G.Boss.spawn(id, true); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
+    S.bots = md.dungeon ? [] : G.Guild.spawnBots(22, id); G.Chat.bind(p, S.bots, id);
     Object.assign(C.state, { target: null, wpIndex: 0, waypoints: [], deadWait: 0 }); C.ctx = S;
     Cam.follow(p.pos); R.clearFx(); G.FX.clear(); pendingNpc = null; G.Events.emit('mapEntered', { map: id }); mark = null; portalCd = 1.5;
     P.refreshAll();
@@ -116,11 +116,7 @@
     else if (e.action === 'enterDungeon') { const c = G.Dungeon.canEnter(S.player); if (!c.ok) say(G.Dungeon.REASON[c.reason], '#ff6a5a'); else { G.Dungeon.enter(S.player); travelTo(G.Dungeon.MAP); } }
     else if (e.action === 'startSiege') startSiege(); else if (e.action.startsWith('travel:')) travelTo(e.action.slice(7));
   });
-  const BOTREPLY = ['Chào đại hiệp!', 'Đang cày quái, lát nói chuyện nhé.', 'Ai đi boss không?', 'Hehe, mình cũng vừa lên cấp.', 'Bang mình đang tuyển người, qua đây!'];
-  G.Events.on('chatSend', e => {
-    const p = S.player; G.Chat.post(e.channel, p.name, e.text);
-    if (e.channel !== 'khac' && U.chance(0.5)) setTimeout(() => G.Chat.post(e.channel, U.pick(G.Chat.botNames && G.Chat.botNames.length ? G.Chat.botNames : G.Guild.NAMES), U.pick(BOTREPLY)), 1200 + U.rand() * 1500);
-  });
+  G.Events.on('chatSend', e => { G.Chat.bind(S.player, S.bots, S.mapId); G.Chat.send(S.player, e.channel, e.text); });
   G.Events.on('damage', e => {
     const t = e.target; if (!t || !t.pos) return;
     if (t.isPlayer) { R.floatText(t.pos.x, t.pos.y - 0.5, '-' + e.amount, '#ff5a4a', false); return; }
@@ -214,9 +210,9 @@
   function updateSiege() {
     const s = G.PvP.state; if (!siegeEl) return;
     if (!s.active) { if (siegeEl.style.display !== 'none') { siegeEl.style.display = 'none'; siegeKey = ''; } return; }
-    const t = Math.max(0, Math.ceil(s.timeLeft)), key = `${t}|${s.score.Tong}|${s.score.Kim}`;
+    const t = Math.max(0, Math.ceil(s.timeLeft)), dn = Math.ceil(s.down || 0), st = s.stats || {}, key = `${t}|${s.score.Tong}|${s.score.Kim}|${dn}|${st.kills}|${st.captures}|${st.honor}`;
     if (key === siegeKey) return; siegeKey = key; siegeEl.style.display = 'flex';
-    siegeEl.innerHTML = `<span class="sf tong">宋 Tống ${s.score.Tong}</span><span class="st">Chiến trường ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</span><span class="sf kim">${s.score.Kim} Kim 金</span>`;
+    siegeEl.innerHTML = `<span class="sf tong">宋 Tống ${s.score.Tong}</span><span class="st">Chiến trường ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}<small> · Hạ ${st.kills || 0} · Cướp cờ ${st.captures || 0} · Chiến công ${st.honor || 0}</small>${dn > 0 ? `<b class="sd"> · Gục! hồi sinh sau ${dn}s</b>` : ''}</span><span class="sf kim">${s.score.Kim} Kim 金</span>`;
   }
 
   // ---------- cập nhật & vẽ ----------
@@ -286,10 +282,10 @@
     canvas = document.getElementById('game'); g = canvas.getContext('2d'); resize(); window.addEventListener('resize', resize);
     G.Chat.reset(); G.Skills.reset();
     const saved = loadPlayer();
-    if (saved) boot(saved); else G.CreateUI.show(created => boot(created));
+    if (saved) boot(saved, false); else G.CreateUI.show(created => boot(created, true));
   };
-  function boot(first) {
-    S.player = withGuild(first); const p = S.player; G.Pets.attach(p); G.Achievements.attach(p); G.Input.load(); G.Sprites.preload(G.Sprites.skinFor(p));
+  function boot(first, isNew) {
+    S.player = isNew ? withGuild(first) : first; G.Guild.me = S.player; const p = S.player; G.Pets.attach(p); G.Achievements.attach(p); G.Input.load(); G.Sprites.preload(G.Sprites.skinFor(p));
     H.init(); P.bind(S); P.initSkillbarDnD();
     siegeEl = document.createElement('div'); siegeEl.id = 'siege'; siegeEl.style.display = 'none'; document.body.appendChild(siegeEl);
     dunEl = document.createElement('div'); dunEl.id = 'dungeonhud'; dunEl.style.display = 'none'; document.body.appendChild(dunEl);

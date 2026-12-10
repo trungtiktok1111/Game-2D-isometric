@@ -22,6 +22,9 @@
     if (look.hat) out.front.push({ kind: 'helmet', style: look.hat === 3 ? 'iron' : 'cloth', x: dir === 0 ? 1.5 : dir === 4 ? -1.5 : 0, y: HEAD.y });
     if (look.shoulder) for (const x of SHOULDER[dir]) out.front.push({ kind: 'pauldron', x, y: -23 });
     if (look.necklace && dir >= 1 && dir <= 3) out.front.push({ kind: 'pendant', x: 0, y: -21 });
+    if (look.sashOn) out.front.push({ kind: 'sash', x: 0, y: -13, robe: look.robe, trim: look.trim, side: dir === 0 || dir === 4 });
+    if (look.bootsOn) { const side = dir === 0 || dir === 4, dx = side ? 3 : 4.5; for (const sx of [-1, 1]) out.front.push({ kind: 'boot', x: sx * dx + (dir === 0 ? 1 : dir === 4 ? -1 : 0), y: -1.5, color: look.boots || '#26211c', side }); }
+    (look.rings || []).slice(0, 2).forEach((color, i) => { const m = i ? -1 : 1; out.front.push({ kind: 'ring', x: m * h[0] - (i ? 0 : 0), y: h[1] + 1.5, color }); });
     return out;
   };
   function weapon(ctx, w, t) {
@@ -66,9 +69,23 @@
     ctx.save(); ctx.translate(p.x, p.y); ctx.scale(0.8, 0.8); ctx.strokeStyle = '#c9a247'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-5, -4); ctx.quadraticCurveTo(0, 3, 5, -4); ctx.stroke();
     ctx.fillStyle = '#3fbf8a'; ctx.beginPath(); ctx.arc(0, 1.2, 2.2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#c9a247'; ctx.stroke(); ctx.restore();
   }
+  function sash(ctx, p) {
+    const w = p.side ? 5.5 : 8.5; ctx.save(); ctx.translate(p.x, p.y); ctx.lineCap = 'round';
+    ctx.strokeStyle = p.trim || '#c9a247'; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(-w, -0.4); ctx.quadraticCurveTo(0, 2.6, w, -0.4); ctx.stroke();
+    ctx.strokeStyle = p.robe || '#667'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(-w, -0.4); ctx.quadraticCurveTo(0, 2.6, w, -0.4); ctx.stroke(); ctx.restore();
+  }
+  function boot(ctx, b) {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.fillStyle = b.color; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.ellipse(0, 0, b.side ? 4.6 : 3.4, 2.5, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(-0.8, -0.9, 1.6, 0.8, 0, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  function ring(ctx, r) {
+    ctx.save(); ctx.translate(r.x, r.y); ctx.strokeStyle = r.color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 1.6, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.9; ctx.fillRect(-0.5, -2.2, 1, 1); ctx.restore();
+  }
   EQ.draw = function (ctx, look, dir, st, t, layer) {
     for (const part of EQ.plan(look, dir, st)[layer === 'back' ? 'back' : 'front']) {
-      if (part.kind === 'weapon') weapon(ctx, part, t); else if (part.kind === 'helmet') helmet(ctx, part); else if (part.kind === 'pauldron') pauldron(ctx, part); else if (part.kind === 'pendant') pendant(ctx, part);
+      if (part.kind === 'weapon') weapon(ctx, part, t); else if (part.kind === 'helmet') helmet(ctx, part); else if (part.kind === 'pauldron') pauldron(ctx, part); else if (part.kind === 'pendant') pendant(ctx, part); else if (part.kind === 'sash') sash(ctx, part); else if (part.kind === 'boot') boot(ctx, part); else if (part.kind === 'ring') ring(ctx, part);
     }
   };
 })();
