@@ -14,12 +14,23 @@
     ruin: [135, 120], spire: [95, 87]
   };
   const images = {};
+  const surface = {}, pattern = {};
+  for (const name of ['painted_paving', 'painted_grass', 'painted_snow', 'painted_sand', 'painted_lava']) {
+    const im = new Image(); im.src = 'assets/environment/' + name + '.webp';
+    im.onload = () => { pattern[name] = null; }; surface[name] = im;
+  }
+  function painted(ctx, name, cam) {
+    const im = surface[name]; if (!im || !im.complete || !im.naturalWidth) return null;
+    if (!pattern[name]) pattern[name] = ctx.createPattern(im, 'repeat');
+    if (pattern[name].setTransform)
+      pattern[name].setTransform(new DOMMatrix().translate(-cam.x + cam.w / 2, -cam.y + cam.h / 2).scale(.5, .25));
+    return pattern[name];
+  }
   for (const [key, file] of Object.entries(ART)) {
     const img = new Image();
     img.src = 'assets/environment/' + file + '.webp';
     images[key] = img;
   }
-  M.assetsReady = () => Object.values(images).every(i => i.complete);   // bản đồ nhỏ cần biết ảnh đã tải xong chưa để vẽ lại cảnh
   const hash = (x, y, k = 0) => {
     let n = Math.imul(x + 1729, 374761393) ^ Math.imul(y + 8191, 668265263) ^ Math.imul(k + 11, 1274126177);
     n = Math.imul(n ^ (n >>> 13), 2246822519);
@@ -142,6 +153,10 @@
     const x0 = Math.min(...c.map(t => t.x)) - 2, x1 = Math.max(...c.map(t => t.x)) + 2;
     const y0 = Math.min(...c.map(t => t.y)) - 2, y1 = Math.max(...c.map(t => t.y)) + 2;
     const theme = m.theme || 'grass';
+    // World-anchored surface texture continues across diamonds while panning.
+    const mainTexture = painted(ctx, 'painted_' + theme, cam);
+    const pathTexture = theme === 'grass' || theme === 'sand' ? painted(ctx, 'painted_sand', cam) : mainTexture;
+    const stoneTexture = theme === 'grass' ? painted(ctx, 'painted_paving', cam) : mainTexture;
     for (let s = x0 + y0; s <= x1 + y1; s++) for (let y = y0; y <= y1; y++) {
       const x = s - y; if (x < x0 || x > x1) continue;
       const p = M.toScreen(x, y, cam);
@@ -150,6 +165,12 @@
       let material = t;
       if (t === 3) material = m.safe ? 2 : isRiver(m, x, y) ? 3 : 0;
       ctx.drawImage(tile(theme, material, Math.floor(hash(x, y, 4) * 4)), p.x - HW - .35, p.y - HH - .35, 2 * HW + .7, 2 * HH + .7);
+      const texture = material === 0 ? mainTexture : material === 1 ? pathTexture : material === 2 ? stoneTexture : material === 4 ? mainTexture : null;
+      if (texture) {
+        ctx.save(); ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y);
+        ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath();
+        ctx.globalAlpha = material === 2 ? .72 : .48; ctx.fillStyle = texture; ctx.fill(); ctx.restore();
+      }
       if (t === 4) {
         ctx.strokeStyle = '#4c3729b0'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(p.x - 22, p.y - 9); ctx.lineTo(p.x - 22, p.y + 1);
