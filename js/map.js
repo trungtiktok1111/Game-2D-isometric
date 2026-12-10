@@ -91,7 +91,7 @@
   // ---- bản đồ nhỏ kiểu Võ Lâm: cửa sổ nhìn cảnh THẬT (đất, cây, nhà) quanh người chơi, rộng hơn màn hình vài lần ----
   // Cảnh được vẽ một lần cho cả bản đồ ở tỉ lệ nhỏ (bitmap), mỗi lần vẽ chỉ cắt cửa sổ quanh người chơi. Phóng to khung = nhìn thấy nhiều hơn, tỉ lệ giữ nguyên.
   M.MM_K = 1 / 3;   // cảnh game thu nhỏ đúng 3 lần: khung lớn gấp đôi khung thường nên thấy gấp đôi, cùng tỉ lệ
-  M.mmSize = (big, vw, vh) => { const w0 = Math.max(220, Math.min(360, Math.round(vw * 0.25))), h0 = Math.round(w0 * 0.6), k = big ? 2 : 1; return { w: Math.min(w0 * k, Math.round(vw * 0.7)), h: Math.min(h0 * k, Math.round(vh * 0.7)) }; };   // khung thường nhỏ gọn ở góc, khung lớn gấp đôi
+  M.mmSize = (big, vw, vh) => { const w0 = Math.max(110, Math.min(180, Math.round(vw * 0.125))), h0 = Math.round(w0 * 0.6), k = big ? 2 : 1; return { w: Math.min(w0 * k, Math.round(vw * 0.7)), h: Math.min(h0 * k, Math.round(vh * 0.7)) }; };   // khung thường nhỏ (~1/8 chiều rộng cửa sổ), khung phóng to gấp đôi mỗi chiều
   const wx = (x, y) => (x - y) * HW, wy = (x, y) => (x + y + 1) * HH;
   M.minimapView = function (w, h, focus, k) {
     k = k || M.MM_K; const fx = wx(focus.x, focus.y), fy = wy(focus.x, focus.y), x0 = fx - w / 2 / k, y0 = fy - h / 2 / k;
