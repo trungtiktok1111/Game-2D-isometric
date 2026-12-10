@@ -1,14 +1,178 @@
 {
   "version": 1,
   "purpose": "Painted item and skill thumbnails for UI panels; front three-quarter view is allowed here, unlike world sprites",
-  "runtimeDisplayPx": [24, 46],
-  "exportMaxPx": [128, 128],
+  "runtimeDisplayPx": [
+    24,
+    46
+  ],
+  "exportMaxPx": [
+    128,
+    128
+  ],
   "alpha": "verified RGBA with transparent pixels before WebP export",
-  "status": "draft pending visual review in game",
+  "status": "draft visually checked in source; pending live game review",
   "assets": {
-    "mu_vai": { "file": "mu_vai.webp", "source": "generated hand-painted cloth cap", "uses": ["inventory", "shop", "character", "forge", "market"] },
-    "ao_vai": { "file": "ao_vai.webp", "source": "generated hand-painted martial robe", "uses": ["inventory", "shop", "character", "forge", "market"] },
-    "giay_co": { "file": "giay_co.webp", "source": "generated hand-painted straw boots", "uses": ["inventory", "shop", "character", "forge", "market"] },
-    "quyen_0": { "file": "quyen_0.webp", "source": "generated hand-painted basic fist technique", "uses": ["skills", "quickbar", "assistant"] }
+    "mu_vai": {
+      "file": "mu_vai.webp",
+      "source": "generated hand-painted cloth cap",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "ao_vai": {
+      "file": "ao_vai.webp",
+      "source": "generated hand-painted martial robe",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "giay_co": {
+      "file": "giay_co.webp",
+      "source": "generated hand-painted straw boots",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "quyen_0": {
+      "file": "quyen_0.webp",
+      "source": "generated hand-painted basic fist technique",
+      "uses": [
+        "skills",
+        "quickbar",
+        "assistant"
+      ]
+    },
+    "kiem_go": {
+      "file": "kiem_go.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "kiem_kim": {
+      "file": "kiem_kim.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "dao_moc": {
+      "file": "dao_moc.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "kiem_thuy": {
+      "file": "kiem_thuy.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "con_hoa": {
+      "file": "con_hoa.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "dao_tho": {
+      "file": "dao_tho.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "kiem_thai_cuc": {
+      "file": "kiem_thai_cuc.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "dao_tuyet_phach": {
+      "file": "dao_tuyet_phach.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "con_cuu_thien": {
+      "file": "con_cuu_thien.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "kiem_do_long": {
+      "file": "kiem_do_long.webp",
+      "source": "generated hand-painted unique weapon",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    }
   }
 }
