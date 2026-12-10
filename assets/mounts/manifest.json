@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "status": "integrated_pending_art_review",
+  "camera": "2D isometric; 2:1 ground diamond; eight actor facing directions",
+  "atlas": {
+    "columns": 4,
+    "rows": 8,
+    "direction_order": ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
+    "animation": "four individually painted gallop phases; stationary frame 2",
+    "size_px": [768, 1536],
+    "cell_px": [192, 192],
+    "hoof_anchor_px": [96, 178],
+    "runtime_scale": 0.43,
+    "seat_offset_x_px_by_direction": [-7, -4, 0, 4, 7, 4, 0, -4],
+    "seat_y_px_from_ground": -37,
+    "background": "true alpha; transparent borders around each cell",
+    "collision": "uses the actor's existing foot position and navigation footprint"
+  },
+  "mounts": [
+    { "id": "ngua_xich_tho", "file": "ngua_xich_tho_run.webp", "coat": "red chestnut", "tack": "red leather and bronze" },
+    { "id": "ngua_bach_long", "file": "ngua_bach_long_run.webp", "coat": "pearl white", "tack": "blue and silver" }
+  ],
+  "rider_layering": "far bent leg, horse body and saddle, rider torso clipped above waist, near bent leg",
+  "checks": {
+    "dimensions": "pass",
+    "alpha_and_cell_borders": "pass",
+    "frame_count_and_distinctness": "pass",
+    "runtime_visual_review": "pending"
+  }
+}
