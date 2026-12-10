@@ -23,10 +23,9 @@
       const sync = () => { ic.textContent = A.settings().muted ? '🔇' : '🔊'; }; sync();
       b.onclick = () => { A.setSettings({ muted: !A.settings().muted }); A.saveSettings(); A.unlock(); sync(); if (!A.settings().muted) A.play('click'); }; H.syncSound = sync; lb.title = 'Bật/tắt âm thanh'; }
     // minimap
-    const mm = $('minimap'); const mt = el('div', 'mt', mm); R.mapName = el('span', '', mt, ''); R.mapTime = el('span', '', mt, '');
-    R.mmCanvas = el('canvas', '', mm); H.mmSet(mmBig());
+    const mm = $('minimap'); const wrap = el('div', 'mw', mm); R.mmCanvas = el('canvas', '', wrap); R.mapName = el('span', 'mn', wrap, ''); R.mapTime = el('span', 'mtime', wrap, ''); H.mmSet(mmBig());   // tên bản đồ nằm đè lên cảnh như Võ Lâm
     const mb = el('div', 'mb', mm); R.coord = el('span', '', mb, '0/0'); const bt = el('span', 'mbb', mb);
-    const zoom = el('button', 'gbtn', bt, '⛶'); zoom.title = 'Phóng to / thu nhỏ bản đồ nhỏ (nhìn được rộng gấp đôi)'; zoom.onclick = () => { const b = !mmBig(); try { globalThis.localStorage.setItem('vltk_mm_big', b ? '1' : '0'); } catch (e) { /* không lưu được */ } H.mmSet(b); };
+    const zoom = el('button', 'gbtn mi', bt, '⛶'); zoom.title = 'Phóng to / thu nhỏ bản đồ nhỏ (nhìn được rộng gấp đôi)'; zoom.onclick = () => { const b = !mmBig(); try { globalThis.localStorage.setItem('vltk_mm_big', b ? '1' : '0'); } catch (e) { /* không lưu được */ } H.mmSet(b); };
     const find = el('button', 'gbtn', bt, 'Tìm'); find.onclick = () => act('panel:guide');
     // right strip
     for (const [e, a, tip] of [['🎁', 'daily', 'Quà đăng nhập'], ['🔥', 'travel:bacthaonguyen', 'Đến nơi có Boss'], ['📜', 'toggleQuest', 'Nhiệm vụ'], ['🏆', 'panel:guide', 'Bản đồ đề xuất'], ['🛡', 'panel:character', 'Nhân vật'], ['⭐', 'panel:skills', 'Kỹ năng']]) {
@@ -157,7 +156,7 @@
   H.mmSet = function (big) {
     const { w, h } = G.Map.mmSize(big, innerWidth, innerHeight), d = Math.min(2, globalThis.devicePixelRatio || 1); H.mmBox = { w, h, d, big };
     R.mmCanvas.width = Math.round(w * d); R.mmCanvas.height = Math.round(h * d); R.mmCanvas.style.width = w + 'px'; R.mmCanvas.style.height = h + 'px';
-    document.getElementById('minimap').style.width = (w + 12) + 'px'; document.documentElement.style.setProperty('--mmw', w + 'px'); document.documentElement.style.setProperty('--mmh', h + 'px'); document.body.classList.toggle('mmbig', !!big); if (G.Map.current && G.Main && G.Main.state && G.Main.state.player) H.renderMinimap(G.Main.state.player, G.Main.state);
+    document.getElementById('minimap').style.width = (w + 8) + 'px'; document.documentElement.style.setProperty('--mmw', w + 'px'); document.documentElement.style.setProperty('--mmh', h + 'px'); document.body.classList.toggle('mmbig', !!big); if (G.Map.current && G.Main && G.Main.state && G.Main.state.player) H.renderMinimap(G.Main.state.player, G.Main.state);
   };
   H.mmDraw = function (c, mk, p) { const b = H.mmBox; c.setTransform(b.d, 0, 0, b.d, 0, 0); G.Map.drawMinimap(c, b.w, b.h, mk, { x: p.pos.x, y: p.pos.y }, G.Map.mmScale(innerWidth, innerHeight), G.Camera && G.Camera.w ? G.Camera : null); };
   H.renderMinimap = function (p, ctx) {

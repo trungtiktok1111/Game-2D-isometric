@@ -93,9 +93,9 @@
   M.MM_S = 0.25;   // tỉ lệ bitmap cảnh (vẽ một lần, rồi thu nhỏ tiếp theo tỉ lệ bản đồ nhỏ)
   M.MM_K = 1 / 3;   // tỉ lệ mặc định khi không truyền k
   M.MM_VIEW = 1.5;   // khung thường nhìn được 1,5 lần màn game mỗi chiều: người chơi thấy cả phần ngoài màn hình ("phía trước có gì")
-  M.MM_BIG = 1.5;    // khung phóng to = 1,5 lần khung thường mỗi chiều, cùng tỉ lệ → nhìn rộng 2,25 lần màn game
-  // khung thường ~1/4 chiều rộng cửa sổ (cùng tỉ lệ cạnh với màn game) → tỉ lệ ≈ 1/6, đủ để nhận ra nhà, đình, đường
-  M.mmSize = (big, vw, vh) => { const w0 = Math.max(220, Math.min(400, Math.round(vw * 0.25))), h0 = Math.round(w0 * vh / vw), k = big ? M.MM_BIG : 1; return { w: Math.round(w0 * k), h: Math.round(h0 * k) }; };
+  M.MM_BIG = 2;    // khung phóng to = 2 lần khung thường mỗi chiều, cùng tỉ lệ → nhìn rộng 3 lần màn game
+  // khung thường ~13% chiều rộng cửa sổ như bản đồ nhỏ Võ Lâm (cùng tỉ lệ cạnh với màn game) → tỉ lệ ≈ 1/11
+  M.mmSize = (big, vw, vh) => { const w0 = Math.max(150, Math.min(260, Math.round(vw * 0.13))), h0 = Math.round(w0 * vh / vw), k = big ? M.MM_BIG : 1; return { w: Math.round(w0 * k), h: Math.round(h0 * k) }; };
   M.mmScale = (vw, vh) => M.mmSize(false, vw, vh).w / (M.MM_VIEW * vw);   // px bản đồ nhỏ / px thế giới, suy ra từ cỡ khung và tầm nhìn mong muốn
   const wx = (x, y) => (x - y) * HW, wy = (x, y) => (x + y + 1) * HH;
   M.minimapView = function (w, h, focus, k) {

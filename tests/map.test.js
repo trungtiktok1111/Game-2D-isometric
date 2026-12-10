@@ -50,7 +50,7 @@ test('minimap shows the game screen as a rectangle centred on the camera, at the
   const f = { x: 20, y: 30 }, v = G.Map.minimapView(220, 132, f), W = G.Const.TILE_W / 2, H = G.Const.TILE_H / 2, cam = { x: (f.x - f.y) * W, y: (f.x + f.y + 1) * H, w: 1280, h: 720 };
   const r = v.viewRect(cam); assert.ok(Math.abs(r.w - 1280 * v.k) < 1e-9 && Math.abs(r.h - 720 * v.k) < 1e-9, 'rectangle = screen size x minimap scale');
   assert.ok(Math.abs(r.x + r.w / 2 - 110) < 1e-6 && Math.abs(r.y + r.h / 2 - 66) < 1e-6, 'camera on the player => rectangle centred in the box');
-  const nb = G.Map.mmSize(false, 1280, 720), bb = G.Map.mmSize(true, 1280, 720); assert.ok(nb.w >= 0.2 * 1280 && nb.w <= 0.3 * 1280 && Math.abs(nb.w / nb.h - 1280 / 720) < 0.05, 'normal box is a small corner widget with the screen aspect: ' + nb.w + 'x' + nb.h); assert.ok(Math.abs(bb.w / nb.w - 1.5) < 0.05 && Math.abs(bb.h / nb.h - 1.5) < 0.05, 'big box is 1.5x the normal one in each direction'); assert.ok(bb.w <= 0.4 * 1280, 'big box stays under 40% of the window width: ' + bb.w);
+  const nb = G.Map.mmSize(false, 1280, 720), bb = G.Map.mmSize(true, 1280, 720); assert.ok(nb.w >= 0.11 * 1280 && nb.w <= 0.15 * 1280 && Math.abs(nb.w / nb.h - 1280 / 720) < 0.05, 'normal box is a small corner widget with the screen aspect: ' + nb.w + 'x' + nb.h); assert.ok(Math.abs(bb.w / nb.w - 2) < 0.05 && Math.abs(bb.h / nb.h - 2) < 0.05, 'big box is twice the normal one in each direction'); assert.ok(bb.w <= 0.3 * 1280, 'big box stays under 30% of the window width: ' + bb.w);
   const o = v.viewRect({ x: cam.x + 500, y: cam.y, w: 1280, h: 720 }); assert.ok(Math.abs(o.x - r.x - 500 * v.k) < 1e-9, 'rectangle follows the camera');
 });
 test('minimap is a window onto the real scene around the player: the player is at its centre, it sees 1.5 game screens, and a bigger box sees proportionally more at the same scale', () => {
@@ -61,8 +61,8 @@ test('minimap is a window onto the real scene around the player: the player is a
   for (const [vw, vh] of [[1280, 720], [1555, 745], [1920, 1080]]) {
     const n = G.Map.mmSize(false, vw, vh), b2 = G.Map.mmSize(true, vw, vh), k = G.Map.mmScale(vw, vh);
     assert.ok(Math.abs(n.w / k / vw - 1.5) < 0.02 && Math.abs(n.h / k / vh - 1.5) < 0.02, `normal minimap sees 1.5x the game screen each way at ${vw}x${vh}: ${n.w / k / vw} x ${n.h / k / vh}`);
-    assert.ok(Math.abs(b2.w / k / vw - 2.25) < 0.05 && Math.abs(b2.h / k / vh - 2.25) < 0.05, 'big box (1.5x as big, same scale) sees 1.5x as much again');
-    if (vw <= 1555) assert.ok(k > 0.15 && k < 0.18, `scene is shrunk ~6x so houses and roads stay clear: k=${k}`);
+    assert.ok(Math.abs(b2.w / k / vw - 3) < 0.06 && Math.abs(b2.h / k / vh - 3) < 0.06, 'big box (twice as big, same scale) sees twice as much');
+    if (vw <= 1555) assert.ok(k > 0.075 && k < 0.095, `like the reference game the box is ~13% of the screen width, scene shrunk ~11x: k=${k}`);
   }
   const big = G.Map.minimapView(440, 264, f); assert.ok(Math.abs((440 / big.k) / (220 / v.k) - 2) < 1e-9 && big.k === v.k, 'twice the box, twice the view, same scale');
   const far = G.Map.minimapView(220, 132, { x: 40, y: 10 }); assert.ok(far.x0 > v.x0, 'the window follows the player');
