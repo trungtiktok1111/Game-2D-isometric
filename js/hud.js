@@ -152,7 +152,7 @@
   };
   // chấm sáng nhấp nháy trên bản đồ nhỏ để chỉ chỗ một người
   H.pingPlayer = function (name) { H.ping = { name, until: Date.now() + 8000 }; };
-  // Bản đồ nhỏ: khung thường nhỏ (~1/8 chiều rộng màn hình), khung lớn gấp đôi mỗi chiều; tỉ lệ bản đồ giữ nguyên nên khung lớn nhìn được rộng gấp đôi.
+  // Bản đồ nhỏ: khung thường ~1/4 chiều rộng màn hình, tầm nhìn 2,5 lần màn game; khung lớn 1,5 lần; tỉ lệ bản đồ giữ nguyên nên khung lớn nhìn được rộng gấp đôi.
   const mmBig = () => { try { return globalThis.localStorage.getItem('vltk_mm_big') === '1'; } catch (e) { return false; } };
   H.mmSet = function (big) {
     const { w, h } = G.Map.mmSize(big, innerWidth, innerHeight), d = Math.min(2, globalThis.devicePixelRatio || 1); H.mmBox = { w, h, d, big };
