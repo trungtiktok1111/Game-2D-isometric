@@ -25,7 +25,34 @@
     sa_xa: { scale: .42, fps: 9 },
     hoa_xa: { scale: .42, fps: 10 },
     heo_trang: { scale: .43, fps: 9 },
-    ho_tuyet: { scale: .45, fps: 11 }
+    ho_tuyet: { scale: .45, fps: 11 },
+    // Painted humanoid enemies and bosses replace the old vector-style fallback.
+    son_tac: { scale: .52, fps: 10, format: 'webp' },
+    moc_nhan: { scale: .52, fps: 8, format: 'webp' },
+    thich_khach: { scale: .52, fps: 11, format: 'webp' },
+    bang_nhan: { scale: .52, fps: 9, format: 'webp' },
+    xac_uop: { scale: .51, fps: 8, format: 'webp' },
+    sa_tac: { scale: .52, fps: 10, format: 'webp' },
+    dung_nham: { scale: .55, fps: 8, format: 'webp' },
+    ma_tuong: { scale: .53, fps: 9, format: 'webp' },
+    hac_phong: { scale: .47, fps: 9, format: 'webp', boss: true },
+    thanh_thanh: { scale: .47, fps: 10, format: 'webp', boss: true },
+    tuyet_son: { scale: .48, fps: 8, format: 'webp', boss: true },
+    sa_vuong: { scale: .48, fps: 9, format: 'webp', boss: true },
+    long_de: { scale: .50, fps: 10, format: 'webp', boss: true },
+    // Two additional painted enemies for each outdoor combat zone.
+    linh_ho_rung: { scale: .45, fps: 11, format: 'webp' },
+    nhen_doc: { scale: .44, fps: 10, format: 'webp' },
+    ngua_hoang: { scale: .49, fps: 11, format: 'webp' },
+    thao_nguyen_cuu: { scale: .46, fps: 10, format: 'webp' },
+    son_quy: { scale: .55, fps: 8, format: 'webp' },
+    kiem_linh: { scale: .52, fps: 10, format: 'webp' },
+    bang_ho: { scale: .45, fps: 11, format: 'webp' },
+    tuyet_yeu: { scale: .49, fps: 10, format: 'webp' },
+    sa_trung: { scale: .44, fps: 9, format: 'webp' },
+    linh_mieu_sa_mac: { scale: .46, fps: 11, format: 'webp' },
+    hoa_bien: { scale: .46, fps: 11, format: 'webp' },
+    hoa_vien: { scale: .50, fps: 10, format: 'webp' }
   };
   const images = {};
   A.has = id => !!data[id];
@@ -36,7 +63,7 @@
     images[id] = null;
     img.onload = () => { images[id] = img; };
     img.onerror = () => { images[id] = false; };
-    img.src = `assets/animals/${data[id].file || id}_run.png`;
+    img.src = `assets/animals/${data[id].file || id}_run.${data[id].format || 'png'}`;
   };
   A.drawPose = function (ctx, id, dir, pose, time, phase) {
     if (!A.has(id)) return false;

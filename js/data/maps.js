@@ -63,6 +63,17 @@
   };
   maps.phoban_hang = { id: 'phoban_hang', name: 'Hang Huyết Ma (Phó Bản)', w: 36, h: 36, safe: false, dungeon: true, theme: 'snow', spawn: { x: 4, y: 18 }, tiles: grid(36, 36, (x, y) => border(x, y, 36, 36) ? 3 : (hash(x, y, 91) < 0.08 ? 3 : (hash(x, y, 92) < 0.25 ? 1 : 0))), monsterSpawns: [],
       portals: [{ x: 2, y: 18, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
+  // Two new species per outdoor region, spaced away from the portal and river.
+  const additions = {
+    huongthuy: [['linh_ho_rung', 14, 10, 5], ['nhen_doc', 36, 42, 4]],
+    bacthaonguyen: [['ngua_hoang', 12, 30, 5], ['thao_nguyen_cuu', 42, 36, 5]],
+    thanhthanh: [['son_quy', 13, 29, 5], ['kiem_linh', 46, 28, 4]],
+    tuyetson: [['bang_ho', 12, 32, 5], ['tuyet_yeu', 44, 34, 5]],
+    sa_mac: [['sa_trung', 14, 33, 5], ['linh_mieu_sa_mac', 44, 37, 5]],
+    hoa_dia: [['hoa_bien', 13, 30, 5], ['hoa_vien', 49, 25, 5]],
+  };
+  for (const [id, species] of Object.entries(additions))
+    for (const [monster, x, y, count] of species) maps[id].monsterSpawns.push({ monster, x, y, count });
   // Chiến trường Tống - Kim: bản đồ riêng ngoài thành (không phải khu an toàn nên dùng được kỹ năng); hai doanh trại cách nhau 24 ô, cờ đặt ở spawn ± 12
   maps.chientruong = { id: 'chientruong', name: 'Chiến Trường Tống - Kim', w: 64, h: 40, safe: false, battleground: true, theme: 'sand', spawn: { x: 32, y: 20 }, tiles: grid(64, 40, (x, y) => border(x, y, 64, 40) ? 3 : (hash(x, y, 71) < 0.045 ? 3 : (hash(x, y, 72) < 0.22 ? 1 : 0))), monsterSpawns: [],
       portals: [{ x: 2, y: 20, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
