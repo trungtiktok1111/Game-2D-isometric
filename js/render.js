@@ -126,6 +126,13 @@
     const txt = `${e.name} Lv${e.level}`; ctx.strokeText(txt, 0, -30); ctx.fillStyle = '#9fe8ff'; ctx.fillText(txt, 0, -30);
     ctx.restore();
   }
+  // Độ cao của khối bảng tên (tính từ chân): tên nằm HẲN TRÊN ĐẦU, không che nhân vật. Khối cao ~20 px tính xuống từ mốc này, nên mốc = chiều cao thân + 24.
+  R.nameTop = function (e, sprite) {
+    if (e.isBoss) return 200;
+    if (e.isMonster) return G.AnimalSprites && G.AnimalSprites.has(e.def.id) ? 92 : (R.HUMAN_MONSTERS && R.HUMAN_MONSTERS[e.def.id] ? 96 : 70);
+    if (e.isNpc) return sprite ? 100 : 82;
+    return sprite ? (e.mounted ? 122 : 100) : (e.mounted ? 100 : 82);
+  };
   R.drawEntity = function (ctx, e, cam, o) {
     if (e.isPet) return drawPet(ctx, e, cam);
     o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);
@@ -164,10 +171,9 @@
     // Keep the scene readable in crowded towns and monster fields.
     // Distant actors still render; only their floating two-line labels disappear.
     const viewer = G.Main && G.Main.state && G.Main.state.player;
-    if (viewer && (e.isBot || (e.isMonster && !e.isBoss)) &&
-      Math.max(Math.abs(e.pos.x - viewer.pos.x), Math.abs(e.pos.y - viewer.pos.y)) > 5) return;
+    if (viewer && e.isBot && Math.max(Math.abs(e.pos.x - viewer.pos.x), Math.abs(e.pos.y - viewer.pos.y)) > 5) return;   // quái luôn hiện tên (kể cả ở xa); đám đông người chơi xa thì ẩn bớt
     // overhead
-    const top = e.isBoss ? 118 : (e.isMonster && G.AnimalSprites && G.AnimalSprites.has(e.def.id) ? 70 : (sprite ? (e.mounted ? 70 : 62) : (e.mounted ? 52 : 46)));
+    const top = R.nameTop(e, !!sprite);
     const np = R.nameplate(e);
     ctx.save(); ctx.translate(p.x, p.y - top); ctx.textAlign = 'center'; ctx.font = '11px Tahoma, "Segoe UI", sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.lineJoin = 'round';
     if (e.isNpc) { const b = Math.sin(t * 3) * 3; ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(0, -22 + b); ctx.lineTo(6, -16 + b); ctx.lineTo(0, -10 + b); ctx.lineTo(-6, -16 + b); ctx.closePath(); ctx.fill(); }

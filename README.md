@@ -30,7 +30,7 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 
 ## Các hệ thống đã có
 
-1. **Bản đồ isometric** 7 map (Dương Châu … Tuyết Sơn Đỉnh, Hoàng Sa Cổ Đạo, Hỏa Long Cốc), camera mượt, minimap, cổng chuyển map có thanh tiến trình, tìm đường A\* 8 hướng.
+1. **Bản đồ isometric** 7 map (Dương Châu … Tuyết Sơn Đỉnh, Hoàng Sa Cổ Đạo, Hỏa Long Cốc), camera mượt, bản đồ nhỏ kiểu Võ Lâm (cửa sổ nhìn cảnh thật quanh người chơi, rộng gấp ~2,5 màn hình; nút ⛶ phóng khung gấp đôi để thấy gấp đôi), cổng chuyển map có thanh tiến trình, tìm đường A\* 8 hướng.
 2. **HUD**: HP / MP / Thể lực / EXP, icon buff, đèn lồng, nhiệm vụ theo dõi, thông báo nổi.
 3. **Chat nhiều tab** (Tổng Hợp / Mật / Tên / Bang hội / Môn phái / Khác), mỗi kênh có luật riêng: **Bang hội** cần vào bang, **Môn phái** cần có phái, **Mật** gõ `tên nội dung`, **Tên** gom tin nhắc đến bạn. Lệnh: `/w tên nội dung` nhắn riêng, `/r nội dung` trả lời người vừa nhắn, `@tên` nhắc tên, `/help`. Bot đọc tin và trả lời theo ngữ cảnh (hỏi boss, nơi luyện cấp theo cấp của bạn, tổ đội, mua bán, bang hội, cảm ơn, chào hỏi).
 4. **Thanh kỹ năng + cây kỹ năng** 28 kỹ năng (mỗi môn phái có hiệu ứng ký hiệu riêng: Pháp Luân vàng, Thái Cực xoay, khí độc bong bóng, hoa sen nở, chùm ám khí) (4 vũ khí × 7 bậc), điểm kỹ năng, cooldown, kéo-thả.

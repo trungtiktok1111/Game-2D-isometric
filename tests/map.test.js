@@ -46,12 +46,12 @@ test('camera follows and resizes', () => {
   const s = G.Map.toScreen(10, 10, G.Camera);
   assert.ok(Math.abs(s.x - 500) < 1 && Math.abs(s.y - 350) < 40);
 });
-test('minimap is drawn like the world (isometric diamond): every tile and corner of every map lands inside the canvas, in the same left/right/up/down order as on screen', () => {
-  for (const id of Object.keys(G.Data.Maps)) {
-    const m = G.Data.Maps[id], gm = G.Map.minimapGeom(m, 220, 132);
-    for (const [x, y] of [[0, 0], [m.w, 0], [0, m.h], [m.w, m.h], [m.w / 2, m.h / 2]]) { const p = gm.project(x, y); assert.ok(p.x >= 0 && p.x <= 220 && p.y >= 0 && p.y <= 132, id + ' ' + x + ',' + y + ' -> ' + p.x + ',' + p.y); }
-    const a = gm.project(0, 0), r = gm.project(m.w, 0), l = gm.project(0, m.h), b = gm.project(m.w, m.h), c = gm.project(m.w / 2, m.h / 2);
-    assert.ok(a.y < r.y && a.y < l.y && b.y > r.y && l.x < a.x && a.x < r.x, id + ': diamond orientation'); assert.ok(Math.abs(c.x - 110) < 1.5 && Math.abs(c.y - 66) < 1.5, id + ': centred');
-    const e = gm.project(5, 5), f = gm.project(6, 5), g2 = gm.project(5, 6); assert.ok(f.x > e.x && f.y > e.y && g2.x < e.x && g2.y > e.y, id + ': +x goes right-down, +y goes left-down, like toScreen');
-  }
+test('minimap is a window onto the real scene around the player: the player is at its centre, it sees several screens wide, and a box twice as big sees twice as much at the same scale', () => {
+  const K = G.Map.MM_K, f = { x: 20, y: 30 }, v = G.Map.minimapView(232, 136, f), c = v.project(f.x, f.y), W = G.Const.TILE_W / 2, H = G.Const.TILE_H / 2;
+  assert.ok(Math.abs(c.x - 116) < 1e-6 && Math.abs(c.y - 68) < 1e-6, 'focus tile (its centre) sits in the middle of the box');
+  const e = v.project(f.x + 1, f.y), d = v.project(f.x, f.y + 1); assert.ok(e.x > c.x && e.y > c.y && d.x < c.x && d.y > c.y, 'same orientation as the game screen');
+  assert.ok(Math.abs((e.x - c.x) - W * K) < 1e-9 && Math.abs((e.y - c.y) - H * K) < 1e-9, 'tiles keep the world proportions');
+  const worldW = 232 / K; assert.ok(worldW >= 2 * 1280 && worldW <= 4 * 1280, 'sees roughly 2-4 times the width of a game screen: ' + worldW);
+  const big = G.Map.minimapView(464, 272, f); assert.ok(Math.abs((464 / big.k) / (232 / v.k) - 2) < 1e-9 && big.k === v.k, 'twice the box, twice the view, same scale');
+  const far = G.Map.minimapView(232, 136, { x: 40, y: 10 }); assert.ok(far.x0 > v.x0, 'the window follows the player');
 });

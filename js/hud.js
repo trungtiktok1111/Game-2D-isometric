@@ -24,8 +24,10 @@
       b.onclick = () => { A.setSettings({ muted: !A.settings().muted }); A.saveSettings(); A.unlock(); sync(); if (!A.settings().muted) A.play('click'); }; H.syncSound = sync; lb.title = 'Bật/tắt âm thanh'; }
     // minimap
     const mm = $('minimap'); const mt = el('div', 'mt', mm); R.mapName = el('span', '', mt, ''); R.mapTime = el('span', '', mt, '');
-    R.mmCanvas = el('canvas', '', mm); R.mmCanvas.width = 220; R.mmCanvas.height = 132;
-    const mb = el('div', 'mb', mm); R.coord = el('span', '', mb, '0/0'); const find = el('button', 'gbtn', mb, 'Tìm'); find.onclick = () => act('panel:guide');
+    R.mmCanvas = el('canvas', '', mm); H.mmSet(mmBig());
+    const mb = el('div', 'mb', mm); R.coord = el('span', '', mb, '0/0'); const bt = el('span', 'mbb', mb);
+    const zoom = el('button', 'gbtn', bt, '⛶'); zoom.title = 'Phóng to / thu nhỏ bản đồ nhỏ (nhìn được rộng gấp đôi)'; zoom.onclick = () => { const b = !mmBig(); try { globalThis.localStorage.setItem('vltk_mm_big', b ? '1' : '0'); } catch (e) { /* không lưu được */ } H.mmSet(b); };
+    const find = el('button', 'gbtn', bt, 'Tìm'); find.onclick = () => act('panel:guide');
     // right strip
     for (const [e, a, tip] of [['🎁', 'daily', 'Quà đăng nhập'], ['🔥', 'travel:bacthaonguyen', 'Đến nơi có Boss'], ['📜', 'toggleQuest', 'Nhiệm vụ'], ['🏆', 'panel:guide', 'Bản đồ đề xuất'], ['🛡', 'panel:character', 'Nhân vật'], ['⭐', 'panel:skills', 'Kỹ năng']]) {
       const b = el('button', '', $('strip'), e); b.title = tip; b.onclick = () => act(a);
@@ -150,18 +152,26 @@
   };
   // chấm sáng nhấp nháy trên bản đồ nhỏ để chỉ chỗ một người
   H.pingPlayer = function (name) { H.ping = { name, until: Date.now() + 8000 }; };
+  // Bản đồ nhỏ: khung thường 220×132, khung lớn gấp đôi mỗi chiều; tỉ lệ bản đồ giữ nguyên nên khung lớn nhìn được rộng gấp đôi.
+  const mmBig = () => { try { return globalThis.localStorage.getItem('vltk_mm_big') === '1'; } catch (e) { return false; } };
+  H.mmSet = function (big) {
+    const w = big ? 440 : 220, h = big ? 264 : 132, d = Math.min(2, globalThis.devicePixelRatio || 1); H.mmBox = { w, h, d, big };
+    R.mmCanvas.width = Math.round(w * d); R.mmCanvas.height = Math.round(h * d); R.mmCanvas.style.width = w + 'px'; R.mmCanvas.style.height = h + 'px';
+    document.getElementById('minimap').style.width = (w + 12) + 'px'; document.body.classList.toggle('mmbig', !!big); if (G.Map.current && G.Main && G.Main.state && G.Main.state.player) H.renderMinimap(G.Main.state.player, G.Main.state);
+  };
+  H.mmDraw = function (c, mk, p) { const b = H.mmBox; c.setTransform(b.d, 0, 0, b.d, 0, 0); G.Map.drawMinimap(c, b.w, b.h, mk, { x: p.pos.x, y: p.pos.y }); };
   H.renderMinimap = function (p, ctx) {
     const c = R.mmCanvas.getContext('2d'), m = G.Map.current, mk = [];
     for (const d of ctx.drops || []) mk.push({ x: d.tile.x, y: d.tile.y, color: '#ffd24a', size: 2 });
-    for (const x of ctx.monsters || []) if (x.state !== 'dead') mk.push({ x: x.tile.x, y: x.tile.y, color: x.isBoss ? '#ff2a1a' : '#e0503a', size: x.isBoss ? 7 : 2.4 });
+    for (const x of ctx.monsters || []) if (x.state !== 'dead') mk.push({ x: x.pos.x, y: x.pos.y, color: x.isBoss ? '#ff2a1a' : '#e0503a', size: x.isBoss ? 7 : 2.4 });
     for (const x of ctx.npcs || []) mk.push({ x: x.tile.x, y: x.tile.y, color: '#ffe14a', size: 4 });
-    for (const x of ctx.bots || []) mk.push({ x: x.tile.x, y: x.tile.y, color: x.isParty ? '#4ff0d0' : x.faction === 'Kim' && G.PvP.state.active ? '#ff6a5a' : '#6ee06e', size: x.isParty ? 5 : 3 });
+    for (const x of ctx.bots || []) mk.push({ x: x.pos.x, y: x.pos.y, color: x.isParty ? '#4ff0d0' : x.faction === 'Kim' && G.PvP.state.active ? '#ff6a5a' : '#6ee06e', size: x.isParty ? 5 : 3 });
     const pg = H.ping && H.ping.until > Date.now() ? (ctx.bots || []).find(x => x.name === H.ping.name) : null; if (pg && Math.floor(Date.now() / 300) % 2) mk.push({ x: pg.tile.x, y: pg.tile.y, color: '#ffffff', size: 8 });
     for (const x of m.portals) mk.push({ x: x.x, y: x.y, color: '#6ab0ff', size: 5, kind: 'ring' });
     for (const b of (G.PvP.state.active ? G.PvP.state.banners : [])) mk.push({ x: b.x, y: b.y, color: b.faction === 'Tong' ? '#3b8de0' : '#e0453a', size: 6 });
     const wp = G.Nav && G.Nav.waypoint(ctx); if (wp) mk.push({ x: wp.x, y: wp.y, color: Math.floor(Date.now() / 350) % 2 ? '#ffe14a' : '#ff6a1a', size: 7 });
-    mk.push({ x: p.pos.x - 0.5, y: p.pos.y - 0.5, color: '#ffffff', size: 5, kind: 'arrow', f: p.facing });
-    G.Map.drawMinimap(c, 220, 132, mk);
+    mk.push({ x: p.pos.x, y: p.pos.y, color: '#ffffff', size: 5, kind: 'arrow', f: p.facing });
+    H.mmDraw(c, mk, p);
   };
   H.renderQuests = function (p) {
     const q = $('quest'), Q = H.quests; if (q.dataset.hidden === '1') { q.style.display = 'none'; return; } q.style.display = 'block'; q.textContent = '';

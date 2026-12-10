@@ -88,46 +88,39 @@
       if (t === 4) { ctx.strokeStyle = '#3d2a14'; ctx.beginPath(); ctx.moveTo(p.x - HW / 2, p.y - HH / 2); ctx.lineTo(p.x + HW / 2, p.y + HH / 2); ctx.stroke(); }
     }
   };
-  // ---- bản đồ nhỏ: vẽ như bản đồ thật (hình thoi isometric), tối màu như Võ Lâm Truyền Kỳ, mũi tên đỏ là người chơi ----
-  M.minimapGeom = function (m, w, h) {
-    const span = m.w + m.h, s = Math.min((w - 8) / span, (h - 8) / (span / 2)), cx = w / 2, cy = h / 2, dx = (m.w - m.h) / 2, dy = span / 4;
-    return { s, project: (x, y) => ({ x: cx + (x - y - dx) * s, y: cy + ((x + y) / 2 - dy) * s }) };
+  // ---- bản đồ nhỏ kiểu Võ Lâm: cửa sổ nhìn cảnh THẬT (đất, cây, nhà) quanh người chơi, rộng hơn màn hình vài lần ----
+  // Cảnh được vẽ một lần cho cả bản đồ ở tỉ lệ nhỏ (bitmap), mỗi lần vẽ chỉ cắt cửa sổ quanh người chơi. Phóng to khung = nhìn thấy nhiều hơn, tỉ lệ giữ nguyên.
+  M.MM_K = 0.075;   // 1 px thế giới → 0.075 px bản đồ nhỏ (khung 232 px nhìn được ~3100 px thế giới, gấp khoảng 2,5 lần bề ngang màn hình)
+  const wx = (x, y) => (x - y) * HW, wy = (x, y) => (x + y + 1) * HH;
+  M.minimapView = function (w, h, focus, k) {
+    k = k || M.MM_K; const fx = wx(focus.x, focus.y), fy = wy(focus.x, focus.y), x0 = fx - w / 2 / k, y0 = fy - h / 2 / k;
+    return { k, x0, y0, project: (x, y) => ({ x: (wx(x, y) - x0) * k, y: (wy(x, y) - y0) * k }) };
   };
-  const PAL = {
-    snow: ['#b4c4d2', '#8496a8', '#939ba6', '#2c6190', '#7a5a38', '#3a5f4e'], sand: ['#c2a068', '#a07c48', '#938a7c', '#2f8896', '#7a5a38', '#5a7c34'],
-    lava: ['#4e3c38', '#33262a', '#6a5e58', '#b0401a', '#6a4a30', '#241915'], field: ['#4f7a35', '#8a6c45', '#8c8a84', '#2c6190', '#7a5a38', '#2d5a2a'],
-  };
-  const hash2 = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-  function buildMinimap(m, w, h) {
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'), g = M.minimapGeom(m, w, h), pal = PAL[m.theme] || PAL.field, hs = g.s / 2 + 0.9;
-    const blocked = (x, y) => x < 0 || y < 0 || x >= m.w || y >= m.h || m.tiles[y][x] === 3 || m.tiles[y][x] === 4;
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-      const t = m.tiles[y][x]; let col = pal[t] || pal[0];
-      if (t === 3) { const n = blocked(x - 1, y) + blocked(x + 1, y) + blocked(x, y - 1) + blocked(x, y + 1), edge = x < 2 || y < 2 || x >= m.w - 2 || y >= m.h - 2; col = edge ? pal[5] : n >= 3 ? pal[3] : pal[5]; }  // dải liền kề = sông/hồ, ô lẻ = cây/đá, rìa = núi
-      const q = g.project(x + 0.5, y + 0.5), k = 0.96 + hash2(x, y) * 0.08;
-      c.fillStyle = col; c.beginPath(); c.moveTo(q.x, q.y - hs / 2 * 1.0); c.lineTo(q.x + hs, q.y); c.lineTo(q.x, q.y + hs / 2 * 1.0); c.lineTo(q.x - hs, q.y); c.closePath(); c.fill();
-      if (k !== 1) { c.fillStyle = k > 1 ? 'rgba(255,255,255,' + (k - 1) * 0.5 + ')' : 'rgba(0,0,0,' + (1 - k) * 0.9 + ')'; c.fill(); }
-      if (t === 3 && col === pal[5] && !(x < 2 || y < 2 || x >= m.w - 2 || y >= m.h - 2)) { c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(q.x, q.y - hs * 0.25, Math.max(1, hs * 0.5), 0, 7); c.fill(); } // chấm tối cho cây/đá
-    }
-    const tl = g.project(0, 0), tr = g.project(m.w, 0), br = g.project(m.w, m.h), bl = g.project(0, m.h);
-    c.strokeStyle = 'rgba(214,170,80,.75)'; c.lineWidth = 1; c.beginPath(); c.moveTo(tl.x, tl.y); c.lineTo(tr.x, tr.y); c.lineTo(br.x, br.y); c.lineTo(bl.x, bl.y); c.closePath(); c.stroke();
-    return cv;
+  function buildScene(m) {
+    const S = M.MM_K * 2, minX = -m.h * HW, maxX = m.w * HW, maxY = (m.w + m.h) * HH;
+    const cv = document.createElement('canvas'); cv.width = Math.ceil((maxX - minX) * S); cv.height = Math.ceil(maxY * S); const c = cv.getContext('2d');
+    c.scale(S, S); c.beginPath(); c.moveTo(0 - minX, 0); c.lineTo(m.w * HW - minX, m.w * HH); c.lineTo((m.w - m.h) * HW - minX, (m.w + m.h) * HH); c.lineTo(-m.h * HW - minX, m.h * HH); c.closePath(); c.clip();
+    const cam = { x: (minX + maxX) / 2, y: maxY / 2, w: maxX - minX, h: maxY };
+    M.draw(c, cam);
+    if (M.visibleScenery && M.drawScenery) for (const o of M.visibleScenery(cam).sort((a, b) => (a.x + a.y + (a.kind === 'shop' || a.kind === 'pavilion' ? .75 : 0)) - (b.x + b.y + (b.kind === 'shop' || b.kind === 'pavilion' ? .75 : 0)))) M.drawScenery(c, o, cam);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(8,6,3,.16)'; c.fillRect(0, 0, cv.width, cv.height);   // tối nhẹ cho dễ thấy chấm đánh dấu
+    return { cv, minX, S };
   }
-  M.drawMinimap = function (ctx, w, h, markers) {
-    const m = M.current; if (!m) return;
-    if ((!M.minimapCache || M.minimapCache.width !== w || M.minimapCache.height !== h) && typeof document !== 'undefined') M.minimapCache = buildMinimap(m, w, h);
-    const g = M.minimapGeom(m, w, h);
-    const bg = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.62); bg.addColorStop(0, '#15110c'); bg.addColorStop(1, '#030201'); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-    if (M.minimapCache) ctx.drawImage(M.minimapCache, 0, 0);
-    for (const k of markers || []) {
-      const q = g.project(k.x + 0.5, k.y + 0.5), r = Math.max(1.6, (k.size || 3) / 2 + 0.4);
-      if (k.kind === 'arrow') {   // người chơi: mũi tên đỏ viền trắng, quay theo hướng nhìn (đổi sang hệ chiếu của bản đồ)
-        const a = Math.atan2((Math.cos(k.f || 0) + Math.sin(k.f || 0)) / 2, Math.cos(k.f || 0) - Math.sin(k.f || 0)); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(a);
+  M.drawMinimap = function (ctx, w, h, markers, focus, k) {
+    const m = M.current; if (!m || !focus) return; k = k || M.MM_K;
+    if (!M.minimapCache && typeof document !== 'undefined') M.minimapCache = buildScene(m);
+    ctx.fillStyle = '#050403'; ctx.fillRect(0, 0, w, h);
+    const v = M.minimapView(w, h, focus, k), sc = M.minimapCache;
+    if (sc) { ctx.imageSmoothingEnabled = true; ctx.drawImage(sc.cv, (v.x0 - sc.minX) * sc.S, v.y0 * sc.S, w / k * sc.S, h / k * sc.S, 0, 0, w, h); }
+    for (const q0 of markers || []) {
+      const q = v.project(q0.x, q0.y); if (q.x < -8 || q.y < -8 || q.x > w + 8 || q.y > h + 8) continue; const r = Math.max(1.6, (q0.size || 3) / 2 + 0.4);
+      if (q0.kind === 'arrow') {   // người chơi: mũi tên đỏ viền trắng, quay theo hướng nhìn (đổi sang hệ chiếu của màn hình)
+        const a = Math.atan2((Math.cos(q0.f || 0) + Math.sin(q0.f || 0)) / 2, Math.cos(q0.f || 0) - Math.sin(q0.f || 0)); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(a);
         ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-4.5, -4.2); ctx.lineTo(-1.8, 0); ctx.lineTo(-4.5, 4.2); ctx.closePath(); ctx.fillStyle = '#e8281c'; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); continue;
       }
-      if (k.kind === 'ring') { ctx.strokeStyle = k.color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(q.x, q.y, r + 1, (r + 1) / 2 + 0.6, 0, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(100,170,255,.35)'; ctx.fill(); continue; }
-      ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fillStyle = k.color; ctx.fill(); ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.stroke();
+      if (q0.kind === 'ring') { ctx.strokeStyle = q0.color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(q.x, q.y, r + 1, (r + 1) / 2 + 0.6, 0, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(100,170,255,.35)'; ctx.fill(); continue; }
+      ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fillStyle = q0.color; ctx.fill(); ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.stroke();
     }
-    const vg = ctx.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, w * 0.6); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.4)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    const vg = ctx.createRadialGradient(w / 2, h / 2, h * 0.42, w / 2, h / 2, w * 0.62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
   };
 })();
