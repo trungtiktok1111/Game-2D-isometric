@@ -77,6 +77,17 @@ test('auto: on foot (no teleporting) it walks through the portals to the farm ma
   const w = world({ walk: true, cfg: { goal: 'farm', farmMap: 'bacthaonguyen', jobs: { quests: false } } }); w.p.level = 30; w.p.wallet.luong = 90000; w.G.Inventory.add(w.p, 'hp_potion', 80);
   run(w, 4 * 60); assert.equal(w.S.mapId, 'bacthaonguyen'); assert.ok(w.stat.travel >= 3, 'portal hops ' + w.stat.travel); assert.ok(w.stat.kills > 3);
 });
+// nhân vật cấp cao có trang bị tương xứng (đồ cao nhất đủ cấp cho mỗi ô), để không chết ngay ở bãi quái hợp cấp
+const geared = w => { const D = w.G.Data, best = {}; for (const [id, it] of Object.entries(D.Items)) if (['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'].includes(it.type) && (it.reqLevel || 1) <= w.p.level && (!best[it.type] || (it.reqLevel || 1) > (D.Items[best[it.type]].reqLevel || 1))) best[it.type] = id; for (const id of Object.values(best)) w.G.Inventory.add(w.p, id, 1); w.A.equipBest(w.p); w.p.hp = w.p.maxHp(); };
+const quiet = { quests: false, dungeon: false, boss: false, sect: false, gear: false, forge: false, supplies: false };
+test('auto: when the best map is being avoided and the fallback map only has monsters far below its level, it still fights there instead of idling with "Luyện cấp"', () => {
+  const w = world({ cfg: { goal: 'free', jobs: quiet } }); w.p.level = 93; w.p.wallet.luong = 90000; w.G.Inventory.add(w.p, 'hp_potion', 80); geared(w); w.A.st.avoid.hoa_dia = 1e9; w.S.changeMap('sa_mac');
+  run(w, 3 * 60); assert.equal(w.S.mapId, 'sa_mac'); assert.ok(w.stat.kills > 3, 'kills ' + w.stat.kills);
+});
+test('auto: on a chosen farm map where every monster is too weak it still fights them instead of standing still', () => {
+  const w = world({ cfg: { goal: 'farm', farmMap: 'sa_mac', jobs: quiet } }); w.p.level = 93; w.p.wallet.luong = 90000; w.G.Inventory.add(w.p, 'hp_potion', 80); geared(w); w.S.changeMap('sa_mac');
+  run(w, 3 * 60); assert.equal(w.S.mapId, 'sa_mac'); assert.ok(w.stat.kills > 3, 'kills ' + w.stat.kills);
+});
 test('auto: the siege goal enters the battleground, fights and captures, then carries on afterwards', () => {
   const w = world({ cfg: { goal: 'siege' } }); w.p.level = 30; w.p.sect = 'vodang'; w.p.wallet.luong = 0; w.G.Inventory.add(w.p, 'hp_potion', 60);
   let seen = false, moved = false; const t0 = { x: -1, y: -1 };

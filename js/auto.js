@@ -116,10 +116,13 @@
     }
     return best ? best.id : 'huongthuy';
   }
+  const hasFit = (mapId, p) => (D.Maps[mapId].monsterSpawns || []).some(sp => { const l = D.Monsters[sp.monster].level; return l <= p.level + 4 && l >= p.level - 9; }); // có loài quái đúng tầm cấp
   function setIgnore(mapId, only) { // chỉ đánh các loài trong `only`; không có thì bỏ qua quái quá mạnh hoặc quá yếu
     const p = A.S.player, ign = {};
     if (A.st.fightAll > A.st.clock) { C.state.ignore = ign; return; }   // đang bị kẹt: đánh mọi con quái còn sống
-    for (const sp of D.Maps[mapId].monsterSpawns || []) { const m = D.Monsters[sp.monster]; if (only ? !only.includes(sp.monster) : (m.level > p.level + 4 || m.level < p.level - 9)) ign[sp.monster] = true; }
+    const sps = D.Maps[mapId].monsterSpawns || [];
+    for (const sp of sps) { const m = D.Monsters[sp.monster]; if (only ? !only.includes(sp.monster) : (m.level > p.level + 4 || m.level < p.level - 9)) ign[sp.monster] = true; }
+    if (!only && sps.length && sps.every(sp => ign[sp.monster])) { C.state.ignore = {}; return; } // cả bản đồ toàn quái quá yếu/quá mạnh: vẫn đánh con nào gần nhất, không đứng yên
     C.state.ignore = ign;
   }
   const hpStock = p => I.count(p, 'hp_potion');
@@ -181,7 +184,7 @@
       if (j.siege && G.PvP && st.siegeCd <= 0 && st.clock > 600) return { kind: 'siege' };
     }
     const here = D.Maps[S.mapId] && !D.Maps[S.mapId].safe && !D.Maps[S.mapId].dungeon && !D.Maps[S.mapId].battleground ? S.mapId : null;
-    return { kind: 'grind', map: j.levelMap || !here ? bandMap(p) : here };
+    return { kind: 'grind', map: j.levelMap || !here || !hasFit(here, p) ? bandMap(p) : here }; // đang đứng ở bản đồ toàn quái quá yếu / quá mạnh so với cấp thì đi nơi hợp cấp
   };
 
   // ---------- việc vặt ----------
