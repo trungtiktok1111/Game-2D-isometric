@@ -1,5 +1,5 @@
 (function () {
-  // Chuỗi nhiệm vụ chính (13 bước) + 2 nhiệm vụ ngày. Mục tiêu: kill / collect / visit / sect / boss / level.
+  // Chuỗi nhiệm vụ chính (19 bước) + 2 nhiệm vụ ngày. Mục tiêu: kill / collect / visit / sect / boss / level.
   const G = globalThis.Game;
   const kill = (monster, n) => ({ type: 'kill', monster, n });
   const Q = {};
@@ -16,7 +16,13 @@
   add('q10', { name: 'Thích Khách Bóng Đêm', minLevel: 46, after: 'q09', desc: 'Thích khách từ Thanh Thành Sơn đe dọa dân lành. Diệt 8 thích khách và 6 gấu đen.', objectives: [kill('thich_khach', 8), kill('gau_den', 6)], reward: { exp: 45000, luong: 30000, items: [['nhan_bac', 1]] } });
   add('q11', { name: 'Kiếm Chủ Thanh Thành', minLevel: 52, after: 'q10', desc: 'Thanh Thành Kiếm Chủ cầm đầu đám thích khách. Hạ hắn.', objectives: [{ type: 'boss', boss: 'thanh_thanh' }], reward: { exp: 80000, luong: 50000, items: [['ruong_hong_anh', 2]] } });
   add('q12', { name: 'Tuyết Sơn', minLevel: 56, after: 'q11', desc: 'Vượt cổng phía đông Thanh Thành đến Tuyết Sơn Đỉnh, diệt 10 hổ tuyết.', objectives: [{ type: 'visit', map: 'tuyetson' }, kill('ho_tuyet', 10)], reward: { exp: 110000, luong: 70000, items: [['ngoc_lo_hoan_lau', 3]] } });
-  add('q13', { name: 'Lão Yêu Tuyết Sơn', minLevel: 65, after: 'q12', desc: 'Tuyết Sơn Lão Yêu là mối họa cuối cùng. Hạ hắn để danh chấn giang hồ.', objectives: [{ type: 'boss', boss: 'tuyet_son' }], reward: { exp: 250000, luong: 150000, kimBinh: 30, items: [['kiem_thai_cuc', 1], ['ruong_hong_anh', 3]] } });
+  add('q13', { name: 'Lão Yêu Tuyết Sơn', minLevel: 68, after: 'q12', desc: 'Tuyết Sơn Lão Yêu là mối họa cuối cùng. Hạ hắn để danh chấn giang hồ.', objectives: [{ type: 'boss', boss: 'tuyet_son' }], reward: { exp: 250000, luong: 150000, kimBinh: 30, items: [['kiem_thai_cuc', 1], ['ruong_hong_anh', 3]] } });
+  add('q14', { name: 'Hoang Sa Cổ Đạo', minLevel: 68, after: 'q13', desc: 'Phía đông Tuyết Sơn là sa mạc Hoang Sa. Vượt cổng đến đó, diệt 12 bọ cạp sa mạc.', objectives: [{ type: 'visit', map: 'sa_mac' }, kill('bo_cap', 12)], reward: { exp: 80000, luong: 90000, items: [['ruong_hong_anh', 2]] } });
+  add('q15', { name: 'Cổ Mộ Đạo Tặc', minLevel: 72, after: 'q14', desc: 'Xác ướp và đạo tặc cướp bóc thương đội. Diệt 10 xác ướp và 8 đạo tặc.', objectives: [kill('xac_uop', 10), kill('sa_tac', 8)], reward: { exp: 110000, luong: 110000, items: [['huyen_tinh', 10]] } });
+  add('q16', { name: 'Sa Mạc Vương', minLevel: 78, after: 'q15', desc: 'Sa Mạc Vương cai quản cả vùng cát. Cùng đồng đạo hạ hắn.', objectives: [{ type: 'boss', boss: 'sa_vuong' }], reward: { exp: 200000, luong: 160000, kimBinh: 20, items: [['ruong_hong_anh', 3]] } });
+  add('q17', { name: 'Hỏa Long Cốc', minLevel: 82, after: 'q16', desc: 'Vượt cổng đông Hoàng Sa đến Hỏa Long Cốc, diệt 12 hỏa xà.', objectives: [{ type: 'visit', map: 'hoa_dia' }, kill('hoa_xa', 12)], reward: { exp: 180000, luong: 200000, items: [['ngoc_lo_hoan_lau', 4]] } });
+  add('q18', { name: 'Ma Tướng Hỏa Ngục', minLevel: 86, after: 'q17', desc: 'Dung nham cự nhân và ma tướng canh giữ hang rồng. Diệt 8 cự nhân và 8 ma tướng.', objectives: [kill('dung_nham', 8), kill('ma_tuong', 8)], reward: { exp: 220000, luong: 260000, items: [['huyen_tinh', 15]] } });
+  add('q19', { name: 'Hỏa Long Đế', minLevel: 90, after: 'q18', desc: 'Hỏa Long Đế là kẻ thù cuối cùng của võ lâm. Hạ hắn để trở thành huyền thoại.', objectives: [{ type: 'boss', boss: 'long_de' }], reward: { exp: 400000, luong: 400000, kimBinh: 60, items: [['kiem_do_long', 1], ['ruong_hong_anh', 5]] } });
   add('d_kill', { name: 'Nhiệm Vụ Ngày: Trừ Hại', daily: true, minLevel: 5, desc: 'Tiêu diệt 30 quái bất kỳ. Làm lại được mỗi ngày.', objectives: [kill(null, 30)], reward: { exp: 2000, luong: 3000, items: [['hp_potion', 5]] } });
   add('d_sect', { name: 'Môn Phái Hàng Ngày', daily: true, minLevel: 10, needSect: true, desc: 'Vì danh dự môn phái, tiêu diệt 20 quái bất kỳ. Làm lại được mỗi ngày.', objectives: [kill(null, 20)], reward: { exp: 3000, luong: 2000, items: [['huyen_tinh', 2]] } });
   G.Data.Quests = Q;

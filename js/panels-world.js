@@ -63,7 +63,7 @@
         }
       } else {
         check(box, 'Bỏ qua vật phẩm rẻ', () => s.skipJunk, v => { s.skipJunk = v; }, '< 40 lượng');
-        check(box, 'Tự rã trang bị nhặt được', () => s.autoDismantle, v => { s.autoDismantle = v; }, 'đổi thành lượng');
+        check(box, 'Tự rã trang bị không dùng được', () => s.autoDismantle, v => { s.autoDismantle = v; }, 'giữ đồ mạnh hơn & đồ bộ');
         check(box, 'Tự ghép 10 Mảnh Sách Rèn', () => s.autoMerge, v => { s.autoMerge = v; }, '→ Rương');
       }
     } });

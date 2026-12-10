@@ -28,13 +28,13 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 
 ## Các hệ thống đã có
 
-1. **Bản đồ isometric** 3 map (Dương Châu, Hương Thủy Động, Mạc Bắc Thảo Nguyên), camera mượt, minimap, cổng chuyển map có thanh tiến trình, tìm đường A\* 8 hướng.
+1. **Bản đồ isometric** 7 map (Dương Châu … Tuyết Sơn Đỉnh, Hoàng Sa Cổ Đạo, Hỏa Long Cốc), camera mượt, minimap, cổng chuyển map có thanh tiến trình, tìm đường A\* 8 hướng.
 2. **HUD**: HP / MP / Thể lực / EXP, icon buff, đèn lồng, nhiệm vụ theo dõi, thông báo nổi.
 3. **Chat nhiều tab** (Tổng Hợp / Mật / Tên / Bang hội / Môn phái / Khác) với tin nhắn giả lập từ bot.
 4. **Thanh kỹ năng + cây kỹ năng** 28 kỹ năng (mỗi môn phái có hiệu ứng ký hiệu riêng: Pháp Luân vàng, Thái Cực xoay, khí độc bong bóng, hoa sen nở, chùm ám khí) (4 vũ khí × 7 bậc), điểm kỹ năng, cooldown, kéo-thả.
 5. **Auto-combat + auto-farm theo tọa độ**: tự chọn mục tiêu, tự nhặt, tự uống thuốc, đi qua tối đa 5 waypoint; bảng **Trợ Thủ Kiếm Hiệp** đủ tùy chọn.
 6. **Quái vật có AI**: lang thang, aggro, đuổi, đánh, chết, rớt đồ, hồi sinh.
-7. **Trang bị paper-doll, tooltip nhiều dòng, hệ ngũ hành** (Kim › Mộc › Thổ › Thủy › Hỏa › Kim: ×1.3 / ×0.7), độ bền. Trang bị theo 9 bậc cấp (Lv10 → Lv90) cho vũ khí, mũ, áo, giày, dây chuyền, nhẫn; **4 bộ 3 món** (Trấn Phái Lv20, Huyền Thiết Lv40, Long Vân Lv60, Cửu Thiên Lv80) thưởng thêm khi mặc 2 và 3 món. Quái, boss, phó bản rơi đúng bậc; Phòng thủ giảm sát thương theo hiệu suất giảm dần (tối đa 80%); thuốc hồi một phần máu tối đa.
+7. **Trang bị paper-doll, tooltip nhiều dòng, hệ ngũ hành** (Kim › Mộc › Thổ › Thủy › Hỏa › Kim: ×1.3 / ×0.7), độ bền. Trang bị theo 9 bậc cấp (Lv10 → Lv90) cho vũ khí, mũ, áo, giày, dây chuyền, nhẫn; **6 bộ 3 món** (Trấn Phái Lv20, Huyền Thiết Lv40, Long Vân Lv60, Hắc Long Lv70, Cửu Thiên Lv80, Thiên Mệnh Lv90) thưởng thêm khi mặc 2 và 3 món. Quái, boss, phó bản rơi đúng bậc; Phòng thủ giảm sát thương theo hiệu suất giảm dần (tối đa 80%); thuốc hồi một phần máu tối đa.
 8. **Bản đồ đề xuất** theo mốc 10 cấp, tự đánh dấu mốc hiện tại.
 9. **NPC hội thoại phân nhánh** và **thưởng mốc cấp** (Lv10 … Lv89).
 10. **Boss thế giới** Hắc Phong Trại Chủ với thanh máu lớn, đòn AoE, chia thưởng theo đóng góp.
@@ -54,8 +54,10 @@ Ngoài ra:
 - **Tạo nhân vật** khi chơi mới: đặt tên (2-12 ký tự), 3 kiểu tóc, màu tóc/áo/da, chọn phe Tống hoặc Kim, xem trước xoay 8 hướng.
 - **Điều khiển**: WASD hoặc mũi tên để đi bộ (8 hướng), cần ảo cảm ứng trên điện thoại/máy tính bảng, và phím tắt tùy chỉnh trong Hệ thống (⚙). Phím mặc định của Trợ Thủ đổi từ A sang J để nhường cho WASD.
 - **Lưu trữ**: file lưu có số phiên bản (v2) và tự nâng cấp từ v1; Hệ thống có Xuất/Nhập mã sao lưu một dòng. Thêm `#quick` vào URL để bỏ qua màn tạo nhân vật.
-- **Chuỗi nhiệm vụ 13 bước** từ Heo Trắng đến Tuyết Sơn Lão Yêu (nhận ở Quan Sư tại Dương Châu: diệt quái, thu thập, đến bản đồ, nhập môn, hạ boss) cùng 2 nhiệm vụ ngày; tiến độ hiện ở khung Nhiệm vụ và được lưu.
-- **5 bản đồ, 13 loại quái, 3 boss**: thêm Thanh Thành Sơn và Tuyết Sơn Đỉnh (chủ đề tuyết), mỗi nơi có boss riêng.
+- **Chuỗi nhiệm vụ 19 bước** từ Heo Trắng đến Hỏa Long Đế (nhận ở Quan Sư tại Dương Châu: diệt quái, thu thập, đến bản đồ, nhập môn, hạ boss) cùng 2 nhiệm vụ ngày; tiến độ hiện ở khung Nhiệm vụ và được lưu.
+- **Nội dung Lv70–99:** Hoàng Sa Cổ Đạo (Lv70–80, boss Sa Mạc Vương) và Hỏa Long Cốc (Lv80–90, boss Hỏa Long Đế), 8 loại quái mới, chuỗi nhiệm vụ kéo dài đến q19, mốc thưởng Lv99. Bộ Hắc Long/Cửu Thiên/Thiên Mệnh rơi từ 3 boss cuối.
+- **Tự rã trang bị thông minh** (Trợ Thủ): chỉ rã món không dùng được, giữ món mạnh hơn món đang mặc và mọi món thuộc bộ.
+- **7 bản đồ, 21 loại quái, 5 boss**: thêm Thanh Thành Sơn và Tuyết Sơn Đỉnh (chủ đề tuyết), mỗi nơi có boss riêng.
 - **17 chiêu thức** với tư thế riêng: chém, chém ngược, đâm, bổ, liên hoàn, xoay, nhảy chém (đao); đấm, đấm kép, chưởng hai tay, móc, liên quyền (quyền); quét, bổ, xoay côn (côn); phát khí, vận công, tụ khí (nội công). Mỗi kỹ năng dùng chiêu theo loại và cấp; đánh thường là chuỗi 3 đòn theo vũ khí đang cầm. Quái có đòn riêng: húc, cắn, vồ, quặp, mổ rắn, boss bổ / xoay / nhảy đập đất. Tên kỹ năng hiện trên đầu khi tung chiêu.
 - **Hiệu ứng kỹ năng** theo loại vũ khí và hệ ngũ hành (kiếm khí, chưởng ấn, côn quét, hào quang), hạt, rung màn hình khi bạo kích / boss, hiệu ứng lên cấp.
 - **Âm thanh và nhạc nền** tạo bằng Web Audio (không dùng tệp âm thanh): tiếng đánh, kỹ năng theo hệ, nhặt đồ, lên cấp, cổng dịch chuyển… và nhạc ngũ cung riêng cho thành / dã ngoại / boss. Chỉnh âm lượng ở bảng Hệ thống hoặc nút 🔊 trên HUD.

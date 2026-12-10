@@ -15,6 +15,15 @@
     m('ho_tuyet', 'Hổ Tuyết', 58, 'thuy', [{ item: 'ruong_hong_anh', rate: 0.07 }, { item: 'kiem_thai_cuc', rate: 0.02 }, { item: 'huyen_tinh', rate: 0.3 }]),
     m('mang_xa', 'Mãng Xà', 62, 'moc', [{ item: 'ngoc_lo_hoan_lau', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.3 }, { item: 'bao_long_van', rate: 0.05 }]),
     m('bang_nhan', 'Băng Nhân', 66, 'thuy', [{ item: 'kiem_thai_cuc', rate: 0.03 }, { item: 'ruong_hong_anh', rate: 0.08 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
+    // Hoang Sa Cổ Đạo (Lv70-80) và Hỏa Long Cốc (Lv80-90)
+    m('bo_cap', 'Bọ Cạp Sa Mạc', 70, 'hoa', [{ item: 'huyen_tinh', rate: 0.3 }, { item: 'ruong_hong_anh', rate: 0.08 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
+    m('xac_uop', 'Xác Ướp Cổ Mộ', 73, 'tho', [{ item: 'huyen_tinh', rate: 0.3 }, { item: 'ruong_hong_anh', rate: 0.09 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
+    m('sa_tac', 'Sa Mạc Đạo Tặc', 75, 'kim', [{ item: 'ruong_hong_anh', rate: 0.1 }, { item: 'huyen_tinh', rate: 0.3 }, { item: 'ngoc_lo_hoan_lau', rate: 0.16 }]),
+    m('sa_xa', 'Hoàng Sa Cự Xà', 78, 'moc', [{ item: 'ruong_hong_anh', rate: 0.1 }, { item: 'huyen_tinh', rate: 0.32 }, { item: 'ngoc_lo_hoan_lau', rate: 0.16 }]),
+    m('hoa_xa', 'Hỏa Xà', 82, 'hoa', [{ item: 'ruong_hong_anh', rate: 0.11 }, { item: 'huyen_tinh', rate: 0.35 }, { item: 'ngoc_lo_hoan_lau', rate: 0.18 }]),
+    m('hoa_lang', 'Hỏa Lang', 84, 'hoa', [{ item: 'ruong_hong_anh', rate: 0.11 }, { item: 'huyen_tinh', rate: 0.35 }, { item: 'ngoc_lo_hoan_lau', rate: 0.18 }]),
+    m('dung_nham', 'Dung Nham Cự Nhân', 87, 'tho', [{ item: 'ruong_hong_anh', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.38 }, { item: 'ngoc_lo_hoan_lau', rate: 0.2 }]),
+    m('ma_tuong', 'Ma Tướng Hỏa Ngục', 90, 'hoa', [{ item: 'ruong_hong_anh', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.4 }, { item: 'ngoc_lo_hoan_lau', rate: 0.2 }]),
   ];
   // ngọc khảm: quái cấp cao rơi ngọc cấp cao hơn
   const GEMK = ['do', 'lam', 'luc', 'tim', 'vang'];
@@ -33,12 +42,16 @@
   G.Data.Bosses = {
     hac_phong: { id: 'hac_phong', name: 'Hắc Phong Trại Chủ', level: 35, element: 'hoa', hp: 60000, dmg: 120, exp: 8000, luong: 5000, drops: [{ item: 'kiem_thuy', rate: 0.5 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_xich_tho', rate: 0.3 }] },
     thanh_thanh: { id: 'thanh_thanh', name: 'Thanh Thành Kiếm Chủ', level: 55, element: 'kim', hp: 110000, dmg: 210, exp: 20000, luong: 12000, drops: [{ item: 'kiem_thai_cuc', rate: 0.4 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'nhan_bac', rate: 0.5 }] },
-    tuyet_son: { id: 'tuyet_son', name: 'Tuyết Sơn Lão Yêu', level: 70, element: 'thuy', hp: 180000, dmg: 320, exp: 40000, luong: 25000, drops: [{ item: 'kiem_thai_cuc', rate: 0.6 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_bach_long', rate: 0.2 }] },
+    tuyet_son: { id: 'tuyet_son', name: 'Tuyết Sơn Lão Yêu', level: 70, element: 'thuy', hp: 160000, dmg: 300, exp: 40000, luong: 25000, drops: [{ item: 'kiem_thai_cuc', rate: 0.6 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_bach_long', rate: 0.2 }] },
+    sa_vuong: { id: 'sa_vuong', name: 'Sa Mạc Vương', level: 78, element: 'kim', hp: 175000, dmg: 320, exp: 70000, luong: 40000, drops: [{ item: 'ruong_hong_anh', rate: 1 }, { item: 'nhan_long_mach', rate: 0.3 }, { item: 'long_nha_boi', rate: 0.3 }] },
+    long_de: { id: 'long_de', name: 'Hỏa Long Đế', level: 90, element: 'hoa', hp: 260000, dmg: 400, exp: 140000, luong: 80000, drops: [{ item: 'ruong_hong_anh', rate: 1 }, { item: 'thien_tinh_boi', rate: 0.3 }, { item: 'ngua_bach_long', rate: 0.4 }] },
   };
   for (const b of Object.values(G.Data.Bosses)) b.drops.push({ item: 'trung_thu_cung', rate: 0.5 });
   // boss rơi trọn bộ trang bị cùng bậc (tỉ lệ cao hơn quái thường)
-  const BOSSSET = { hac_phong: 'huyen_thiet', thanh_thanh: 'long_van', tuyet_son: 'cuu_thien' };
+  const BOSSSET = { hac_phong: 'huyen_thiet', thanh_thanh: 'long_van', tuyet_son: 'hac_long', sa_vuong: 'cuu_thien', long_de: 'thien_menh' };
   for (const [bid, sid] of Object.entries(BOSSSET)) for (const id of (G.Data.Sets[sid] || { pieces: [] }).pieces) G.Data.Bosses[bid].drops.push({ item: id, rate: 0.2 });
-  G.Data.Bosses.tuyet_son.drops.push({ item: 'dao_tuyet_phach', rate: 0.25 }, { item: 'con_cuu_thien', rate: 0.12 });
+  G.Data.Bosses.tuyet_son.drops.push({ item: 'dao_tuyet_phach', rate: 0.25 });
+  G.Data.Bosses.sa_vuong.drops.push({ item: 'con_cuu_thien', rate: 0.25 });
+  G.Data.Bosses.long_de.drops.push({ item: 'kiem_do_long', rate: 0.25 });
   G.Data.Boss = G.Data.Bosses.hac_phong;
 })();

@@ -86,9 +86,17 @@
   };
   const GEAR = { weapon: 1, helmet: 1, armor: 1, boots: 1, necklace: 1, ring: 1 };
   const isJunk = d => { const it = G.Data.Items[d.item]; return !!it && it.price * d.qty < 40; };
+  // Món đáng giữ: thuộc một bộ, hoặc mặc được (≤ cấp+5) và mạnh hơn món đang mặc ở ô đó
+  const power = it => it ? (it.type === 'weapon' ? (it.dmgMin + it.dmgMax) / 2 : it.def || 0) : 0;
+  C.worthKeeping = function (p, it) {
+    if (it.set) return true;
+    if ((it.reqLevel || 1) > p.level + 5) return false;
+    const cur = p.equipment && p.equipment[it.type], curIt = cur && G.Data.Items[cur.id];
+    return power(it) > power(curIt);
+  };
   C.pickup = function (ctx, drop) {
     const it0 = G.Data.Items[drop.item];
-    if (C.state.autoDismantle && it0 && GEAR[it0.type]) {
+    if (C.state.autoDismantle && it0 && GEAR[it0.type] && !C.worthKeeping(ctx.player, it0)) {
       const gain = Math.floor(it0.price * 0.25 * drop.qty);
       if (G.Economy) G.Economy.earn(ctx.player, 'luong', gain); else ctx.player.wallet.luong += gain;
       ctx.drops.splice(ctx.drops.indexOf(drop), 1); say(`Tự rã ${it0.name}, nhận ${gain} Ngân Lượng.`, '#ffd24a'); G.Events.emit('itemPicked', { item: drop.item, qty: drop.qty, dismantled: true, gain }); return true;

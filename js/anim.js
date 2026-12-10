@@ -31,7 +31,7 @@
     dao: ['slash', 'slashBack', 'thrust', 'overhead', 'flurry', 'spin', 'leap'], quyen: ['punch', 'punch2', 'palm', 'uppercut', 'jab', 'spin', 'leap'],
     con: ['sweep', 'thrust', 'spin', 'smash', 'flurry', 'overhead', 'leap'], chung: ['point', 'qigong', 'channel', 'point', 'qigong', 'channel', 'qigong'],
   };
-  A.BEAST = { heo_trang: 'charge', soi_xam: 'bite', gau_meo: 'claw', ran_doc: 'strike', hac_ho: 'pounce', moc_nhan: 'sway', soi_den: 'bite', gau_den: 'claw', ho_tuyet: 'pounce', mang_xa: 'strike', bang_nhan: 'sway' };
+  A.BEAST = { heo_trang: 'charge', soi_xam: 'bite', gau_meo: 'claw', ran_doc: 'strike', hac_ho: 'pounce', moc_nhan: 'sway', soi_den: 'bite', gau_den: 'claw', ho_tuyet: 'pounce', mang_xa: 'strike', bang_nhan: 'sway', bo_cap: 'claw', xac_uop: 'sway', sa_xa: 'strike', hoa_xa: 'strike', hoa_lang: 'bite', dung_nham: 'sway' };
   const BOSSMOVES = ['overhead', 'slash', 'spin'], BANDITMOVES = ['slash', 'thrust', 'slashBack'];
   A.moveFor = function (sk) {
     const d = typeof sk === 'string' ? G.Data.Skills[sk] : sk; if (!d) return 'slash';

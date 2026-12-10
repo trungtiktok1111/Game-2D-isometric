@@ -150,6 +150,12 @@
     ho_tuyet: { move: BE.ho_tuyet, kind: 'quad', bl: 18, bh: 9.5, bw: 11.5, y: 14, body: '#eef3f8', belly: '#ffffff', head: '#eef3f8', headR: 7.2, ears: 'round', earC: '#dfe8f0', snout: 'short', snoutC: '#cfd9e4', tail: 'long', tailC: '#eef3f8', leg: '#dfe8f0', legLen: 8, eye: '#5ab4ff', stripes: '#3a6a9a', fangs: true },
     mang_xa: { move: BE.mang_xa, kind: 'snake', len: 38, body: '#7a3fa0', head: '#5a2a80', belly: '#d8a0e8' },
     bang_nhan: { move: BE.bang_nhan, kind: 'dummy', wood: '#a8d4ee', arm: '#78b0d8', face: '#2a6ad0' },
+    bo_cap: { move: BE.bo_cap, kind: 'quad', bl: 14, bh: 6, bw: 10, y: 9, body: '#c8a24a', belly: '#e6cd86', head: '#b08a30', headR: 4.8, ears: 'point', earC: '#8a6a20', snout: 'small', snoutC: '#5a3a10', tail: 'ring', tailC: '#8a5a18', leg: '#8a6a20', legLen: 6, eye: '#c22', stripes: '#6a4a10', fangs: true },
+    xac_uop: { move: BE.xac_uop, kind: 'dummy', wood: '#d8caa0', arm: '#bfae80', face: '#5a3a20' },
+    sa_xa: { move: BE.sa_xa, kind: 'snake', len: 42, body: '#d2a84a', head: '#a8802a', belly: '#f0dc9a' },
+    hoa_xa: { move: BE.hoa_xa, kind: 'snake', len: 38, body: '#c8321a', head: '#8a1a10', belly: '#ffb04a' },
+    hoa_lang: { move: BE.hoa_lang, kind: 'quad', bl: 17, bh: 8, bw: 9, y: 13, body: '#8a2a1a', belly: '#e0702a', head: '#8a2a1a', headR: 6.2, ears: 'point', earC: '#5a1a10', snout: 'long', snoutC: '#3a0e08', tail: 'bush', tailC: '#e0702a', leg: '#5a1a10', legLen: 8, eye: '#ffd24a', fangs: true },
+    dung_nham: { move: BE.dung_nham, kind: 'dummy', wood: '#4a3a34', arm: '#2e2420', face: '#ff7a1a' },
   };
 
   function beastPose(S, pose, t) {

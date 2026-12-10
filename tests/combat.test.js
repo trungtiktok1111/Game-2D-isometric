@@ -72,8 +72,8 @@ test('skipJunk leaves cheap drops on the ground, takes valuable ones', () => {
 });
 test('autoDismantle converts picked gear to money', () => {
   const ctx = mk(); Object.assign(C.state, { autoLoot: true, autoDismantle: true }); const lu = ctx.player.wallet.luong;
-  ctx.drops.push({ id: 'g', item: 'kiem_kim', qty: 1, tile: { x: 10, y: 20 }, ttl: 60 }); C.tick(0.1, ctx);
-  assert.equal(G.Inventory.findItem(ctx.player, 'kiem_kim'), -1); assert.ok(ctx.player.wallet.luong > lu); assert.equal(ctx.drops.length, 0); C.state.autoDismantle = false;
+  ctx.drops.push({ id: 'g', item: 'kiem_thai_cuc', qty: 1, tile: { x: 10, y: 20 }, ttl: 60 }); C.tick(0.1, ctx);
+  assert.equal(G.Inventory.findItem(ctx.player, 'kiem_thai_cuc'), -1); assert.ok(ctx.player.wallet.luong > lu); assert.equal(ctx.drops.length, 0); C.state.autoDismantle = false;
 });
 test('autoMerge turns 10 scrap shards into a chest, keeps the remainder', () => {
   const ctx = mk(); C.state.autoMerge = true; G.Inventory.add(ctx.player, 'manh_sach_ren', 25); C.autoManage(ctx.player);
@@ -120,4 +120,17 @@ test('a fully geared character still takes real damage from monsters of their le
   const hit = (equip, raw) => { const p = new E.Player({ level: 60 }); p.equipment = equip; p.hp = p.maxHp(); const ctx = { player: p, monsters: [], drops: [] }; Object.assign(C.state, { deadWait: 0 }); C.damagePlayer(ctx, raw, null); return p.maxHp() - p.hp; };
   const raw = 4 + 3 * 60, naked = hit({}, raw), full = hit({ weapon: { id: 'kiem_thai_cuc', dur: 80 }, helmet: { id: 'quan_long_van', dur: 80 }, armor: { id: 'bao_long_van', dur: 80 }, boots: { id: 'hai_long_van', dur: 80 }, necklace: { id: 'chuoi_chau_ngoc', dur: 80 }, ring1: { id: 'nhan_ngoc_bich', dur: 80 }, ring2: { id: 'nhan_ngoc_bich', dur: 80 } }, raw);
   assert.equal(naked, raw); assert.ok(full < naked * 0.65 && full > naked * 0.25, `full set takes ${full} of ${naked}`);
+});
+test('auto-dismantle is smart: keeps upgrades and set pieces, dismantles the rest', () => {
+  const ctx = mk({ level: 55 }), p = ctx.player, I = G.Inventory;
+  I.add(p, 'dao_tho', 1); I.equip(p, I.findItem(p, 'dao_tho')); // đang cầm vũ khí Lv50
+  C.state.autoDismantle = true;
+  const drop = id => { const d = { id: 'x' + id, item: id, qty: 1, tile: { x: 10, y: 20 }, ttl: 60 }; ctx.drops.push(d); return d; };
+  const before = p.wallet.luong;
+  C.pickup(ctx, drop('kiem_kim')); assert.equal(I.count(p, 'kiem_kim'), 0, 'weaker weapon is dismantled'); assert.ok(p.wallet.luong > before);
+  C.pickup(ctx, drop('kiem_thai_cuc')); assert.equal(I.count(p, 'kiem_thai_cuc'), 1, 'stronger weapon within reach is kept');
+  C.pickup(ctx, drop('kiem_do_long')); assert.equal(I.count(p, 'kiem_do_long'), 0, 'far above level (needs Lv90) is dismantled');
+  C.pickup(ctx, drop('khoi_huyen_thiet')); assert.equal(I.count(p, 'khoi_huyen_thiet'), 1, 'empty helmet slot: usable helmet is kept');
+  C.pickup(ctx, drop('mu_sat')); assert.equal(I.count(p, 'mu_sat'), 1, 'set piece is kept even when weaker');
+  C.state.autoDismantle = false;
 });

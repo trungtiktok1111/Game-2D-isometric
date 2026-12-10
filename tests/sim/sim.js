@@ -28,7 +28,7 @@ function createSim(opts) {
   G.Events.on('bossKilled', e => { const id = e.boss && e.boss.def && e.boss.def.id; if (id) stat.bossKills[id] = Math.round(stat.time); });
   Object.assign(C.state, { auto: true, autoLoot: true, useSkills: true, skipJunk: false, autoDismantle: false, autoBuff: true });
 
-  const HOP = { duongchau: ['huongthuy'], huongthuy: ['duongchau', 'bacthaonguyen'], bacthaonguyen: ['huongthuy', 'thanhthanh'], thanhthanh: ['bacthaonguyen', 'tuyetson'], tuyetson: ['thanhthanh'] };
+  const HOP = { duongchau: ['huongthuy'], huongthuy: ['duongchau', 'bacthaonguyen'], bacthaonguyen: ['huongthuy', 'thanhthanh'], thanhthanh: ['bacthaonguyen', 'tuyetson'], tuyetson: ['thanhthanh', 'sa_mac'], sa_mac: ['tuyetson', 'hoa_dia'], hoa_dia: ['sa_mac'] };
   const hops = (a, b) => { if (a === b) return 0; const q = [[a, 0]], seen = new Set([a]); while (q.length) { const [m, d] = q.shift(); for (const n of HOP[m] || []) { if (n === b) return d + 1; if (!seen.has(n)) { seen.add(n); q.push([n, d + 1]); } } } return 4; };
   const HOPSEC = 14;  // đi bộ tới cổng + chờ tải
   const mapsOf = mid => Object.values(D.Maps).filter(m => (m.monsterSpawns || []).some(s => s.monster === mid)).map(m => m.id);

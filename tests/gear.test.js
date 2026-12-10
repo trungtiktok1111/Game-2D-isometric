@@ -28,14 +28,14 @@ test('gear: every piece the player can wear has a name, an icon and a price, and
     const q = mk(Math.max(1, it.reqLevel - 1)); if (it.reqLevel > 1) { I.add(q, it.id, 1); assert.equal(I.equip(q, 0).reason, 'level', it.id); }
   }
 });
-test('sets: four 3-piece sets (helmet, armour, boots) at levels 20/40/60/80', () => {
-  const ids = Object.keys(D.Sets); assert.equal(ids.length, 4);
+test('sets: six 3-piece sets (helmet, armour, boots) at levels 20/40/60/70/80/90', () => {
+  const ids = Object.keys(D.Sets); assert.equal(ids.length, 6);
   for (const [sid, s] of Object.entries(D.Sets)) {
     assert.ok(s.name && s.bonus[2] && s.bonus[3], sid); assert.equal(s.pieces.length, 3);
     assert.deepEqual(s.pieces.map(id => Items[id].type).sort(), ['armor', 'boots', 'helmet']);
     for (const id of s.pieces) { assert.equal(Items[id].set, sid); assert.equal(Math.floor(Items[id].reqLevel / 10) * 10, s.tier); }
   }
-  assert.deepEqual(Object.values(D.Sets).map(s => s.tier).sort((a, b) => a - b), [20, 40, 60, 80]);
+  assert.deepEqual(Object.values(D.Sets).map(s => s.tier).sort((a, b) => a - b), [20, 40, 60, 70, 80, 90]);
 });
 test('sets: wearing 2 or 3 pieces adds the set bonus, a broken piece does not count', () => {
   const s = D.Sets[Object.keys(D.Sets)[1]], p = mk(90), wear = (n, durs) => { p.equipment = {}; s.pieces.slice(0, n).forEach((id, i) => { p.equipment[Items[id].type] = { id, dur: durs ? durs[i] : 50 }; }); return I.bonus(p); };

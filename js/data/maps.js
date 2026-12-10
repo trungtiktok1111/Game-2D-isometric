@@ -38,11 +38,17 @@
       monsterSpawns: [{ monster: 'hac_ho', x: 14, y: 14, count: 6 }, { monster: 'son_tac', x: 16, y: 44, count: 7 }, { monster: 'moc_nhan', x: 44, y: 16, count: 7 }, { monster: 'son_tac', x: 46, y: 46, count: 6 }],
       bossSpawn: { x: 48, y: 30 }, boss: 'hac_phong', portals: [{ x: 2, y: 30, to: 'huongthuy', toX: 45, toY: 25 }, { x: 57, y: 30, to: 'thanhthanh', toX: 4, toY: 30 }], npcs: [] },
     thanhthanh: { id: 'thanhthanh', name: 'Thanh Thành Sơn', w: 60, h: 60, safe: false, spawn: { x: 4, y: 30 }, tiles: field(60, 60, 45, 28),
-      monsterSpawns: [{ monster: 'soi_den', x: 14, y: 16, count: 7 }, { monster: 'gau_den', x: 16, y: 44, count: 6 }, { monster: 'thich_khach', x: 40, y: 14, count: 6 }, { monster: 'soi_den', x: 44, y: 46, count: 6 }, { monster: 'gau_den', x: 40, y: 32, count: 5 }],
+      monsterSpawns: [{ monster: 'soi_den', x: 14, y: 16, count: 7 }, { monster: 'gau_den', x: 16, y: 44, count: 6 }, { monster: 'thich_khach', x: 40, y: 14, count: 6 }, { monster: 'soi_den', x: 44, y: 46, count: 6 }, { monster: 'gau_den', x: 28, y: 52, count: 5 }],
       bossSpawn: { x: 50, y: 30 }, boss: 'thanh_thanh', portals: [{ x: 2, y: 30, to: 'bacthaonguyen', toX: 55, toY: 30 }, { x: 57, y: 30, to: 'tuyetson', toX: 4, toY: 30 }], npcs: [] },
     tuyetson: { id: 'tuyetson', name: 'Tuyết Sơn Đỉnh', w: 60, h: 60, safe: false, theme: 'snow', spawn: { x: 4, y: 30 }, tiles: field(60, 60, 57, 26),
-      monsterSpawns: [{ monster: 'ho_tuyet', x: 14, y: 14, count: 6 }, { monster: 'mang_xa', x: 16, y: 46, count: 6 }, { monster: 'bang_nhan', x: 42, y: 14, count: 6 }, { monster: 'ho_tuyet', x: 44, y: 46, count: 5 }, { monster: 'bang_nhan', x: 38, y: 32, count: 5 }],
-      bossSpawn: { x: 50, y: 30 }, boss: 'tuyet_son', portals: [{ x: 2, y: 30, to: 'thanhthanh', toX: 55, toY: 30 }], npcs: [] },
+      monsterSpawns: [{ monster: 'ho_tuyet', x: 14, y: 14, count: 6 }, { monster: 'mang_xa', x: 16, y: 46, count: 6 }, { monster: 'bang_nhan', x: 42, y: 14, count: 6 }, { monster: 'ho_tuyet', x: 44, y: 46, count: 5 }, { monster: 'bang_nhan', x: 28, y: 52, count: 5 }],
+      bossSpawn: { x: 50, y: 30 }, boss: 'tuyet_son', portals: [{ x: 2, y: 30, to: 'thanhthanh', toX: 55, toY: 30 }, { x: 57, y: 30, to: 'sa_mac', toX: 4, toY: 30 }], npcs: [] },
+    sa_mac: { id: 'sa_mac', name: 'Hoàng Sa Cổ Đạo', w: 64, h: 64, safe: false, theme: 'sand', spawn: { x: 4, y: 32 }, tiles: field(64, 64, 69, 30),
+      monsterSpawns: [{ monster: 'bo_cap', x: 14, y: 14, count: 7 }, { monster: 'xac_uop', x: 16, y: 48, count: 7 }, { monster: 'sa_tac', x: 44, y: 14, count: 7 }, { monster: 'sa_xa', x: 46, y: 48, count: 6 }, { monster: 'xac_uop', x: 30, y: 10, count: 5 }],
+      bossSpawn: { x: 52, y: 32 }, boss: 'sa_vuong', portals: [{ x: 2, y: 32, to: 'tuyetson', toX: 55, toY: 30 }, { x: 61, y: 32, to: 'hoa_dia', toX: 4, toY: 32 }], npcs: [] },
+    hoa_dia: { id: 'hoa_dia', name: 'Hỏa Long Cốc', w: 64, h: 64, safe: false, theme: 'lava', spawn: { x: 4, y: 32 }, tiles: field(64, 64, 81, 30),
+      monsterSpawns: [{ monster: 'hoa_xa', x: 14, y: 14, count: 7 }, { monster: 'hoa_lang', x: 16, y: 48, count: 7 }, { monster: 'dung_nham', x: 44, y: 14, count: 6 }, { monster: 'ma_tuong', x: 46, y: 48, count: 6 }, { monster: 'hoa_lang', x: 30, y: 54, count: 5 }],
+      bossSpawn: { x: 52, y: 32 }, boss: 'long_de', portals: [{ x: 2, y: 32, to: 'sa_mac', toX: 59, toY: 32 }], npcs: [] },
   };
   maps.phoban_hang = { id: 'phoban_hang', name: 'Hang Huyết Ma (Phó Bản)', w: 36, h: 36, safe: false, dungeon: true, theme: 'snow', spawn: { x: 4, y: 18 }, tiles: grid(36, 36, (x, y) => border(x, y, 36, 36) ? 3 : (hash(x, y, 91) < 0.08 ? 3 : (hash(x, y, 92) < 0.25 ? 1 : 0))), monsterSpawns: [],
       portals: [{ x: 2, y: 18, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
@@ -80,5 +86,8 @@
     { from: 40, to: 50, maps: ['Thanh Thành Sơn', 'Phục Ngưu Sơn Tây', 'Hoàng Hà Nguyên Đầu', 'Thần Tiên Động', 'Long Cung Động'] },
     { from: 50, to: 60, maps: ['Thiên Tầm Tháp', 'Hưởng Thủy Động', 'Tương Vân Động', 'Thiết Tháp Mê Cung'] },
     { from: 60, to: 70, maps: ['Tuyết Sơn Đỉnh', 'Thiên Tầm Tháp Tầng 3', 'Tường Vân Động Tầng 2', 'Lưu Tiên Động Tầng 2'] },
+    { from: 70, to: 80, maps: ['Hoàng Sa Cổ Đạo', 'Tuyết Sơn Đỉnh (boss Lão Yêu)'] },
+    { from: 80, to: 90, maps: ['Hoàng Sa Cổ Đạo (boss Sa Mạc Vương)', 'Hỏa Long Cốc'] },
+    { from: 90, to: 99, maps: ['Hỏa Long Cốc (boss Hỏa Long Đế)', 'Phó bản Hang Huyết Ma'] },
   ];
 })();

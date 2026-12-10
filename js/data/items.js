@@ -28,9 +28,9 @@
     ['khoi_huyen_thiet', 'Khôi Huyền Thiết', 'helmet', 40, '⛑️', iron, 'huyen_thiet'], ['giap_huyen_thiet', 'Giáp Huyền Thiết', 'armor', 40, '🥋', robe('#3a4254', '#9aa8c0', true), 'huyen_thiet'], ['hai_huyen_thiet', 'Hài Huyền Thiết', 'boots', 40, '🥾', null, 'huyen_thiet'],
     ['quan_ngoc', 'Ngọc Quan Thiên Sư', 'helmet', 50, '👑', cloth], ['phi_van_bao', 'Phi Vân Bào', 'armor', 50, '👘', robe('#5a3a8a', '#e8d070', true)], ['hai_dap_tuyet', 'Hài Đạp Tuyết', 'boots', 50, '🥾'],
     ['quan_long_van', 'Long Vân Quan', 'helmet', 60, '👑', cloth, 'long_van'], ['bao_long_van', 'Long Vân Bào', 'armor', 60, '👘', robe('#1f6a5a', '#ffd870', true), 'long_van'], ['hai_long_van', 'Hài Long Vân', 'boots', 60, '🥾', null, 'long_van'],
-    ['khoi_hac_thiet', 'Hắc Thiết Chiến Khôi', 'helmet', 70, '⛑️', iron], ['giap_hac_long', 'Hắc Long Giáp', 'armor', 70, '🥋', robe('#20202c', '#ff6a2a', true)], ['hai_than_hanh', 'Hài Thần Hành', 'boots', 70, '🥾'],
+    ['khoi_hac_thiet', 'Hắc Thiết Chiến Khôi', 'helmet', 70, '⛑️', iron, 'hac_long'], ['giap_hac_long', 'Hắc Long Giáp', 'armor', 70, '🥋', robe('#20202c', '#ff6a2a', true), 'hac_long'], ['hai_than_hanh', 'Hài Thần Hành', 'boots', 70, '🥾', null, 'hac_long'],
     ['khoi_cuu_thien', 'Cửu Thiên Khôi', 'helmet', 80, '⛑️', iron, 'cuu_thien'], ['giap_cuu_thien', 'Cửu Thiên Chiến Giáp', 'armor', 80, '🥋', robe('#e8e8f4', '#ffd24a', true), 'cuu_thien'], ['hai_cuu_thien', 'Hài Cửu Thiên', 'boots', 80, '🥾', null, 'cuu_thien'],
-    ['phuong_quan', 'Phượng Hoàng Quan', 'helmet', 90, '👑', cloth], ['van_tieu_bao', 'Vân Tiêu Thần Bào', 'armor', 90, '👘', robe('#9a1f3a', '#fff0a0', true)], ['hai_dang_van', 'Hài Đằng Vân', 'boots', 90, '🥾'],
+    ['phuong_quan', 'Phượng Hoàng Quan', 'helmet', 90, '👑', cloth, 'thien_menh'], ['van_tieu_bao', 'Vân Tiêu Thần Bào', 'armor', 90, '👘', robe('#9a1f3a', '#fff0a0', true), 'thien_menh'], ['hai_dang_van', 'Hài Đằng Vân', 'boots', 90, '🥾', null, 'thien_menh'],
     ['day_ho_phach', 'Dây Hổ Phách', 'necklace', 35, '📿'], ['chuoi_chau_ngoc', 'Chuỗi Châu Hộ Mệnh', 'necklace', 55, '📿'], ['long_nha_boi', 'Long Nha Bội', 'necklace', 75, '📿'], ['thien_tinh_boi', 'Thiên Tinh Bội', 'necklace', 90, '📿'],
     ['nhan_vang', 'Nhẫn Vàng Phá Trận', 'ring', 45, '💍'], ['nhan_ngoc_bich', 'Nhẫn Ngọc Bích Hộ Tâm', 'ring', 65, '💍'], ['nhan_long_mach', 'Nhẫn Long Mạch', 'ring', 85, '💍'],
   ];
@@ -38,7 +38,7 @@
     add(Object.assign({ id, name, type, def: lv * 3 + 2, hpBonus: lv * 8, mpBonus: lv * 3, durability: 50 + lv, reqLevel: lv, reqStrength: lv, reqInternal: 0, price: 150 * lv + 60, icon, desc: 'Trang bị phòng hộ.' }, look ? { look } : {}, set ? { set, desc: 'Một mảnh của bộ trang bị.' } : {}));
   // Bộ trang bị 3 món (mũ + áo + giày): mặc 2 món / đủ 3 món được thưởng thêm
   const SETS = {
-    tran_phai: { name: 'Bộ Trấn Phái', tier: 20 }, huyen_thiet: { name: 'Bộ Huyền Thiết', tier: 40 }, long_van: { name: 'Bộ Long Vân', tier: 60 }, cuu_thien: { name: 'Bộ Cửu Thiên', tier: 80 } };
+    tran_phai: { name: 'Bộ Trấn Phái', tier: 20 }, huyen_thiet: { name: 'Bộ Huyền Thiết', tier: 40 }, long_van: { name: 'Bộ Long Vân', tier: 60 }, hac_long: { name: 'Bộ Hắc Long', tier: 70 }, cuu_thien: { name: 'Bộ Cửu Thiên', tier: 80 }, thien_menh: { name: 'Bộ Thiên Mệnh', tier: 90 } };
   for (const [sid, s] of Object.entries(SETS)) { s.pieces = Object.values(I).filter(i => i.set === sid).map(i => i.id); s.bonus = { 2: { def: s.tier * 2 }, 3: { hp: s.tier * 12, dmg: Math.round(s.tier * 0.8) } }; }
   const GEARTYPES = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'];
   const gearByTier = {};

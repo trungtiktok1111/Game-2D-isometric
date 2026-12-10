@@ -35,5 +35,5 @@ test('claim via dialogue action returns a result node', () => {
   assert.ok(idx >= 0); const res = D.choose('le_quan', node.id, idx, p); assert.ok(res && res.text.length); assert.ok(p.milestonesClaimed.includes(60));
 });
 test('guideFor picks bracket', () => {
-  assert.equal(D.guideFor(25).from, 20); assert.equal(D.guideFor(25).to, 30); assert.equal(D.guideFor(1).from, 10); assert.equal(D.guideFor(99).from, 60);
+  assert.equal(D.guideFor(25).from, 20); assert.equal(D.guideFor(25).to, 30); assert.equal(D.guideFor(1).from, 10); assert.equal(D.guideFor(99).from, 90);
 });

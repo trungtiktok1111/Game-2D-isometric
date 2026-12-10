@@ -3,7 +3,7 @@
   const U = G.Util;
   const P = G.Pets = { pos: null, cd: 0, owner: null };
   const say = (t, c) => { if (G.Chat && G.Chat.system) G.Chat.system(t, c); };
-  P.MAXLV = 60; P.COOLDOWN = 2.4; P.RANGE = 7;
+  P.MAXLV = 90; P.COOLDOWN = 2.4; P.RANGE = 7;
   // dmg/hp: % cộng cho chủ mỗi cấp thú; weight: độ hiếm khi ấp trứng
   G.Data.Pets = {
     heo_con: { id: 'heo_con', name: 'Heo Con', species: 'heo_trang', element: 'tho', dmg: 0.002, hp: 0.004, weight: 40, icon: '🐷', desc: 'Hiền lành, thiên về sinh lực.' },

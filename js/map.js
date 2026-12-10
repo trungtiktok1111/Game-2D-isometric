@@ -51,6 +51,8 @@
   };
 
   const COL = { 0: ['#4f7a35', '#5a8a3c'], 1: ['#8a6c45', '#7d6140'], 2: ['#6c6c70', '#78787c'], 3: ['#2f5f8f', '#386d9e'], 4: ['#7a5a35', '#6b4d2c'] };
+  const SAND = { 0: ['#d8bf82', '#e0c78c'], 1: ['#b8955a', '#ad8a52'], 2: ['#6c6c70', '#78787c'], 3: ['#3f9aa8', '#4aa8b6'], 4: ['#7a5a35', '#6b4d2c'] };
+  const LAVA = { 0: ['#4a3a38', '#54423e'], 1: ['#2e2422', '#382a28'], 2: ['#6c6c70', '#78787c'], 3: ['#e0541a', '#f06a22'], 4: ['#7a5a35', '#6b4d2c'] };
   const SNOW = { 0: ['#dfe8f0', '#e8eff6'], 1: ['#9fb0c0', '#92a4b6'], 2: ['#6c6c70', '#78787c'], 3: ['#5a90b8', '#6aa0c8'], 4: ['#7a5a35', '#6b4d2c'] };
   const hash = (x, y) => { let h = (x * 73856093) ^ (y * 19349663); h = (h ^ (h >> 13)) >>> 0; return (h % 1000) / 1000; };
   M.draw = function (ctx, cam) {
@@ -61,11 +63,11 @@
     for (let s = x0 + y0; s <= x1 + y1; s++) for (let ty = y0; ty <= y1; ty++) {
       const tx = s - ty; if (tx < x0 || tx > x1) continue;
       const t = m.tiles[ty][tx], p = M.toScreen(tx, ty, cam), r = hash(tx, ty);
-      const COLT = m.theme === 'snow' ? SNOW : COL; let col = COLT[t][r < 0.5 ? 0 : 1];
+      const COLT = m.theme === 'snow' ? SNOW : m.theme === 'sand' ? SAND : m.theme === 'lava' ? LAVA : COL; let col = COLT[t][r < 0.5 ? 0 : 1];
       if (t === 3) { const bl = (x, y) => y < 0 || x < 0 || y >= m.h || x >= m.w || m.tiles[y][x] === 3; const n = bl(tx - 1, ty) + bl(tx + 1, ty) + bl(tx, ty - 1) + bl(tx, ty + 1); col = m.safe ? COLT[2][0] : (n >= 2 && tx > 0 && ty > 0 && tx < m.w - 1 && ty < m.h - 1 ? COLT[3][r < 0.5 ? 0 : 1] : COLT[0][r < 0.5 ? 0 : 1]); }
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y); ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath(); ctx.fill();
       if (t === 2) { ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.stroke(); }
-      if (t === 0 && r > 0.82) { ctx.fillStyle = m.theme === 'snow' ? '#ffffff' : '#6fa04a'; ctx.fillRect(p.x - 2, p.y - 3, 2, 5); ctx.fillRect(p.x + 3, p.y, 2, 4); }
+      if (t === 0 && r > 0.82) { ctx.fillStyle = m.theme === 'snow' ? '#ffffff' : m.theme === 'sand' ? '#c9a24a' : m.theme === 'lava' ? '#ff7a1a' : '#6fa04a'; ctx.fillRect(p.x - 2, p.y - 3, 2, 5); ctx.fillRect(p.x + 3, p.y, 2, 4); }
       if (t === 3) {
         const blocked = (x, y) => y < 0 || x < 0 || y >= m.h || x >= m.w || m.tiles[y][x] === 3;
         const nb = blocked(tx - 1, ty) + blocked(tx + 1, ty) + blocked(tx, ty - 1) + blocked(tx, ty + 1);
@@ -78,6 +80,8 @@
         } else {
           ctx.fillStyle = '#4b3220'; ctx.fillRect(p.x - 2, p.y - 12, 4, 12);
           if (m.theme === 'snow') { ctx.fillStyle = '#244a3a'; ctx.beginPath(); ctx.moveTo(p.x - 13, p.y - 8); ctx.lineTo(p.x, p.y - 38); ctx.lineTo(p.x + 13, p.y - 8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.moveTo(p.x - 8, p.y - 24); ctx.lineTo(p.x, p.y - 38); ctx.lineTo(p.x + 8, p.y - 24); ctx.lineTo(p.x, p.y - 27); ctx.closePath(); ctx.fill(); }
+          else if (m.theme === 'sand') { ctx.fillStyle = '#4a8a3a'; ctx.fillRect(p.x - 3, p.y - 26, 6, 26); ctx.fillRect(p.x - 10, p.y - 20, 4, 3); ctx.fillRect(p.x - 10, p.y - 24, 3, 6); ctx.fillRect(p.x + 6, p.y - 16, 4, 3); ctx.fillRect(p.x + 7, p.y - 20, 3, 6); ctx.fillStyle = '#6aaa52'; ctx.fillRect(p.x - 1, p.y - 26, 2, 24); }
+          else if (m.theme === 'lava') { ctx.fillStyle = '#1c1412'; ctx.beginPath(); ctx.moveTo(p.x - 11, p.y - 2); ctx.lineTo(p.x - 3, p.y - 30); ctx.lineTo(p.x + 3, p.y - 14); ctx.lineTo(p.x + 11, p.y - 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ff6a1a'; ctx.fillRect(p.x - 2, p.y - 18, 2, 10); }
           else { ctx.fillStyle = r < 0.5 ? '#2f6a2a' : '#3a7a30'; ctx.beginPath(); ctx.arc(p.x, p.y - 22, 13, 0, 7); ctx.fill(); ctx.fillStyle = '#4a8a3a'; ctx.beginPath(); ctx.arc(p.x - 5, p.y - 26, 8, 0, 7); ctx.fill(); }
         }
       }
@@ -88,7 +92,7 @@
     const m = M.current; if (!m) return;
     if (!M.minimapCache && typeof document !== 'undefined') {
       const cv = document.createElement('canvas'); cv.width = m.w; cv.height = m.h; const c = cv.getContext('2d');
-      const cl = m.theme === 'snow' ? ['#dfe8f0', '#9fb0c0', '#8a8a90', '#5a90b8', '#7a5a35'] : ['#4f7a35', '#8a6c45', '#8a8a90', '#2f5f8f', '#7a5a35'];
+      const cl = m.theme === 'snow' ? ['#dfe8f0', '#9fb0c0', '#8a8a90', '#5a90b8', '#7a5a35'] : m.theme === 'sand' ? ['#d8bf82', '#b8955a', '#8a8a90', '#3f9aa8', '#7a5a35'] : m.theme === 'lava' ? ['#4a3a38', '#2e2422', '#8a8a90', '#e0541a', '#7a5a35'] : ['#4f7a35', '#8a6c45', '#8a8a90', '#2f5f8f', '#7a5a35'];
       for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { c.fillStyle = cl[m.tiles[y][x]]; c.fillRect(x, y, 1, 1); }
       M.minimapCache = cv;
     }

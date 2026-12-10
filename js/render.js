@@ -89,10 +89,14 @@
   const BOSSLOOK = { robe: '#3a1020', trim: '#ff6a2a', skin: '#b0836a', hair: '#000', hat: 2, hairStyle: 2, weapon: 'blade', glow: '#ff6a2a', boots: '#1a0a0a', shoulder: true, necklace: false, seed: 1 };
   const BANDIT = { robe: '#5b2a2a', trim: '#e33', skin: SKIN[1], hair: '#111', hat: 1, hairStyle: 2, weapon: 'blade', glow: null, boots: '#26211c', shoulder: false, necklace: false, seed: 2 };
   const ASSASSIN = { robe: '#1d2230', trim: '#7a8aa8', skin: SKIN[0], hair: '#111', hat: 1, hairStyle: 1, weapon: 'sword', glow: '#9fb4ff', boots: '#101218', shoulder: false, necklace: false, seed: 3 };
-  R.HUMAN_MONSTERS = { son_tac: BANDIT, thich_khach: ASSASSIN };
+  const NOMAD = { robe: '#8a6a3a', trim: '#e8d08a', skin: SKIN[1], hair: '#2a1a0a', hat: 1, hairStyle: 1, weapon: 'blade', glow: null, boots: '#3a2a18', shoulder: false, necklace: false, seed: 6 };
+  const DEMON = { robe: '#3a0e0e', trim: '#ff5a1a', skin: '#8a4a3a', hair: '#1a0a0a', hat: 3, hairStyle: 2, weapon: 'blade', glow: '#ff5a1a', boots: '#1a0808', shoulder: true, necklace: false, seed: 7 };
+  R.HUMAN_MONSTERS = { son_tac: BANDIT, thich_khach: ASSASSIN, sa_tac: NOMAD, ma_tuong: DEMON };
   R.BOSSLOOKS = { hac_phong: BOSSLOOK,
     thanh_thanh: { robe: '#1f3a5a', trim: '#e8e8f0', skin: '#e7b98a', hair: '#1a1410', hat: 3, hairStyle: 1, weapon: 'sword', glow: '#e8e8f0', boots: '#10202e', shoulder: true, necklace: true, seed: 4 },
-    tuyet_son: { robe: '#d8e8f4', trim: '#5ab4ff', skin: '#b8d0e0', hair: '#f4f8ff', hat: 2, hairStyle: 2, weapon: 'staff', glow: '#5ab4ff', boots: '#40607a', shoulder: true, necklace: true, seed: 5 } };
+    tuyet_son: { robe: '#d8e8f4', trim: '#5ab4ff', skin: '#b8d0e0', hair: '#f4f8ff', hat: 2, hairStyle: 2, weapon: 'staff', glow: '#5ab4ff', boots: '#40607a', shoulder: true, necklace: true, seed: 5 },
+    sa_vuong: { robe: '#7a5a1a', trim: '#ffd24a', skin: '#b8885a', hair: '#1a1008', hat: 3, hairStyle: 1, weapon: 'blade', glow: '#ffd24a', boots: '#3a2810', shoulder: true, necklace: true, seed: 8 },
+    long_de: { robe: '#4a0808', trim: '#ff8a1a', skin: '#a0604a', hair: '#ff6a1a', hat: 3, hairStyle: 2, weapon: 'sword', glow: '#ff8a1a', boots: '#200404', shoulder: true, necklace: true, seed: 9 } };
   const flashCv = typeof document !== 'undefined' ? document.createElement('canvas') : null; // nháy trắng khi trúng đòn
   function drawMonster(ctx, m, st, V, dir, t) {
     const look = m.isBoss ? (R.BOSSLOOKS[m.def.id] || BOSSLOOK) : R.HUMAN_MONSTERS[m.def.id];

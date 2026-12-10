@@ -7,7 +7,7 @@
     10: { luong: 1000, items: [['hp_potion', 10]] }, 20: { luong: 3000, items: [['mp_potion', 20], ['hp_potion', 20]] },
     30: { luong: 6000, items: [['ruong_dong_sat', 1]] }, 40: { luong: 10000, items: [['huyen_tinh', 10]] },
     50: { luong: 20000, items: [['ruong_hong_anh', 1]] }, 60: { luong: 40000, items: [['hp_potion', 30], ['ngua_xich_tho', 1]] },
-    80: { luong: 80000, kimBinh: 20, items: [['ruong_hong_anh', 2]] }, 89: { luong: 150000, kimBinh: 50, items: [['ngua_bach_long', 1]] },
+    80: { luong: 80000, kimBinh: 20, items: [['ruong_hong_anh', 2]] }, 89: { luong: 150000, kimBinh: 50, items: [['ngua_bach_long', 1]] }, 99: { luong: 400000, kimBinh: 100, items: [['ruong_hong_anh', 5], ['huyen_tinh', 30]] },
   };
   D.MILESTONES = MILES;
   const TREES = {
@@ -19,7 +19,7 @@
     chuong_mon: { start: 'n0', nodes: { n0: { text: 'Mỗi môn phái một con đường. Chọn một phái để học tuyệt kỹ riêng (từ cấp 10). Đổi phái sau này tốn Ngân Lượng và mất kỹ năng cũ.', options: Object.keys(G.Data.Sects).map(id => ({ label: `${G.Data.Sects[id].name}: ${G.Data.Sects[id].desc}`, action: 'sect:' + id })).concat([END]) } } },
     le_quan: { start: 'n0', nodes: {
       n0: { text: 'Hiệp lộ tiến bộ, đạt đỉnh cao có thưởng! Lúc này không xông pha thì còn chờ đến bao giờ!', options: [10, 20, 30, 40, 50].map(l => ({ label: `Nhận phần thưởng đạt Lv${l}`, action: 'claim:' + l })).concat([{ label: 'Xem mốc cao hơn', next: 'n1' }, END]) },
-      n1: { text: 'Các mốc cao dành cho đại hiệp thực thụ.', options: [60, 80, 89].map(l => ({ label: `Nhận phần thưởng đạt Lv${l}`, action: 'claim:' + l })).concat([{ label: 'Trở về', next: 'n0' }, END]) },
+      n1: { text: 'Các mốc cao dành cho đại hiệp thực thụ.', options: [60, 80, 89, 99].map(l => ({ label: `Nhận phần thưởng đạt Lv${l}`, action: 'claim:' + l })).concat([{ label: 'Trở về', next: 'n0' }, END]) },
     } },
   };
   const node = (npc, id, t) => ({ npc, id, text: t.text, options: t.options });

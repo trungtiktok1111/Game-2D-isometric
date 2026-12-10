@@ -7,8 +7,8 @@ const kill = (id, p) => G.Events.emit('monsterKilled', { monster: new E.Monster(
 const complete = (p, id) => { assert.equal(Q.accept(p, id).ok, true, 'accept ' + id); const need = Q.progress(p, id); return need; };
 const finish = (p, id) => { for (const o of D.Quests[id].objectives) { if (o.type === 'kill') for (let i = 0; i < o.n; i++) kill(o.monster || 'heo_trang', p); else if (o.type === 'visit') G.Events.emit('mapEntered', { map: o.map }); else if (o.type === 'boss') G.Events.emit('bossKilled', { contributions: { [p.name]: 100 }, boss: { def: D.Bosses[o.boss] } }); else if (o.type === 'collect') G.Inventory.add(p, o.item, o.n); else if (o.type === 'sect') G.Sects.join(p, 'thieulam'); else if (o.type === 'level') p.level = Math.max(p.level, o.n); } };
 
-test('quest data: chain of 13, two dailies, every reference exists and the chain only goes forward', () => {
-  const ids = Object.keys(D.Quests); const chain = ids.filter(i => !D.Quests[i].daily); assert.equal(chain.length, 13); assert.equal(ids.filter(i => D.Quests[i].daily).length, 2);
+test('quest data: chain of 19, two dailies, every reference exists and the chain only goes forward', () => {
+  const ids = Object.keys(D.Quests); const chain = ids.filter(i => !D.Quests[i].daily); assert.equal(chain.length, 19); assert.equal(ids.filter(i => D.Quests[i].daily).length, 2);
   let prevLv = 0;
   for (const id of chain) { const q = D.Quests[id]; assert.ok(q.name && q.desc, id); assert.ok(q.minLevel >= prevLv, id + ' level order'); prevLv = q.minLevel; if (q.after) assert.ok(D.Quests[q.after], id + ' after'); assert.ok(q.objectives.length >= 1);
     for (const o of q.objectives) { assert.ok(['kill', 'collect', 'visit', 'sect', 'boss', 'level'].includes(o.type), id + ' type ' + o.type); if (o.monster) assert.ok(D.Monsters[o.monster], o.monster); if (o.map) assert.ok(D.Maps[o.map], o.map); if (o.item) assert.ok(D.Items[o.item], o.item); if (o.boss) assert.ok(D.Bosses[o.boss], o.boss); }
