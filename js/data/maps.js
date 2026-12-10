@@ -10,8 +10,13 @@
     }
   }
   function town(w, h, seed) {
-    const t = grid(w, h, (x, y) => border(x, y, w, h) ? 3 : (hash(x, y, seed) < 0.06 ? 3 : 2));
+    const t = grid(w, h, (x, y) => border(x, y, w, h) ? 3 : 2);
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (Math.abs(x - w / 2) < 3 || Math.abs(y - h / 2) < 3) t[y][x] = 1;
+    // Houses occupy real 3×3 footprints. Keep the market cross and NPC plaza open.
+    for (const x of [8, 15, 32, 39]) for (const y of [8, 15, 32, 39])
+      for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) t[y + dy][x + dx] = 3;
+    for (const [x, y] of [[13, 23], [34, 23], [23, 13], [23, 34]])
+      for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) t[y + dy][x + dx] = 3;
     return t;
   }
   function field(w, h, seed, riverX) {
@@ -53,9 +58,6 @@
   };
   maps.phoban_hang = { id: 'phoban_hang', name: 'Hang Huyết Ma (Phó Bản)', w: 36, h: 36, safe: false, dungeon: true, theme: 'snow', spawn: { x: 4, y: 18 }, tiles: grid(36, 36, (x, y) => border(x, y, 36, 36) ? 3 : (hash(x, y, 91) < 0.08 ? 3 : (hash(x, y, 92) < 0.25 ? 1 : 0))), monsterSpawns: [],
       portals: [{ x: 2, y: 18, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
-  // Chiến trường Tống - Kim: bản đồ riêng ngoài thành (không phải khu an toàn nên dùng được kỹ năng); hai doanh trại cách nhau 24 ô, cờ đặt ở spawn ± 12
-  maps.chientruong = { id: 'chientruong', name: 'Chiến Trường Tống - Kim', w: 64, h: 40, safe: false, battleground: true, theme: 'sand', spawn: { x: 32, y: 20 }, tiles: grid(64, 40, (x, y) => border(x, y, 64, 40) ? 3 : (hash(x, y, 71) < 0.045 ? 3 : (hash(x, y, 72) < 0.22 ? 1 : 0))), monsterSpawns: [],
-      portals: [{ x: 2, y: 20, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
   for (const m of Object.values(maps)) {
     const pts = [m.spawn, ...m.portals, ...m.monsterSpawns, ...m.npcs, ...(m.bossSpawn ? [m.bossSpawn] : [])];
     for (const p of pts) clear(m.tiles, p.x, p.y, 2, m.safe ? 2 : 0);
