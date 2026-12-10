@@ -55,7 +55,7 @@
     el('span', 'sep', menu);
     for (const [e, a, tip] of [['🎒', 'panel:inventory', 'Túi (I)'], ['🧍', 'panel:character', 'Nhân vật (C)'], ['📖', 'panel:skills', 'Kỹ năng (K)'], ['🗺', 'panel:guide', 'Bản đồ đề xuất (M)'], ['🤖', 'panel:assist', 'Trợ Thủ (J)'], ['🛒', 'panel:shop', 'Cửa hàng (B)'], ['⚖', 'panel:market', 'Chợ giao dịch (T)'], ['🏰', 'siege', 'Chiến trường (P)'], ['🐾', 'panel:pet', 'Thú cưng (O)'], ['🏆', 'panel:achieve', 'Thành tựu & xếp hạng (Y)'], ['👥', 'panel:guild', 'Bang hội (G)'], ['⚙', 'panel:settings', 'Cài đặt']]) { const b = el('button', 'mic', menu, e); b.title = tip; b.onclick = () => act(a); }
     const pot = el('div', 'group', sb); R.pot = {};
-    for (const [k, id, a] of [['F1', 'hp_potion', 'potion:hp'], ['F2', 'mp_potion', 'potion:mp']]) { const s = el('button', 'slot has', pot); el('span', 'k', s, k); el('span', 'ic', s, G.Data.Items[id].icon); R.pot[id] = el('span', 'n', s, '0'); s.onclick = () => act(a); }
+    for (const [k, id, a] of [['F1', 'hp_potion', 'potion:hp'], ['F2', 'mp_potion', 'potion:mp']]) { const s = el('button', 'slot has', pot); el('span', 'k', s, k); G.ArtIcons.apply(el('span', 'ic', s, G.Data.Items[id].icon), G.Data.Items[id]); R.pot[id] = el('span', 'n', s, '0'); s.onclick = () => act(a); }
     const grp = el('div', 'group', sb);
     for (let i = 0; i < 9; i++) {
       const s = el('button', 'slot', grp); s.dataset.i = i; const k = el('span', 'k', s, String(i + 1)); const ic = el('span', 'ic', s); const n = el('span', 'n', s); const cd = el('span', 'cd', s); const cdt = el('span', 'cdt', s);
@@ -147,7 +147,7 @@
     for (const id in R.pot) setText(R.pot[id], String(G.Inventory.count(p, id)));
     R.slots.forEach((sl, i) => {
       const id = p.skillBar[i];
-      if (sl.id !== id) { sl.id = id; sl.ic.textContent = id ? G.Data.Skills[id].icon : ''; sl.s.className = 'slot' + (id ? ' has el-' + (G.Data.Skills[id].element || 'none') : ''); }
+      if (sl.id !== id) { sl.id = id; sl.ic.textContent = id ? G.Data.Skills[id].icon : ''; sl.ic.className = 'ic'; sl.ic.style.backgroundImage = ''; if (id) G.ArtIcons.apply(sl.ic, G.Data.Skills[id]); sl.s.className = 'slot' + (id ? ' has el-' + (G.Data.Skills[id].element || 'none') : ''); }
       if (id) { const s = G.Data.Skills[id], cd = G.Skills.cooldownOf(id); sl.cd.style.height = (100 * cd / s.cooldown) + '%'; setText(sl.cdt, cd > 0 ? cd.toFixed(1) : ''); setText(sl.n, 'R' + p.learnedSkills[id]); } else { sl.cd.style.height = 0; setText(sl.cdt, ''); setText(sl.n, ''); }
     });
     setText(R.coord, `${p.tile.x}/${p.tile.y}`); setText(R.mapName, G.Map.current.name); setText(R.mapTime, new Date().toTimeString().slice(0, 5));

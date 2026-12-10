@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   function el(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   P.el = el;
+  P.art = (node, entry) => G.ArtIcons.apply(node, entry);
   let zTop = 20, dirty = false;
 
   P.define = (name, def) => { P.defs[name] = def; };
@@ -58,10 +59,10 @@
   };
   P.itemCell = function (parent, slot, extra) {
     const c = el('button', 'cell', parent); if (!slot) return c;
-    const it = G.Data.Items[slot.id]; el('span', '', c, it.icon);
+    const it = G.Data.Items[slot.id]; P.art(el('span', '', c, it.icon), it);
     if (slot.qty > 1) el('span', 'n', c, String(slot.qty));
     if (slot.plus > 0) el('span', 'pl', c, '+' + slot.plus);
-    if (slot.gem) el('span', 'gm', c, G.Data.Items[slot.gem].icon);
+    if (slot.gem) P.art(el('span', 'gm', c, G.Data.Items[slot.gem].icon), G.Data.Items[slot.gem]);
     if (it.durability && slot.dur != null) { const d = el('span', 'du', c); const i = el('i', '', d); i.style.width = (100 * slot.dur / it.durability) + '%'; if (slot.dur <= 0) c.classList.add('red'); }
     c.addEventListener('mouseenter', ev => { const t = G.Inventory.tooltip(it, slot); H.tip(t.title + (slot.dur <= 0 ? ' (hỏng)' : ''), t.lines, ev.clientX, ev.clientY); });
     c.addEventListener('mousemove', ev => { const t = $('tooltip'); t.style.left = Math.min(ev.clientX + 14, innerWidth - t.offsetWidth - 6) + 'px'; t.style.top = Math.min(ev.clientY + 14, innerHeight - t.offsetHeight - 6) + 'px'; });
@@ -141,7 +142,7 @@
       for (const s of list) el('div', 'skh', g, TIERLAB[s.tier]);
       for (const s of list) {
         const c = el('div', 'skc', g), rank = p.learnedSkills[s.id] || 0;
-        const cell = el('button', 'cell' + (s.element ? '' : ''), c, s.icon); cell.style.opacity = rank ? 1 : 0.45; if (rank) cell.style.borderColor = '#a98433';
+        const cell = P.art(el('button', 'cell' + (s.element ? '' : ''), c, s.icon), s); cell.style.opacity = rank ? 1 : 0.45; if (rank) cell.style.borderColor = '#a98433';
         const lv = el('div', 'rk', c, rank ? `Cấp ${rank}/${s.maxRank}` : (p.level >= Math.max(1, s.tier) ? 'Chưa học' : 'Cần Lv' + s.tier));
         const can = G.Skills.canLearn(p, s.id), plus = el('button', 'plus', c, '+'); plus.disabled = !can.ok; plus.title = 'Học / nâng cấp';
         plus.onclick = () => { if (G.Skills.learn(p, s.id)) say(`Đã học ${s.name}`, '#7be07b'); };
