@@ -1,0 +1,1478 @@
+{
+"dq_nha_tranh": [
+"dq",
+"nha-tranh",
+130,
+"b"
+],
+"dq_nha_vach_dat": [
+"dq",
+"nha-vach-dat",
+130,
+"b"
+],
+"dq_kho_lua": [
+"dq",
+"kho-lua",
+100,
+"b"
+],
+"dq_chuong_trau": [
+"dq",
+"chuong-trau",
+110,
+"b"
+],
+"dq_coi_xay_lua": [
+"dq",
+"coi-xay-lua",
+100,
+"b"
+],
+"dq_choi_canh_ruong": [
+"dq",
+"choi-canh-ruong",
+80,
+"b"
+],
+"dq_khom_lua_chin": [
+"dq",
+"khom-lua-chin",
+60,
+"t"
+],
+"dq_bui_tre": [
+"dq",
+"bui-tre",
+90,
+"t"
+],
+"dq_cay_da": [
+"dq",
+"cay-da",
+130,
+"t"
+],
+"dq_bui_ma_non": [
+"dq",
+"bui-ma-non",
+50,
+"t"
+],
+"dq_cum_lau_say": [
+"dq",
+"cum-lau-say",
+60,
+"t"
+],
+"dq_bo_co_hoa_dai": [
+"dq",
+"bo-co-hoa-dai",
+56,
+"t"
+],
+"dq_bu_nhin": [
+"dq",
+"bu-nhin",
+34,
+"p"
+],
+"dq_sap_phoi_lua": [
+"dq",
+"sap-phoi-lua",
+60,
+"p"
+],
+"dq_dong_rom": [
+"dq",
+"dong-rom",
+50,
+"p"
+],
+"dq_xe_keo_thoc": [
+"dq",
+"xe-keo-thoc",
+70,
+"p"
+],
+"dq_bao_thoc": [
+"dq",
+"bao-thoc",
+26,
+"p"
+],
+"dq_coi_gia_gao": [
+"dq",
+"coi-gia-gao",
+36,
+"p"
+],
+"dq_guong_nuoc": [
+"dq",
+"guong-nuoc",
+90,
+"f"
+],
+"dq_banh_guong_roi": [
+"dq",
+"banh-guong-roi",
+80,
+"f"
+],
+"dq_hang_rao_tre_thang": [
+"dq",
+"hang-rao-tre-thang",
+64,
+"w"
+],
+"dq_goc_hang_rao_tre": [
+"dq",
+"goc-hang-rao-tre",
+64,
+"w"
+],
+"dq_den_da_loi_di": [
+"dq",
+"den-da-loi-di",
+40,
+"p"
+],
+"dq_gia_do_guong": [
+"dq",
+"gia-do-guong",
+60,
+"p"
+],
+"dq_bo_lua_vang": [
+"dq",
+"bo-lua-vang",
+30,
+"p"
+],
+"dq_cau_da_doc": [
+"dq",
+"cau-da-doc",
+64,
+"f"
+],
+"dq_cau_tre": [
+"dq",
+"cau-tre",
+64,
+"f"
+],
+"rt_choi_tre": [
+"rt",
+"choi-tre",
+110,
+"b"
+],
+"rt_mieu_rung": [
+"rt",
+"mieu-rung",
+150,
+"b"
+],
+"rt_da_co_thu": [
+"rt",
+"da-co-thu",
+130,
+"t"
+],
+"rt_thac_rung": [
+"rt",
+"thac-rung",
+120,
+"f"
+],
+"rt_duong_xi_va_hoa": [
+"rt",
+"duong-xi-va-hoa",
+70,
+"t"
+],
+"rt_bui_truc": [
+"rt",
+"bui-truc",
+100,
+"t"
+],
+"rt_cua_hang": [
+"rt",
+"cua-hang",
+110,
+"f"
+],
+"rt_cau_go_ne_sw": [
+"rt",
+"cau-go-ne-sw",
+150,
+"f"
+],
+"rt_cau_go_nw_se": [
+"rt",
+"cau-go-nw-se",
+150,
+"f"
+],
+"m23_nha_nghi": [
+"m23",
+"nha-nghi",
+110,
+"b"
+],
+"m23_nha_luoi": [
+"m23",
+"nha-luoi",
+120,
+"b"
+],
+"m23_nha_cuu_te": [
+"m23",
+"nha-cuu-te",
+120,
+"b"
+],
+"m23_tong_da": [
+"m23",
+"tong-da",
+180,
+"b"
+],
+"m23_kho_chung": [
+"m23",
+"kho-chung",
+100,
+"b"
+],
+"m23_quay_chao": [
+"m23",
+"quay-chao",
+100,
+"s"
+],
+"m23_sap_ca": [
+"m23",
+"sap-ca",
+100,
+"s"
+],
+"m23_sap_dan": [
+"m23",
+"sap-dan",
+100,
+"s"
+],
+"m23_sap_do_kho": [
+"m23",
+"sap-do-kho",
+100,
+"s"
+],
+"m23_do_go": [
+"m23",
+"do-go",
+120,
+"p"
+],
+"m23_mat_ben_thap": [
+"m23",
+"mat-ben-thap",
+80,
+"f"
+],
+"m23_san_tre": [
+"m23",
+"san-tre",
+90,
+"f"
+],
+"m23_cong_ben": [
+"m23",
+"cong-ben",
+120,
+"w"
+],
+"m23_gia_luoi": [
+"m23",
+"gia-luoi",
+70,
+"p"
+],
+"m23_gia_gay_tap": [
+"m23",
+"gia-gay-tap",
+50,
+"p"
+],
+"m23_hang_rao_tre": [
+"m23",
+"hang-rao-tre",
+60,
+"w"
+],
+"m23_ke_ro": [
+"m23",
+"ke-ro",
+40,
+"p"
+],
+"m23_luc_binh": [
+"m23",
+"luc-binh",
+60,
+"t"
+],
+"m23_lieu_bo_song": [
+"m23",
+"lieu-bo-song",
+120,
+"t"
+],
+"m23_lau_say": [
+"m23",
+"lau-say",
+60,
+"t"
+],
+"m23_cot_co_vai": [
+"m23",
+"cot-co-vai",
+50,
+"p"
+],
+"m23_vuon_rau": [
+"m23",
+"vuon-rau",
+70,
+"p"
+],
+"m23_vo_san": [
+"m23",
+"vo-san",
+90,
+"p"
+],
+"m23_coc_neo": [
+"m23",
+"coc-neo",
+30,
+"p"
+],
+"m23_da_ben_bo": [
+"m23",
+"da-ben-bo",
+70,
+"p"
+],
+"m23_ban_ghe_thap": [
+"m23",
+"ban-ghe-thap",
+40,
+"p"
+],
+"m19_khach_diem": [
+"m19",
+"khach-diem",
+170,
+"b"
+],
+"m19_nha_dan": [
+"m19",
+"nha-dan",
+120,
+"b"
+],
+"m19_quan_mi": [
+"m19",
+"quan-mi",
+130,
+"s"
+],
+"m19_quay_le_tan": [
+"m19",
+"quay-le-tan",
+70,
+"s"
+],
+"m19_sap_duoc_thao": [
+"m19",
+"sap-duoc-thao",
+100,
+"s"
+],
+"m19_sap_rau_cu": [
+"m19",
+"sap-rau-cu",
+100,
+"s"
+],
+"m19_sap_tra_am": [
+"m19",
+"sap-tra-am",
+100,
+"s"
+],
+"m19_sap_vai": [
+"m19",
+"sap-vai",
+100,
+"s"
+],
+"m19_nha_tam_khoang": [
+"m19",
+"nha-tam-khoang",
+150,
+"b"
+],
+"m19_cong_thi_tran": [
+"m19",
+"cong-thi-tran",
+150,
+"w"
+],
+"m19_chuong_thu": [
+"m19",
+"chuong-thu",
+110,
+"b"
+],
+"m19_kho_cui": [
+"m19",
+"kho-cui",
+110,
+"b"
+],
+"m19_den_va_bien_go": [
+"m19",
+"den-va-bien-go",
+40,
+"p"
+],
+"m19_cum_tung_tuyet": [
+"m19",
+"cum-tung-tuyet",
+110,
+"t"
+],
+"m19_mai_trang": [
+"m19",
+"mai-trang",
+90,
+"t"
+],
+"m19_tre_moc_tuyet": [
+"m19",
+"tre-moc-tuyet",
+80,
+"t"
+],
+"m19_gian_tam_ngoai_troi": [
+"m19",
+"gian-tam-ngoai-troi",
+100,
+"f"
+],
+"m19_bon_ngam_go": [
+"m19",
+"bon-ngam-go",
+50,
+"p"
+],
+"m19_xe_keo_hang": [
+"m19",
+"xe-keo-hang",
+70,
+"p"
+],
+"m19_khom_cu_cai": [
+"m19",
+"khom-cu-cai",
+60,
+"p"
+],
+"m19_luong_sam": [
+"m19",
+"luong-sam",
+60,
+"p"
+],
+"m19_khung_phoi_thao_duoc": [
+"m19",
+"khung-phoi-thao-duoc",
+70,
+"p"
+],
+"m20_nha_phoi_gom": [
+"m20",
+"nha-phoi-gom",
+120,
+"b"
+],
+"m20_nha_tho_gom": [
+"m20",
+"nha-tho-gom",
+120,
+"b"
+],
+"m20_quan_com": [
+"m20",
+"quan-com",
+140,
+"b"
+],
+"m20_sap_bat_dia": [
+"m20",
+"sap-bat-dia",
+100,
+"s"
+],
+"m20_sap_do_an": [
+"m20",
+"sap-do-an",
+100,
+"s"
+],
+"m20_sap_tra_kho": [
+"m20",
+"sap-tra-kho",
+100,
+"s"
+],
+"m20_sap_vai_cham": [
+"m20",
+"sap-vai-cham",
+110,
+"s"
+],
+"m20_tra_quan": [
+"m20",
+"tra-quan",
+130,
+"b"
+],
+"m20_xuong_det": [
+"m20",
+"xuong-det",
+120,
+"b"
+],
+"m20_kho_dat_soi": [
+"m20",
+"kho-dat-soi",
+130,
+"b"
+],
+"m20_lo_gom": [
+"m20",
+"lo-gom",
+120,
+"b"
+],
+"m20_cong_lang": [
+"m20",
+"cong-lang",
+150,
+"w"
+],
+"m20_cay_dau": [
+"m20",
+"cay-dau",
+110,
+"t"
+],
+"m20_moc_huong": [
+"m20",
+"moc-huong",
+90,
+"t"
+],
+"m20_khom_truc": [
+"m20",
+"khom-truc",
+90,
+"t"
+],
+"m20_xe_bo": [
+"m20",
+"xe-bo",
+70,
+"p"
+],
+"m20_khung_cui": [
+"m20",
+"khung-cui",
+60,
+"p"
+],
+"m20_ban_xoay_gom": [
+"m20",
+"ban-xoay-gom",
+50,
+"p"
+],
+"m20_ke_phoi_gom": [
+"m20",
+"ke-phoi-gom",
+56,
+"p"
+],
+"m20_gia_phoi_vai": [
+"m20",
+"gia-phoi-vai",
+70,
+"p"
+],
+"m20_hang_che": [
+"m20",
+"hang-che",
+70,
+"t"
+],
+"m20_cay_canh_chau": [
+"m20",
+"cay-canh-chau",
+50,
+"p"
+],
+"m21_khach_diem": [
+"m21",
+"khach-diem",
+170,
+"b"
+],
+"m21_nha_dan": [
+"m21",
+"nha-dan",
+120,
+"b"
+],
+"m21_quan_mi": [
+"m21",
+"quan-mi",
+130,
+"s"
+],
+"m21_xuong_den": [
+"m21",
+"xuong-den",
+130,
+"b"
+],
+"m21_xuong_ep": [
+"m21",
+"xuong-ep",
+130,
+"b"
+],
+"m21_sap_dau": [
+"m21",
+"sap-dau",
+100,
+"s"
+],
+"m21_sap_do_ngot": [
+"m21",
+"sap-do-ngot",
+100,
+"s"
+],
+"m21_sap_long_den": [
+"m21",
+"sap-long-den",
+100,
+"s"
+],
+"m21_sap_tra": [
+"m21",
+"sap-tra",
+100,
+"s"
+],
+"m21_cong_pho": [
+"m21",
+"cong-pho",
+150,
+"w"
+],
+"m21_dinh_nghi": [
+"m21",
+"dinh-nghi",
+120,
+"b"
+],
+"m21_gia_treo_den": [
+"m21",
+"gia-treo-den",
+60,
+"p"
+],
+"m21_cay_lieu": [
+"m21",
+"cay-lieu",
+120,
+"t"
+],
+"m21_cay_dau_qua": [
+"m21",
+"cay-dau-qua",
+100,
+"t"
+],
+"m21_den_tru_do": [
+"m21",
+"den-tru-do",
+40,
+"p"
+],
+"m21_den_xanh_ngoc": [
+"m21",
+"den-xanh-ngoc",
+40,
+"p"
+],
+"kt1_gieng_da": [
+"kt1",
+"gieng-da",
+70,
+"f"
+],
+"kt1_den_long_pho": [
+"kt1",
+"den-long-pho",
+40,
+"p"
+],
+"kt1_thung_va_bao_hang": [
+"kt1",
+"thung-va-bao-hang",
+50,
+"p"
+],
+"kt2_bon_sen": [
+"kt2",
+"bon-sen",
+50,
+"p"
+],
+"kt2_bui_truc": [
+"kt2",
+"bui-truc",
+70,
+"t"
+],
+"kt2_cay_lieu": [
+"kt2",
+"cay-lieu",
+110,
+"t"
+],
+"kt2_cay_moc_lan": [
+"kt2",
+"cay-moc-lan",
+80,
+"t"
+],
+"kt2_chau_mau_don": [
+"kt2",
+"chau-mau-don",
+40,
+"p"
+],
+"ht_tuong_u": [
+"ht",
+"tuong-u",
+"x0.5",
+"w"
+],
+"ht_tuong_v": [
+"ht",
+"tuong-v",
+"x0.5",
+"w"
+],
+"ht_tuong_goc": [
+"ht",
+"tuong-goc",
+"x0.5",
+"w"
+],
+"ht_cong_thanh_u": [
+"ht",
+"cong-thanh-u",
+"x0.5",
+"w"
+],
+"ht_cong_thanh_v": [
+"ht",
+"cong-thanh-v",
+"x0.5",
+"w"
+],
+"ht_thap_tuong": [
+"ht",
+"thap-tuong",
+"x0.5",
+"w"
+],
+"m22_chinh_dien": [
+"m22",
+"chinh-dien",
+300,
+"b"
+],
+"m22_tang_kinh_cac": [
+"m22",
+"tang-kinh-cac",
+240,
+"b"
+],
+"m22_thap_chuong": [
+"m22",
+"thap-chuong",
+120,
+"b"
+],
+"m22_vo_duong": [
+"m22",
+"vo-duong",
+220,
+"b"
+],
+"m22_trai_duong": [
+"m22",
+"trai-duong",
+180,
+"b"
+],
+"m22_nha_khach": [
+"m22",
+"nha-khach",
+170,
+"b"
+],
+"m22_nha_kho": [
+"m22",
+"nha-kho",
+130,
+"b"
+],
+"m22_son_mon": [
+"m22",
+"son-mon",
+160,
+"w"
+],
+"m22_chuong_dong": [
+"m22",
+"chuong-dong",
+70,
+"p"
+],
+"m22_quan_chay": [
+"m22",
+"quan-chay",
+100,
+"s"
+],
+"m22_sap_thao_duoc": [
+"m22",
+"sap-thao-duoc",
+100,
+"s"
+],
+"m22_sap_tra": [
+"m22",
+"sap-tra",
+100,
+"s"
+],
+"m22_sap_vat_tu": [
+"m22",
+"sap-vat-tu",
+100,
+"s"
+],
+"m22_tram_huong": [
+"m22",
+"tram-huong",
+36,
+"p"
+],
+"m22_dinh_huong": [
+"m22",
+"dinh-huong",
+44,
+"p"
+],
+"m22_trong_chua": [
+"m22",
+"trong-chua",
+56,
+"p"
+],
+"m22_tru_go_tap": [
+"m22",
+"tru-go-tap",
+40,
+"p"
+],
+"m22_gia_con_tap": [
+"m22",
+"gia-con-tap",
+60,
+"p"
+],
+"m22_den_da": [
+"m22",
+"den-da",
+36,
+"p"
+],
+"m22_su_tu_da": [
+"m22",
+"su-tu-da",
+40,
+"p"
+],
+"m22_bach_qua": [
+"m22",
+"bach-qua",
+130,
+"t"
+],
+"m22_tung_nui": [
+"m22",
+"tung-nui",
+130,
+"t"
+],
+"m22_khom_truc": [
+"m22",
+"khom-truc",
+90,
+"t"
+],
+"m22_da_reu": [
+"m22",
+"da-reu",
+90,
+"t"
+],
+"m22_ho_sen": [
+"m22",
+"ho-sen",
+130,
+"f"
+],
+"m22_nen_sen_tron": [
+"m22",
+"nen-sen-tron",
+100,
+"f"
+],
+"m22_hoa_cuc": [
+"m22",
+"hoa-cuc",
+50,
+"t"
+],
+"m22_vach_da_nui": [
+"m22",
+"vach-da-nui",
+140,
+"f"
+],
+"m22_xe_day": [
+"m22",
+"xe-day",
+70,
+"p"
+],
+"m22_ban_ghe_trai": [
+"m22",
+"ban-ghe-trai",
+70,
+"p"
+],
+"tl_cong_son_mon": [
+"tl",
+"Cong-son-mon",
+150,
+"w"
+],
+"tl_gac_chuong": [
+"tl",
+"Gac-chuong",
+120,
+"b"
+],
+"tl_lo_ren": [
+"tl",
+"Lo-ren",
+140,
+"b"
+],
+"tl_vo_duong": [
+"tl",
+"Vo-duong",
+220,
+"b"
+],
+"tl_coc_tap_vo": [
+"tl",
+"Coc-tap-vo",
+40,
+"p"
+],
+"tl_de_ren": [
+"tl",
+"De-ren",
+50,
+"p"
+],
+"tl_gia_binh_khi": [
+"tl",
+"Gia-binh-khi",
+70,
+"p"
+],
+"tl_san_hac_bat_giac": [
+"tl",
+"San-hac-bat-giac",
+150,
+"f"
+],
+"tl_den_da": [
+"tl",
+"Den-da",
+40,
+"p"
+],
+"tl_co_hac": [
+"tl",
+"Co-hac",
+50,
+"p"
+],
+"tl_san_da_tuyet": [
+"tl",
+"San-da-tuyet",
+200,
+"f"
+],
+"tl_thong_tuyet": [
+"tl",
+"Thong-tuyet",
+130,
+"t"
+],
+"tl_thac_dong_bang": [
+"tl",
+"Thac-dong-bang",
+150,
+"f"
+],
+"tl_ho_bang": [
+"tl",
+"Ho-bang",
+150,
+"f"
+],
+"tl_bang_trang_khuyet": [
+"tl",
+"Bang-trang-khuyet",
+110,
+"f"
+],
+"tl_co_kho_va_da_tuyet": [
+"tl",
+"Co-kho-va-da-tuyet",
+90,
+"t"
+],
+"vs_chinh_dien": [
+"vs",
+"chinh-dien",
+260,
+"b"
+],
+"vs_son_mon": [
+"vs",
+"son-mon",
+150,
+"w"
+],
+"vs_thap_da": [
+"vs",
+"thap-da",
+90,
+"b"
+],
+"vs_gac_chuong": [
+"vs",
+"gac-chuong",
+100,
+"b"
+],
+"vs_dinh_thien": [
+"vs",
+"dinh-thien",
+130,
+"b"
+],
+"vs_lu_huong": [
+"vs",
+"lu-huong",
+60,
+"p"
+],
+"vs_den_da": [
+"vs",
+"den-da",
+40,
+"p"
+],
+"vs_thong_nui": [
+"vs",
+"thong-nui",
+130,
+"t"
+],
+"vs_mom_da": [
+"vs",
+"mom-da",
+100,
+"t"
+],
+"vs_duoc_thao": [
+"vs",
+"duoc-thao",
+60,
+"t"
+],
+"vs_vach_da_day_leo": [
+"vs",
+"vach-da-day-leo",
+120,
+"f"
+],
+"kn_cong_do": [
+"kn",
+"cong-do",
+150,
+"w"
+],
+"kn_dien_do": [
+"kn",
+"dien-do",
+180,
+"b"
+],
+"kn_tinh_the": [
+"kn",
+"tinh-the",
+80,
+"f"
+],
+"kn_ruong_da": [
+"kn",
+"ruong-da",
+50,
+"p"
+],
+"kn_gieng_can": [
+"kn",
+"gieng-can",
+50,
+"p"
+],
+"kn_te_dan": [
+"kn",
+"te-dan",
+110,
+"f"
+],
+"kn_co_thu": [
+"kn",
+"co-thu",
+130,
+"t"
+],
+"kn_den_da_co": [
+"kn",
+"den-da-co",
+40,
+"p"
+],
+"kn_da_khac_vo": [
+"kn",
+"da-khac-vo",
+90,
+"p"
+],
+"kn_duong_xi": [
+"kn",
+"duong-xi",
+70,
+"t"
+],
+"kn_tru_da_nut": [
+"kn",
+"tru-da-nut",
+50,
+"p"
+],
+"pc_01": [
+"pc",
+"01",
+150,
+"b"
+],
+"pc_02": [
+"pc",
+"02",
+165,
+"b"
+],
+"pc_04": [
+"pc",
+"04",
+150,
+"f"
+],
+"pc_05": [
+"pc",
+"05",
+100,
+"s"
+],
+"pc_06": [
+"pc",
+"06",
+130,
+"p"
+],
+"pc_03": [
+"pc",
+"03",
+170,
+"f"
+],
+"m23_quan_tra": [
+"m23",
+"quan-tra",
+100,
+"s"
+],
+"ht_nha_pho": [
+"ht",
+"nha-pho",
+"x0.5",
+"b"
+],
+"ht_phu_de": [
+"ht",
+"phu-de",
+"x0.5",
+"b"
+],
+"ht_dien_chau": [
+"ht",
+"dien-chau",
+"x0.5",
+"b"
+],
+"ht_cua_cung": [
+"ht",
+"cua-cung",
+"x0.5",
+"b"
+],
+"ht_hanh_lang": [
+"ht",
+"hanh-lang",
+"x0.5",
+"f"
+],
+"m18_den_da": [
+"m18",
+"den-da",
+240,
+"b"
+],
+"m18_lo_ren": [
+"m18",
+"lo-ren",
+140,
+"b"
+],
+"m18_ngoai_mon_song": [
+"m18",
+"ngoai-mon-song",
+150,
+"w"
+],
+"m18_noi_mon_song": [
+"m18",
+"noi-mon-song",
+150,
+"w"
+],
+"m18_long_den_sat": [
+"m18",
+"long-den-sat",
+44,
+"p"
+],
+"m18_dai_co": [
+"m18",
+"dai-co",
+130,
+"f"
+],
+"m18_dung_cu_ren": [
+"m18",
+"dung-cu-ren",
+56,
+"p"
+],
+"m18_thung_quang": [
+"m18",
+"thung-quang",
+60,
+"p"
+],
+"m18_co_rach": [
+"m18",
+"co-rach",
+50,
+"p"
+],
+"m18_cum_tinh_the": [
+"m18",
+"cum-tinh-the",
+90,
+"t"
+],
+"m18_cum_hac_diem": [
+"m18",
+"cum-hac-diem",
+100,
+"t"
+],
+"m18_tung_kho": [
+"m18",
+"tung-kho",
+110,
+"t"
+],
+"m18_ban_tho_thap": [
+"m18",
+"ban-tho-thap",
+80,
+"p"
+],
+"m18_bia_da": [
+"m18",
+"bia-da",
+90,
+"t"
+],
+"m18_be_nuoc": [
+"m18",
+"be-nuoc",
+100,
+"f"
+],
+"m18_vach_bazan": [
+"m18",
+"vach-bazan",
+130,
+"t"
+],
+"m17_choi_mai_la": [
+"m17",
+"choi-mai-la",
+120,
+"b"
+],
+"m17_cum_co": [
+"m17",
+"cum-co",
+90,
+"t"
+],
+"m17_cum_hoa_duong": [
+"m17",
+"cum-hoa-duong",
+70,
+"t"
+],
+"m17_da_ven_bo": [
+"m17",
+"da-ven-bo",
+110,
+"t"
+],
+"m17_hang_hoa": [
+"m17",
+"hang-hoa",
+60,
+"p"
+],
+"m17_rao_day": [
+"m17",
+"rao-day",
+64,
+"w"
+],
+"m17_thung_troi": [
+"m17",
+"thung-troi",
+50,
+"p"
+],
+"m17_thuyen_nho": [
+"m17",
+"thuyen-nho",
+110,
+"p"
+],
+"m17_den_bao_dao": [
+"m17",
+"den-bao-dao",
+110,
+"f"
+],
+"m17_co_hieu": [
+"m17",
+"co-hieu",
+50,
+"p"
+],
+"m17_cot_neo": [
+"m17",
+"cot-neo",
+36,
+"p"
+],
+"m17_den_cam_tay": [
+"m17",
+"den-cam-tay",
+36,
+"p"
+],
+"m17_cum_da_ngam": [
+"m17",
+"cum-da-ngam",
+100,
+"t"
+],
+"m17_vach_da": [
+"m17",
+"vach-da",
+120,
+"t"
+]
+}

@@ -31,7 +31,9 @@
     img.src = 'assets/environment/' + file + '.webp';
     images[key] = img;
   }
-  M.assetsReady = () => Object.values(images).every(i => i.complete);   // bản đồ nhỏ cần biết ảnh đã tải xong chưa để vẽ lại cảnh
+  const propImgs = {};   // sprite thôn/thành/sơn môn (assets/town/<id>.webp), chỉ tải khi bản đồ cần
+  const propImg = k => propImgs[k] || (propImgs[k] = Object.assign(new Image(), { src: 'assets/town/' + k + '.webp' }));
+  M.assetsReady = () => Object.values(images).every(i => i.complete) && (!M.current || !M.current.props || M.current.props.every(p => propImg(p.k).complete));   // bản đồ nhỏ cần biết ảnh đã tải xong chưa để vẽ lại cảnh
   const hash = (x, y, k = 0) => {
     let n = Math.imul(x + 1729, 374761393) ^ Math.imul(y + 8191, 668265263) ^ Math.imul(k + 11, 1274126177);
     n = Math.imul(n ^ (n >>> 13), 2246822519);
@@ -116,7 +118,9 @@
   M.load = function (id) {
     const m = previousLoad(id);
     m.scenery = [];
-    if (m.safe) {
+    if (m.props) {
+      for (const p of m.props) { propImg(p.k); m.scenery.push({ x: p.x, y: p.y, kind: p.k, fp: p.fp, flip: p.flip, prop: true }); }
+    } else if (m.safe) {
       for (const x of [8, 15, 32, 39]) for (const y of [8, 15, 32, 39]) {
         if ([0, 1, 2].every(dy => [0, 1, 2].every(dx => m.tiles[y + dy][x + dx] === 3)))
           m.scenery.push({ x: x + 1, y: y + 1, kind: hash(x, y) < .35 ? 'pavilion' : 'shop' });
@@ -164,7 +168,8 @@
       const inside = x >= 0 && y >= 0 && x < m.w && y < m.h;
       const t = inside ? m.tiles[y][x] : (m.safe ? 2 : 0);
       let material = t;
-      if (t === 3) material = m.safe ? 2 : isRiver(m, x, y) ? 3 : 0;
+      if (m.ground) material = inside ? m.ground[y][x] : m.outer;
+      else if (t === 3) material = m.safe ? 2 : isRiver(m, x, y) ? 3 : 0;
       ctx.drawImage(tile(theme, material, Math.floor(hash(x, y, 4) * 4)), p.x - HW - .35, p.y - HH - .35, 2 * HW + .7, 2 * HH + .7);
       const texture = material === 0 ? mainTexture : material === 1 ? pathTexture : material === 2 ? stoneTexture : material === 4 ? mainTexture : null;
       if (texture) {
@@ -172,6 +177,7 @@
         ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath();
         ctx.globalAlpha = material === 2 ? .52 : .42; ctx.fillStyle = texture; ctx.fill(); ctx.restore();
       }
+      if (m.ground && !inside) { ctx.fillStyle = 'rgba(8,12,6,.5)'; ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y); ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath(); ctx.fill(); }
       if (t === 4) {
         ctx.strokeStyle = '#4c3729b0'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(p.x - 22, p.y - 9); ctx.lineTo(p.x - 22, p.y + 1);
@@ -180,14 +186,24 @@
       }
     }
   };
+  M.sceneDepth = o => o.prop ? o.x + o.y + (o.fp ? o.fp - 0.25 : 0.55) : o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? 0.75 : 0);
   M.visibleScenery = function (cam) {
     const m = M.current; if (!m || !m.scenery) return [];
     return m.scenery.filter(o => {
       const p = M.toScreen(o.x, o.y, cam);
-      return p.x > -160 && p.x < cam.w + 160 && p.y > -170 && p.y < cam.h + 70;
+      return p.x > -260 && p.x < cam.w + 260 && p.y > -120 && p.y < cam.h + 300;
     });
   };
+  // công trình dựng từ sprite lẻ: tâm chân = giữa nền chiếm (fp×fp ô), đáy ảnh nằm ngay trước góc nền
+  function drawProp(ctx, o, cam) {
+    const a = G.Data.Props[o.kind], img = propImg(o.kind); if (!a || !img.complete || !img.naturalWidth) return;
+    const n = Math.max(1, o.fp), c = M.toScreen(o.x, o.y, cam), cx = c.x, cy = c.y + (n - 1) * HH, by = cy + (o.fp ? a.w * 0.2 : 4);
+    if (o.fp || a.w >= 60) { ctx.fillStyle = 'rgba(24,25,20,.2)'; ctx.beginPath(); ctx.ellipse(cx, by - 2, a.w * .3, Math.max(4, a.w * .08), 0, 0, 7); ctx.fill(); }
+    if (o.flip) { ctx.save(); ctx.translate(Math.round(cx), 0); ctx.scale(-1, 1); ctx.drawImage(img, -Math.round(a.w / 2), Math.round(by - a.h), a.w, a.h); ctx.restore(); }
+    else ctx.drawImage(img, Math.round(cx - a.w / 2), Math.round(by - a.h), a.w, a.h);
+  }
   M.drawScenery = function (ctx, o, cam) {
+    if (o.prop) return drawProp(ctx, o, cam);
     const p = M.toScreen(o.x, o.y, cam), dims = SIZE[o.kind], img = images[o.kind];
     if (!dims) return;
     const [w, h] = dims;

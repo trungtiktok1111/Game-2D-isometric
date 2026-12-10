@@ -1,0 +1,44 @@
+const { test, assert } = require('./harness');
+const { loadGame } = require('./load');
+const fs = require('fs'), path = require('path');
+const G = loadGame(), Maps = G.Data.Maps, P = G.Data.Props;
+const places = Object.values(Maps).filter(m => m.place);
+const reach = (m, sx, sy) => { const seen = new Set([sy * m.w + sx]), q = [[sx, sy]]; while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || m.tiles[ny][nx] === 3 || seen.has(ny * m.w + nx)) continue; seen.add(ny * m.w + nx); q.push([nx, ny]); } } return seen; };
+test('places: 5 villages, 4 new cities (+ Dương Châu) and 10 sect mountains exist', () => {
+  const n = k => places.filter(m => m.place === k).length;
+  assert.equal(n('village'), 5); assert.equal(n('sect'), 10); assert.equal(n('city') + (Maps.duongchau.place === 'city' ? 0 : 1), 5);
+});
+test('places: every prop uses a packed sprite whose file exists', () => {
+  for (const m of places) for (const p of m.props) { assert.ok(P[p.k], m.id + ' ' + p.k); assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets/town', p.k + '.webp')), p.k + ' file'); }
+});
+test('places: spawn, portals and NPCs are all reachable on foot, and the NPCs a town needs are there', () => {
+  for (const m of places) {
+    assert.notEqual(m.tiles[m.spawn.y][m.spawn.x], 3, m.id + ' spawn'); const r = reach(m, m.spawn.x, m.spawn.y);
+    for (const p of m.portals) assert.ok(r.has(p.y * m.w + p.x), m.id + ' portal ' + p.x + ',' + p.y);
+    for (const n of m.npcs) assert.ok(r.has(n.y * m.w + n.x), m.id + ' npc ' + n.id);
+    for (const id of ['ruong_chua_do', 'chuong_quay']) assert.ok(m.npcs.some(n => n.id === id), m.id + ' needs ' + id);
+    assert.ok(m.safe && m.town, m.id + ' is a safe town');
+  }
+});
+test('places: solid buildings really block their footprint, and gates let you through', () => {
+  for (const m of places) for (const p of m.props) {
+    if (!p.fp) continue;
+    for (let j = p.y; j < p.y + p.fp; j++) for (let i = p.x; i < p.x + p.fp; i++) assert.equal(m.tiles[j][i] === 3, !p.pass, m.id + ' ' + p.k + ' ' + i + ',' + j);
+  }
+});
+test('places: every portal leads to a walkable tile and the way back exists (no one-way doors)', () => {
+  for (const m of Object.values(Maps)) for (const p of m.portals) {
+    const t = Maps[p.to]; assert.ok(t, m.id + ' → ' + p.to); assert.notEqual(t.tiles[p.toY][p.toX], 3, m.id + ' arrival on ' + p.to);
+    if (m.place || t.place) assert.ok(t.portals.some(q => q.to === m.id), p.to + ' has no door back to ' + m.id); // phó bản/chiến trường: vào bằng sự kiện, chỉ có cửa ra
+  }
+});
+test('places: the whole world is one connected graph starting from Dương Châu', () => {
+  const seen = new Set(['duongchau']), q = ['duongchau'];
+  while (q.length) for (const p of Maps[q.shift()].portals) if (!seen.has(p.to)) { seen.add(p.to); q.push(p.to); }
+  for (const id of Object.keys(Maps)) if (!Maps[id].dungeon && !Maps[id].battleground) assert.ok(seen.has(id), id + ' is cut off');
+});
+test('places: a sect mountain asks for its own sect when the sect exists, and the five existing sects each own one', () => {
+  const own = places.filter(m => m.place === 'sect');
+  for (const id of Object.keys(G.Data.Sects)) assert.ok(own.some(m => m.req && m.req.sect === id), id + ' has no mountain');
+  for (const m of own) { if (m.req) assert.ok(G.Data.Sects[m.req.sect], m.id); assert.ok(m.sectId, m.id + ' tagged for its sect'); }
+});

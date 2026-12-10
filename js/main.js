@@ -310,7 +310,7 @@
     const t = C.state.target; if (t && t.state !== 'dead') { const q = screenOf(t); g.save(); g.strokeStyle = '#ff6a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 22, 11, 0, 0, 7); g.stroke(); g.restore(); }
     const pet = G.Pets.entity(p), props = G.Map.visibleScenery ? G.Map.visibleScenery(Cam) : [];
     const ents = [p].concat(S.bots, S.monsters, S.npcs, pet ? [pet] : [],
-      props.map(o => ({ scenery: o, pos: o, depth: o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? 0.75 : 0) })))
+      props.map(o => ({ scenery: o, pos: o, depth: G.Map.sceneDepth(o) })))
       .sort((a, b) => (a.depth ?? R.depth(a)) - (b.depth ?? R.depth(b)));
     for (const e of ents) {
       if (e.scenery) G.Map.drawScenery(g, e.scenery, Cam);

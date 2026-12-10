@@ -72,6 +72,7 @@ Ngoài ra:
 - **17 chiêu thức** với tư thế riêng: chém, chém ngược, đâm, bổ, liên hoàn, xoay, nhảy chém (đao); đấm, đấm kép, chưởng hai tay, móc, liên quyền (quyền); quét, bổ, xoay côn (côn); phát khí, vận công, tụ khí (nội công). Mỗi kỹ năng dùng chiêu theo loại và cấp; đánh thường là chuỗi 3 đòn theo vũ khí đang cầm. Quái có đòn riêng: húc, cắn, vồ, quặp, mổ rắn, boss bổ / xoay / nhảy đập đất. Tên kỹ năng hiện trên đầu khi tung chiêu.
 - **Hiệu ứng kỹ năng** theo loại vũ khí và hệ ngũ hành (kiếm khí, chưởng ấn, côn quét, hào quang), hạt, rung màn hình khi bạo kích / boss, hiệu ứng lên cấp.
 - **Âm thanh và nhạc nền** tạo bằng Web Audio (không dùng tệp âm thanh): tiếng đánh, kỹ năng theo hệ, nhặt đồ, lên cấp, cổng dịch chuyển… và nhạc ngũ cung riêng cho thành / dã ngoại / boss. Chỉnh âm lượng ở bảng Hệ thống hoặc nút 🔊 trên HUD.
+- **Thế giới dựng từ tài nguyên (không dùng tranh toàn cảnh)**: 5 thôn (Hòa Bình, Ngư Bến, Trúc Lâm, Tuyết Linh, Ốc Đảo), 4 thành lớn mới (Thành Đô, Biện Kinh, Lâm An, Phượng Tường; Dương Châu là thành thứ năm) và 10 sơn môn, nối với nhau bằng cổng dịch chuyển. Mỗi nơi được **sinh bằng mã** (`js/data/places.js` + `world.js`): đường, nước, cầu, quảng trường, nhà, cây… đặt theo vật cản thật; nền vẽ bằng tile của game. Mỗi thôn/thành/sơn môn đều có Rương Chứa Đồ, Chưởng Quầy, Thợ Rèn, Thương Nhân. Sơn môn của 5 phái chưa có trong game (Thiên Vương, Ngũ Độc, Thúy Yên, Thiên Nhẫn, Côn Lôn) đã có bản đồ, chưa khóa theo phái.
 - 22 bot đi lại, chat và chiến đấu để tạo cảm giác đông người, **đúng cấp theo từng bản đồ** (khoảng cấp quái ±3), cùng quà đăng nhập 7 ngày.
 
 ## Chế độ online (máy chủ riêng)
@@ -89,6 +90,10 @@ node tests/e2e/online.js                   # hai trình duyệt thật cùng và
 - **Đã có**: đăng ký/đăng nhập (scrypt, khóa tài khoản 1 phút sau 5 lần sai, một phiên mỗi tài khoản), tên nhân vật duy nhất toàn máy chủ, thế giới chung (thấy người chơi khác di chuyển, vùng quan tâm 40 ô, 5 lần/giây), chuyển bản đồ phải qua cổng (máy chủ kiểm tra), phụ bản riêng, chat Tổng hợp / Khu vực / Mật (có giới hạn tốc độ, lọc ký tự), lưu tiến trình lên máy chủ, giới hạn tốc độ và chống flood.
 - **Chống gian lận hiện có**: vị trí do client gửi nhưng máy chủ kiểm tra tốc độ tối đa và ô đi được, sai thì kéo về và đá khỏi game nếu lặp lại; không tin tên/ngoại hình/chat/bản lưu từ client.
 - **Chưa làm (nói thẳng)**: chiến đấu, quái, rơi đồ, túi đồ, tiền vẫn do **client** quyết định và chỉ được lưu lên máy chủ (client có thể sửa bản lưu của chính mình); quái/boss mỗi người thấy riêng; Tống–Kim cần nhiều người thật nên đang khóa ở bản online; bang hội/tổ đội/bạn bè/giao dịch giữa người chơi chưa có; chưa có chọn máy chủ, quản trị viên. Muốn chống gian lận thật sự phải chuyển dần chiến đấu và vật phẩm sang máy chủ.
+
+## Thêm hình cho thế giới
+
+Chỉ dùng hình nguyên (không cắt rời, không dùng tranh toàn cảnh/nền tile của gói). `tools/town_art.json` khai báo `id → [gói, tên tệp, bề rộng px hoặc 'x0.5', loại b/s/w/f/t/p]`; chạy `python3 -I tools/pack_town_art.py <thư mục gói đã giải nén>` để cắt viền trong suốt, đổi cỡ, ghi `assets/town/<id>.webp` và `js/data/props.js`. Rồi dùng id đó trong `js/data/world.js`.
 
 ## Cấu trúc
 

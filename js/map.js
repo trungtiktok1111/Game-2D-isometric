@@ -8,6 +8,7 @@
     follow(t, dt) { const tx = (t.x - t.y) * HW, ty = (t.x + t.y + 1) * HH; if (dt === undefined) { this.x = tx; this.y = ty; } else { const k = 1 - Math.pow(0.001, dt); this.x += (tx - this.x) * k; this.y += (ty - this.y) * k; } } };
   G.Camera = Cam; G.Map = M;
 
+  M.sceneDepth = o => o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? .75 : 0);
   M.load = function (id) { M.current = G.Data.Maps[id]; M.minimapCache = null; return M.current; };
   M.isWalkable = (x, y) => { const m = M.current; return !!m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3; };
   M.toScreen = (tx, ty, cam) => ({ x: (tx - ty) * HW - cam.x + cam.w / 2, y: (tx + ty + 1) * HH - cam.y + cam.h / 2 });
@@ -113,7 +114,7 @@
     c.scale(S, S); c.beginPath(); c.moveTo(0 - minX, 0); c.lineTo(m.w * HW - minX, m.w * HH); c.lineTo((m.w - m.h) * HW - minX, (m.w + m.h) * HH); c.lineTo(-m.h * HW - minX, m.h * HH); c.closePath(); c.clip();
     const cam = { x: (minX + maxX) / 2, y: maxY / 2, w: maxX - minX, h: maxY };
     M.draw(c, cam);
-    if (M.visibleScenery && M.drawScenery) for (const o of M.visibleScenery(cam).sort((a, b) => (a.x + a.y + (a.kind === 'shop' || a.kind === 'pavilion' ? .75 : 0)) - (b.x + b.y + (b.kind === 'shop' || b.kind === 'pavilion' ? .75 : 0)))) M.drawScenery(c, o, cam);
+    if (M.visibleScenery && M.drawScenery) for (const o of M.visibleScenery(cam).sort((a, b) => M.sceneDepth(a) - M.sceneDepth(b))) M.drawScenery(c, o, cam);
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(8,6,3,.16)'; c.fillRect(0, 0, cv.width, cv.height);   // tối nhẹ cho dễ thấy chấm đánh dấu
     return { cv, minX, S, ready: artReady() };
   }
