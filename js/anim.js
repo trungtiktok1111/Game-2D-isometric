@@ -114,6 +114,7 @@
     else {
       const gc = e.guild ? G.Guild.colorFor(e) : null;
       L.robe = gc || (FAC[e.faction] ? FAC[e.faction][0] : '#667'); L.trim = FAC[e.faction] ? FAC[e.faction][1] : '#ddd';
+      if (e.remote && e.look && G.Create && G.Create.validateLook(e.look)) Object.assign(L, { robe: e.look.robe, skin: e.look.skin, hair: e.look.hair, hairStyle: e.look.hairStyle });
     }
     return L;
   };

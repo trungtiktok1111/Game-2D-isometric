@@ -46,6 +46,7 @@
       if (o && o !== 'basic' && meta(o)) return o;
       return !o && e.sect === 'thieulam' ? 'thieulam' : null;   // bản cũ / chơi nhanh: vào Thiếu Lâm thì hiện tăng nhân
     }
+    if (e.remote && e.look) { const o = e.look.outfit; return o && o !== 'basic' && meta(o) ? o : null; }   // người chơi thật mặc đúng đồ của họ
     if (e.isBot && e.name) return BOT_SKINS.filter(meta)[(G.Anim.strHash ? G.Anim.strHash(e.name) : e.name.length) % BOT_SKINS.filter(meta).length] || null;
     return null;
   };

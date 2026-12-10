@@ -9,14 +9,14 @@ const LIM = {
   MSG_PER_SEC: 40, FLOOD_KICK: 600,           // tin/giây mỗi kết nối; số tin bị chặn trong một giây thì ngắt kết nối
   LOGIN_FAILS: 5, LOCK_MS: 60000, REG_PER_HOUR_IP: 20, TOKEN_MS: 7 * 86400000,
   SLOTS: 3, CHAT_GAP: 1500, WHISPER_GAP: 500, CHAT_LEN: 120, SAVE_GAP: 5000,
-  MAX_SPEED: 8,                                // ô/giây tối đa chấp nhận (đi bộ 4, cưỡi ngựa 6.4, còn dư để trừ trễ mạng)
+  TOWN_GAP: 10000, MAX_SPEED: 8,                                // ô/giây tối đa chấp nhận (đi bộ 4, cưỡi ngựa 6.4, còn dư để trừ trễ mạng)
   POS_SLACK: 1.6, MAX_DT: 3, MIN_DT: 0.2,      // dung sai: cho phép thêm vài ô; thời gian tính tối đa 3 giây, tối thiểu 0.2 giây
   CHEAT_N: 10, CHEAT_WINDOW: 10000,
   AOI: 40, SNAP_EVERY: 0.2, IDLE_MS: 90000, AUTOSAVE_S: 30,
 };
 const USER_RE = /^[a-z0-9_]{3,16}$/;
 const CTRL = /[\u0000-\u001f\u007f-\u009f]/g;
-const FACTIONS = ['Tong', 'Kim'];
+const FACTIONS = ['Tong', 'Kim'], TOWN = 'duongchau';
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const clean = (s, n) => String(s).replace(CTRL, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -108,7 +108,7 @@ function createHub(opts) {
       if (players.has(id)) return fail(conn, m, 'already_in_world');
       let mapId = Maps[c.mapId] && !isInstanceMap(c.mapId) ? c.mapId : 'duongchau', x = c.tile && c.tile.x, y = c.tile && c.tile.y;
       if (!walkable(mapId, x, y)) { x = spawnOf(mapId).x; y = spawnOf(mapId).y; }
-      const p = { id, conn, name: c.name, level: c.level, look: c.look, faction: c.faction, mapId, x, y, f: 0, lastPosT: now(), viol: [], lastChat: -1e9, lastWhisper: -1e9, lastSave: -1e9, seen: new Map(), ver: 1 };
+      const p = { id, conn, name: c.name, level: c.level, look: c.look, faction: c.faction, mapId, x, y, f: 0, lastPosT: now(), viol: [], lastChat: -1e9, lastWhisper: -1e9, lastTown: -1e9, lastSave: -1e9, seen: new Map(), ver: 1 };
       players.set(id, p); byName.set(p.name.toLowerCase(), p); conn.player = p; joinWorld(p);
       res(conn, m, Object.assign(enterInfo(p), { state: c.state || null, t: now() }));
     },
@@ -116,7 +116,7 @@ function createHub(opts) {
       const p = conn.player; if (!p) return fail(conn, m, 'not_in_world');
       if (!isNum(m.x) || !isNum(m.y)) return fail(conn, m, 'invalid');
       const dt = Math.min(LIM.MAX_DT, Math.max(LIM.MIN_DT, (now() - p.lastPosT) / 1000)), d = Math.hypot(m.x - p.x, m.y - p.y);
-      const bad = d > LIM.MAX_SPEED * dt + LIM.POS_SLACK ? 'speed' : !walkable(p.mapId, Math.round(m.x), Math.round(m.y)) ? 'blocked' : null;
+      const bad = d > LIM.MAX_SPEED * dt + LIM.POS_SLACK && !isInstanceMap(p.mapId) ? 'speed' : !walkable(p.mapId, Math.round(m.x), Math.round(m.y)) ? 'blocked' : null;
       if (bad) {
         const t = now(); p.viol = p.viol.filter(x => t - x < LIM.CHEAT_WINDOW); p.viol.push(t);
         out(conn, { type: 'correct', x: p.x, y: p.y, why: bad }); fail(conn, m, bad, { x: p.x, y: p.y });
@@ -126,6 +126,10 @@ function createHub(opts) {
     },
     travel(conn, m) {
       const p = conn.player; if (!p) return fail(conn, m, 'not_in_world'); if (typeof m.to !== 'string' || !Maps[m.to] || isInstanceMap(m.to)) return fail(conn, m, 'invalid');
+      if (m.to === TOWN) {                         // về thành (chết, hồi thành): từ bất cứ đâu, nhưng không liên tục
+        if (p.mapId === TOWN) return fail(conn, m, 'invalid'); if (now() - p.lastTown < LIM.TOWN_GAP) return fail(conn, m, 'too_often');
+        p.lastTown = now(); placeIn(p, TOWN, spawnOf(TOWN).x, spawnOf(TOWN).y); return res(conn, m, enterInfo(p));
+      }
       const pt = (Maps[p.mapId].portals || []).find(q => q.to === m.to && cheb(q, { x: p.x, y: p.y }) <= 3); if (!pt) return fail(conn, m, 'not_near_portal');
       placeIn(p, m.to, pt.toX, pt.toY); res(conn, m, enterInfo(p));
     },

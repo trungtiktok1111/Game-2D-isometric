@@ -67,6 +67,7 @@
   }
   C.send = function (me, channel, raw) {
     const text = String(raw == null ? '' : raw).trim().slice(0, 120); if (!text || !me) return { ok: false, reason: 'empty' };
+    if (C.live) { const r = C.live(me, channel, text); if (r) return r; } // online: tin đi qua máy chủ
     let m;
     if ((m = /^\/(w|t|whisper)\s+(\S+)\s*(.*)$/i.exec(text))) return whisper(me, m[2], m[3].trim());
     if (/^\/(w|t|whisper)\b/i.test(text)) { sys('Cú pháp: /w tên nội dung'); return { ok: false, reason: 'syntax' }; }
@@ -101,6 +102,7 @@
     return { ok: true, kind: 'public' };
   };
   C.tick = function (dt) {
+    if (C.live) return; // online: không giả lập người nói chuyện
     for (const q of C.pending) q.t -= dt;
     const due = C.pending.filter(q => q.t <= 0); if (due.length) { C.pending = C.pending.filter(q => q.t > 0); for (const q of due) q.fn(); }
     timer -= dt; if (timer > 0) return; timer = 2 + U.rand() * 3;

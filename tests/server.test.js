@@ -109,6 +109,16 @@ test('server: dungeons and battlegrounds are private instances - nobody shares t
   assert.equal(b.req('instance', { map: 'huongthuy' }).err, 'invalid', 'only dungeon/battleground maps can be entered this way'); assert.ok(b.req('instance', { map: 'chientruong' }).ok); assert.equal(b.last('join'), undefined);
   assert.equal(hub.__world.visibleTo(a.me.id).length, 0);
 });
+test('server: returning to town works from any map (death, recall) but not constantly, and not when already there', () => {
+  const { hub } = mk(); const a = inWorld(hub, 'Alpha'); assert.equal(a.req('travel', { to: 'duongchau' }).err, 'invalid', 'already in town');
+  hub.__world.setMapForTest(a.me.id, 'huongthuy'); const r = a.req('travel', { to: 'duongchau' }); assert.ok(r.ok && r.me.mapId === 'duongchau' && r.me.x === GD.Data.Maps.duongchau.spawn.x);
+  hub.__world.setMapForTest(a.me.id, 'huongthuy'); assert.equal(a.req('travel', { to: 'duongchau' }).err, 'too_often'); clock += 11000; assert.ok(a.req('travel', { to: 'duongchau' }).ok);
+});
+test('server: inside a private instance the client may reposition freely (respawn at the camp), but never into walls or out of the map', () => {
+  const { hub } = mk(); const a = inWorld(hub, 'Alpha'); assert.ok(a.req('instance', { map: 'chientruong' }).ok); clock += 300;
+  const M = GD.Data.Maps.chientruong; let spot = null; for (let x = M.w - 3; x > 0 && !spot; x--) if (M.tiles[M.spawn.y][x] !== 3) spot = { x, y: M.spawn.y };
+  assert.ok(a.req('pos', { x: spot.x, y: spot.y }).ok, 'far but walkable'); assert.equal(a.req('pos', { x: -3, y: 4 }).err, 'blocked'); assert.equal(a.req('pos', { x: 1e9, y: 4 }).err, 'blocked');
+});
 test('server: public chat reaches everyone in the world with the real sender; text is trimmed, stripped of control characters and capped', () => {
   const { hub } = mk(); const a = inWorld(hub, 'Alpha'), b = inWorld(hub, 'Bravo'); const far = inWorld(hub, 'Carol'); hub.__world.setMapForTest(far.me.id, 'huongthuy'); b.clear(); far.clear();
   assert.ok(a.req('chat', { channel: 'tonghop', text: '  xin chào\u0007\n cả nhà  ' }).ok); const m = b.last('chat'); assert.deepEqual([m.channel, m.sender, m.text], ['tonghop', 'Alpha', 'xin chào cả nhà']); assert.equal(far.last('chat').sender, 'Alpha', 'world channel reaches other maps');
