@@ -92,6 +92,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 #skillbar .menu .sep{width:8px}
 .mic{width:28px;height:28px;border-radius:50%;border:1px solid #a98433;background:radial-gradient(circle at 40% 30%,#5b4622,#1a140a);font-size:14px;padding:0;line-height:26px}
 .mic:hover{filter:brightness(1.4)}.mic.on{box-shadow:0 0 8px #ffd24a;border-color:#ffe08a}
+#skillbar .menu .mic:not(:last-child){font-size:0;color:transparent;background-image:url('../assets/ui/menu-icons.webp'),radial-gradient(circle at 40% 30%,#5b4622,#1a140a);background-size:400% 400%,100% 100%;background-position:var(--ix) var(--iy),center;background-repeat:no-repeat}
+#skillbar .menu .mic:nth-child(1){--ix:0%;--iy:0%}
+#skillbar .menu .mic:nth-child(2){--ix:33.333%;--iy:0%}
+#skillbar .menu .mic:nth-child(3){--ix:66.667%;--iy:0%}
+#skillbar .menu .mic:nth-child(4){--ix:100%;--iy:0%}
+#skillbar .menu .mic:nth-child(5){--ix:0%;--iy:33.333%}
+#skillbar .menu .mic:nth-child(7){--ix:33.333%;--iy:33.333%}
+#skillbar .menu .mic:nth-child(8){--ix:66.667%;--iy:33.333%}
+#skillbar .menu .mic:nth-child(9){--ix:100%;--iy:33.333%}
+#skillbar .menu .mic:nth-child(10){--ix:0%;--iy:66.667%}
+#skillbar .menu .mic:nth-child(11){--ix:33.333%;--iy:66.667%}
+#skillbar .menu .mic:nth-child(12){--ix:66.667%;--iy:66.667%}
+#skillbar .menu .mic:nth-child(13){--ix:100%;--iy:66.667%}
+#skillbar .menu .mic:nth-child(14){--ix:0%;--iy:100%}
+#skillbar .menu .mic:nth-child(15){--ix:33.333%;--iy:100%}
+#skillbar .menu .mic:nth-child(16){--ix:66.667%;--iy:100%}
+#skillbar .menu .mic:nth-child(17){--ix:100%;--iy:100%}
+#skillbar .big{font-size:0;color:transparent;background-image:url('../assets/ui/menu-icons.webp'),radial-gradient(circle at 40% 30%,#4b3a1c,#14100a);background-size:400% 400%,100% 100%;background-repeat:no-repeat}
+#skillbar .big:nth-last-child(2){background-position:0 0,center}
+#skillbar .big:last-child{background-position:66.667% 0,center}
 #autotext{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-size:24px;font-weight:bold;color:#ffb347;text-shadow:0 0 8px #ff7a1c,0 0 2px #000,2px 2px 0 #5a2a00;pointer-events:none;display:none;z-index:6;animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{50%{opacity:.65}}
 #toasts{position:fixed;top:96px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:30;pointer-events:none}
