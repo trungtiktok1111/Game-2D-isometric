@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "projection": "2:1 isometric",
+  "tileSize": [64, 32],
+  "coordinateAnchor": "bottom center at ground contact",
+  "lighting": "upper left, warm natural sunlight",
+  "usage": "Transparent scenery; tile collision and walkability remain in js/data/maps.js",
+  "assets": {
+    "jiangnan_shop": { "file": "jiangnan_shop.webp", "displaySize": [170, 140], "role": "town 3x3 blocked footprint" },
+    "jiangnan_pavilion": { "file": "jiangnan_pavilion.webp", "displaySize": [165, 164], "role": "town 3x3 blocked footprint" },
+    "bamboo_cluster": { "file": "bamboo_cluster.webp", "displaySize": [90, 81], "role": "forest or town decorative foliage" },
+    "broadleaf_tree": { "file": "broadleaf_tree.webp", "displaySize": [104, 57], "role": "forest blocked prop" },
+    "moss_boulder": { "file": "moss_boulder.webp", "displaySize": [84, 65], "role": "biome blocked rock" },
+    "snow_pine": { "file": "snow_pine.webp", "displaySize": [99, 108], "role": "snow blocked prop" },
+    "desert_ruin": { "file": "desert_ruin.webp", "displaySize": [135, 120], "role": "desert blocked landmark" },
+    "lava_spire": { "file": "lava_spire.webp", "displaySize": [95, 87], "role": "lava blocked prop" }
+  }
+}
