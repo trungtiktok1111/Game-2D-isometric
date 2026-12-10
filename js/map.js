@@ -90,8 +90,11 @@
   };
   // ---- bản đồ nhỏ kiểu Võ Lâm: cửa sổ nhìn cảnh THẬT (đất, cây, nhà) quanh người chơi, rộng hơn màn hình vài lần ----
   // Cảnh được vẽ một lần cho cả bản đồ ở tỉ lệ nhỏ (bitmap), mỗi lần vẽ chỉ cắt cửa sổ quanh người chơi. Phóng to khung = nhìn thấy nhiều hơn, tỉ lệ giữ nguyên.
-  M.MM_K = 1 / 3;   // cảnh game thu nhỏ đúng 3 lần: khung lớn gấp đôi khung thường nên thấy gấp đôi, cùng tỉ lệ
-  M.mmSize = (big, vw, vh) => { const w0 = Math.max(110, Math.min(180, Math.round(vw * 0.125))), h0 = Math.round(w0 * 0.6), k = big ? 2 : 1; return { w: Math.min(w0 * k, Math.round(vw * 0.7)), h: Math.min(h0 * k, Math.round(vh * 0.7)) }; };   // khung thường nhỏ (~1/8 chiều rộng cửa sổ), khung phóng to gấp đôi mỗi chiều
+  M.MM_S = 0.25;   // tỉ lệ bitmap cảnh (vẽ một lần, rồi thu nhỏ tiếp theo tỉ lệ bản đồ nhỏ)
+  M.MM_K = 1 / 3;   // tỉ lệ mặc định khi không truyền k
+  M.MM_VIEW = 2.5;   // khung thường nhìn được 2,5 lần màn game mỗi chiều (khung lớn gấp đôi khung thường, cùng tỉ lệ → 5 lần)
+  M.mmSize = (big, vw, vh) => { const w0 = Math.max(110, Math.min(180, Math.round(vw * 0.125))), h0 = Math.round(w0 * vh / vw), k = big ? 2 : 1; return { w: Math.min(w0 * k, Math.round(vw * 0.7)), h: Math.min(h0 * k, Math.round(vh * 0.7)) }; };   // khung thường nhỏ (~1/8 chiều rộng cửa sổ), cùng tỉ lệ cạnh với màn game
+  M.mmScale = (vw, vh) => M.mmSize(false, vw, vh).w / (M.MM_VIEW * vw);   // px bản đồ nhỏ / px thế giới, suy ra từ cỡ khung và tầm nhìn mong muốn
   const wx = (x, y) => (x - y) * HW, wy = (x, y) => (x + y + 1) * HH;
   M.minimapView = function (w, h, focus, k) {
     k = k || M.MM_K; const fx = wx(focus.x, focus.y), fy = wy(focus.x, focus.y), x0 = fx - w / 2 / k, y0 = fy - h / 2 / k;
@@ -100,7 +103,7 @@
   M.sceneStale = (sc, ready) => !sc || (!sc.ready && !!ready);   // cảnh vẽ lúc ảnh chưa tải xong (hình dự phòng) thì vẽ lại khi ảnh đã sẵn sàng
   const artReady = () => !M.assetsReady || M.assetsReady();
   function buildScene(m) {
-    const S = M.MM_K * 2, minX = -m.h * HW, maxX = m.w * HW, maxY = (m.w + m.h) * HH;
+    const S = M.MM_S, minX = -m.h * HW, maxX = m.w * HW, maxY = (m.w + m.h) * HH;
     const cv = document.createElement('canvas'); cv.width = Math.ceil((maxX - minX) * S); cv.height = Math.ceil(maxY * S); const c = cv.getContext('2d');
     c.scale(S, S); c.beginPath(); c.moveTo(0 - minX, 0); c.lineTo(m.w * HW - minX, m.w * HH); c.lineTo((m.w - m.h) * HW - minX, (m.w + m.h) * HH); c.lineTo(-m.h * HW - minX, m.h * HH); c.closePath(); c.clip();
     const cam = { x: (minX + maxX) / 2, y: maxY / 2, w: maxX - minX, h: maxY };
@@ -114,7 +117,7 @@
     if (typeof document !== 'undefined' && M.sceneStale(M.minimapCache, artReady())) M.minimapCache = buildScene(m);
     ctx.fillStyle = '#050403'; ctx.fillRect(0, 0, w, h);
     const v = M.minimapView(w, h, focus, k), sc = M.minimapCache;
-    if (sc) { ctx.imageSmoothingEnabled = true; ctx.drawImage(sc.cv, (v.x0 - sc.minX) * sc.S, v.y0 * sc.S, w / k * sc.S, h / k * sc.S, 0, 0, w, h); }
+    if (sc) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(sc.cv, (v.x0 - sc.minX) * sc.S, v.y0 * sc.S, w / k * sc.S, h / k * sc.S, 0, 0, w, h); }
     if (cam) { const r = v.viewRect(cam); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(220,240,120,.85)'; ctx.strokeRect(Math.round(r.x) + 0.5, Math.round(r.y) + 0.5, Math.round(r.w), Math.round(r.h)); ctx.restore(); }   // khung = vùng màn hình game đang thấy
     for (const q0 of markers || []) {
       const q = v.project(q0.x, q0.y); if (q.x < -8 || q.y < -8 || q.x > w + 8 || q.y > h + 8) continue; const r = Math.max(1.6, (q0.size || 3) / 2 + 0.4);
