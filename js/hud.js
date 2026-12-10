@@ -162,9 +162,9 @@
   H.renderMinimap = function (p, ctx) {
     const c = R.mmCanvas.getContext('2d'), m = G.Map.current, mk = [];
     for (const d of ctx.drops || []) mk.push({ x: d.tile.x, y: d.tile.y, color: '#ffd24a', size: 2 });
-    for (const x of ctx.monsters || []) if (x.state !== 'dead') mk.push({ x: x.pos.x, y: x.pos.y, color: x.isBoss ? '#ff2a1a' : '#e0503a', size: x.isBoss ? 7 : 2.4 });
+    for (const x of ctx.monsters || []) if (x.state !== 'dead') mk.push({ x: x.pos.x, y: x.pos.y, color: G.Map.mmColor(x), size: x.isBoss ? 7 : 2.4 });
     for (const x of ctx.npcs || []) mk.push({ x: x.tile.x, y: x.tile.y, color: '#ffe14a', size: 4 });
-    for (const x of ctx.bots || []) mk.push({ x: x.pos.x, y: x.pos.y, color: x.isParty ? '#4ff0d0' : x.faction === 'Kim' && G.PvP.state.active ? '#ff6a5a' : '#6ee06e', size: x.isParty ? 5 : 3 });
+    for (const x of ctx.bots || []) mk.push({ x: x.pos.x, y: x.pos.y, color: G.Map.mmColor(x), size: x.isParty ? 4 : 3 });   // đồng đội xanh lá, người chơi khác đỏ
     const pg = H.ping && H.ping.until > Date.now() ? (ctx.bots || []).find(x => x.name === H.ping.name) : null; if (pg && Math.floor(Date.now() / 300) % 2) mk.push({ x: pg.tile.x, y: pg.tile.y, color: '#ffffff', size: 8 });
     for (const x of m.portals) mk.push({ x: x.x, y: x.y, color: '#6ab0ff', size: 5, kind: 'ring' });
     for (const b of (G.PvP.state.active ? G.PvP.state.banners : [])) mk.push({ x: b.x, y: b.y, color: b.faction === 'Tong' ? '#3b8de0' : '#e0453a', size: 6 });

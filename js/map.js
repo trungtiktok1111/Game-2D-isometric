@@ -92,6 +92,9 @@
   // Cảnh được vẽ một lần cho cả bản đồ ở tỉ lệ nhỏ (bitmap), mỗi lần vẽ chỉ cắt cửa sổ quanh người chơi. Phóng to khung = nhìn thấy nhiều hơn, tỉ lệ giữ nguyên.
   M.MM_S = 0.25;   // tỉ lệ bitmap cảnh (vẽ một lần, rồi thu nhỏ tiếp theo tỉ lệ bản đồ nhỏ)
   M.MM_K = 1 / 3;   // tỉ lệ mặc định khi không truyền k
+  // màu chấm trên bản đồ nhỏ theo Võ Lâm: đồng đội xanh lá, người chơi khác (không tổ đội) đỏ, quái tím (boss tím to hơn)
+  M.MM_COLORS = { party: '#38e048', player: '#ff3b2a', monster: '#b05cff', boss: '#d02bff' };
+  M.mmColor = e => e.isBoss ? M.MM_COLORS.boss : e.isMonster ? M.MM_COLORS.monster : e.isParty ? M.MM_COLORS.party : M.MM_COLORS.player;
   M.MM_VIEW = 1.5;   // khung thường nhìn được 1,5 lần màn game mỗi chiều: người chơi thấy cả phần ngoài màn hình ("phía trước có gì")
   M.MM_BIG = 2;    // khung phóng to = 2 lần khung thường mỗi chiều, cùng tỉ lệ → nhìn rộng 3 lần màn game
   // khung thường ~13% chiều rộng cửa sổ như bản đồ nhỏ Võ Lâm (cùng tỉ lệ cạnh với màn game) → tỉ lệ ≈ 1/11

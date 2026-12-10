@@ -74,3 +74,13 @@ test('minimap scene built before the scenery art finished loading is rebuilt onc
   assert.ok(M.sceneStale({ ready: false }, true), 'scene built with placeholders, art now loaded: rebuild it');
   assert.ok(!M.sceneStale({ ready: false }, false), 'art still loading: do not rebuild every frame');
 });
+test('minimap marker colours follow the reference game: party green, other players red, monsters purple', () => {
+  const C = G.Map.MM_COLORS, hue = c => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return { r, g, b }; };
+  const gr = hue(C.party), rd = hue(C.player), pu = hue(C.monster), bo = hue(C.boss);
+  assert.ok(gr.g > 180 && gr.g > gr.r + 80 && gr.g > gr.b + 80, 'party members are green');
+  assert.ok(rd.r > 200 && rd.r > rd.g + 120 && rd.r > rd.b + 120, 'other players are red');
+  assert.ok(pu.b > 180 && pu.r > 100 && pu.g < pu.b - 80 && pu.g < pu.r, 'monsters are purple');
+  assert.ok(bo.b > 180 && bo.r > 100 && bo.g < bo.b - 100, 'bosses are purple too (just drawn bigger)');
+  assert.ok(new Set([C.party, C.player, C.monster]).size === 3, 'three distinct colours');
+  assert.ok(G.Map.mmColor({ isParty: true }) === C.party && G.Map.mmColor({}) === C.player && G.Map.mmColor({ isMonster: true }) === C.monster && G.Map.mmColor({ isBoss: true }) === C.boss, 'mmColor picks the colour from the entity');
+});
