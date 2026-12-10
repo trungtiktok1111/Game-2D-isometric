@@ -267,6 +267,65 @@
         "market",
         "world drop"
       ]
+    },
+    "ngoc_do": {
+      "file": "ngoc_do.webp",
+      "source": "generated hand-painted gem; shared across tiers 1–3",
+      "uses": [
+        "inventory",
+        "shop",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "ngoc_luc": {
+      "file": "ngoc_luc.webp",
+      "source": "generated hand-painted gem; shared across tiers 1–3",
+      "uses": [
+        "inventory",
+        "shop",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "ngoc_vang": {
+      "file": "ngoc_vang.webp",
+      "source": "generated hand-painted gem; shared across tiers 1–3",
+      "uses": [
+        "inventory",
+        "shop",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "ngoc_tim": {
+      "file": "ngoc_tim.webp",
+      "source": "generated hand-painted gem; shared across tiers 1–3",
+      "uses": [
+        "inventory",
+        "shop",
+        "forge",
+        "market",
+        "world drop"
+      ]
+    },
+    "ngoc_lam": {
+      "file": "../top-icons.webp",
+      "atlasCell": [
+        0,
+        1
+      ],
+      "source": "existing painted blue crystal; shared across tiers 1–3 and Huyền Tinh",
+      "uses": [
+        "inventory",
+        "shop",
+        "forge",
+        "market",
+        "world drop"
+      ]
     }
   }
 }
