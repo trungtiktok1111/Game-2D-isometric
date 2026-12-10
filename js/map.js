@@ -92,9 +92,9 @@
   // Cảnh được vẽ một lần cho cả bản đồ ở tỉ lệ nhỏ (bitmap), mỗi lần vẽ chỉ cắt cửa sổ quanh người chơi. Phóng to khung = nhìn thấy nhiều hơn, tỉ lệ giữ nguyên.
   M.MM_S = 0.25;   // tỉ lệ bitmap cảnh (vẽ một lần, rồi thu nhỏ tiếp theo tỉ lệ bản đồ nhỏ)
   M.MM_K = 1 / 3;   // tỉ lệ mặc định khi không truyền k
-  M.MM_VIEW = 2.5;   // khung thường nhìn được 2,5 lần màn game mỗi chiều: người chơi thấy cả phần ngoài màn hình ("phía trước có gì")
-  M.MM_BIG = 1.5;    // khung phóng to = 1,5 lần khung thường mỗi chiều, cùng tỉ lệ → nhìn rộng 3,75 lần màn game
-  // khung thường ~1/4 chiều rộng cửa sổ (cùng tỉ lệ cạnh với màn game) → tỉ lệ ≈ 1/10, đủ để nhận ra nhà, đình, đường
+  M.MM_VIEW = 1.5;   // khung thường nhìn được 1,5 lần màn game mỗi chiều: người chơi thấy cả phần ngoài màn hình ("phía trước có gì")
+  M.MM_BIG = 1.5;    // khung phóng to = 1,5 lần khung thường mỗi chiều, cùng tỉ lệ → nhìn rộng 2,25 lần màn game
+  // khung thường ~1/4 chiều rộng cửa sổ (cùng tỉ lệ cạnh với màn game) → tỉ lệ ≈ 1/6, đủ để nhận ra nhà, đình, đường
   M.mmSize = (big, vw, vh) => { const w0 = Math.max(220, Math.min(400, Math.round(vw * 0.25))), h0 = Math.round(w0 * vh / vw), k = big ? M.MM_BIG : 1; return { w: Math.round(w0 * k), h: Math.round(h0 * k) }; };
   M.mmScale = (vw, vh) => M.mmSize(false, vw, vh).w / (M.MM_VIEW * vw);   // px bản đồ nhỏ / px thế giới, suy ra từ cỡ khung và tầm nhìn mong muốn
   const wx = (x, y) => (x - y) * HW, wy = (x, y) => (x + y + 1) * HH;
