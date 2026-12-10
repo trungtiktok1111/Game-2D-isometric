@@ -31,6 +31,7 @@
     img.src = 'assets/environment/' + file + '.webp';
     images[key] = img;
   }
+  M.assetsReady = () => Object.values(images).every(i => i.complete);   // bản đồ nhỏ cần biết ảnh đã tải xong chưa để vẽ lại cảnh
   const hash = (x, y, k = 0) => {
     let n = Math.imul(x + 1729, 374761393) ^ Math.imul(y + 8191, 668265263) ^ Math.imul(k + 11, 1274126177);
     n = Math.imul(n ^ (n >>> 13), 2246822519);
@@ -153,7 +154,7 @@
     const x0 = Math.min(...c.map(t => t.x)) - 2, x1 = Math.max(...c.map(t => t.x)) + 2;
     const y0 = Math.min(...c.map(t => t.y)) - 2, y1 = Math.max(...c.map(t => t.y)) + 2;
     const theme = m.theme || 'grass';
-    // World-anchored surface texture continues across diamonds while panning.
+    // World-anchored surface textures continue across diamonds while panning.
     const mainTexture = painted(ctx, 'painted_' + theme, cam);
     const pathTexture = theme === 'grass' || theme === 'sand' ? painted(ctx, 'painted_sand', cam) : mainTexture;
     const stoneTexture = theme === 'grass' ? painted(ctx, 'painted_paving', cam) : mainTexture;
