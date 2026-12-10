@@ -47,11 +47,11 @@ test('camera follows and resizes', () => {
   assert.ok(Math.abs(s.x - 500) < 1 && Math.abs(s.y - 350) < 40);
 });
 test('minimap is a window onto the real scene around the player: the player is at its centre, it sees several screens wide, and a box twice as big sees twice as much at the same scale', () => {
-  const K = G.Map.MM_K, f = { x: 20, y: 30 }, v = G.Map.minimapView(232, 136, f), c = v.project(f.x, f.y), W = G.Const.TILE_W / 2, H = G.Const.TILE_H / 2;
-  assert.ok(Math.abs(c.x - 116) < 1e-6 && Math.abs(c.y - 68) < 1e-6, 'focus tile (its centre) sits in the middle of the box');
+  const K = G.Map.MM_K, f = { x: 20, y: 30 }, v = G.Map.minimapView(220, 132, f), c = v.project(f.x, f.y), W = G.Const.TILE_W / 2, H = G.Const.TILE_H / 2;
+  assert.ok(Math.abs(c.x - 110) < 1e-6 && Math.abs(c.y - 66) < 1e-6, 'focus tile (its centre) sits in the middle of the box');
   const e = v.project(f.x + 1, f.y), d = v.project(f.x, f.y + 1); assert.ok(e.x > c.x && e.y > c.y && d.x < c.x && d.y > c.y, 'same orientation as the game screen');
   assert.ok(Math.abs((e.x - c.x) - W * K) < 1e-9 && Math.abs((e.y - c.y) - H * K) < 1e-9, 'tiles keep the world proportions');
-  const worldW = 232 / K; assert.ok(worldW >= 2 * 1280 && worldW <= 4 * 1280, 'sees roughly 2-4 times the width of a game screen: ' + worldW);
-  const big = G.Map.minimapView(464, 272, f); assert.ok(Math.abs((464 / big.k) / (232 / v.k) - 2) < 1e-9 && big.k === v.k, 'twice the box, twice the view, same scale');
-  const far = G.Map.minimapView(232, 136, { x: 40, y: 10 }); assert.ok(far.x0 > v.x0, 'the window follows the player');
+  const worldW = 220 / K; assert.ok(worldW >= 1.4 * 1280 && worldW <= 3 * 1280, 'the normal box sees roughly 1.5-3 game screens wide: ' + worldW); assert.ok(worldW < G.Data.Maps.duongchau.w * G.Const.TILE_W / 2 * 2 * 0.8, 'and not the whole town at once, or zooming would show nothing new');
+  const big = G.Map.minimapView(440, 264, f); assert.ok(Math.abs((440 / big.k) / (220 / v.k) - 2) < 1e-9 && big.k === v.k, 'twice the box, twice the view, same scale');
+  const far = G.Map.minimapView(220, 132, { x: 40, y: 10 }); assert.ok(far.x0 > v.x0, 'the window follows the player');
 });
