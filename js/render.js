@@ -99,19 +99,19 @@
     long_de: { robe: '#4a0808', trim: '#ff8a1a', skin: '#a0604a', hair: '#ff6a1a', hat: 3, hairStyle: 2, weapon: 'sword', glow: '#ff8a1a', boots: '#200404', shoulder: true, necklace: true, seed: 9 } };
   const flashCv = typeof document !== 'undefined' ? document.createElement('canvas') : null; // nháy trắng khi trúng đòn
   function drawMonster(ctx, m, st, V, dir, t) {
+    if (G.AnimalSprites && G.AnimalSprites.has(m.def.id)) {
+      // Atlas có đủ 8 hướng: bỏ phép lật chỉ dùng cho hình vẽ procedural.
+      ctx.save(); ctx.scale(V.flip, 1);
+      const painted = G.AnimalSprites.drawPose(ctx, m.def.id, dir, st, t,
+        (Anim.strHash(m.name || m.def.id) % 13) / 13);
+      ctx.restore();
+      if (painted) return;
+    }
     const look = m.isBoss ? (R.BOSSLOOKS[m.def.id] || BOSSLOOK) : R.HUMAN_MONSTERS[m.def.id];
     if (look) {
       Figure.human(ctx, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);
       if (m.isBoss) { ctx.fillStyle = look.glow || '#ff6a2a'; ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(-9, -46); ctx.lineTo(-3, -40); ctx.lineTo(0, -48); ctx.lineTo(3, -40); ctx.lineTo(9, -46); ctx.lineTo(6, -38); ctx.closePath(); ctx.fill(); }
       return;
-    }
-    if (st.name === 'walk' && G.AnimalSprites && G.AnimalSprites.has(m.def.id)) {
-      // Thân procedural đã lật để dựng hình; atlas có đủ 8 hướng thật.
-      ctx.save(); ctx.scale(V.flip, 1);
-      const painted = G.AnimalSprites.drawRun(ctx, m.def.id, dir, t,
-        (Anim.strHash(m.name || m.def.id) % 13) / 13);
-      ctx.restore();
-      if (painted) return;
     }
     Figure.beast(ctx, m.def.id, V, st, t);
   }
@@ -136,8 +136,9 @@
     const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
     const body = c => {
       c.save(); c.translate(lv.x * lung, lv.y * lung * 0.5); c.scale(V.flip * sc, sc);
-      const animalRun = e.isMonster && st.name === 'walk' && G.AnimalSprites && G.AnimalSprites.has(e.def.id);
-      const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !animalRun && !(e.isBoss || R.HUMAN_MONSTERS[e.def.id]) ? Figure.bodyXform(c, st, dir, t, seed) : 1);
+      const animalSkin = e.isMonster && G.AnimalSprites && G.AnimalSprites.has(e.def.id);
+      const animalRun = animalSkin && st.name === 'walk';
+      const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !animalRun && (animalSkin || !(e.isBoss || R.HUMAN_MONSTERS[e.def.id])) ? Figure.bodyXform(c, st, dir, t, seed) : 1);
       if (alpha < 1) c.globalAlpha = alpha;
       if (e.isMonster) drawMonster(c, e, st, V, dir, t);
       else if (sprite) { // nhân vật hoạt ảnh sprite 8 hướng: đã có đủ hướng nên huỷ phép lật của thân procedural

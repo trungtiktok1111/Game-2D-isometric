@@ -28,6 +28,7 @@
     const md = G.Data.Maps[id], p = S.player; if (!md) return;
     if (G.PvP.state.active) G.PvP.stop();
     G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
+    if (G.AnimalSprites) G.AnimalSprites.preloadMap(md);
     S.drops = []; S.monsters = spawnMonsters(md); S.npcs = (md.npcs || []).map(mkNpc);
     G.Boss.spawn(id, true); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
     S.bots = md.dungeon ? [] : G.Guild.spawnBots(22, id, G.Party.members(p).map(m => m.name)); G.Party.onMapLoad(p, S); G.Chat.bind(p, S.bots, id);
@@ -320,3 +321,4 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', M.start); else M.start();
   }
 })();
+

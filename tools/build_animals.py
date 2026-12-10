@@ -16,7 +16,11 @@ from scipy import ndimage
 
 FRAME = 160
 FOOT_X, FOOT_Y = 80, 144
-ANIMALS = ("soi_xam", "soi_den", "hoa_lang", "gau_meo", "ran_doc", "hac_ho", "bo_cap", "gau_den")
+ANIMALS = (
+    "soi_xam", "soi_den", "hoa_lang", "gau_meo", "ran_doc", "hac_ho", "bo_cap", "gau_den",
+    "nhim_gai", "linh_duong", "thach_quy", "bach_vien", "bang_bao", "sa_bao", "viem_tich", "viem_long",
+    "thach_quy_vuong",
+)
 
 
 def cell_bounds(im: Image.Image, row: int, col: int) -> tuple[int, int, int, int]:
@@ -64,7 +68,13 @@ def pack(src: Path, dest: Path) -> dict:
         top = n // 4 * FRAME + FOOT_Y - h
         atlas.alpha_composite(fragment, (left, top))
     dest.parent.mkdir(parents=True, exist_ok=True)
-    atlas.save(dest, "PNG", optimize=True)
+    # The boss atlas has richer shell detail; an indexed PNG keeps the file
+    # small enough for browser delivery while preserving transparent edges.
+    if src.stem == "thach_quy_vuong":
+        atlas.quantize(colors=256, method=Image.Quantize.FASTOCTREE,
+                       dither=Image.Dither.NONE).save(dest, "PNG", optimize=True)
+    else:
+        atlas.save(dest, "PNG", optimize=True)
     return {"animal": src.stem, "frames": len(cells), "canvas": atlas.size,
             "source_max": [max_w, max_h], "scale": round(scale, 4),
             "alpha_corner": atlas.getpixel((0, 0))[3]}
