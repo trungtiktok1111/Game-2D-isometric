@@ -36,7 +36,7 @@
       const b = el('button', '', $('strip'), e); b.title = tip; b.onclick = () => act(a);
     }
     // chat
-    const chat = $('chat'); R.msgs = el('div', 'msgs', chat); const tabs = el('div', 'tabs', chat); R.tabs = {};
+    const chat = $('chat'); const grip = el('div', 'grip', chat); grip.title = 'Kéo lên/xuống để chỉnh độ cao khung chat'; H.chatGrip(chat, grip); R.msgs = el('div', 'msgs', chat); const tabs = el('div', 'tabs', chat); R.tabs = {};
     for (const c of G.Chat.CHANNELS) { const b = el('button', c.id === H.chatTab ? 'on' : '', tabs, c.label); b.onclick = () => H.setTab(c.id); R.tabs[c.id] = b; }
     { const cz = el('button', 'cz', tabs, '▾'); cz.title = 'Ẩn / hiện khung chat'; cz.onclick = () => H.toggleHide('chat'); }
     const inp = el('div', 'inp', chat); R.input = el('input', '', inp); R.input.placeholder = 'Nhấn Enter để chat…'; R.input.maxLength = 120;
@@ -83,6 +83,18 @@
   H.renderChat = function () { R.msgs.textContent = ''; for (const m of G.Chat.get(H.chatTab).slice(-60)) addLine(m); };
   const HINT = { mat: 'Nhắn riêng: tên nội dung (hoặc /w tên nội dung)', ten: '@tên nội dung — nhắc tên người trong bản đồ', banghoi: 'Chat với bang hội…', monphai: 'Chat với môn phái…' };
   H.setTab = function (id) { H.chatTab = id; for (const k in R.tabs) R.tabs[k].className = k === id ? 'on' : ''; R.input.placeholder = HINT[id] || 'Nhấn Enter để chat… (/help xem lệnh)'; H.renderChat(); };
+  // kéo mép trên khung chat để dài ra / ngắn lại (khung neo ở đáy nên dài ra là lên trên), nhớ độ cao
+  const CHKEY = 'vltk_chat_h', clampH = h => Math.round(Math.max(64, Math.min(globalThis.innerHeight * 0.7, h)));
+  H.chatGrip = function (chat, grip) {
+    const set = (h, save) => { h = clampH(h); chat.style.height = h + 'px'; if (save) try { globalThis.localStorage.setItem(CHKEY, String(h)); } catch (e) { /* không lưu được */ } };
+    try { const v = +globalThis.localStorage.getItem(CHKEY); if (v) set(v); } catch (e) { /* bỏ qua */ }
+    grip.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); const y0 = e.clientY, h0 = chat.getBoundingClientRect().height; try { grip.setPointerCapture(e.pointerId); } catch (x) { /* bỏ qua */ }
+      const mv = ev => set(h0 + (y0 - ev.clientY)), up = ev => { grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); set(h0 + (y0 - ev.clientY), true); };
+      grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+    });
+    globalThis.addEventListener('resize', () => { if (chat.style.height) set(parseFloat(chat.style.height)); });
+  };
   H.focusChat = () => { if (H.hid.chat) H.toggleHide('chat', false); R.input.focus(); };
   // ---- ẩn/hiện các khung (chat, tổ đội, nhiệm vụ, bản đồ nhỏ), nhớ trạng thái ----
   const HKEY = 'vltk_hud_hide', loadHid = () => { try { return JSON.parse(globalThis.localStorage.getItem(HKEY) || '{}') || {}; } catch (e) { return {}; } };

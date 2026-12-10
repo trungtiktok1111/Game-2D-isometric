@@ -220,8 +220,10 @@ body.touch .slot{width:48px;height:48px}body.touch .rbtn{min-width:46px;min-heig
 
 /* ẩn/hiện khung */
 #chat .tabs .cz{flex:0 0 22px;color:#ffe9a8;border-right:0}
-body.hid-chat #chat{height:auto}body.hid-chat #chat .msgs,body.hid-chat #chat .inp{display:none}
+body.hid-chat #chat{height:auto!important}body.hid-chat #chat .grip{display:none}body.hid-chat #chat .msgs,body.hid-chat #chat .inp{display:none}
 body.hid-party #party .m,body.hid-party #party .pe{display:none}#party .pt{cursor:pointer;user-select:none}
 body.hid-quest #quest .q{display:none}#quest .qt{cursor:pointer;user-select:none}body.hid-quest #quest .qt{border-bottom:0;margin-bottom:0;padding-bottom:0}
 body.hid-mini #minimap .mw{display:none}
 #strip #hidebtn.on{background:linear-gradient(#6b5226,#2a1f0d);box-shadow:inset 0 0 0 1px #ffd24a}
+#chat .grip{flex:0 0 7px;cursor:ns-resize;touch-action:none;background:rgba(8,6,4,.7);border:1px solid rgba(201,162,74,.35);border-bottom:0;position:relative}#chat .grip::after{content:'';position:absolute;left:50%;top:2px;width:28px;height:2px;margin-left:-14px;background:#a98433;box-shadow:0 2px 0 #a98433;opacity:.7}#chat .grip:hover::after{opacity:1}
+#chat .msgs{border-top:0}

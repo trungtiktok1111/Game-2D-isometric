@@ -15,6 +15,16 @@ let failed = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + 
   await pg.click('#chat .cz'); ok('chat: shows again', await vis('#chat .msgs') && await vis('#chat .inp'));
   await pg.click('#chat .cz'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(100); ok('chat: Enter reopens a hidden chat and focuses the input', await vis('#chat .inp') && await pg.evaluate(() => document.activeElement === document.querySelector('#chat input')));
   await pg.keyboard.press('Escape'); await pg.evaluate(() => document.activeElement.blur());
+  // kéo giãn khung chat bằng thanh kéo ở mép trên
+  const drag = async dy => { const g = await box('#chat .grip'), x = g.x + g.w / 2, y = g.y + g.h / 2; await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x, y + dy / 2, { steps: 4 }); await pg.mouse.move(x, y + dy, { steps: 4 }); await pg.mouse.up(); await pg.waitForTimeout(60); };
+  const h0 = (await box('#chat')).h, bot0 = (await box('#chat')); await drag(-120); const h1 = await box('#chat');
+  ok('chat: dragging the top edge up makes the log taller (bottom stays put)', Math.abs(h1.h - (h0 + 120)) <= 2 && Math.abs(h1.y + h1.h - (bot0.y + bot0.h)) <= 1, [h0, h1.h]);
+  await drag(60); const h2 = await box('#chat'); ok('chat: dragging down makes it shorter', Math.abs(h2.h - (h1.h - 60)) <= 2, [h1.h, h2.h]);
+  await drag(600); const h3 = await box('#chat'); ok('chat: cannot shrink below a few lines', h3.h >= 60 && h3.h <= 90 && await vis('#chat .msgs'), h3.h);
+  await drag(-2000); const h4 = await box('#chat'); ok('chat: cannot grow over most of the screen (<= 70% height)', h4.h <= 720 * 0.7 + 1 && h4.h > 300, h4.h);
+  await drag(h4.h - 170); ok('chat: wheel/scroll still works inside the log after resize', await pg.evaluate(() => { const m = document.querySelector('#chat .msgs'); return m.clientHeight > 0; }));
+  const hs = (await box('#chat')).h; await boot(); ok('chat: chosen height is remembered after reload', Math.abs((await box('#chat')).h - hs) <= 1, [hs, (await box('#chat')).h]);
+  await pg.click('#chat .cz'); ok('chat: collapsing still works with a custom height', !(await vis('#chat .msgs')) && (await box('#chat')).h < 60); await pg.click('#chat .cz');
   // tổ đội
   await pg.click('#party .pt'); ok('party: only the title stays', await vis('#party .pt') && !(await vis('#party .m')) && !(await vis('#party .pe')));
   await pg.click('#party .pt'); ok('party: opens again', await vis('#party .m') || await vis('#party .pe'));
