@@ -152,12 +152,12 @@
   };
   // chấm sáng nhấp nháy trên bản đồ nhỏ để chỉ chỗ một người
   H.pingPlayer = function (name) { H.ping = { name, until: Date.now() + 8000 }; };
-  // Bản đồ nhỏ: khung thường 220×132, khung lớn gấp đôi mỗi chiều; tỉ lệ bản đồ giữ nguyên nên khung lớn nhìn được rộng gấp đôi.
+  // Bản đồ nhỏ: khung thường nhỏ gọn (~1/4 chiều rộng màn hình), khung lớn gấp đôi mỗi chiều; tỉ lệ bản đồ giữ nguyên nên khung lớn nhìn được rộng gấp đôi.
   const mmBig = () => { try { return globalThis.localStorage.getItem('vltk_mm_big') === '1'; } catch (e) { return false; } };
   H.mmSet = function (big) {
-    const w = big ? 440 : 220, h = big ? 264 : 132, d = Math.min(2, globalThis.devicePixelRatio || 1); H.mmBox = { w, h, d, big };
+    const { w, h } = G.Map.mmSize(big, innerWidth, innerHeight), d = Math.min(2, globalThis.devicePixelRatio || 1); H.mmBox = { w, h, d, big };
     R.mmCanvas.width = Math.round(w * d); R.mmCanvas.height = Math.round(h * d); R.mmCanvas.style.width = w + 'px'; R.mmCanvas.style.height = h + 'px';
-    document.getElementById('minimap').style.width = (w + 12) + 'px'; document.body.classList.toggle('mmbig', !!big); if (G.Map.current && G.Main && G.Main.state && G.Main.state.player) H.renderMinimap(G.Main.state.player, G.Main.state);
+    document.getElementById('minimap').style.width = (w + 12) + 'px'; document.documentElement.style.setProperty('--mmw', w + 'px'); document.documentElement.style.setProperty('--mmh', h + 'px'); document.body.classList.toggle('mmbig', !!big); if (G.Map.current && G.Main && G.Main.state && G.Main.state.player) H.renderMinimap(G.Main.state.player, G.Main.state);
   };
   H.mmDraw = function (c, mk, p) { const b = H.mmBox; c.setTransform(b.d, 0, 0, b.d, 0, 0); G.Map.drawMinimap(c, b.w, b.h, mk, { x: p.pos.x, y: p.pos.y }, undefined, G.Camera && G.Camera.w ? G.Camera : null); };
   H.renderMinimap = function (p, ctx) {
