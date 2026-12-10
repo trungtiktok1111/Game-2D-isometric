@@ -13,12 +13,22 @@
     m('gau_den', 'Gấu Đen', 46, 'tho', [{ item: 'ruong_dong_sat', rate: 0.06 }, { item: 'mp_potion', rate: 0.3 }, { item: 'giay_van_ly', rate: 0.04 }]),
     m('thich_khach', 'Thích Khách', 50, 'kim', [{ item: 'nhan_bac', rate: 0.06 }, { item: 'ruong_hong_anh', rate: 0.05 }, { item: 'huyen_tinh', rate: 0.25 }]),
     m('ho_tuyet', 'Hổ Tuyết', 58, 'thuy', [{ item: 'ruong_hong_anh', rate: 0.07 }, { item: 'kiem_thai_cuc', rate: 0.02 }, { item: 'huyen_tinh', rate: 0.3 }]),
-    m('mang_xa', 'Mãng Xà', 62, 'moc', [{ item: 'ngoc_lo_hoan_lau', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.3 }, { item: 'ao_giap', rate: 0.05 }]),
+    m('mang_xa', 'Mãng Xà', 62, 'moc', [{ item: 'ngoc_lo_hoan_lau', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.3 }, { item: 'bao_long_van', rate: 0.05 }]),
     m('bang_nhan', 'Băng Nhân', 66, 'thuy', [{ item: 'kiem_thai_cuc', rate: 0.03 }, { item: 'ruong_hong_anh', rate: 0.08 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
   ];
   // ngọc khảm: quái cấp cao rơi ngọc cấp cao hơn
   const GEMK = ['do', 'lam', 'luc', 'tim', 'vang'];
   list.forEach((x, i) => { if (x.level >= 5) x.drops.push({ item: `ngoc_${GEMK[i % 5]}_${x.level >= 55 ? 3 : x.level >= 30 ? 2 : 1}`, rate: x.level >= 55 ? 0.06 : 0.1 }); });
+  // trang bị rơi theo bậc: quái cấp L rơi đồ bậc ngay dưới/trên cấp của nó, tỉ lệ thấp (vài % mỗi món)
+  const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const GB = G.Data.GearByTier || {};
+  for (const x of list) {
+    if (x.level < 10) continue;
+    const hi = Math.floor(x.level / 10) * 10, tiers = [hi]; if (x.level - hi >= 5 && GB[hi + 10]) tiers.push(hi + 10); if (GB[hi - 10]) tiers.push(hi - 10);
+    const have = new Set(x.drops.map(d => d.item));
+    const cand = tiers.flatMap((t, ti) => (GB[t] || []).map(id => ({ id, rate: ti === 0 ? 0.03 : 0.02 }))).filter(c => !have.has(c.id)).sort((a, b) => hash(x.id + a.id) - hash(x.id + b.id));
+    for (const c of cand.slice(0, 4)) x.drops.push({ item: c.id, rate: c.rate });
+  }
   G.Data.Monsters = Object.fromEntries(list.map(x => [x.id, x]));
   G.Data.Bosses = {
     hac_phong: { id: 'hac_phong', name: 'Hắc Phong Trại Chủ', level: 35, element: 'hoa', hp: 60000, dmg: 120, exp: 8000, luong: 5000, drops: [{ item: 'kiem_thuy', rate: 0.5 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_xich_tho', rate: 0.3 }] },
@@ -26,5 +36,9 @@
     tuyet_son: { id: 'tuyet_son', name: 'Tuyết Sơn Lão Yêu', level: 70, element: 'thuy', hp: 180000, dmg: 320, exp: 40000, luong: 25000, drops: [{ item: 'kiem_thai_cuc', rate: 0.6 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_bach_long', rate: 0.2 }] },
   };
   for (const b of Object.values(G.Data.Bosses)) b.drops.push({ item: 'trung_thu_cung', rate: 0.5 });
+  // boss rơi trọn bộ trang bị cùng bậc (tỉ lệ cao hơn quái thường)
+  const BOSSSET = { hac_phong: 'huyen_thiet', thanh_thanh: 'long_van', tuyet_son: 'cuu_thien' };
+  for (const [bid, sid] of Object.entries(BOSSSET)) for (const id of (G.Data.Sets[sid] || { pieces: [] }).pieces) G.Data.Bosses[bid].drops.push({ item: id, rate: 0.2 });
+  G.Data.Bosses.tuyet_son.drops.push({ item: 'dao_tuyet_phach', rate: 0.25 }, { item: 'con_cuu_thien', rate: 0.12 });
   G.Data.Boss = G.Data.Bosses.hac_phong;
 })();

@@ -66,13 +66,27 @@
       if (g) { if (g.stat === 'dmg') { b.dmgMin += g.value; b.dmgMax += g.value; } else if (g.stat === 'acc') b.accuracy += g.value; else b[g.stat] += g.value; }
       if (slot === 'weapon') b.element = it.element;
     }
+    for (const a of I.setBonuses(p)) {
+      const x = a.bonus; b.def += x.def || 0; b.hp += x.hp || 0; b.mp += x.mp || 0; b.dmgMin += x.dmg || 0; b.dmgMax += x.dmg || 0;
+    }
     return b;
   };
+  // số món của từng bộ đang mặc (món hỏng không tính) và các mốc thưởng đã đạt
+  I.setCounts = function (p) {
+    const c = {}; for (const [slot, e] of Object.entries((p && p.equipment) || {})) { if (!e || e.dur <= 0 || slot === 'mount') continue; const it = items()[e.id]; if (it && it.set) c[it.set] = (c[it.set] || 0) + 1; }
+    return c;
+  };
+  I.setBonuses = function (p) {
+    const out = [], sets = G.Data.Sets || {}, c = I.setCounts(p);
+    for (const [sid, n] of Object.entries(c)) for (const k of [2, 3]) if (n >= k && sets[sid]) out.push({ set: sid, n: k, bonus: sets[sid].bonus[k] });
+    return out;
+  };
+  const setLabel = x => [x.def && `Phòng thủ +${x.def}`, x.hp && `Sinh lực +${x.hp}`, x.mp && `Nội lực +${x.mp}`, x.dmg && `Sát thương +${x.dmg}`].filter(Boolean).join(', ');
   I.wear = function (p) { const w = p.equipment.weapon; if (w && w.dur > 0) w.dur = Math.max(0, w.dur - 0.05); };
   const GEMLAB = { dmg: 'Sát thương', def: 'Phòng thủ', hp: 'Sinh lực', mp: 'Nội lực', acc: 'Chính xác' };
   const gemLine = g => g.stat === 'acc' ? `${GEMLAB.acc} +${Math.round(g.value * 100)}%` : `${GEMLAB[g.stat]} +${g.value}`;
   I.gemLine = gemLine;
-  I.tooltip = function (it, slot) {
+  I.tooltip = function (it, slot, who) {
     const L = [], dur = slot && slot.dur != null ? slot.dur : it.durability, m = I.plusMul(slot && slot.plus), R = v => Math.round(v * m);
     if (slot && slot.plus > 0) L.push('Cường hóa +' + slot.plus + ': chỉ số gốc ×' + m.toFixed(2));
     if (it.element) L.push('Thuộc tính Ngũ hành: ' + G.Data.Elements[it.element]);
@@ -88,6 +102,11 @@
     if (it.reqInternal) L.push('Yêu cầu nội lực: ' + it.reqInternal + ' điểm');
     if (it.gem) L.push(gemLine(it.gem));
     if (it.desc) L.push(it.desc);
+    const set = it.set && G.Data.Sets && G.Data.Sets[it.set];
+    if (set) {
+      const pl = who || (G.Main && G.Main.state && G.Main.state.player), n = (I.setCounts(pl)[it.set]) || 0;
+      L.push(`${set.name} (${n}/3)`); for (const k of [2, 3]) L.push(`${n >= k ? '✓' : '·'} (${k}) ${setLabel(set.bonus[k])}`);
+    }
     if (slot && slot.gem && items()[slot.gem]) L.push('Khảm: ' + items()[slot.gem].name + ' (' + gemLine(items()[slot.gem].gem) + ')');
     return { title: (slot && slot.plus > 0 ? '+' + slot.plus + ' ' : '') + it.name, lines: L };
   };

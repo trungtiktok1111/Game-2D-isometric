@@ -62,6 +62,12 @@
     if (G.Inventory.add(S.player, item, qty)) return true;
     S.drops.push({ id: Math.random().toString(36).slice(2), item, qty, tile: { x: S.player.tile.x, y: S.player.tile.y }, ttl: 120 }); return false;
   };
+  // trang bị phần thưởng phó bản: bậc theo cấp người chơi (bậc hiện tại và bậc ngay dưới), nên có cả đồ cấp 80-90
+  D.gearPool = function (level) {
+    const GB = G.Data.GearByTier || {}, hi = Math.min(90, Math.max(10, Math.floor(level / 10) * 10));
+    return [].concat(GB[hi - 10] || [], GB[hi] || []);
+  };
+  D.gearReward = function (level, r) { const pool = D.gearPool(level); return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(r * pool.length)))]; };
   D.finish = function (S) {
     const st = D.state, p = S.player; if (!st || st.phase === 'clear') return;
     st.phase = 'clear'; const sec = st.t;
@@ -71,6 +77,7 @@
     full = !drop(S, 'huyen_tinh', U.randInt(4, 8)) || full;
     full = !drop(S, `ngoc_${gem}_${p.level >= 50 ? 2 : 1}`, 1) || full;
     if (U.chance(0.15)) drop(S, 'trung_thu_cung', 1);
+    if (U.chance(0.4)) { const id = D.gearReward(p.level, U.rand()); if (id) { drop(S, id, 1); say(`Phần thưởng thêm: ${G.Data.Items[id].name}!`, '#ffd24a'); } }
     D.recordClear(p, sec);
     say(`Hoàn thành phó bản trong ${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}! Nhận EXP, Ngân Lượng, Rương Hồng Ảnh, Huyền Tinh và Ngọc.`, '#7be07b');
     if (full) say('Túi đầy: phần thưởng rơi dưới chân, hãy nhặt lên.', '#ffd24a');

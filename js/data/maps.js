@@ -64,12 +64,13 @@
     thuong_nhan: { id: 'thuong_nhan', name: 'Thương Nhân Chợ', dialogue: 'thuong_nhan' },
   };
   G.Data.Shops = {
-    tapHoa: { id: 'tapHoa', name: 'Tạp Hóa', tabs: ['Tiện ích', 'Quý Hiếm', 'Thú Cưỡi', 'Quà Tặng', 'Đề Cử'], stock: [
+    tapHoa: { id: 'tapHoa', name: 'Tạp Hóa', tabs: ['Tiện ích', 'Quý Hiếm', 'Thú Cưỡi', 'Quà Tặng', 'Đề Cử', 'Trang Bị'], stock: [
       { item: 'hp_potion', cur: 'luong', tab: 0 }, { item: 'mp_potion', cur: 'luong', tab: 0 }, { item: 'giay_co', cur: 'luong', tab: 0 }, { item: 'mu_vai', cur: 'luong', tab: 0 }, { item: 'ao_vai', cur: 'luong', tab: 0 }, { item: 'nhan_dong', cur: 'luong', tab: 0 },
       { item: 'ruong_hong_anh', cur: 'kimBinh', tab: 1, price: 1300 }, { item: 'ruong_dong_sat', cur: 'kimBinh', tab: 1, price: 1300 }, { item: 'the_giao_dich', cur: 'kimBinh', tab: 1, price: 300 },
       { item: 'ngoc_lo_hoan_lau', cur: 'kimBinh', tab: 1, price: 80 }, ...['do', 'lam', 'luc', 'tim', 'vang'].map(k => ({ item: `ngoc_${k}_1`, cur: 'kimBinh', tab: 1, price: 6 })), { item: 'huyen_tinh', cur: 'kimBinh', tab: 1, price: 40 }, { item: 'trung_thu_cung', cur: 'kimBinh', tab: 1, price: 60 },
       { item: 'ngua_xich_tho', cur: 'luong', tab: 2 }, { item: 'ngua_bach_long', cur: 'kimBinh', tab: 2, price: 30 },
       { item: 'kiem_kim', cur: 'luong', tab: 4 }, { item: 'day_chuyen_ngoc', cur: 'luong', tab: 4 },
+      ...['non_truc', 'ao_da', 'giay_vai_gai', 'khoi_dong', 'hai_phi_van', 'quan_ngoc', 'hai_dap_tuyet', 'day_ho_phach', 'nhan_vang'].map(item => ({ item, cur: 'luong', tab: 5 })),
     ] },
   };
   G.Data.LevelGuide = [
