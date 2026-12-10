@@ -5,7 +5,6 @@
   const Anim = G.Anim, Figure = G.Figure;
   const { TILE_W, TILE_H } = G.Const;
   const clamp = U.clamp;
-  const strHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
   const maxHpOf = e => typeof e.maxHp === 'function' ? e.maxHp() : e.maxHp;
 
   R.depth = e => e.pos.x + e.pos.y;
@@ -75,16 +74,6 @@
     const g = ctx.createRadialGradient(x, y, 4, x, y, 34); g.addColorStop(0, color); g.addColorStop(1, 'rgba(255,255,200,0)');
     ctx.save(); ctx.globalAlpha = 0.45 + 0.15 * Math.sin(t * 4); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 34, 17, 0, 0, 7); ctx.fill(); ctx.restore();
   }
-  function horse(ctx, t, moving, color) {
-    const sw = moving ? Math.sin(t * 14) * 4 : 0;
-    ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 3;
-    for (const [lx, ph] of [[-11, 1], [-6, -1], [7, -1], [12, 1]]) { ctx.beginPath(); ctx.moveTo(lx, -12); ctx.lineTo(lx + sw * ph, 0); ctx.stroke(); }
-    ctx.beginPath(); ctx.ellipse(0, -14, 17, 7, 0, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(11, -17); ctx.lineTo(19, -28); ctx.lineTo(25, -25); ctx.lineTo(21, -15); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#222'; ctx.fillRect(21, -26, 2, 2);
-    ctx.strokeStyle = '#2a1a10'; ctx.beginPath(); ctx.moveTo(-17, -16); ctx.quadraticCurveTo(-24, -10, -22, -2); ctx.stroke();
-    ctx.fillStyle = '#a32'; ctx.fillRect(-5, -22, 10, 4);
-  }
   const FAC = { Tong: ['#3b6fd4', '#e8c34a'], Kim: ['#b3382c', '#e8c34a'] };
   const BOSSLOOK = { robe: '#3a1020', trim: '#ff6a2a', skin: '#b0836a', hair: '#000', hat: 2, hairStyle: 2, weapon: 'blade', glow: '#ff6a2a', boots: '#1a0a0a', shoulder: true, necklace: false, seed: 1 };
   const BANDIT = { robe: '#5b2a2a', trim: '#e33', skin: SKIN[1], hair: '#111', hat: 1, hairStyle: 2, weapon: 'blade', glow: null, boots: '#26211c', shoulder: false, necklace: false, seed: 2 };
@@ -131,14 +120,14 @@
     if (e.isBoss) return 200;
     if (e.isMonster) return G.AnimalSprites && G.AnimalSprites.has(e.def.id) ? 92 : (R.HUMAN_MONSTERS && R.HUMAN_MONSTERS[e.def.id] ? 96 : 70);
     if (e.isNpc) return sprite ? 100 : 82;
-    return sprite ? (e.mounted ? 122 : 100) : (e.mounted ? 100 : 82);
+    return sprite ? (e.mounted ? 106 : 100) : (e.mounted ? 105 : 82);
   };
   R.drawEntity = function (ctx, e, cam, o) {
     if (e.isPet) return drawPet(ctx, e, cam);
     o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);
     if (p.x < -80 || p.y < -120 || p.x > cam.w + 80 || p.y > cam.h + 80) return;
     const st = Anim.state(e); if (st.gone) return;
-    const dir = Anim.dirOf(e.facing), V = Anim.view(dir), off = Anim.offset(e), moving = !!(e.path && e.path.length > 0);
+    const dir = Anim.dirOf(e.facing), V = Anim.view(dir), off = Anim.offset(e);
     const skin = G.Sprites.skinFor(e), sprite = skin && (G.Sprites.ready(skin) || (G.Sprites.load(skin), false)) ? skin : null;
     const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
     const body = c => {
@@ -148,19 +137,25 @@
       const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !animalRun && (animalSkin || !(e.isBoss || R.HUMAN_MONSTERS[e.def.id])) ? Figure.bodyXform(c, st, dir, t, seed) : 1);
       if (alpha < 1) c.globalAlpha = alpha;
       if (e.isMonster) drawMonster(c, e, st, V, dir, t);
+      else if (e.mounted && st.name !== 'die' && G.MountSprites) {
+        c.scale(V.flip, 1); // Atlas có đủ 8 hướng, không lật ảnh ngựa/người.
+        if (!G.MountSprites.draw(c, e, sprite, look, dir, st, t, V)) {
+          if (sprite) G.Sprites.draw(c, sprite, dir, G.Sprites.pose({ name: 'idle', p: 0 }, dir, t, sprite));
+          else { c.scale(V.flip, 1); Figure.human(c, look, V, { name: 'idle', p: 0 }, t); }
+        }
+      }
       else if (sprite) { // nhân vật hoạt ảnh sprite 8 hướng: đã có đủ hướng nên huỷ phép lật của thân procedural
-        if (e.mounted) horse(c, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4');
-        c.scale(V.flip, 1); const ps = e.mounted || st.name === 'die' ? { name: 'idle', p: 0 } : st, sx = lv.x - lv.y;
-        const gear = st.name === 'die' || e.mounted ? null : (e.isPlayer ? look : e.isNpc ? null : { weapon: look.weapon, glow: look.glow }); // người chơi mang đủ đồ; bot chỉ cầm vũ khí
+        c.scale(V.flip, 1); const ps = st.name === 'die' ? { name: 'idle', p: 0 } : st, sx = lv.x - lv.y;
+        const gear = st.name === 'die' ? null : (e.isPlayer ? look : e.isNpc ? null : { weapon: look.weapon, glow: look.glow }); // người chơi mang đủ đồ; bot chỉ cầm vũ khí
         if (gear) G.SpriteEquip.draw(c, gear, dir, ps, t, 'back');
-        G.Sprites.draw(c, sprite, dir, G.Sprites.pose(ps, dir, t, sprite), { lift: e.mounted ? 11 : 0, leanDir: sx < 0 ? -1 : 1 });
+        G.Sprites.draw(c, sprite, dir, G.Sprites.pose(ps, dir, t, sprite), { leanDir: sx < 0 ? -1 : 1 });
         if (gear) G.SpriteEquip.draw(c, gear, dir, ps, t, 'front');
       }
-      else { if (e.mounted) horse(c, t, moving, (strHash(e.name) % 2) ? '#7a4a28' : '#d8d2c4'); Figure.human(c, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t); }
+      else Figure.human(c, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);
       c.restore();
     };
     ctx.save(); ctx.translate(Math.round(p.x + off.x), Math.round(p.y + 2 + off.y));
-    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, (e.isBoss ? 30 : 14) * (st.name === 'die' ? 1 - st.p * 0.5 : 1), (e.isBoss ? 11 : 5), 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, (e.isBoss ? 30 : e.mounted ? 27 : 14) * (st.name === 'die' ? 1 - st.p * 0.5 : 1), (e.isBoss ? 11 : e.mounted ? 7 : 5), 0, 0, 7); ctx.fill();
     if (st.name !== 'die') { if (e.isPlayer || o.aura) aura(ctx, 0, 0, e.isPlayer ? 'rgba(255,230,120,.8)' : 'rgba(150,220,255,.7)', t); if (e.isBoss) aura(ctx, 0, 0, 'rgba(255,60,40,.7)', t); }
     if (st.name === 'hit' && flashCv && st.p < 0.7) {
       flashCv.width = 220; flashCv.height = 260; const fc = flashCv.getContext('2d'); fc.setTransform(1, 0, 0, 1, 110, 200); body(fc);
