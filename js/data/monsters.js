@@ -32,6 +32,18 @@
     m('viem_long', 'Ấu Viêm Long', 89, 'hoa', [{ item: 'huyen_tinh', rate: 0.38 }, { item: 'ruong_hong_anh', rate: 0.12 }, { item: 'ngoc_lo_hoan_lau', rate: 0.16 }]),
     m('dung_nham', 'Dung Nham Cự Nhân', 87, 'tho', [{ item: 'ruong_hong_anh', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.38 }, { item: 'ngoc_lo_hoan_lau', rate: 0.2 }]),
     m('ma_tuong', 'Ma Tướng Hỏa Ngục', 90, 'hoa', [{ item: 'ruong_hong_anh', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.4 }, { item: 'ngoc_lo_hoan_lau', rate: 0.2 }]),
+    m('linh_ho_rung', 'Linh Hồ Lục Diệp', 14, 'moc', [{ item: 'hp_potion', rate: 0.2 }, { item: 'huyen_tinh', rate: 0.1 }]),
+    m('nhen_doc', 'Độc Chu Lâm', 22, 'moc', [{ item: 'mp_potion', rate: 0.22 }, { item: 'huyen_tinh', rate: 0.18 }]),
+    m('ngua_hoang', 'Ngựa Hoang Mạc Bắc', 27, 'tho', [{ item: 'hp_potion', rate: 0.24 }, { item: 'huyen_tinh', rate: 0.13 }]),
+    m('thao_nguyen_cuu', 'Bàn Giác Cừu', 34, 'tho', [{ item: 'hp_potion', rate: 0.24 }, { item: 'huyen_tinh', rate: 0.18 }]),
+    m('son_quy', 'Sơn Quỷ Rêu Phong', 47, 'tho', [{ item: 'ruong_dong_sat', rate: 0.07 }, { item: 'huyen_tinh', rate: 0.24 }]),
+    m('kiem_linh', 'Kiếm Linh Cổ Thành', 53, 'kim', [{ item: 'kiem_thai_cuc', rate: 0.02 }, { item: 'huyen_tinh', rate: 0.27 }]),
+    m('bang_ho', 'Băng Hồ', 59, 'thuy', [{ item: 'hp_potion', rate: 0.28 }, { item: 'huyen_tinh', rate: 0.29 }]),
+    m('tuyet_yeu', 'Tuyết Yêu', 67, 'thuy', [{ item: 'ruong_hong_anh', rate: 0.07 }, { item: 'huyen_tinh', rate: 0.3 }]),
+    m('sa_trung', 'Sa Trùng Giáp Vàng', 72, 'tho', [{ item: 'huyen_tinh', rate: 0.3 }, { item: 'ruong_hong_anh', rate: 0.08 }]),
+    m('linh_mieu_sa_mac', 'Linh Miêu Sa Mạc', 77, 'kim', [{ item: 'huyen_tinh', rate: 0.32 }, { item: 'ruong_hong_anh', rate: 0.09 }]),
+    m('hoa_bien', 'Hỏa Biến Tích', 83, 'hoa', [{ item: 'huyen_tinh', rate: 0.35 }, { item: 'ruong_hong_anh', rate: 0.1 }]),
+    m('hoa_vien', 'Hỏa Viên', 88, 'hoa', [{ item: 'huyen_tinh', rate: 0.38 }, { item: 'ruong_hong_anh', rate: 0.12 }]),
   ];
   // ngọc khảm: quái cấp cao rơi ngọc cấp cao hơn
   const GEMK = ['do', 'lam', 'luc', 'tim', 'vang'];
