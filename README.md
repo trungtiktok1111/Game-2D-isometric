@@ -31,7 +31,7 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 1. **Bản đồ isometric** 3 map (Dương Châu, Hương Thủy Động, Mạc Bắc Thảo Nguyên), camera mượt, minimap, cổng chuyển map có thanh tiến trình, tìm đường A\* 8 hướng.
 2. **HUD**: HP / MP / Thể lực / EXP, icon buff, đèn lồng, nhiệm vụ theo dõi, thông báo nổi.
 3. **Chat nhiều tab** (Tổng Hợp / Mật / Tên / Bang hội / Môn phái / Khác) với tin nhắn giả lập từ bot.
-4. **Thanh kỹ năng + cây kỹ năng** 28 kỹ năng (4 vũ khí × 7 bậc), điểm kỹ năng, cooldown, kéo-thả.
+4. **Thanh kỹ năng + cây kỹ năng** 28 kỹ năng (mỗi môn phái có hiệu ứng ký hiệu riêng: Pháp Luân vàng, Thái Cực xoay, khí độc bong bóng, hoa sen nở, chùm ám khí) (4 vũ khí × 7 bậc), điểm kỹ năng, cooldown, kéo-thả.
 5. **Auto-combat + auto-farm theo tọa độ**: tự chọn mục tiêu, tự nhặt, tự uống thuốc, đi qua tối đa 5 waypoint; bảng **Trợ Thủ Kiếm Hiệp** đủ tùy chọn.
 6. **Quái vật có AI**: lang thang, aggro, đuổi, đánh, chết, rớt đồ, hồi sinh.
 7. **Trang bị paper-doll, tooltip nhiều dòng, hệ ngũ hành** (Kim › Mộc › Thổ › Thủy › Hỏa › Kim: ×1.3 / ×0.7), độ bền.
@@ -89,6 +89,7 @@ js/quests.js        nhiệm vụ: nhận / tiến độ / trả, nhiệm vụ ng
 js/chat.js guild.js dialogue.js bossfight.js pvp.js
 js/anim.js figure.js hoạt ảnh: hướng, máy trạng thái, trang phục, vẽ người / quái
 js/sprites.js data/sprites.js nhân vật hoạt ảnh sprite 8 hướng cho 17 hình tượng (10 phái × nam/nữ): atlas WebP `assets/sprites/<skin>_{idle,attack,death}.webp` (+ chạy thật cho Thiếu Lâm `thieulam_run.png`). Chọn lúc tạo nhân vật; bot trong thành cũng dùng. Ảnh tải lười theo trạng thái, chưa tải xong thì tạm dùng khung đứng yên / thân vẽ bằng code
+js/spriteequip.js trang bị vẽ chồng lên nhân vật sprite: vũ khí cầm tay vung theo đòn đánh (kiếm/đao/côn, viền phát sáng theo ngũ hành), mũ, vai giáp, ngọc bội; bot chỉ cầm vũ khí
 tools/build_sprites.py matte.py cắt 8 ảnh chạy AI → atlas + js/data/sprites.js (`python3 tools/build_sprites.py SRC_DIR OUT_PNG OUT_JS`)
 tools/build_characters.py charpack.py đóng gói bộ 17 nhân vật (idle/attack/death 12 khung) thành atlas: làm sạch viền, thu nhỏ, xếp 8 hướng (`python3 tools/build_characters.py PACK_DIR OUT_DIR js/data/sprites.js`). Bộ clip chạy 8 hướng không dùng vì nhãn hướng sai: chạy = khung đứng yên + nhún/nghiêng
 js/render.js        vẽ thực thể, cánh hoa

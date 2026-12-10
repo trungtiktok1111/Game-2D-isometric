@@ -55,3 +55,47 @@ test('FX.draw handles every effect kind without throwing', () => {
   FX.levelUp({ x: 6, y: 6 }); FX.bossSlam({ x: 7, y: 7 }); FX.spirit({ x: 6, y: 7 }, false); FX.hitSparks({ x: 6, y: 6 }, '#fff', true);
   for (let i = 0; i < 12; i++) FX.draw(proxyCtx(), cam, 0.05); assert.ok(FX.count().list >= 0);
 });
+
+// ---------- hiệu ứng riêng của từng môn phái ----------
+const MOTIF = { thieulam: ['wheel', 'wheel'], vodang: ['taiji', 'taiji'], caibang: ['bubbles', 'cloud'], nga_mi: ['lotus', 'lotus'], duongmon: ['needles', 'needles'] };
+const SHAPE = { nga_mi: 'petal', caibang: 'bubble', duongmon: 'needle' };
+const counting = () => { const calls = []; const ctx = new Proxy({}, { get: (t, k) => k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : (typeof t[k] !== 'undefined' ? t[k] : (...a) => { calls.push(k); }), set: (t, k, v) => { t[k] = v; return true; } }); return { ctx, calls }; };
+test('sect skills carry their sect, signature motif and palette; generic skills do not', () => {
+  const S = G.Data.Skills, seen = new Set();
+  for (const [sect, [motif]] of Object.entries(MOTIF)) {
+    const plan = FX.planForSkill(S[sect + '_10']); assert.equal(plan.sect, sect); assert.equal(plan.motif, motif);
+    assert.equal(plan.c1, FX.SECT_FX[sect].colors[0]); seen.add(plan.c1 + plan.c2);
+    assert.equal(FX.planForSkill(S[sect + '_50']).motif, motif, 'every tier of the sect keeps its motif');
+  }
+  assert.equal(seen.size, 5, 'five distinct palettes');
+  const generic = FX.planForSkill(S.dao_10); assert.equal(generic.sect, undefined); assert.equal(generic.motif, undefined);
+});
+test('a sect attack leaves its signature effect on the target after the projectile lands', () => {
+  for (const [sect, [, kind]] of Object.entries(MOTIF)) {
+    FX.clear(); FX.cast(FX.planForSkill(G.Data.Skills[sect + '_10']), { x: 5, y: 5 }, { x: 8, y: 5 });
+    FX.step(0.45); assert.ok(FX.kinds().includes(kind), `${sect} -> ${kind}; got ${FX.kinds().join(',')}`);
+  }
+});
+test('sect buffs and heals play their motif around the caster at once', () => {
+  for (const id of ['thieulam_20', 'vodang_30', 'nga_mi_20', 'nga_mi_40']) {
+    FX.clear(); const s = G.Data.Skills[id], plan = FX.planForSkill(s); FX.cast(plan, { x: 5, y: 5 }, null);
+    assert.ok(FX.kinds().includes(MOTIF[s.sect][1]), `${id} shows ${MOTIF[s.sect][1]}`);
+  }
+});
+test('sect effects throw their own kind of debris', () => {
+  for (const [sect, shape] of Object.entries(SHAPE)) {
+    FX.clear(); FX.cast(FX.planForSkill(G.Data.Skills[sect + '_20']), { x: 5, y: 5 }, { x: 7, y: 5 }); FX.step(0.45);
+    assert.ok(FX.parts.some(p => p.shape === shape), `${sect} throws ${shape}`);
+  }
+  for (const shape of ['petal', 'bubble', 'needle']) { const a = counting(); FX.clear(); FX.parts.push({ x: 6, y: 6, ox: 0, oy: -10, vx: 0, vy: 0, g: 0, life: 1, age: 0.2, size: 3, color: '#fff', shape, rot: 0.3, vr: 0 }); FX.draw(a.ctx, cam, 0.01); assert.ok(a.calls.some(c => c === 'fill' || c === 'stroke'), shape + ' is drawn'); }
+});
+test('each signature motif paints something, over its whole life', () => {
+  for (const kind of ['wheel', 'taiji', 'cloud', 'lotus', 'needles']) for (const dt of [0.02, 0.3, 0.7]) {
+    FX.clear(); FX.add(kind, 6, 6, { life: 0.9, c1: '#fff', c2: '#fa0', size: 1, to: { x: 9, y: 6 }, from: { x: 5, y: 6 } }); const a = counting(); FX.draw(a.ctx, cam, dt);
+    assert.ok(a.calls.filter(c => c === 'fill' || c === 'stroke').length >= 2, `${kind} @${dt} paints`);
+  }
+});
+test('every sect skill casts and draws cleanly in all frames', () => {
+  FX.clear(); for (const sect of Object.keys(MOTIF)) for (const t of [10, 20, 30, 40, 50]) { const s = G.Data.Skills[sect + '_' + t]; assert.ok(s, sect + t); FX.cast(FX.planForSkill(s), { x: 5, y: 5 }, s.weapon === 'chung' ? null : { x: 8, y: 6 }); }
+  for (let i = 0; i < 30; i++) assert.doesNotThrow(() => FX.draw(counting().ctx, cam, 0.05)); assert.ok(FX.count().parts <= FX.MAXPARTS);
+});

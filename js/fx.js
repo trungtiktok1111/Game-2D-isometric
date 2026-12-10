@@ -8,9 +8,19 @@
   FX.colors = el => COL[el] || COL.none;
   const R = (a, b) => a + Math.random() * (b - a);
 
+  // dấu ấn riêng của từng môn phái: bảng màu, hoạ tiết (hiệu ứng ký hiệu) và loại mảnh vụn
+  FX.SECT_FX = {
+    thieulam: { motif: 'wheel', kind: 'wheel', colors: ['#ffe27a', '#d08a10'], shape: 'dot' },
+    vodang: { motif: 'taiji', kind: 'taiji', colors: ['#e8f1ff', '#2f5fd0'], shape: 'shard' },
+    caibang: { motif: 'bubbles', kind: 'cloud', colors: ['#b6ee6a', '#4f8a1c'], shape: 'bubble' },
+    nga_mi: { motif: 'lotus', kind: 'lotus', colors: ['#ffd6ea', '#e0629c'], shape: 'petal' },
+    duongmon: { motif: 'needles', kind: 'needles', colors: ['#c8ff9a', '#7a2fc0'], shape: 'needle' } };
   FX.planForSkill = function (skill) {
     const tier = skill.tier || 0, el = skill.element || DEFEL[skill.weapon] || null, [c1, c2] = FX.colors(el), style = STYLE[skill.weapon] || 'blade';
-    return { style, element: el, c1, c2, size: 1 + tier / 60 * 0.8, shake: tier >= 40 ? 3 : tier >= 20 ? 1.5 : 0, projectile: style === 'palm' || style === 'blade', parts: tier >= 30 ? 24 : tier >= 10 ? 14 : 8 };
+    const plan = { style, element: el, c1, c2, size: 1 + tier / 60 * 0.8, shake: tier >= 40 ? 3 : tier >= 20 ? 1.5 : 0, projectile: style === 'palm' || style === 'blade', parts: tier >= 30 ? 24 : tier >= 10 ? 14 : 8 };
+    const sx = skill.sect && FX.SECT_FX[skill.sect];
+    if (sx) Object.assign(plan, { sect: skill.sect, motif: sx.motif, motifKind: sx.kind, c1: sx.colors[0], c2: sx.colors[1], shape: sx.shape });
+    return plan;
   };
   FX.clear = function () { FX.list = []; FX.parts = []; FX._shake = { amp: 0, t: 0, dur: 0.001 }; };
   FX.count = () => ({ list: FX.list.length, parts: FX.parts.length });
@@ -29,12 +39,15 @@
 
   // ---------- hạt ----------
   const SHAPE = { kim: 'shard', moc: 'leaf', thuy: 'drop', hoa: 'ember', tho: 'rock' };
-  FX.burst = function (el, x, y, n, power) {
-    const [c1, c2] = FX.colors(el), shape = SHAPE[el] || 'dot', k = power || 1;
+  FX.burst = function (el, x, y, n, power, shapeOv, colorsOv) {
+    const [c1, c2] = colorsOv || FX.colors(el), shape = shapeOv || SHAPE[el] || 'dot', k = power || 1;
     for (let i = 0; i < n && FX.parts.length < FX.MAXPARTS; i++) {
       const a = R(0, TAU), v = R(30, 110) * k;
       const p = { x, y, ox: 0, oy: -16, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55 - 20, g: 120, life: R(0.45, 0.9), age: 0, size: R(2, 4.2), color: Math.random() < 0.5 ? c1 : c2, shape, rot: R(0, TAU), vr: R(-8, 8) };
       if (shape === 'ember') { p.g = -90; p.vy = -R(30, 90); } else if (shape === 'leaf') { p.g = 30; p.vr = R(-4, 4); } else if (shape === 'drop') { p.g = 260; p.vy = -R(60, 140); } else if (shape === 'rock') { p.g = 320; p.vy = -R(70, 150); p.size = R(2.4, 5); } else if (shape === 'dot') { p.g = -30; p.life = R(0.5, 1.1); }
+      else if (shape === 'petal') { p.g = 18; p.vy = -R(10, 50); p.vr = R(-3, 3); p.size = R(2.6, 4.6); p.life = R(0.7, 1.3); }
+      else if (shape === 'bubble') { p.g = -55; p.vy = -R(10, 40); p.vx *= 0.4; p.size = R(2.5, 5); p.life = R(0.7, 1.2); }
+      else if (shape === 'needle') { p.g = 0; p.vx *= 1.5; p.vy = p.vy * 1.2; p.rot = Math.atan2(p.vy, p.vx); p.vr = 0; p.size = R(2.4, 3.6); p.life = R(0.3, 0.5); }
       FX.parts.push(p);
     }
   };
@@ -65,10 +78,12 @@
     if (plan.style === 'blade') { add('slash3', to.x, to.y, { life: 0.34, c1: plan.c1, c2: plan.c2, size: s }); add('sparks', to.x, to.y, { life: 0.3, c1: plan.c1, n: 8, seed: Math.random() * 6 }); }
     else if (plan.style === 'palm') { add('palmprint', to.x, to.y, { life: 0.5, c1: plan.c1, c2: plan.c2, size: s }); add('ring', to.x, to.y, { life: 0.4, r: 34 * s, c1: plan.c1, w: 3 }); }
     else if (plan.style === 'staff') { add('spikes', to.x, to.y, { life: 0.55, c1: plan.c1, c2: plan.c2, size: s }); add('ring', to.x, to.y, { life: 0.4, r: 38 * s, c1: plan.c2, w: 3 }); }
-    FX.burst(plan.element, to.x, to.y, plan.parts, 0.8 + 0.4 * s); if (plan.shake) FX.shake(plan.shake, 0.25);
+    motif(plan, to);
+    FX.burst(plan.element, to.x, to.y, plan.parts, 0.8 + 0.4 * s, plan.shape, plan.shape && [plan.c1, plan.c2]); if (plan.shake) FX.shake(plan.shake, 0.25);
   }
+  function motif(plan, at) { if (plan.motifKind) add(plan.motifKind, at.x, at.y, { life: plan.motifKind === 'needles' ? 0.5 : 0.85, c1: plan.c1, c2: plan.c2, size: plan.size, seed: Math.random() * 6 }); }
   FX.cast = function (plan, from, to) {
-    if (plan.style === 'aura') { add('spiral', from.x, from.y, { life: 1.1, c1: plan.c1, c2: plan.c2, size: plan.size }); add('ring', from.x, from.y, { life: 0.8, r: 36, c1: plan.c1, w: 3 }); return; }
+    if (plan.style === 'aura') { add('spiral', from.x, from.y, { life: 1.1, c1: plan.c1, c2: plan.c2, size: plan.size }); add('ring', from.x, from.y, { life: 0.8, r: 36, c1: plan.c1, w: 3 }); motif(plan, from); if (plan.shape) FX.burst(plan.element, from.x, from.y, 10, 0.7, plan.shape, [plan.c1, plan.c2]); return; }
     if (!to) return;
     if (plan.style === 'staff') add('sweep', from.x, from.y, { life: 0.4, c1: plan.c1, c2: plan.c2, size: plan.size });
     const d = Math.hypot(to.x - from.x, to.y - from.y);
@@ -109,6 +124,26 @@
       case 'spiral': for (let i = 0; i < 12; i++) { const h = ((f.age * 70 + i * 14) % 120), a = i * 0.7 + f.age * 6; ctx.globalAlpha = (1 - k) * (1 - h / 140); ctx.fillStyle = i % 2 ? f.c1 : f.c2; ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * 20 * s, p.y - 4 - h + Math.sin(a) * 7, 3.2, 0, TAU); ctx.fill(); } return;
       case 'palmprint': { ctx.translate(p.x, p.y - 14); ctx.scale(1 + k * 0.5, 1 + k * 0.5); ctx.fillStyle = f.c1; ctx.strokeStyle = f.c2; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 4 * s, 9 * s, 10 * s, 0, 0, TAU); ctx.fill(); ctx.stroke(); for (let i = 0; i < 5; i++) { const a = -2.5 + i * 0.5; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 12 * s, Math.sin(a) * 14 * s - 4, 3 * s, 6 * s, a + Math.PI / 2, 0, TAU); ctx.fill(); ctx.stroke(); } return; }
       case 'slash3': ctx.translate(p.x, p.y - 16); ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = -0.9 + i * 0.9, r = 26 * s * clamp(k * 2.4, 0, 1); ctx.save(); ctx.rotate(a); ctx.strokeStyle = i === 1 ? f.c1 : f.c2; ctx.lineWidth = 5 * (1 - k) + 1; ctx.beginPath(); ctx.moveTo(-r, -r * 0.3); ctx.quadraticCurveTo(0, -r * 0.6, r, r * 0.3); ctx.stroke(); ctx.restore(); } return;
+      case 'wheel': { // bánh xe Pháp Luân quay trên mặt đất
+        const r = (20 + k * 26) * s; ctx.translate(p.x, p.y - 2); ctx.globalAlpha *= 0.9; ctx.fillStyle = f.c2; ctx.globalAlpha *= 0.3; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.5, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = clamp(1 - k * k, 0, 1);
+        ctx.strokeStyle = f.c1; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.5, 0, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.55, r * 0.275, 0, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = f.c2; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + f.age * 3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.275); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.5); ctx.stroke(); } return; }
+      case 'taiji': { // đồ hình Thái Cực quay
+        const r = (16 + k * 10) * s; ctx.translate(p.x, p.y - 2); ctx.scale(1, 0.5); ctx.rotate(f.age * 4); ctx.lineWidth = 1.5; ctx.strokeStyle = f.c2;
+        ctx.fillStyle = f.c1; ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.fillStyle = f.c2; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI / 2, Math.PI * 1.5); ctx.fill();
+        ctx.fillStyle = f.c1; ctx.beginPath(); ctx.arc(0, -r / 2, r / 2, 0, TAU); ctx.fill(); ctx.fillStyle = f.c2; ctx.beginPath(); ctx.arc(0, r / 2, r / 2, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); return; }
+      case 'cloud': { // đám khí độc: bong bóng nổi lên trên vũng xanh
+        ctx.fillStyle = f.c2; ctx.globalAlpha *= 0.35; ctx.beginPath(); ctx.ellipse(p.x, p.y, (22 + k * 10) * s, (11 + k * 5) * s, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = clamp(1 - k * k, 0, 1);
+        ctx.strokeStyle = f.c1; ctx.lineWidth = 1.5; for (let i = 0; i < 7; i++) { const x = p.x + Math.sin(i * 2.4 + f.seed) * 18 * s * (0.4 + k), y = p.y - 4 - k * (24 + i * 3) - (i % 3) * 2, r = (2.6 + (i % 3) * 1.5) * (1 - k * 0.3); ctx.fillStyle = f.c2; ctx.globalAlpha = clamp(1 - k * k, 0, 1) * 0.45; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.globalAlpha = clamp(1 - k * k, 0, 1); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); } return; }
+      case 'lotus': { // hoa sen nở: 8 cánh xòe ra
+        const open = Math.min(1, k * 2.2); ctx.translate(p.x, p.y - 3);
+        for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + ring * TAU / 16, d = (14 + ring * 6) * s * open; ctx.save(); ctx.translate(Math.cos(a) * d, Math.sin(a) * d * 0.5 - ring * 2); ctx.rotate(a); ctx.scale(1, 0.5); ctx.fillStyle = ring ? f.c2 : f.c1; ctx.strokeStyle = f.c2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, 0, 8 * s, 4.5 * s, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
+        ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.ellipse(0, -2, 5 * s, 2.6 * s, 0, 0, TAU); ctx.fill(); return; }
+      case 'needles': { // chùm ám khí toả ra từ điểm trúng
+        ctx.translate(p.x, p.y - 14); ctx.lineCap = 'round'; for (let i = 0; i < 10; i++) { const a = f.seed + i * TAU / 10, r1 = (8 + k * 46) * s, r0 = r1 - 11 * s;
+          ctx.strokeStyle = f.c1; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0 * 0.55); ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1 * 0.55); ctx.stroke();
+          ctx.fillStyle = f.c2; ctx.beginPath(); ctx.arc(Math.cos(a) * r1, Math.sin(a) * r1 * 0.55, 1.8, 0, TAU); ctx.fill(); } return; }
       case 'ring': { const r = (f.r || 40) * (0.25 + k * 0.75); ctx.strokeStyle = f.c1; ctx.lineWidth = (f.w || 3) * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 0.5, 0, 0, TAU); ctx.stroke(); return; }
       case 'star': { ctx.translate(p.x, p.y - 16); ctx.rotate(k * 0.6); const r = 26 * s * (0.4 + k * 0.6), g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, f.c1); g.addColorStop(1, f.c2); ctx.fillStyle = g; ctx.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? r * 0.25 : r; ctx.lineTo(Math.cos(i * TAU / 16) * rr, Math.sin(i * TAU / 16) * rr); } ctx.closePath(); ctx.fill(); return; }
       case 'sparks': ctx.translate(p.x, p.y - 16); ctx.strokeStyle = f.c1; ctx.lineCap = 'round'; ctx.lineWidth = 2 * (1 - k) + 0.6; for (let i = 0; i < f.n; i++) { const a = f.seed + i * TAU / f.n, r0 = 6 + k * 14, r1 = r0 + 8 * s * (1 - k); ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0 * 0.7); ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1 * 0.7); ctx.stroke(); } return;
@@ -125,6 +160,9 @@
       case 'leaf': ctx.beginPath(); ctx.ellipse(0, 0, q.size * 1.5, q.size * 0.8, 0, 0, TAU); ctx.fill(); break;
       case 'drop': ctx.beginPath(); ctx.arc(0, 0, q.size * 0.8, 0, TAU); ctx.fill(); break;
       case 'ember': ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(q.age * 30); ctx.beginPath(); ctx.arc(0, 0, q.size * (1 - k * 0.5), 0, TAU); ctx.fill(); break;
+      case 'petal': ctx.beginPath(); ctx.ellipse(0, 0, q.size * 1.6, q.size * 0.8, 0, 0, TAU); ctx.fill(); break;
+      case 'bubble': ctx.globalAlpha *= 0.7; ctx.strokeStyle = q.color; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, q.size, 0, TAU); ctx.stroke(); ctx.globalAlpha *= 0.4; ctx.beginPath(); ctx.arc(0, 0, q.size, 0, TAU); ctx.fill(); break;
+      case 'needle': ctx.strokeStyle = q.color; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-q.size * 2, 0); ctx.lineTo(q.size * 2, 0); ctx.stroke(); break;
       case 'rock': ctx.fillRect(-q.size * 0.6, -q.size * 0.6, q.size * 1.2, q.size * 1.2); break;
       case 'wisp': ctx.globalAlpha *= 0.8; ctx.beginPath(); ctx.ellipse(Math.sin(q.age * 5) * 2, 0, q.size * 0.8, q.size * 1.6, 0, 0, TAU); ctx.fill(); break;
       default: ctx.beginPath(); ctx.arc(0, 0, q.size * 0.7, 0, TAU); ctx.fill();
