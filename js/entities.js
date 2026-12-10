@@ -90,7 +90,7 @@
       if (this.state === 'chase' || this.state === 'attack') this.state = 'idle';
       if (this.state === 'idle' || this.state === 'wander') {
         if (this.path.length) { this.state = 'wander'; this.step(dt); if (!this.path.length) this.state = 'idle'; }
-        else { this.state = 'idle'; this.timer -= dt; if (this.timer <= 0) { this.timer = 2 + U.rand() * 4; const tx = this.spawn.x + U.randInt(-3, 3), ty = this.spawn.y + U.randInt(-3, 3); if (G.Map.isWalkable(tx, ty)) this.setPath(G.Map.findPath(this.tile, { x: tx, y: ty })); } }
+        else { this.state = 'idle'; this.timer -= dt; if (this.timer <= 0) { this.timer = 0.6 + U.rand() * 2.4; const tx = this.spawn.x + U.randInt(-7, 7), ty = this.spawn.y + U.randInt(-7, 7); if (G.Map.isWalkable(tx, ty)) this.setPath(G.Map.findPath(this.tile, { x: tx, y: ty })); } }
       }
       return null;
     }

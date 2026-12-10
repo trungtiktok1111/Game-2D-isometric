@@ -46,3 +46,12 @@ test('camera follows and resizes', () => {
   const s = G.Map.toScreen(10, 10, G.Camera);
   assert.ok(Math.abs(s.x - 500) < 1 && Math.abs(s.y - 350) < 40);
 });
+test('minimap is drawn like the world (isometric diamond): every tile and corner of every map lands inside the canvas, in the same left/right/up/down order as on screen', () => {
+  for (const id of Object.keys(G.Data.Maps)) {
+    const m = G.Data.Maps[id], gm = G.Map.minimapGeom(m, 220, 132);
+    for (const [x, y] of [[0, 0], [m.w, 0], [0, m.h], [m.w, m.h], [m.w / 2, m.h / 2]]) { const p = gm.project(x, y); assert.ok(p.x >= 0 && p.x <= 220 && p.y >= 0 && p.y <= 132, id + ' ' + x + ',' + y + ' -> ' + p.x + ',' + p.y); }
+    const a = gm.project(0, 0), r = gm.project(m.w, 0), l = gm.project(0, m.h), b = gm.project(m.w, m.h), c = gm.project(m.w / 2, m.h / 2);
+    assert.ok(a.y < r.y && a.y < l.y && b.y > r.y && l.x < a.x && a.x < r.x, id + ': diamond orientation'); assert.ok(Math.abs(c.x - 110) < 1.5 && Math.abs(c.y - 66) < 1.5, id + ': centred');
+    const e = gm.project(5, 5), f = gm.project(6, 5), g2 = gm.project(5, 6); assert.ok(f.x > e.x && f.y > e.y && g2.x < e.x && g2.y > e.y, id + ': +x goes right-down, +y goes left-down, like toScreen');
+  }
+});

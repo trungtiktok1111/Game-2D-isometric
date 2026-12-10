@@ -41,3 +41,13 @@ test('bot wanders without error and stays walkable', () => {
   G.Map.load('duongchau'); const b = new E.Bot({ name: 'A', level: 10, faction: 'Tong', tile: { x: 25, y: 20 } });
   for (let i = 0; i < 1000; i++) { b.update(0.2); assert.ok(G.Map.isWalkable(b.tile.x, b.tile.y)); }
 });
+test('monsters roam on their own even when nobody is near: they keep walking around their spawn, in several directions, and stay on their leash', () => {
+  for (const id of ['huongthuy', 'sa_mac']) {
+    G.Map.load(id); const md = G.Data.Maps[id], sp = md.monsterSpawns[0], def = G.Data.Monsters[sp.monster]; const m = new E.Monster(def, sp.x, sp.y), far = { x: 0, y: 0 };
+    let walking = 0, maxD = 0, travelled = 0, last = { x: m.pos.x, y: m.pos.y }; const dirs = new Set(), steps = 60 * 10;
+    for (let i = 0; i < steps; i++) { m.update(0.1, far); if (m.path.length) walking++; const d = Math.hypot(m.pos.x - sp.x, m.pos.y - sp.y); maxD = Math.max(maxD, d); travelled += Math.hypot(m.pos.x - last.x, m.pos.y - last.y); last = { x: m.pos.x, y: m.pos.y }; dirs.add(Math.round(Math.atan2(m.pos.y - sp.y, m.pos.x - sp.x) / (Math.PI / 2))); assert.ok(G.Map.isWalkable(m.tile.x, m.tile.y)); }
+    assert.ok(walking / steps >= 0.3, id + ': walks at least 30% of the time, got ' + (walking / steps).toFixed(2));
+    assert.ok(maxD >= 4, id + ': strays at least 4 tiles from the spawn, got ' + maxD.toFixed(1)); assert.ok(maxD <= 14, id + ': stays on its leash');
+    assert.ok(travelled >= 40, id + ': covers real ground in a minute, got ' + travelled.toFixed(0)); assert.ok(dirs.size >= 2, id + ': does not only shuffle along one line');
+  }
+});
