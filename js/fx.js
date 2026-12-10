@@ -14,7 +14,12 @@
     vodang: { motif: 'taiji', kind: 'taiji', colors: ['#e8f1ff', '#2f5fd0'], shape: 'shard' },
     caibang: { motif: 'bubbles', kind: 'cloud', colors: ['#b6ee6a', '#4f8a1c'], shape: 'bubble' },
     nga_mi: { motif: 'lotus', kind: 'lotus', colors: ['#ffd6ea', '#e0629c'], shape: 'petal' },
-    duongmon: { motif: 'needles', kind: 'needles', colors: ['#c8ff9a', '#7a2fc0'], shape: 'needle' } };
+    duongmon: { motif: 'needles', kind: 'needles', colors: ['#c8ff9a', '#7a2fc0'], shape: 'needle' },
+    ngudoc: { motif: 'bubbles', kind: 'cloud', colors: ['#9dff5a', '#3d6b12'], shape: 'bubble' },
+    minhgiao: { motif: 'wheel', kind: 'wheel', colors: ['#ffb27a', '#d02a10'], shape: 'dot' },
+    hoason: { motif: 'needles', kind: 'needles', colors: ['#fff2a8', '#b8901c'], shape: 'needle' },
+    conlon: { motif: 'taiji', kind: 'taiji', colors: ['#dff6ff', '#4aa3d8'], shape: 'shard' },
+    como: { motif: 'lotus', kind: 'lotus', colors: ['#e6dcff', '#8a6fd0'], shape: 'petal' } };
   FX.planForSkill = function (skill) {
     const tier = skill.tier || 0, el = skill.element || DEFEL[skill.weapon] || null, [c1, c2] = FX.colors(el), style = STYLE[skill.weapon] || 'blade';
     const plan = { style, element: el, c1, c2, size: 1 + tier / 60 * 0.8, shake: tier >= 40 ? 3 : tier >= 20 ? 1.5 : 0, projectile: style === 'palm' || style === 'blade', parts: tier >= 30 ? 24 : tier >= 10 ? 14 : 8 };

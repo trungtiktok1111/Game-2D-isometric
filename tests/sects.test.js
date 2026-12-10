@@ -5,14 +5,14 @@ const E = G.Entities, Sc = G.Sects, D = G.Data;
 const lv = (n, o) => Object.assign(new E.Player({ tile: { x: 10, y: 20 } }), { level: n, skillPoints: 20 }, o || {});
 const mk = (p, defs) => { const monsters = defs.map(([id, x, y]) => new E.Monster(D.Monsters[id], x, y)); const ctx = { player: p, monsters, drops: [] }; G.Combat.ctx = ctx; return ctx; };
 
-test('five sects, each with five exclusive skills that exist in Data.Skills', () => {
-  const ids = Object.keys(D.Sects); assert.equal(ids.length, 5);
+test('ten sects, each with five exclusive skills that exist in Data.Skills', () => {
+  const ids = Object.keys(D.Sects); assert.equal(ids.length, 10);
   for (const id of ids) {
     const s = D.Sects[id]; assert.ok(s.name && s.desc && s.color && s.element, id); assert.equal(s.skills.length, 5);
     assert.equal(new Set(s.skills.map(k => D.Skills[k].tier)).size, 5, id + ' tiers differ');
     for (const k of s.skills) { const sk = D.Skills[k]; assert.equal(sk.sect, id); assert.ok(['quyen', 'con', 'dao', 'chung'].includes(sk.weapon)); assert.ok(sk.mpCost > 0 && sk.cooldown > 0); }
   }
-  assert.equal(new Set(ids.map(i => D.Sects[i].name)).size, 5);
+  assert.equal(new Set(ids.map(i => D.Sects[i].name)).size, 10);
 });
 test('join: needs level 10, sets the sect, free the first time', () => {
   const p = lv(9); assert.deepEqual(Sc.join(p, 'thieulam'), { ok: false, reason: 'level' }); assert.equal(p.sect, null);
@@ -66,4 +66,29 @@ test('sect master NPC: dialogue lets the player join and reports why not', () =>
 });
 test('animation look: sect colours the player trim', () => {
   const p = lv(20); const base = G.Anim.look(p).trim; Sc.join(p, 'vodang'); assert.equal(G.Anim.look(p).trim, D.Sects.vodang.color); assert.notEqual(base, D.Sects.vodang.color);
+});
+
+test('every sect has its own skill effects, a character look to match, and a mountain only its disciples enter', () => {
+  const fams = G.Sprites.FAMILIES.map(f => f.id).filter(f => f !== 'ngamy').concat('nga_mi');
+  for (const id of Object.keys(D.Sects)) {
+    assert.ok(G.FX.SECT_FX[id], id + ' has skill effects'); assert.ok(fams.includes(id), id + ' has a character family');
+    const mt = Object.values(D.Maps).filter(m => m.req && m.req.sect === id); assert.equal(mt.length, 1, id + ' has exactly one mountain');
+    assert.deepEqual(G.Travel.entryCheck(lv(20, { sect: id === 'thieulam' ? 'vodang' : 'thieulam' }), mt[0].id), { ok: false, reason: 'sect', need: id });
+    assert.equal(G.Travel.entryCheck(lv(20, { sect: id }), mt[0].id).ok, true);
+  }
+});
+test('the five newer sects play differently: distinct elements spread, poison for Ngũ Độc, heals for Cổ Mộ, stuns for Côn Lôn', () => {
+  const has = (id, f) => D.Sects[id].skills.some(k => D.Skills[k][f]);
+  assert.ok(has('ngudoc', 'poison')); assert.ok(has('como', 'heal')); assert.ok(has('conlon', 'stun')); assert.ok(has('minhgiao', 'aoe')); assert.ok(has('hoason', 'buffFx'));
+  assert.equal(new Set(Object.values(D.Sects).map(s => s.element)).size, 5, 'all five elements are used');
+});
+test('every skill of every sect can be learned and cast in a fight, and does what its description says', () => {
+  const oldRand = G.Util.rand; G.Util.rand = () => 0.0;
+  for (const id of Object.keys(D.Sects)) for (const sid of D.Sects[id].skills) {
+    const sk = D.Skills[sid], p = lv(60); Sc.join(p, id); G.Skills.reset(); assert.ok(G.Skills.learn(p, sid), sid + ' learnable'); p.mp = 9999; p.hp = Math.floor(p.maxHp() / 3);
+    const ctx = mk(p, [['heo_trang', 11, 20]]), m = ctx.monsters[0], hp = m.hp, php = p.hp, r = G.Skills.use(p, p.skillBar.indexOf(sid), m, ctx);
+    assert.equal(r.ok, true, sid + ' cast');
+    if (sk.heal) assert.ok(p.hp > php, sid + ' heals'); else if (sk.buffFx) assert.ok(p.buffs.some(b => b.id === sid), sid + ' buffs'); else assert.ok(m.hp < hp, sid + ' hurts');
+  }
+  G.Util.rand = oldRand;
 });
