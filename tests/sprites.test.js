@@ -62,6 +62,17 @@ test('sprites: pose - the right atlas and frame for each animation state', () =>
   assert.deepEqual([i0.state, i0.frame, i1.frame], ['idle', 0, 1]); assert.ok(Math.abs(i0.squash - 1) < 0.03 && i0.lift === 0);
   assert.ok(S.pose({ name: 'hit', p: 0.5 }, 0, 1, 'vodang_nam').lean < 0, 'recoils when hit'); assert.equal(S.pose({ name: 'sit', p: 0 }, 0, 1, 'vodang_nam').state, 'idle');
 });
+test('sprites: running sideways swings the legs, and Thiếu Lâm shows its back when running up-left / up-right', () => {
+  const T = t => S.pose({ name: 'walk', p: 0 }, 0, t, 'vodang_nam');
+  const strides = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].map(t => T(t).stride); assert.ok(strides.some(x => x > 0.05) && strides.some(x => x < -0.05), 'legs swing both ways on E');
+  const S2 = S.pose({ name: 'walk', p: 0 }, 2, 0.12, 'vodang_nam'); assert.ok(Math.abs(S2.stride) < 0.4 * Math.abs(S.pose({ name: 'walk', p: 0 }, 0, 0.12, 'vodang_nam').stride) + 1e-9, 'front view barely swings');
+  assert.equal(S.pose({ name: 'idle', p: 0 }, 0, 0.12, 'vodang_nam').stride || 0, 0, 'standing still does not swing');
+  for (const d of [5, 7]) { const w = S.pose({ name: 'walk', p: 0 }, d, 0.3, 'thieulam'); assert.equal(w.state, 'idle', 'dir ' + d + ' uses the (back-facing) idle frame'); assert.ok(w.lift > 0); }
+  for (const d of [0, 1, 2, 3, 4, 6]) assert.equal(S.pose({ name: 'walk', p: 0 }, d, 0.3, 'thieulam').state, 'run', 'dir ' + d + ' keeps the real run cycle');
+  clearAll(); const calls = []; const ctx = fakeCtx(calls); S._inject('vodang_nam', { width: 1, height: 1 });
+  S.draw(ctx, 'vodang_nam', 0, { state: 'idle', frame: 0, lean: 0, squash: 1, lift: 0, stride: 0.2 }); assert.equal(calls.filter(c => c[0] === 'drawImage').length, 2, 'upper body and swinging lower body');
+  assert.ok(calls.filter(c => c[0] === 'transform').length >= 1); calls.length = 0; S.draw(ctx, 'vodang_nam', 0, { state: 'idle', frame: 0, lean: 0, squash: 1, lift: 0 }); assert.equal(calls.filter(c => c[0] === 'drawImage').length, 1); clearAll();
+});
 test('sprites: draw is safe before any image has loaded and in node (no Image)', () => {
   clearAll(); const calls = []; const ctx = fakeCtx(calls); const pose = S.pose({ name: 'idle', p: 0 }, 0, 0, 'vodang_nam');
   assert.equal(S.ready('vodang_nam'), false); assert.equal(S.draw(ctx, 'vodang_nam', 0, pose), false); assert.equal(calls.length, 0, 'nothing drawn'); assert.equal(S.draw(ctx, 'khong_co', 0, pose), false);

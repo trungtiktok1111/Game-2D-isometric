@@ -54,15 +54,16 @@
     return { sx: mod(frame, sm.frames) * sm.frameW, sy: mod(dir, 8) * sm.frameH, sw: sm.frameW, sh: sm.frameH };
   };
   // ---- tư thế theo trạng thái Anim: chọn atlas + khung + nghiêng/nhún ----
+  const STRIDE = [0.34, 0.24, 0.07, 0.24, 0.34, 0.24, 0.07, 0.24];   // biên độ bước chân theo hướng: nhìn ngang rõ nhất, nhìn thẳng/lưng gần như không
   const HOP = 9;   // nhịp nhún khi chạy (rad/s) cho skin chưa có cảnh chạy thật
   S.pose = function (st, dir, t, skin) {
     const m = meta(skin || 'thieulam'), p = U.clamp(st.p || 0, 0, 1), has = n => !!m.states[n], at = n => m.states[n];
     const idle = { state: 'idle', frame: Math.floor(t * at('idle').fps) % at('idle').frames, lean: 0, squash: 1 + Math.sin(t * 2) * 0.012, lift: 0 };
     switch (st.name) {
       case 'walk': {
-        if (has('run')) return { state: 'run', frame: Math.floor(t * at('run').fps) % at('run').frames, lean: 0, squash: 1, lift: 0 };
+        if (has('run') && (!at('run').dirs || at('run').dirs.includes(mod(dir, 8)))) return { state: 'run', frame: Math.floor(t * at('run').fps) % at('run').frames, lean: 0, squash: 1, lift: 0 };
         const h = Math.abs(Math.sin(t * HOP));
-        return { state: 'idle', frame: 0, lean: Math.sin(t * HOP) * 0.06, squash: 1 + h * 0.05, lift: h * 3.2 };   // nhún bước + lắc nhẹ
+        return { state: 'idle', frame: 0, lean: Math.sin(t * HOP) * 0.04, squash: 1 + h * 0.04, lift: h * 2.6, stride: Math.sin(t * HOP) * STRIDE[mod(dir, 8)] };   // nhún + chân bước xen kẽ
       }
       case 'attack': case 'cast':
         if (has('attack')) return { state: 'attack', frame: Math.min(at('attack').frames - 1, Math.floor(p * at('attack').frames)), lean: 0, squash: 1, lift: 0 };
@@ -84,7 +85,13 @@
     const sm = m.states[state], r = S.rect(skin, state, dir, frame), k = sm.drawScale, lift = ((o && o.lift) || 0) + (pose.lift || 0);
     ctx.save(); ctx.translate(0, -lift);
     if (pose.lean || pose.squash !== 1) { ctx.rotate(pose.lean * ((o && o.leanDir) || 1)); ctx.scale(1, pose.squash); }
-    ctx.drawImage(im, r.sx, r.sy, r.sw, r.sh, -sm.footX * k, -sm.footY * k, sm.frameW * k, sm.frameH * k);
+    const dx = -sm.footX * k, dy = -sm.footY * k, dw = sm.frameW * k, dh = sm.frameH * k;
+    if (pose.stride) {   // nửa trên đứng yên, nửa dưới (từ hông) nghiêng qua lại như bước chân; đường nối không lệch vì độ lệch = 0 tại hông
+      const hip = sm.footY * k * -0.40;
+      ctx.save(); ctx.beginPath(); ctx.rect(dx - 4, dy - 4, dw + 8, hip - dy + 5.5); ctx.clip(); ctx.drawImage(im, r.sx, r.sy, r.sw, r.sh, dx, dy, dw, dh); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(dx - 4, hip - 1.5, dw + 8, dh + dy - hip + 3.5); ctx.clip(); ctx.transform(1, 0, pose.stride, 1, -pose.stride * hip, 0);
+      ctx.drawImage(im, r.sx, r.sy, r.sw, r.sh, dx, dy, dw, dh); ctx.restore();
+    } else ctx.drawImage(im, r.sx, r.sy, r.sw, r.sh, dx, dy, dw, dh);
     ctx.restore(); return true;
   };
   S.height = skin => { const m = meta(skin), sm = m && m.states.idle; return sm ? sm.footY * sm.drawScale : 0; };
