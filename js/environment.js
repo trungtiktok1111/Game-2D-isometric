@@ -61,9 +61,9 @@
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64;
     const c = cv.getContext('2d'), col = THEMES[theme][type];
     c.beginPath(); c.moveTo(64, 0); c.lineTo(128, 32); c.lineTo(64, 64); c.lineTo(0, 32); c.closePath(); c.clip();
-    const grad = c.createLinearGradient(15, 2, 108, 65);
-    grad.addColorStop(0, col[2]); grad.addColorStop(.27, col[0]); grad.addColorStop(1, col[1]);
-    c.fillStyle = grad; c.fillRect(0, 0, 128, 64);
+    // Keep neighboring diamonds at the same base value; repeated light/dark
+    // gradients per tile create a visible checkerboard across the whole world.
+    c.fillStyle = col[0]; c.fillRect(0, 0, 128, 64);
     for (let i = 0; i < 90; i++) {
       const x = hash(i, variant, type) * 128, y = hash(variant, i, type + 37) * 64;
       const r = hash(i, variant + 17, type + 73);
@@ -138,12 +138,14 @@
     const m = M.current; if (!m) return;
     M.time = performance.now() / 1000;
     const c = [M.toTile(0, 0, cam), M.toTile(cam.w, 0, cam), M.toTile(0, cam.h, cam), M.toTile(cam.w, cam.h, cam)];
-    const x0 = Math.max(0, Math.min(...c.map(t => t.x)) - 2), x1 = Math.min(m.w - 1, Math.max(...c.map(t => t.x)) + 2);
-    const y0 = Math.max(0, Math.min(...c.map(t => t.y)) - 2), y1 = Math.min(m.h - 1, Math.max(...c.map(t => t.y)) + 2);
+    const x0 = Math.min(...c.map(t => t.x)) - 2, x1 = Math.max(...c.map(t => t.x)) + 2;
+    const y0 = Math.min(...c.map(t => t.y)) - 2, y1 = Math.max(...c.map(t => t.y)) + 2;
     const theme = m.theme || 'grass';
     for (let s = x0 + y0; s <= x1 + y1; s++) for (let y = y0; y <= y1; y++) {
       const x = s - y; if (x < x0 || x > x1) continue;
-      const p = M.toScreen(x, y, cam), t = m.tiles[y][x];
+      const p = M.toScreen(x, y, cam);
+      const inside = x >= 0 && y >= 0 && x < m.w && y < m.h;
+      const t = inside ? m.tiles[y][x] : (m.safe ? 2 : 0);
       let material = t;
       if (t === 3) material = m.safe ? 2 : isRiver(m, x, y) ? 3 : 0;
       ctx.drawImage(tile(theme, material, Math.floor(hash(x, y, 4) * 4)), p.x - HW - .35, p.y - HH - .35, 2 * HW + .7, 2 * HH + .7);

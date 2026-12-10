@@ -161,6 +161,11 @@
     } else body(ctx);
     ctx.restore();
     if (st.name === 'die') return;
+    // Keep the scene readable in crowded towns and monster fields.
+    // Distant actors still render; only their floating two-line labels disappear.
+    const viewer = G.Main && G.Main.state && G.Main.state.player;
+    if (viewer && (e.isBot || (e.isMonster && !e.isBoss)) &&
+      Math.max(Math.abs(e.pos.x - viewer.pos.x), Math.abs(e.pos.y - viewer.pos.y)) > 5) return;
     // overhead
     const top = e.isBoss ? 118 : (e.isMonster && G.AnimalSprites && G.AnimalSprites.has(e.def.id) ? 70 : (sprite ? (e.mounted ? 70 : 62) : (e.mounted ? 52 : 46)));
     const np = R.nameplate(e);
