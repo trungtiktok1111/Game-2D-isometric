@@ -68,6 +68,22 @@ Ngoài ra:
 - **Âm thanh và nhạc nền** tạo bằng Web Audio (không dùng tệp âm thanh): tiếng đánh, kỹ năng theo hệ, nhặt đồ, lên cấp, cổng dịch chuyển… và nhạc ngũ cung riêng cho thành / dã ngoại / boss. Chỉnh âm lượng ở bảng Hệ thống hoặc nút 🔊 trên HUD.
 - 22 bot đi lại, chat và chiến đấu để tạo cảm giác đông người, **đúng cấp theo từng bản đồ** (khoảng cấp quái ±3), cùng quà đăng nhập 7 ngày.
 
+## Chế độ online (máy chủ riêng)
+
+Bản chơi đơn ở trên vẫn chạy như cũ (GitHub Pages, `file://`). Khi trang được phát **từ máy chủ game**, nó tự chuyển sang online: không còn "tiếp tục / chơi mới" mà là **tài khoản → chọn nhân vật (tối đa 3) → vào thế giới chung**.
+
+```bash
+cd server && npm install && npm start      # http://localhost:8080  (PORT, DATA=đường dẫn db.json, TRUST_PROXY=1 khi đứng sau proxy)
+node server/test/run.js                    # kiểm thử máy chủ bằng WebSocket thật (tests/server.test.js chạy cùng node tests/run.js)
+node tests/e2e/online.js                   # hai trình duyệt thật cùng vào một máy chủ thật
+```
+
+- **Máy chủ** (`server/`): `hub.js` là lõi đồng bộ, không biết mạng (kiểm thử bằng ổ cắm giả + đồng hồ giả); `index.js` phát tệp tĩnh theo danh sách cho phép (không bao giờ phát `server/`, `tests/`, `.git`) và mở WebSocket `/ws`; dữ liệu lưu `server/data/db.json` (ghi nguyên tử).
+- **Giao thức**: JSON, yêu cầu `{type, id, ...}` → `{type:'res', id, ok, err|dữ liệu}`; máy chủ đẩy `join/leave/snap/chat/kicked/correct`. Trường mã nhân vật là `char`.
+- **Đã có**: đăng ký/đăng nhập (scrypt, khóa tài khoản 1 phút sau 5 lần sai, một phiên mỗi tài khoản), tên nhân vật duy nhất toàn máy chủ, thế giới chung (thấy người chơi khác di chuyển, vùng quan tâm 40 ô, 5 lần/giây), chuyển bản đồ phải qua cổng (máy chủ kiểm tra), phụ bản riêng, chat Tổng hợp / Khu vực / Mật (có giới hạn tốc độ, lọc ký tự), lưu tiến trình lên máy chủ, giới hạn tốc độ và chống flood.
+- **Chống gian lận hiện có**: vị trí do client gửi nhưng máy chủ kiểm tra tốc độ tối đa và ô đi được, sai thì kéo về và đá khỏi game nếu lặp lại; không tin tên/ngoại hình/chat/bản lưu từ client.
+- **Chưa làm (nói thẳng)**: chiến đấu, quái, rơi đồ, túi đồ, tiền vẫn do **client** quyết định và chỉ được lưu lên máy chủ (client có thể sửa bản lưu của chính mình); quái/boss mỗi người thấy riêng; Tống–Kim cần nhiều người thật nên đang khóa ở bản online; bang hội/tổ đội/bạn bè/giao dịch giữa người chơi chưa có; chưa có chọn máy chủ, quản trị viên. Muốn chống gian lận thật sự phải chuyển dần chiến đấu và vật phẩm sang máy chủ.
+
 ## Cấu trúc
 
 ```
@@ -109,6 +125,8 @@ js/auto.js          Tự Động Hành Trình: kế hoạch mục tiêu, đi gi�
 js/nav.js           bấm-để-đi: tìm đích của nhiệm vụ / người, tự đi qua cổng nhiều bản đồ, mở hội thoại NPC khi tới
 js/charinfo.js      hồ sơ nhân vật: cấp, bang, môn phái, vị trí, trang bị (bot sinh ổn định từ tên + cấp)
 js/party.js         tổ đội thật: đồng đội đi theo, đánh quái, chia EXP, nhiệm vụ tổ đội
+js/net.js online.js loginui.js   online: kết nối WebSocket, người chơi thật + chat qua máy chủ, màn đăng nhập/chọn nhân vật
+server/             máy chủ online (Node + ws): hub.js, store.js, auth.js, index.js
 tests/              test đơn vị Node (không cần cài gì) + tests/e2e/smoke.js (Playwright) + tests/sim/ (mô phỏng người chơi tự động)
 docs/               thiết kế, kế hoạch, ảnh chụp màn hình
 ```
@@ -123,5 +141,5 @@ node tests/sim/run.js 6 70 1   # G.Auto chơi một mình (không giao diện) �
 
 ## Ghi chú
 
-- Dự án chỉ mang tính học tập/demo; không có kết nối mạng, không có thanh toán thật (Kim Bính chỉ là số ảo).
+- Dự án chỉ mang tính học tập/demo; bản chơi đơn không cần mạng (bản online cần tự chạy máy chủ), không có thanh toán thật (Kim Bính chỉ là số ảo).
 - Mọi tên kỹ năng, vật phẩm, quái vật đều tự đặt, không dùng asset hay âm thanh có bản quyền.

@@ -201,3 +201,16 @@ body.touch .slot{width:48px;height:48px}body.touch .rbtn{min-width:46px;min-heig
 .ciSec{margin:8px 0 3px;color:#ffd24a;border-bottom:1px solid rgba(201,162,74,.4);padding-bottom:2px}
 .ciActs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
 .ciRow{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px dotted rgba(201,162,74,.2)}.ciSl{width:64px;color:#cdbf94;font-size:11px}.ciIt{font-size:12px}.ciNone{color:#7a6e55;font-size:11px}
+
+/* ---- màn hình online ---- */
+#login,#discon{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at center,#2a2013 0%,#0b0906 75%);display:flex;align-items:center;justify-content:center;color:#f3e3b5}
+#login .cbox,#discon .cbox{background:rgba(20,15,8,.94);border:1px solid #a98433;padding:18px 24px;border-radius:3px;max-width:96vw;max-height:96vh;overflow:auto;min-width:300px}
+#login h2,#discon h2{margin:0 0 10px;text-align:center;color:#ffd24a;font-weight:normal;letter-spacing:2px}
+#login .cform{display:flex;flex-direction:column;gap:6px}#login label{display:flex;flex-direction:column;gap:4px;color:#c9b88a}
+#login input{background:#0b0906;border:1px solid #a98433;color:#fff;padding:6px 8px;font-size:15px}
+#login .lmsg,#discon .lmsg{min-height:18px;color:#ff8a7a;font-size:13px;text-align:center;margin-bottom:6px}
+#login .cbig,#discon .cbig{display:block;margin:10px auto 0;padding:8px 20px;font-size:15px}#login .btnrow .cbig{margin:6px 0 0}
+#login .clab{color:#c9b88a;font-size:12px;margin-top:4px}
+#login .lchars{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#login .lchar{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #3a2d17;background:rgba(0,0,0,.3)}#login .lchar.empty{opacity:.75}
+#login .lname{flex:1;font-size:16px;color:#ffe9a8}#login .llv{color:#c9b88a;font-size:12px}

@@ -24,26 +24,47 @@
   function mkNpc(n) {
     return { isNpc: true, npcId: n.id, name: NPCNAME[n.id] || n.id, level: 99, hp: 1, maxHp: 1, tile: { x: n.x, y: n.y }, pos: { x: n.x, y: n.y }, path: [], facing: 0, mounted: false, faction: 'Tong' };
   }
-  function loadMap(id, tile) {
-    const md = G.Data.Maps[id], p = S.player; if (!md) return;
-    if (G.PvP.state.active) G.PvP.stop();
+  // Online: đổi bản đồ phải được máy chủ cho phép (cổng, phụ bản, về thành); máy chủ trả vị trí và người chơi trong bản đồ mới.
+  const TRAVEL_WHY = { not_near_portal: 'Hãy đến gần cổng dịch chuyển rồi hãy đi.', too_often: 'Bạn vừa về thành, hãy đợi vài giây.', invalid: 'Không thể đến nơi này.', closed: 'Mất kết nối máy chủ.', offline: 'Mất kết nối máy chủ.', timeout: 'Máy chủ không trả lời.' };
+  function changeOnline(id, tile, done) {
+    const O = G.Online, md = G.Data.Maps[id]; if (O.busy) { if (done) done(); return; }
+    O.busy = true; O.flushPos(S.player);
+    G.Net.request(md.dungeon || md.battleground ? 'instance' : 'travel', md.dungeon || md.battleground ? { map: id } : { to: id }, r => {
+      O.busy = false;
+      if (!r.ok) {
+        say(TRAVEL_WHY[r.err] || 'Không thể sang bản đồ này.', '#ff6a5a'); portalCd = 1.5; if (md.dungeon && G.Dungeon.state && !G.Dungeon.state.entered) G.Dungeon.state = null;
+        if (done) done(); return;
+      }
+      O.setPlayers(r.players); O.resetPos(); loadMap(id, { x: r.me.x, y: r.me.y }, done, true);
+    });
+  }
+  function loadMap(id, tile, done, granted) {
+    const md = G.Data.Maps[id], p = S.player; if (!md) { if (done) done(); return; }
+    if (M.online && !granted) return changeOnline(id, tile, done);
+    if (G.PvP.state.active) G.PvP.stop(true); // rời chiến trường giữa chừng = bỏ cuộc
     G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
     if (G.AnimalSprites) G.AnimalSprites.preloadMap(md);
     S.drops = []; S.monsters = spawnMonsters(md); S.npcs = (md.npcs || []).map(mkNpc);
     G.Boss.spawn(id, true); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
-    S.bots = md.dungeon ? [] : G.Guild.spawnBots(22, id, G.Party.members(p).map(m => m.name)); G.Party.onMapLoad(p, S); G.Chat.bind(p, S.bots, id);
+    S.bots = M.online ? G.Online.remotes : md.dungeon ? [] : G.Guild.spawnBots(22, id, G.Party.members(p).map(m => m.name)); G.Party.onMapLoad(p, S); G.Chat.bind(p, S.bots, id);
     Object.assign(C.state, { target: null, wpIndex: 0, waypoints: [], deadWait: 0 }); C.ctx = S;
     Cam.follow(p.pos); R.clearFx(); G.FX.clear(); pendingNpc = null; G.Events.emit('mapEntered', { map: id }); mark = null; portalCd = 1.5;
-    P.refreshAll();
+    P.refreshAll(); if (done) done();
   }
   S.changeMap = id => loadMap(id);
   function travelTo(id, tile) {
     if (M.loading || !G.Data.Maps[id]) return;
     if (id === S.mapId && !tile) { say('Bạn đang ở bản đồ này rồi.', '#ffd24a'); return; }
     M.loading = true; S.player.path = []; C.state.target = null; G.Audio.play('portal');
-    H.showLoading('Đang chuyển đến ' + G.Data.Maps[id].name + '…', 900, () => { loadMap(id, tile); M.loading = false; saveNow(); });
+    H.showLoading('Đang chuyển đến ' + G.Data.Maps[id].name + '…', 900, () => loadMap(id, tile, () => { M.loading = false; saveNow(); }));
   }
-  function saveNow() { if (!M.suppressSave && S.player) G.Save.save(S.player); }
+  let saveRetry = null;   // máy chủ chỉ nhận một bản lưu mỗi 5 giây: nếu bị từ chối vì quá sớm thì gửi lại sau đó
+  function cloudSave() {
+    if (!S.player || !G.Net.open() || M.suppressSave) return;
+    G.Net.request('save', { state: G.Save.serialize(S.player) }, r => { if (!r.ok && r.err === 'too_often' && !saveRetry) saveRetry = setTimeout(() => { saveRetry = null; cloudSave(); }, 5200); });
+  } // online: bản lưu nằm trên máy chủ, không dùng localStorage
+  function saveNow() { if (M.online) { cloudSave(); return; } if (!M.suppressSave && S.player) G.Save.save(S.player); }
+  M.saveNow = saveNow;
 
   // ---------- người chơi ----------
   function newPlayer() { return G.Create.make({ name: 'HiệpKhách', look: G.Create.defaults() }); }
@@ -74,7 +95,7 @@
   const FAIL = { cooldown: 'Kỹ năng chưa hồi', mp: 'Không đủ nội lực', range: 'Mục tiêu ngoài tầm', empty: null };
   function useSlot(i) {
     const p = S.player, st = C.state; if (G.Map.current.safe) { if (p.skillBar[i] && G.Data.Skills[p.skillBar[i]].weapon === 'chung') G.Skills.use(p, i, null, S); else say('Không thể dùng kỹ năng chiến đấu trong thành.', '#ffd24a'); return; }
-    let t = st.target; if (!t || t.state === 'dead') t = C.pickTarget(p, S.monsters);
+    let t = st.target; if (!t || t.state === 'dead' || (t.isBot && (t.hp <= 0 || !G.PvP.state.active))) t = G.PvP.state.active ? G.PvP.pickFoe(p, S.bots, 10) : C.pickTarget(p, S.monsters);
     const r = G.Skills.use(p, i, t, S);
     if (r.ok) { if (t && !r.buff) st.target = t; } else if (FAIL[r.reason]) say(FAIL[r.reason], '#ff6a5a');
   }
@@ -90,9 +111,12 @@
     const [name, tab] = spec.split(':'); P.open(name);
     if (tab !== undefined && P.state[name]) { P.state[name].tab = +tab; P.refresh(name); }
   }
+  let bgIdle = 0; const BG_RETURN = 8;
   function startSiege() {
+    if (M.online) { say('Chiến trường Tống–Kim cần nhiều người chơi thật nên chưa mở ở bản online.', '#ffd24a'); return false; }
     if (G.PvP.state.active) { say('Chiến trường đang diễn ra!', '#ffd24a'); return false; }
-    if (S.mapId !== 'duongchau') loadMap('duongchau');
+    if (G.Dungeon && G.Dungeon.state) { say('Đang trong phó bản, không thể vào chiến trường.', '#ffd24a'); return false; }
+    if (S.mapId !== 'chientruong') loadMap('chientruong'); // chiến trường là bản đồ riêng ngoài thành: dùng được kỹ năng
     return G.PvP.start(S.player, S.bots);
   }
   function doAction(a) {
@@ -132,6 +156,7 @@
   G.Events.on('skillUsed', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name + '!', ELCOLS[sk.element] || '#ffe9a8', true); });
   G.Events.on('buff', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name, '#9fe8ff', false); });
   G.Events.on('bossKilled', () => { const r = G.Boss.reward(S.player, S); if (r.exp || r.luong) say(`Thưởng đánh boss: +${r.exp} EXP, +${r.luong} lượng`, '#ffd24a'); else say('Bạn đóng góp quá ít sát thương nên không nhận được thưởng.', '#ff6a5a'); });
+  G.Events.on('siegeEnded', r => { bgIdle = 0; say(`Bạn sẽ được đưa về Dương Châu sau ${BG_RETURN} giây.`, '#9ad0ff'); });
   G.Events.on('siegeEnded', r => say(r.winner === 'draw' ? 'Chiến trường: hòa!' : (r.winner === S.player.faction ? 'Phe bạn chiến thắng!' : 'Phe bạn thất bại.'), '#ffd24a'));
 
   // ---------- input ----------
@@ -154,7 +179,7 @@
       if (cheb(p.tile, ent.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', ent.npcId); } else { pendingNpc = ent; const path = G.Map.findPath(p.tile, ent.tile); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
       return;
     }
-    if (ent && ent.isBot) { G.Events.emit('inspect', { name: ent.name }); return; }
+    if (ent && ent.isBot) { if (G.PvP.state.active && ent.faction !== p.faction) { C.state.target = ent; pendingNpc = null; return; } G.Events.emit('inspect', { name: ent.name }); return; } // chiến trường: bấm bot địch = chọn đánh; ngoài ra xem thông tin
     G.Auto.interrupt(8);
     if (ent && ent.isMonster) { C.state.target = ent; pendingNpc = null; return; }
     const t = G.Map.toTile(sx, sy, Cam); pendingNpc = null; C.state.target = null; C.state.auto = false;
@@ -242,9 +267,11 @@
     portalCd -= dt; G.Audio.tick(dt); musicCheck -= dt;
     if (musicCheck <= 0) { musicCheck = 1; G.Audio.setMusic(G.Audio.kindFor(G.Map.current, !!(G.Boss.entity && G.Boss.entity.mapId === S.mapId && G.Boss.entity.state !== 'dead' && cheb(p.tile, G.Boss.entity.tile) <= 14))); }
     if (pendingNpc && cheb(p.tile, pendingNpc.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', pendingNpc.npcId); pendingNpc = null; }
+    if (M.online) G.Online.tickPos(dt, p);
     G.Nav.tick(dt, S); G.Party.tick(dt, S); G.Auto.tick(dt, S); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
+    if (G.Map.current.battleground && !G.PvP.state.active) { bgIdle += dt; if (bgIdle >= BG_RETURN) { bgIdle = 0; loadMap('duongchau'); } } else bgIdle = 0; // hết trận: xem kết quả vài giây rồi tự về Dương Châu
     G.Pets.tick(dt, S); G.Dungeon.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); updateAutoChip(dt); G.Skills.tick(dt, p); p.regen(dt);
     if (portalCd <= 0 && G.Map.current.portals && !(G.Map.current.dungeon && C.state.auto)) for (const pt of G.Map.current.portals) if (cheb(p.tile, pt) <= 1) { travelTo(pt.to, { x: pt.toX, y: pt.toY }); break; }
     if (mark) { mark.age += dt; if (mark.age > 0.8 || !p.path.length) mark = null; }
@@ -312,9 +339,23 @@
     if (M.started) return; M.started = true;
     canvas = document.getElementById('game'); g = canvas.getContext('2d'); resize(); window.addEventListener('resize', resize);
     G.Chat.reset(); G.Skills.reset();
+    const url = G.Net.serverUrl(window, location.search);
+    if (url) { M.online = true; G.LoginUI.run(url, (res, ch) => bootOnline(res)); return; }   // có máy chủ: đăng nhập, chọn nhân vật; không có: bản chơi đơn như cũ
     const saved = loadPlayer();
     if (saved) boot(saved, false); else G.CreateUI.show(created => boot(created, true));
   };
+  function bootOnline(res) {
+    const me = res.me, O = G.Online; let p = res.state ? G.Save.fromJSON(res.state) : null;
+    if (!p) p = G.Create.make({ name: me.name, look: me.look, faction: me.faction });
+    withGuild(p); Object.assign(p, { name: me.name, look: me.look, faction: me.faction, mapId: res.mapId }); p.teleport({ x: me.x, y: me.y });
+    O.reset(); O.setSelf(me); O.setPlayers(res.players);
+    O.attach({
+      onCorrect: (x, y) => { if (S.player && !O.busy) { S.player.teleport({ x: Math.round(x), y: Math.round(y) }); S.player.pos = { x, y }; } },
+      onKicked: r => { M.suppressSave = true; G.LoginUI.disconnected(r); },
+      onClose: () => { M.suppressSave = true; G.LoginUI.disconnected(); },
+    });
+    boot(p, false);
+  }
   function boot(first, isNew) {
     S.player = isNew ? withGuild(first) : first; G.Guild.me = S.player; const p = S.player; G.Pets.attach(p); G.Achievements.attach(p); G.Input.load(); G.Sprites.preload(G.Sprites.skinFor(p));
     H.init(); P.bind(S); P.initSkillbarDnD();
@@ -325,9 +366,9 @@
     p.autoCfg = G.Auto.cfg = G.Auto.sanitize(p.autoCfg); G.Auto.reset();
     dunEl = document.createElement('div'); dunEl.id = 'dungeonhud'; dunEl.style.display = 'none'; document.body.appendChild(dunEl);
     G.Touch.init(); setupInput(); setupDev();
-    loadMap(G.Data.Maps[p.mapId] ? p.mapId : 'duongchau', p.mapId && G.Data.Maps[p.mapId] ? { x: p.tile.x, y: p.tile.y } : undefined);
+    loadMap(G.Data.Maps[p.mapId] ? p.mapId : 'duongchau', p.mapId && G.Data.Maps[p.mapId] ? { x: p.tile.x, y: p.tile.y } : undefined, null, true);
     G.Chat.system('Chào mừng đại hiệp đến với Võ Lâm Demo! Nhấn H để tự động đánh, I mở túi, K mở kỹ năng.', '#ffd24a');
-    G.Save.startAutosave(() => M.suppressSave ? null : S.player, 10);
+    if (M.online) setInterval(() => { if (!M.suppressSave) cloudSave(); }, 15000); else G.Save.startAutosave(() => M.suppressSave ? null : S.player, 10);
     last = performance.now(); requestAnimationFrame(frame);
   }
   if (typeof document !== 'undefined') {

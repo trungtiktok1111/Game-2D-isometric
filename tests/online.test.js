@@ -65,3 +65,6 @@ test('online: remote players wear their own look (sprite outfit, or the custom c
   const r = O.remotes[1]; assert.equal(G.Sprites.skinFor(r), null); const L = G.Anim.look(r); assert.deepEqual([L.robe, L.hair], [G.Create.ROBE[1], G.Create.HAIR[1]]);
   assert.ok(G.Sprites.skinFor(new G.Entities.Bot({ name: 'Bot Thuong', tile: { x: 1, y: 1 } })), 'plain bots still get a name-based costume');
 });
+test('online: flushPos reports the position right now (used just before asking to change map), even if nothing changed', () => {
+  const { w } = setup(); const p = new G.Entities.Player({ name: 'Tôi', tile: { x: 10, y: 10 } }); w.sent.length = 0; O.flushPos(p); O.flushPos(p); assert.deepEqual(w.sent.map(m => [m.type, m.x, m.y]), [['pos', 10, 10], ['pos', 10, 10]]);
+});

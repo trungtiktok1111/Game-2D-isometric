@@ -28,8 +28,9 @@
   O.tickPos = function (dt, p) {
     posT += dt; if (O.busy || !N.open() || posT < POS_EVERY) return;
     if (last && last.x === p.pos.x && last.y === p.pos.y && last.f === p.facing) return;
-    last = { x: p.pos.x, y: p.pos.y, f: p.facing }; posT = 0; N.send('pos', { x: Math.round(p.pos.x * 100) / 100, y: Math.round(p.pos.y * 100) / 100, f: Math.round(p.facing * 100) / 100 });
+    O.flushPos(p);
   };
+  O.flushPos = function (p) { if (!N.open()) return; last = { x: p.pos.x, y: p.pos.y, f: p.facing }; posT = 0; N.send('pos', { x: Math.round(p.pos.x * 100) / 100, y: Math.round(p.pos.y * 100) / 100, f: Math.round(p.facing * 100) / 100 }); };
   O.resetPos = function () { last = null; posT = POS_EVERY; };
 
   // ---- chat thật ----

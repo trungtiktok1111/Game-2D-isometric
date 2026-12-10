@@ -2,7 +2,7 @@
   const G = globalThis.Game;
   const UI = G.CreateUI = {};
   function el(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; }
-  UI.show = function (onDone) {
+  UI.show = function (onDone, onCancel) {
     const C = G.Create, SP = G.Sprites, st = { name: '', look: C.defaults(), faction: 'Tong', dir: 2, family: 'basic', gender: 'nam' };
     const wrap = el('div', '', document.body); wrap.id = 'create';
     const box = el('div', 'cbox', wrap); el('h2', '', box, 'Tạo Nhân Vật');
@@ -51,6 +51,7 @@
     };
     cv.onclick = () => { st.dir = (st.dir + 1) % 8; };
     draw();
+    if (onCancel) { const bk = el('button', 'gbtn', box, 'Quay lại'); bk.id = 'cback'; bk.style.cssText = 'display:block;margin:8px auto 0'; bk.onclick = () => { alive = false; wrap.remove(); onCancel(); }; }
     go.onclick = () => {
       const p = C.make({ name: inp.value, look: st.look, faction: st.faction }); if (!p) { sync(); return; }
       alive = false; wrap.remove(); onDone(p);

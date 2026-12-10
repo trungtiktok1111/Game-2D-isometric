@@ -63,6 +63,9 @@
   };
   maps.phoban_hang = { id: 'phoban_hang', name: 'Hang Huyết Ma (Phó Bản)', w: 36, h: 36, safe: false, dungeon: true, theme: 'snow', spawn: { x: 4, y: 18 }, tiles: grid(36, 36, (x, y) => border(x, y, 36, 36) ? 3 : (hash(x, y, 91) < 0.08 ? 3 : (hash(x, y, 92) < 0.25 ? 1 : 0))), monsterSpawns: [],
       portals: [{ x: 2, y: 18, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
+  // Chiến trường Tống - Kim: bản đồ riêng ngoài thành (không phải khu an toàn nên dùng được kỹ năng); hai doanh trại cách nhau 24 ô, cờ đặt ở spawn ± 12
+  maps.chientruong = { id: 'chientruong', name: 'Chiến Trường Tống - Kim', w: 64, h: 40, safe: false, battleground: true, theme: 'sand', spawn: { x: 32, y: 20 }, tiles: grid(64, 40, (x, y) => border(x, y, 64, 40) ? 3 : (hash(x, y, 71) < 0.045 ? 3 : (hash(x, y, 72) < 0.22 ? 1 : 0))), monsterSpawns: [],
+      portals: [{ x: 2, y: 20, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
   for (const m of Object.values(maps)) {
     const pts = [m.spawn, ...m.portals, ...m.monsterSpawns, ...m.npcs, ...(m.bossSpawn ? [m.bossSpawn] : [])];
     for (const p of pts) clear(m.tiles, p.x, p.y, 2, m.safe ? 2 : 0);

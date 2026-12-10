@@ -407,8 +407,10 @@
   P.define('settings', { title: 'Hệ thống', w: 340, pos: (w, h) => [Math.max(10, w / 2 - 170), 100],
     render(body, p) {
       const b = el('div', 'btnrow', body);
-      el('button', 'gbtn', b, 'Lưu ngay').onclick = () => say(G.Save.save(p) ? 'Đã lưu tiến trình' : 'Không thể lưu (trình duyệt chặn lưu trữ)', G.Save.save(p) ? '#7be07b' : '#ff6a5a');
-      const rs = el('button', 'gbtn', b, 'Xóa dữ liệu & chơi lại'); let armed = null; // xác nhận hai bước (confirm() bị chặn trong khung artifact)
+      const online = !!(G.Main && G.Main.online);   // online: lưu trên máy chủ, đăng xuất thay cho xóa dữ liệu, không sao lưu thủ công
+      el('button', 'gbtn', b, 'Lưu ngay').onclick = () => { if (online) { G.Main.saveNow(); say('Đã gửi bản lưu lên máy chủ', '#7be07b'); } else say(G.Save.save(p) ? 'Đã lưu tiến trình' : 'Không thể lưu (trình duyệt chặn lưu trữ)', G.Save.save(p) ? '#7be07b' : '#ff6a5a'); };
+      if (online) el('button', 'gbtn', b, 'Đăng xuất').onclick = () => { G.Main.saveNow(); G.Net.request('logout', {}, () => {}); G.Net.setToken(null); G.Main.suppressSave = true; setTimeout(() => location.reload(), 400); };
+      const rs = el('button', 'gbtn', online ? document.createElement('div') : b, 'Xóa dữ liệu & chơi lại'); let armed = null; // xác nhận hai bước (confirm() bị chặn trong khung artifact)
       rs.onclick = () => {
         if (!armed) { rs.textContent = 'Bấm lần nữa để xác nhận xóa'; rs.style.color = '#ff8a7a'; armed = setTimeout(() => { armed = null; rs.textContent = 'Xóa dữ liệu & chơi lại'; rs.style.color = ''; }, 3000); return; }
         clearTimeout(armed); G.Debug ? G.Debug.reset() : (G.Save.clear(), location.reload());
@@ -442,6 +444,7 @@
         };
       }
       el('button', 'gbtn', el('div', 'btnrow', body), 'Khôi phục phím mặc định').onclick = () => { In.reset(); In.save(); P.refresh('settings'); };
+      if (online) return;
       el('div', 'mapname', body, 'Sao lưu dữ liệu');
       const ta = el('textarea', 'dataio', body); ta.placeholder = 'Mã sao lưu hiện ở đây — hoặc dán mã để nhập'; ta.addEventListener('keydown', e => e.stopPropagation());
       const bb = el('div', 'btnrow', body);
