@@ -61,7 +61,7 @@
     const idle = { state: 'idle', frame: Math.floor(t * at('idle').fps) % at('idle').frames, lean: 0, squash: 1 + Math.sin(t * 2) * 0.012, lift: 0 };
     switch (st.name) {
       case 'walk': {
-        if (has('run') && (!at('run').dirs || at('run').dirs.includes(mod(dir, 8)))) return { state: 'run', frame: Math.floor(t * at('run').fps) % at('run').frames, lean: 0, squash: 1, lift: 0 };
+        if (has('run')) return { state: 'run', frame: Math.floor(t * at('run').fps) % at('run').frames, lean: 0, squash: 1, lift: 0 };
         const h = Math.abs(Math.sin(t * HOP));
         return { state: 'idle', frame: 0, lean: Math.sin(t * HOP) * 0.04, squash: 1 + h * 0.04, lift: h * 2.6, stride: Math.sin(t * HOP) * STRIDE[mod(dir, 8)] };   // nhún + chân bước xen kẽ
       }

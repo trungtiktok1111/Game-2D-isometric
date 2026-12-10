@@ -27,8 +27,7 @@ CELL = (128, 132); FOOT = (64, 124)
 # khung lấy từ 12 khung gốc: idle thưa ra, attack bỏ khung đứng nghỉ đầu/cuối, death giữ nhịp ngã rồi nằm
 PICK = {'idle': [0, 2, 4, 6, 8, 10], 'attack': list(range(1, 11)), 'death': [0, 1, 2, 3, 4, 5, 6, 8, 10, 11]}
 FPS = {'idle': 8, 'attack': 20, 'death': 12}
-RUN_DIRS = [0, 1, 2, 3, 4, 6]   # hàng atlas chạy dùng được; NW(5)/NE(7) trong ảnh gốc hiện mặt khi chạy lên → dùng khung lưng + nhún
-THIEULAM_RUN = {'file': 'assets/sprites/thieulam_run.png', 'frames': 10, 'fps': 14, 'frameW': 144, 'frameH': 144, 'footX': 72, 'footY': 132, 'drawScale': 0.5, 'dirs': RUN_DIRS}
+THIEULAM_RUN = {'file': 'assets/sprites/thieulam_run.png', 'frames': 10, 'fps': 14, 'frameW': 144, 'frameH': 144, 'footX': 72, 'footY': 132, 'drawScale': 0.5}
 
 def build_state(root, folder, state, runmap=None):
     frames = PICK[state]; atlas = Image.new('RGBA', (CELL[0] * len(frames), CELL[1] * 8), (0, 0, 0, 0))

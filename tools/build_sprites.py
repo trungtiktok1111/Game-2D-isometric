@@ -9,7 +9,7 @@ sys.path.insert(0, __import__('os').path.dirname(__file__))
 from matte import composite_white, has_real_alpha, flood_bg
 
 # row order = Anim directions: 0=E 1=SE 2=S 3=SW 4=W 5=NW 6=N 7=NE. (file, mirror)
-SHEETS = [('23', False), ('27', False), ('30', False), ('24', False), ('25', False), ('29', True), ('26', False), ('29', False)]
+SHEETS = [('23', False), ('27', False), ('30', False), ('24', False), ('25', False), ('26', True), ('26', False), ('26', False)]   # NW/NE: ảnh 29 hiện mặt khi chạy lên → dùng cảnh chạy nhìn từ lưng (26), NW lật gương
 COLS, FR_W, FR_H = 10, 144, 144       # atlas cell size (2x of the in-game size)
 TARGET_H = 112                         # character height inside a cell (px at 2x)
 FOOT_Y = 132                           # foot baseline inside the cell
