@@ -67,7 +67,7 @@
       if (foe && fd <= 2) {
         if (own || hitPlayer) b.path = [];
         if (b.pvpCd <= 0) {
-          b.pvpCd = 1 + U.rand(); b.state = 'fight'; b.fx = 0.5;
+          b.pvpCd = 1 + U.rand(); b.state = 'fight'; b.fx = 0.5; b.facing = Math.atan2(foe.tile.y - b.tile.y, foe.tile.x - b.tile.x);
           if (hitPlayer) hurtPlayer(player, b); else { foe.hp -= U.randInt(b.level * 3, b.level * 5); if (foe.hp <= 0) { score(b.faction); respawn(foe); } }
         }
       } else if (!b.path.length) {

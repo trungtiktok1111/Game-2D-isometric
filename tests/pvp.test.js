@@ -66,6 +66,10 @@ test('combat: enemy bots hurt the player, who is downed (not sent to town) and r
   foe.teleport({ x: 3, y: 3 }); for (let i = 0; i < Math.ceil((P.RESPAWN + 1) * 4); i++) P.tick(0.25, only, player);
   const own = P.banner('Tong'); assert.ok(player.hp >= player.maxHp() * 0.99, 'full hp again'); assert.ok(Math.max(Math.abs(player.tile.x - own.x), Math.abs(player.tile.y - own.y)) <= 4, 'respawned at the Tong banner'); assert.equal(P.state.down, 0);
 });
+test('combat: a bot that strikes an enemy turns to face it', () => {
+  const { player, bots } = setup(); P.reset(); P.start(player, bots); const foe = bots.find(b => b.faction === 'Kim'), only = quiet(bots, [foe]); player.teleport({ x: 30, y: 30 }); foe.teleport({ x: 31, y: 30 }); foe.facing = 0; foe.pvpCd = 0;
+  P.tick(0.25, only, player); assert.equal(foe.state, 'fight'); assert.ok(Math.abs(Math.abs(foe.facing) - Math.PI) < 1e-6, 'faces the player on the west side: ' + foe.facing);
+});
 test('combat: a player who is down cannot be hurt again and cannot attack', () => {
   const { player, bots } = setup(); P.reset(); P.start(player, bots); const foe = bots.find(b => b.faction === 'Kim'), only = quiet(bots, [foe]); P.state.down = 3; player.hp = 10; foe.teleport({ x: player.tile.x + 1, y: player.tile.y });
   for (let i = 0; i < 8; i++) { foe.pvpCd = 0; P.tick(0.25, only, player); } assert.equal(player.hp, 10); assert.equal(P.attack(player, foe).ok, false);

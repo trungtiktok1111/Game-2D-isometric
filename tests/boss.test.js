@@ -28,6 +28,13 @@ test('nearby bots chip at the boss', () => {
   for (let i = 0; i < 20; i++) B.tick(1, ctx);
   assert.ok(B.state.hp < B.state.maxHp); assert.ok(B.state.contributions.Bot1 > 0);
 });
+test('bots hitting the boss turn to face it (from every side), instead of keeping their old heading', () => {
+  const ang = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  for (const [dx, dy] of [[-2, 0], [2, 0], [0, 3], [0, -3], [2, 2]]) {
+    const ctx = mkctx(); B.spawn('bacthaonguyen'); const t = B.entity.tile, bot = new E.Bot({ name: 'Bot1', level: 30, faction: 'Tong', tile: { x: t.x + dx, y: t.y + dy } }); bot.facing = 2.2 + dx; ctx.bots = [bot];
+    B.tick(1.1, ctx); assert.equal(bot.state, 'fight'); assert.ok(ang(bot.facing, Math.atan2(-dy, -dx)) < 1e-6, `bot at (${dx},${dy}) faces the boss: ${bot.facing.toFixed(2)}`);
+  }
+});
 test('boss AoE hurts player standing close', () => {
   const ctx = mkctx(); B.spawn('bacthaonguyen'); const t = B.entity.tile; ctx.player.teleport({ x: t.x - 1, y: t.y }); const hp = ctx.player.hp;
   for (let i = 0; i < 10; i++) B.tick(1, ctx); assert.ok(ctx.player.hp < hp || G.Map.current.id === 'duongchau');

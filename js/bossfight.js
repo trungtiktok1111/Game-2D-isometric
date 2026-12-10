@@ -72,7 +72,7 @@
     for (const b of ctx.bots || []) {
       if (cheb(b.tile, e.tile) > 8) continue;
       b.hitTimer = (b.hitTimer || 0) - dt;
-      if (b.hitTimer <= 0) { b.hitTimer = 1; b.state = 'fight'; b.fx = 0.5; B.hit(b.name, B.botDamage(b)); }
+      if (b.hitTimer <= 0) { b.hitTimer = 1; b.state = 'fight'; b.fx = 0.5; b.facing = Math.atan2(e.tile.y - b.tile.y, e.tile.x - b.tile.x); B.hit(b.name, B.botDamage(b)); }
     }
     aoeTimer -= dt;
     if (aoeTimer <= 0) {
