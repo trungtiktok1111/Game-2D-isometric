@@ -26,6 +26,7 @@
     for (const f of ['Tong', 'Kim']) if (!bots.some(b => b.faction === f) && bots.length) bots[0].faction = f;
     if (bots.length > 1 && !bots.some(b => b.faction === 'Kim' || b.faction === 'Tong')) bots[1].faction = 'Kim';
     for (const b of bots) { b.hp = b.maxHp; b.pvpCd = U.rand(); b.teleport(nearestWalkable(P.banner(b.faction).x + U.randInt(-3, 3), P.banner(b.faction).y + U.randInt(-3, 3))); }
+    const home = P.banner(player.faction); player.path = []; player.teleport(nearestWalkable(home.x + (player.faction === 'Tong' ? 3 : -3), home.y)); // người chơi xuất phát ở doanh trại phe mình
     P._player = player; say(`Chiến trường Tống - Kim bắt đầu! Bạn thuộc phe ${FNAME[player.faction]}.`, '#ff4a3a');
     G.Events.emit('siegeStarted', {}); return true;
   };
@@ -40,14 +41,25 @@
     if (player.hp <= 0) { player.hp = 0; player.path = []; P.state.down = P.RESPAWN; P.state.stats.deaths++; say(`Bạn bị hạ gục! Hồi sinh tại cờ phe mình sau ${P.RESPAWN} giây.`, '#ff6a5a'); }
   }
   function respawn(bot) { bot.hp = bot.maxHp; bot.path = []; bot.mission = null; const b = P.banner(bot.faction), back = bot.faction === 'Tong' ? -1 : 1; bot.teleport(nearestWalkable(b.x + back * 5 + U.randInt(-1, 1), b.y + U.randInt(-3, 3))); } // hồi sinh phía sau cờ nhà
+  // một đòn trúng bot địch (đánh thường, kỹ năng hay tự đánh): trừ máu, hạ gục thì tính điểm / chiến công và bot hồi sinh ở doanh trại nhà
+  P.applyHit = function (player, bot, amount) {
+    if (!P.state.active || !bot.isBot || bot.faction === player.faction || bot.hp <= 0) return { ok: false };
+    bot.hp -= amount;
+    if (bot.hp <= 0) { score(player.faction); player.pk = (player.pk || 0) + 1; P.state.stats.kills++; P.state.stats.honor += 5; player.gainExp(20 + bot.level * 2); respawn(bot); return { ok: true, killed: true }; }
+    return { ok: true, killed: false };
+  };
   P.attack = function (player, bot) {
     if (!P.state.active || P.state.down > 0 || bot.faction === player.faction || bot.hp <= 0) return { ok: false };
     const r = G.Combat.calcDamage(player, { element: null });
     G.Events.emit('damage', { target: bot, amount: r.amount, crit: r.crit, hit: r.hit, source: player });
     if (!r.hit) return { ok: true, killed: false };
-    bot.hp -= r.amount;
-    if (bot.hp <= 0) { score(player.faction); player.pk = (player.pk || 0) + 1; P.state.stats.kills++; P.state.stats.honor += 5; player.gainExp(20 + bot.level * 2); respawn(bot); return { ok: true, killed: true }; }
-    return { ok: true, killed: false };
+    return P.applyHit(player, bot, r.amount);
+  };
+  // bot địch còn sống gần nhất trong tầm `range` ô (để chọn mục tiêu cho kỹ năng / click)
+  P.pickFoe = function (player, bots, range = 8) {
+    let best = null, bd = range + 1;
+    for (const b of bots) if (b.faction !== player.faction && b.hp > 0) { const d = cheb(b.tile, player.tile); if (d < bd) { bd = d; best = b; } }
+    return best;
   };
   P.tick = function (dt, bots, player) {
     const s = P.state; if (!s.active) return;
@@ -82,7 +94,9 @@
     else if (player && G.Combat.state.auto) {
       P.autoCd -= dt; let foe = null, fd = 99;
       for (const o of bots) if (o.faction !== player.faction) { const d = cheb(o.tile, player.tile); if (d < fd) { fd = d; foe = o; } }
-      if (foe && fd <= 8) { if (fd <= 1) { player.path = []; if (P.autoCd <= 0) { P.autoCd = 0.9; P.attack(player, foe); } } else if (!player.path.length) { const p = G.Map.findPath(player.tile, foe.tile); player.setPath(p.slice(0, -1)); } }
+      const cast = foe && fd <= 8 && P.autoCd <= 0 && G.Combat.state.useSkills !== false && G.Skills && G.Skills.autoUse ? G.Skills.autoUse(player, foe) : null; // tự đánh cũng tung kỹ năng như ngoài bãi quái
+      if (cast && cast.ok) { player.path = []; P.autoCd = 0.5; }
+      else if (foe && fd <= 8) { if (fd <= 1) { player.path = []; if (P.autoCd <= 0) { P.autoCd = 0.9; P.attack(player, foe); } } else if (!player.path.length) { const p = G.Map.findPath(player.tile, foe.tile); player.setPath(p.slice(0, -1)); } }
     }
     // cướp cờ: địch đứng quanh cờ đủ lâu mà không có người giữ thì cướp được
     for (const bn of s.banners) {
@@ -100,9 +114,9 @@
     }
     if (s.timeLeft <= 0) P.stop();
   };
-  P.stop = function () {
+  P.stop = function (forfeit) { // forfeit: bỏ cuộc giữa chừng (rời chiến trường) thì phe mình thua dù đang dẫn điểm
     const s = P.state, p = P._player;
-    const winner = s.score.Tong === s.score.Kim ? 'draw' : (s.score.Tong > s.score.Kim ? 'Tong' : 'Kim');
+    const winner = forfeit ? (s.playerFaction === 'Tong' ? 'Kim' : 'Tong') : s.score.Tong === s.score.Kim ? 'draw' : (s.score.Tong > s.score.Kim ? 'Tong' : 'Kim');
     const won = winner === s.playerFaction, mine = s.score[s.playerFaction] || 0;
     const st = Object.assign({}, s.stats), reward = { luong: (won ? 5000 : winner === 'draw' ? 1500 : 800) + mine * 200 + st.honor * 40, kimBinh: won ? 5 : 0, exp: (won ? 500 : 100) + st.honor * 5, items: [] };
     // chiến công cao được thưởng rương / huyền tinh

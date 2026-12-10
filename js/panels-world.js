@@ -33,7 +33,7 @@
     el('h4', '', box, 'Mục tiêu');
     sel(box, 'Làm gì', A.GOALS.map(g => [g.id, g.name]), () => c.goal, v => { c.goal = v; A.st.think = 0; });
     el('div', 'note', box, (A.GOALS.find(g => g.id === c.goal) || A.GOALS[0]).desc);
-    if (c.goal === 'farm') sel(box, 'Bản đồ', Object.values(D.Maps).filter(m => !m.safe && !m.dungeon).map(m => [m.id, m.name]), () => c.farmMap, v => { c.farmMap = v; });
+    if (c.goal === 'farm') sel(box, 'Bản đồ', Object.values(D.Maps).filter(m => !m.safe && !m.dungeon && !m.battleground).map(m => [m.id, m.name]), () => c.farmMap, v => { c.farmMap = v; });
     if (c.goal === 'boss') sel(box, 'Boss', A.bossMaps().map(m => [m.boss, `${D.Bosses[m.boss].name} (Lv${D.Bosses[m.boss].level})`]), () => c.bossId, v => { c.bossId = v; });
     num(box, 'Dừng khi đạt cấp (0 = không)', () => c.stopLevel, v => { c.stopLevel = v; }, 0, 99, 1);
     sel(box, 'Môn phái sẽ vào', Object.values(D.Sects).map(x => [x.id, x.name]), () => c.sect, v => { c.sect = v; });

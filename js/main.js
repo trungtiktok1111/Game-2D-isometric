@@ -26,7 +26,7 @@
   }
   function loadMap(id, tile) {
     const md = G.Data.Maps[id], p = S.player; if (!md) return;
-    if (G.PvP.state.active) G.PvP.stop();
+    if (G.PvP.state.active) G.PvP.stop(true); // rời chiến trường giữa chừng = bỏ cuộc
     G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
     if (G.AnimalSprites) G.AnimalSprites.preloadMap(md);
     S.drops = []; S.monsters = spawnMonsters(md); S.npcs = (md.npcs || []).map(mkNpc);
@@ -74,7 +74,7 @@
   const FAIL = { cooldown: 'Kỹ năng chưa hồi', mp: 'Không đủ nội lực', range: 'Mục tiêu ngoài tầm', empty: null };
   function useSlot(i) {
     const p = S.player, st = C.state; if (G.Map.current.safe) { if (p.skillBar[i] && G.Data.Skills[p.skillBar[i]].weapon === 'chung') G.Skills.use(p, i, null, S); else say('Không thể dùng kỹ năng chiến đấu trong thành.', '#ffd24a'); return; }
-    let t = st.target; if (!t || t.state === 'dead') t = C.pickTarget(p, S.monsters);
+    let t = st.target; if (!t || t.state === 'dead' || (t.isBot && (t.hp <= 0 || !G.PvP.state.active))) t = G.PvP.state.active ? G.PvP.pickFoe(p, S.bots, 10) : C.pickTarget(p, S.monsters);
     const r = G.Skills.use(p, i, t, S);
     if (r.ok) { if (t && !r.buff) st.target = t; } else if (FAIL[r.reason]) say(FAIL[r.reason], '#ff6a5a');
   }
@@ -90,9 +90,11 @@
     const [name, tab] = spec.split(':'); P.open(name);
     if (tab !== undefined && P.state[name]) { P.state[name].tab = +tab; P.refresh(name); }
   }
+  let bgIdle = 0; const BG_RETURN = 8;
   function startSiege() {
     if (G.PvP.state.active) { say('Chiến trường đang diễn ra!', '#ffd24a'); return false; }
-    if (S.mapId !== 'duongchau') loadMap('duongchau');
+    if (G.Dungeon && G.Dungeon.state) { say('Đang trong phó bản, không thể vào chiến trường.', '#ffd24a'); return false; }
+    if (S.mapId !== 'chientruong') loadMap('chientruong'); // chiến trường là bản đồ riêng ngoài thành: dùng được kỹ năng
     return G.PvP.start(S.player, S.bots);
   }
   function doAction(a) {
@@ -132,6 +134,7 @@
   G.Events.on('skillUsed', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name + '!', ELCOLS[sk.element] || '#ffe9a8', true); });
   G.Events.on('buff', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name, '#9fe8ff', false); });
   G.Events.on('bossKilled', () => { const r = G.Boss.reward(S.player, S); if (r.exp || r.luong) say(`Thưởng đánh boss: +${r.exp} EXP, +${r.luong} lượng`, '#ffd24a'); else say('Bạn đóng góp quá ít sát thương nên không nhận được thưởng.', '#ff6a5a'); });
+  G.Events.on('siegeEnded', r => { bgIdle = 0; say(`Bạn sẽ được đưa về Dương Châu sau ${BG_RETURN} giây.`, '#9ad0ff'); });
   G.Events.on('siegeEnded', r => say(r.winner === 'draw' ? 'Chiến trường: hòa!' : (r.winner === S.player.faction ? 'Phe bạn chiến thắng!' : 'Phe bạn thất bại.'), '#ffd24a'));
 
   // ---------- input ----------
@@ -154,7 +157,7 @@
       if (cheb(p.tile, ent.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', ent.npcId); } else { pendingNpc = ent; const path = G.Map.findPath(p.tile, ent.tile); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
       return;
     }
-    if (ent && ent.isBot) { G.Events.emit('inspect', { name: ent.name }); return; }
+    if (ent && ent.isBot) { if (G.PvP.state.active && ent.faction !== p.faction) { C.state.target = ent; pendingNpc = null; return; } G.Events.emit('inspect', { name: ent.name }); return; } // chiến trường: bấm bot địch = chọn đánh; ngoài ra xem thông tin
     G.Auto.interrupt(8);
     if (ent && ent.isMonster) { C.state.target = ent; pendingNpc = null; return; }
     const t = G.Map.toTile(sx, sy, Cam); pendingNpc = null; C.state.target = null; C.state.auto = false;
@@ -245,6 +248,7 @@
     G.Nav.tick(dt, S); G.Party.tick(dt, S); G.Auto.tick(dt, S); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
+    if (G.Map.current.battleground && !G.PvP.state.active) { bgIdle += dt; if (bgIdle >= BG_RETURN) { bgIdle = 0; loadMap('duongchau'); } } else bgIdle = 0; // hết trận: xem kết quả vài giây rồi tự về Dương Châu
     G.Pets.tick(dt, S); G.Dungeon.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); updateAutoChip(dt); G.Skills.tick(dt, p); p.regen(dt);
     if (portalCd <= 0 && G.Map.current.portals && !(G.Map.current.dungeon && C.state.auto)) for (const pt of G.Map.current.portals) if (cheb(p.tile, pt) <= 1) { travelTo(pt.to, { x: pt.toX, y: pt.toY }); break; }
     if (mark) { mark.age += dt; if (mark.age > 0.8 || !p.path.length) mark = null; }

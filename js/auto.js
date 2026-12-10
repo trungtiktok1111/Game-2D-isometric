@@ -44,7 +44,7 @@
   A.sanitize = function (raw) {
     const c = fresh(), r = raw && typeof raw === 'object' ? raw : {};
     if (A.GOALS.some(g => g.id === r.goal)) c.goal = r.goal;
-    if (D.Maps[r.farmMap] && !D.Maps[r.farmMap].safe && !D.Maps[r.farmMap].dungeon) c.farmMap = r.farmMap;
+    if (D.Maps[r.farmMap] && !D.Maps[r.farmMap].safe && !D.Maps[r.farmMap].dungeon && !D.Maps[r.farmMap].battleground) c.farmMap = r.farmMap;
     if (A.bossMaps().some(m => m.boss === r.bossId)) c.bossId = r.bossId;
     if (D.Sects[r.sect]) c.sect = r.sect;
     c.stopLevel = num(r.stopLevel, 0, 99, 0); c.hpPct = num(r.hpPct, 5, 90, c.hpPct); c.mpPct = num(r.mpPct, 0, 90, c.mpPct);
@@ -110,7 +110,7 @@
   function bandMap(p) { // bản đồ có quái hợp cấp nhất
     let best = null;
     for (const m of Object.values(D.Maps)) {
-      if (m.safe || m.dungeon || A.st.avoid[m.id] > A.st.clock) continue;
+      if (m.safe || m.dungeon || m.battleground || A.st.avoid[m.id] > A.st.clock) continue;
       const lv = (m.monsterSpawns || []).map(s => D.Monsters[s.monster].level); if (!lv.length) continue;
       const top = Math.max(...lv); if (Math.min(...lv) <= p.level + 3 && Math.min(...lv) >= p.level - 40 && (!best || top > best.top)) best = { id: m.id, top };
     }
@@ -180,7 +180,7 @@
       if (j.boss && hpStock(p) >= 15 && p.hp > p.maxHp() * 0.7) { const m = bossCandidate(p, S.mapId); if (m) return { kind: 'boss', map: m.id, boss: m.boss }; }
       if (j.siege && G.PvP && st.siegeCd <= 0 && st.clock > 600) return { kind: 'siege' };
     }
-    const here = D.Maps[S.mapId] && !D.Maps[S.mapId].safe && !D.Maps[S.mapId].dungeon ? S.mapId : null;
+    const here = D.Maps[S.mapId] && !D.Maps[S.mapId].safe && !D.Maps[S.mapId].dungeon && !D.Maps[S.mapId].battleground ? S.mapId : null;
     return { kind: 'grind', map: j.levelMap || !here ? bandMap(p) : here };
   };
 

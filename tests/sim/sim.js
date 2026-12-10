@@ -38,7 +38,7 @@ function createSim(opts) {
   A.host = {
     loading: () => loadingT > 0,
     claimDaily: () => false,
-    startSiege: () => { if (G.PvP.state.active) return false; if (S.mapId !== TOWN) loadMap(TOWN); return G.PvP.start(p, S.bots); },
+    startSiege: () => { if (G.PvP.state.active) return false; if (S.mapId !== 'chientruong') loadMap('chientruong'); return G.PvP.start(p, S.bots); },
     travel: id => { stat.travel++; loadingT = 0.9; loadMap(id); stat.lastMap = id; },
   };
   if (!opts.walk) A.host.warp = id => { const h = id === G.Dungeon.MAP ? 1 : Math.max(1, A.distance(S.mapId, id)); stat.travel += h; A.st.busy += h * HOPSEC; loadMap(id); stat.lastMap = id; };

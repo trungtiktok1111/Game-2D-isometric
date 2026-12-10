@@ -2,7 +2,7 @@ const { test, assert } = require('./harness');
 const { loadGame } = require('./load');
 const G = loadGame();
 const A = G.Audio, E = G.Entities;
-let tt = 0; const rec = () => { const got = []; A.setSink(s => got.push(s)); A.setClock(() => (tt += 1)); return got; };
+let tt = 1e6; const rec = () => { const got = []; A.setSink(s => got.push(s)); A.setClock(() => (tt += 1)); return got; };
 
 test('every named sfx has at least one tone with sane parameters', () => {
   assert.ok(A.names().length >= 20);
@@ -43,10 +43,10 @@ test('game events map to sounds', () => {
   got.length = 0; G.Events.emit('bagFull', {}); assert.ok(names().includes('error'));
 });
 test('skill sound follows the element; same-sound spam is rate limited', () => {
-  const got = rec(); A.setClock(() => 100);
+  const got = rec(), T = (tt += 1000); A.setClock(() => T);
   G.Events.emit('skillUsed', { id: 'dao_10', target: null }); assert.ok(got.length >= 1); assert.equal(got[0].name, 'skill_' + G.Data.Skills.dao_10.element);
   got.length = 0; for (let i = 0; i < 20; i++) A.play('hit'); assert.ok(got.length <= 2, 'throttled at identical timestamps');
-  A.setClock(() => 101); got.length = 0; A.play('hit'); assert.equal(got.length, 1);
+  A.setClock(() => T + 1); got.length = 0; A.play('hit'); assert.equal(got.length, 1);
 });
 test('music: deterministic melody per map kind, notes stay in the pentatonic scale', () => {
   for (const k of ['town', 'field', 'boss']) {

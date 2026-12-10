@@ -55,6 +55,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // công thành
   await page.evaluate(() => Game.Debug.startSiege()); await sleep(800);
   const siege = await page.evaluate(() => ({ active: Game.PvP.state.active, banners: Game.PvP.state.banners.length, hud: document.getElementById('siege').textContent, shown: getComputedStyle(document.getElementById('siege')).display }));
+  const bgm = await page.evaluate(() => ({ map: Game.Main.state.mapId, safe: !!Game.Map.current.safe, bg: !!Game.Map.current.battleground }));
+  ok('the siege is fought on its own battleground map (not the safe town, so skills work)', bgm.map === 'chientruong' && !bgm.safe && bgm.bg, bgm);
   ok('siege shows banners and score', siege.active && siege.banners === 2 && /Tống/.test(siege.hud) && /Kim/.test(siege.hud) && siege.shown !== 'none', siege);
   await sleep(1500); await shot('04-siege');
 

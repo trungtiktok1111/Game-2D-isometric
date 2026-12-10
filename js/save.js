@@ -39,7 +39,7 @@
       o.dungeon = G.Dungeon.sanitize(o.dungeon); o.autoCfg = G.Auto ? G.Auto.sanitize(o.autoCfg) : null; o.party = G.Party ? G.Party.sanitize(o.party) : null;
       const nm = G.Create.validateName(o.name); o.name = nm.ok ? nm.name : (typeof o.name === 'string' && o.name === d.name ? o.name : d.name);
       o.look = G.Create.validateLook(o.look) ? o.look : G.Create.defaults(); o.created = o.created === true;
-      if (!G.Data.Maps[o.mapId]) { o.mapId = 'duongchau'; o.tile = G.Data.Maps.duongchau.spawn; }
+      if (!G.Data.Maps[o.mapId] || G.Data.Maps[o.mapId].battleground) { o.mapId = 'duongchau'; o.tile = G.Data.Maps.duongchau.spawn; }
       if (!o.tile || !G.Data.Maps[o.mapId] || !(o.tile.x >= 0)) o.tile = G.Data.Maps[o.mapId].spawn;
       const clean = {}; for (const k of FIELDS.concat('tile')) if (o[k] !== undefined) clean[k] = o[k];
       return new G.Entities.Player(clean);

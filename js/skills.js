@@ -51,7 +51,8 @@
     const dmgMult = s.dmgMult * (1 + 0.1 * (rank - 1)), st = G.Combat.playerStats(p);
     const afflict = (m, hit) => { if (!hit || m.state === 'dead') return; if (s.stun) m.stunned = Math.max(m.stunned || 0, s.stun); if (s.poison) m.poison = { dps: (st.dmgMin + st.dmgMax) / 2 * s.poison.mult, t: s.poison.t, acc: 0 }; };
     afflict(target, r.hit);
-    if (s.aoe && c) for (const m of c.monsters.slice()) {
+    const aoeFoes = G.PvP && G.PvP.state.active ? (c && c.bots || []).filter(b => b.faction !== p.faction && b.hp > 0) : []; // trong chiến trường, diện rộng trúng cả bot địch
+    if (s.aoe && c) for (const m of c.monsters.concat(aoeFoes)) {
       if (m === target || m.state === 'dead' || Math.hypot(m.tile.x - target.tile.x, m.tile.y - target.tile.y) > s.aoe) continue;
       const rr = G.Combat.calcDamage(p, m, { dmgMult: dmgMult * 0.8, element: s.element }); G.Combat.dealDamage(c, m, rr, s); afflict(m, rr.hit);
     }

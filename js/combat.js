@@ -52,6 +52,7 @@
   };
   C.dealDamage = function (ctx, m, r, skill) {
     G.Events.emit('damage', { target: m, amount: r.amount, crit: r.crit, hit: r.hit, skill, source: ctx.player });
+    if (m.isBot) { if (r.hit && G.PvP) G.PvP.applyHit(ctx.player, m, r.amount); return; } // bot địch trong chiến trường: tính điểm qua G.PvP
     if (r.hit) { if (G.Inventory && G.Inventory.wear) G.Inventory.wear(ctx.player); if (m.takeDamage(r.amount)) C.killMonster(ctx, m); }
   };
   // Phòng thủ giảm sát thương theo hiệu suất giảm dần: bằng 6 lần đòn đánh thì giảm một nửa, tối đa 80% (không bao giờ miễn nhiễm)

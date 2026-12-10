@@ -25,7 +25,7 @@ test('bots match the level of the map they stand in (every map, not just the fir
   for (const m of Object.values(D.Maps)) {
     if (m.dungeon) continue;
     const bots = G.Guild.spawnBots(22, m.id), lv = bots.map(b => b.level);
-    if (m.safe) { assert.ok(Math.min(...lv) >= 5 && Math.max(...lv) <= 99, m.id); assert.ok(Math.max(...lv) - Math.min(...lv) >= 15, 'town bots span many levels'); continue; }
+    if (m.safe || m.battleground) { assert.ok(Math.min(...lv) >= 5 && Math.max(...lv) <= 99, m.id); assert.ok(Math.max(...lv) - Math.min(...lv) >= 15, 'town and battleground bots span many levels'); continue; }
     const ml = m.monsterSpawns.map(s => D.Monsters[s.monster].level), lo = Math.min(...ml), hi = Math.max(...ml);
     for (const b of bots) assert.ok(b.level >= lo - 8 && b.level <= hi + 6, `${m.id}: bot Lv${b.level} outside ${lo}-${hi}`);
     assert.ok(lv.filter(l => l >= lo - 2).length >= 15, m.id + ' most bots are at the map level');
