@@ -114,8 +114,8 @@
     const s = p.inventory[index]; if (!s) return { ok: false, reason: 'empty' };
     const it = items()[s.id];
     if (it.type === 'potion') {
-      if (it.heal.hp) p.hp = Math.min(p.maxHp(), p.hp + it.heal.hp);
-      if (it.heal.mp) p.mp = Math.min(p.maxMp(), p.mp + it.heal.mp);
+      if (it.heal.hp) p.hp = Math.min(p.maxHp(), p.hp + it.heal.hp + Math.round((it.heal.pct || 0) * p.maxHp()));
+      if (it.heal.mp) p.mp = Math.min(p.maxMp(), p.mp + it.heal.mp + Math.round((it.heal.pct || 0) * p.maxMp()));
       I.remove(p, index, 1); return { ok: true };
     }
     if (it.type === 'chest') {

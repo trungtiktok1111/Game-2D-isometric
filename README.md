@@ -34,7 +34,7 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 4. **Thanh kỹ năng + cây kỹ năng** 28 kỹ năng (mỗi môn phái có hiệu ứng ký hiệu riêng: Pháp Luân vàng, Thái Cực xoay, khí độc bong bóng, hoa sen nở, chùm ám khí) (4 vũ khí × 7 bậc), điểm kỹ năng, cooldown, kéo-thả.
 5. **Auto-combat + auto-farm theo tọa độ**: tự chọn mục tiêu, tự nhặt, tự uống thuốc, đi qua tối đa 5 waypoint; bảng **Trợ Thủ Kiếm Hiệp** đủ tùy chọn.
 6. **Quái vật có AI**: lang thang, aggro, đuổi, đánh, chết, rớt đồ, hồi sinh.
-7. **Trang bị paper-doll, tooltip nhiều dòng, hệ ngũ hành** (Kim › Mộc › Thổ › Thủy › Hỏa › Kim: ×1.3 / ×0.7), độ bền.
+7. **Trang bị paper-doll, tooltip nhiều dòng, hệ ngũ hành** (Kim › Mộc › Thổ › Thủy › Hỏa › Kim: ×1.3 / ×0.7), độ bền. Trang bị theo 9 bậc cấp (Lv10 → Lv90) cho vũ khí, mũ, áo, giày, dây chuyền, nhẫn; **4 bộ 3 món** (Trấn Phái Lv20, Huyền Thiết Lv40, Long Vân Lv60, Cửu Thiên Lv80) thưởng thêm khi mặc 2 và 3 món. Quái, boss, phó bản rơi đúng bậc; Phòng thủ giảm sát thương theo hiệu suất giảm dần (tối đa 80%); thuốc hồi một phần máu tối đa.
 8. **Bản đồ đề xuất** theo mốc 10 cấp, tự đánh dấu mốc hiện tại.
 9. **NPC hội thoại phân nhánh** và **thưởng mốc cấp** (Lv10 … Lv89).
 10. **Boss thế giới** Hắc Phong Trại Chủ với thanh máu lớn, đòn AoE, chia thưởng theo đóng góp.
@@ -97,7 +97,7 @@ js/fx.js            hiệu ứng kỹ năng, hạt, rung màn hình
 js/audio.js         SFX + nhạc nền thủ tục (Web Audio)
 js/hud.js panels.js panels-world.js   giao diện
 js/main.js          vòng lặp, input, chuyển map, Debug
-tests/              test đơn vị Node (không cần cài gì) + tests/e2e/smoke.js (Playwright)
+tests/              test đơn vị Node (không cần cài gì) + tests/e2e/smoke.js (Playwright) + tests/sim/ (mô phỏng người chơi tự động)
 docs/               thiết kế, kế hoạch, ảnh chụp màn hình
 ```
 
@@ -106,6 +106,7 @@ docs/               thiết kế, kế hoạch, ảnh chụp màn hình
 ```bash
 node tests/run.js          # test đơn vị, chỉ cần Node
 node tests/e2e/smoke.js    # smoke test trình duyệt, cần Playwright + Chromium
+node tests/sim/run.js 6 70 1   # người chơi giả lập đi hết hành trình: [giờ] [cấp dừng] [seed] → nhịp lên cấp, số lần chết, nhiệm vụ, trang bị, chỗ kẹt
 ```
 
 ## Ghi chú

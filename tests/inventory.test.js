@@ -64,3 +64,11 @@ test('mount toggle and speed', () => {
   p.equipment.mount = { id: 'ngua_xich_tho', dur: 1 }; assert.equal(G.Mount.toggle(p), true); assert.equal(G.Mount.speedMultiplier(p), 1.6);
   I.unequip(p, 'mount'); assert.equal(p.mounted, false); assert.equal(G.Mount.speedMultiplier(p), 1);
 });
+test('potions heal a share of maximum health on top of the flat amount, so they stay useful at high level', () => {
+  const heal = lv => { const p = mk(lv); I.add(p, 'hp_potion', 1); p.hp = 1; I.useItem(p, 0); return p.hp - 1; };
+  const h1 = heal(1), h30 = heal(30), h60 = heal(60);
+  assert.equal(h1, 99, 'level 1: a full heal, capped by max hp');
+  assert.ok(h30 > 120 + 100 && h60 > h30 + 100, `heals grow with level: ${h1} ${h30} ${h60}`);
+  const mp = lv => { const p = mk(lv); I.add(p, 'mp_potion', 1); p.mp = 0; I.useItem(p, 0); return p.mp; };
+  assert.ok(mp(60) > mp(10) + 80, 'mana potions scale too');
+});

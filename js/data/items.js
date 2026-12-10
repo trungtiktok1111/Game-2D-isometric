@@ -46,8 +46,8 @@
   G.Data.Sets = SETS; G.Data.GearTiers = [10, 20, 30, 40, 50, 60, 70, 80, 90]; G.Data.GearByTier = gearByTier;
   add({ id: 'ngua_xich_tho', name: 'Ngựa Xích Thố', type: 'mount', reqLevel: 5, price: 1200, icon: '🐎', desc: 'Cưỡi lên tăng tốc độ di chuyển.' });
   add({ id: 'ngua_bach_long', name: 'Bạch Long Câu', type: 'mount', reqLevel: 30, price: 30, icon: '🐴', desc: 'Thần câu, mua bằng Kim Bính.' });
-  add({ id: 'hp_potion', name: 'Kim Sang Dược', type: 'potion', stack: 99, price: 30, icon: '🧪', heal: { hp: 120 }, desc: 'Hồi 120 sinh lực.' });
-  add({ id: 'mp_potion', name: 'Hồi Khí Tán', type: 'potion', stack: 99, price: 30, icon: '🍶', heal: { mp: 80 }, desc: 'Hồi 80 nội lực.' });
+  add({ id: 'hp_potion', name: 'Kim Sang Dược', type: 'potion', stack: 99, price: 30, icon: '🧪', heal: { hp: 120, pct: 0.2 }, desc: 'Hồi 120 sinh lực và 20% sinh lực tối đa.' });
+  add({ id: 'mp_potion', name: 'Hồi Khí Tán', type: 'potion', stack: 99, price: 30, icon: '🍶', heal: { mp: 80, pct: 0.2 }, desc: 'Hồi 80 nội lực và 20% nội lực tối đa.' });
   add({ id: 'huyen_tinh', name: 'Huyền Tinh', type: 'material', stack: 99, price: 50, icon: '💎', desc: 'Nguyên liệu rèn đúc.' });
   add({ id: 'manh_sach_ren', name: 'Mảnh Sách Rèn', type: 'material', stack: 99, price: 20, icon: '📜', desc: 'Ghép đủ mảnh thành Sách Rèn.' });
   add({ id: 'ruong_dong_sat', name: 'Rương Đồng Sắt', type: 'chest', stack: 99, price: 1300, icon: '🧰', desc: 'Mở ra nhận ngẫu nhiên vật phẩm.' });

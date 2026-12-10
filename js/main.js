@@ -274,7 +274,7 @@
     const d = document.createElement('div'); d.id = 'dev'; const b = document.createElement('button'); b.className = 'devb'; b.textContent = 'DEV'; d.appendChild(b);
     const m = document.createElement('div'); m.className = 'devm'; d.appendChild(m);
     const items = [['Lv 60', () => Dbg.setLevel(60)], ['Lv 99', () => Dbg.setLevel(99)], ['+100k lượng', () => Dbg.addMoney('luong', 100000)], ['+100 Kim Bính', () => Dbg.addMoney('kimBinh', 100)], ['Gọi Boss', () => Dbg.spawnBoss()], ['Công thành', () => Dbg.startSiege()],
-      ['Bộ đồ + ngựa', () => ['kiem_thai_cuc', 'mu_sat', 'ao_giap', 'giay_van_ly', 'nhan_bac', 'ngua_xich_tho', 'ruong_hong_anh'].forEach(i => Dbg.giveItem(i, 1))], ['Đến Bắc Thảo Nguyên', () => Dbg.teleport('bacthaonguyen')], ['Về Dương Châu', () => Dbg.teleport('duongchau')], ['Xóa dữ liệu & chơi lại', () => Dbg.reset()]];
+      ['Bộ đồ + ngựa', () => ['kiem_thai_cuc', 'mu_sat', 'ao_giap', 'giay_van_ly', 'nhan_bac', 'ngua_xich_tho', 'ruong_hong_anh'].forEach(i => Dbg.giveItem(i, 1))], ['Bộ Cửu Thiên Lv80', () => { Dbg.setLevel(80); ['kiem_do_long', 'khoi_cuu_thien', 'giap_cuu_thien', 'hai_cuu_thien', 'thien_tinh_boi', 'nhan_long_mach', 'nhan_long_mach'].forEach(i => Dbg.giveItem(i, 1)); }], ['Đến Bắc Thảo Nguyên', () => Dbg.teleport('bacthaonguyen')], ['Về Dương Châu', () => Dbg.teleport('duongchau')], ['Xóa dữ liệu & chơi lại', () => Dbg.reset()]];
     for (const [t, f] of items) { const x = document.createElement('button'); x.className = 'gbtn'; x.textContent = t; x.onclick = () => { f(); }; m.appendChild(x); }
     b.onclick = () => { m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; };
     document.body.appendChild(d);

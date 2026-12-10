@@ -26,7 +26,7 @@
     if (x.level < 10) continue;
     const hi = Math.floor(x.level / 10) * 10, tiers = [hi]; if (x.level - hi >= 5 && GB[hi + 10]) tiers.push(hi + 10); if (GB[hi - 10]) tiers.push(hi - 10);
     const have = new Set(x.drops.map(d => d.item));
-    const cand = tiers.flatMap((t, ti) => (GB[t] || []).map(id => ({ id, rate: ti === 0 ? 0.03 : 0.02 }))).filter(c => !have.has(c.id)).sort((a, b) => hash(x.id + a.id) - hash(x.id + b.id));
+    const cand = tiers.flatMap((t, ti) => (GB[t] || []).map(id => ({ id, rate: ti === 0 ? 0.015 : 0.01 }))).filter(c => !have.has(c.id)).sort((a, b) => hash(x.id + a.id) - hash(x.id + b.id));
     for (const c of cand.slice(0, 4)) x.drops.push({ item: c.id, rate: c.rate });
   }
   G.Data.Monsters = Object.fromEntries(list.map(x => [x.id, x]));

@@ -99,3 +99,25 @@ test('auto seek never walks toward a world boss on its own', () => {
   for (let i = 0; i < 30; i++) frame(ctx, 0.1);
   assert.equal(ctx.player.tile.x, x0); C.state.auto = false;
 });
+test('in a dungeon, auto walks to the boss once it is the only thing left; out in the world it leaves the boss alone', () => {
+  const near = (x, y) => { for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (G.Map.isWalkable(x + dx, y + dy)) return { x: x + dx, y: y + dy }; };
+  const run = map => {
+    G.Map.load(map); const sp = G.Data.Maps[map].spawn, t = near(sp.x + 14, sp.y), me = near(sp.x, sp.y);
+    const player = new E.Player({ tile: me, level: 30 }), boss = new E.Monster(Object.assign({}, G.Data.Bosses.hac_phong, { aggroRange: 3 }), t.x, t.y); boss.isBoss = true;
+    const ctx = { player, monsters: [boss], drops: [] }; Object.assign(C.state, { auto: true, autoLoot: false, waypoints: [], wpIndex: 0, target: null, deadWait: 0, randomTarget: false, range: 500, ignore: {} });
+    const d0 = Math.hypot(player.tile.x - t.x, player.tile.y - t.y); for (let i = 0; i < 80; i++) frame(ctx, 0.1);
+    C.state.auto = false; return d0 - Math.hypot(player.tile.x - t.x, player.tile.y - t.y);
+  };
+  assert.ok(run('phoban_hang') > 5, 'dungeon: closes in on the boss');
+  assert.ok(run('bacthaonguyen') < 1, 'world: auto does not wander up to the world boss');
+});
+test('armour gives diminishing mitigation: nothing without it, half at 6x the hit, never more than 80%', () => {
+  assert.equal(C.mitigation(0, 100), 0); assert.ok(Math.abs(C.mitigation(600, 100) - 0.5) < 1e-9); assert.equal(C.mitigation(1e7, 100), 0.8);
+  assert.ok(C.mitigation(300, 100) < C.mitigation(600, 100) && C.mitigation(600, 100) < C.mitigation(1200, 100), 'more armour always helps');
+  assert.ok(C.mitigation(600, 400) < C.mitigation(600, 100), 'but weaker against a harder hit');
+});
+test('a fully geared character still takes real damage from monsters of their level', () => {
+  const hit = (equip, raw) => { const p = new E.Player({ level: 60 }); p.equipment = equip; p.hp = p.maxHp(); const ctx = { player: p, monsters: [], drops: [] }; Object.assign(C.state, { deadWait: 0 }); C.damagePlayer(ctx, raw, null); return p.maxHp() - p.hp; };
+  const raw = 4 + 3 * 60, naked = hit({}, raw), full = hit({ weapon: { id: 'kiem_thai_cuc', dur: 80 }, helmet: { id: 'quan_long_van', dur: 80 }, armor: { id: 'bao_long_van', dur: 80 }, boots: { id: 'hai_long_van', dur: 80 }, necklace: { id: 'chuoi_chau_ngoc', dur: 80 }, ring1: { id: 'nhan_ngoc_bich', dur: 80 }, ring2: { id: 'nhan_ngoc_bich', dur: 80 } }, raw);
+  assert.equal(naked, raw); assert.ok(full < naked * 0.65 && full > naked * 0.25, `full set takes ${full} of ${naked}`);
+});

@@ -53,9 +53,13 @@
     G.Events.emit('damage', { target: m, amount: r.amount, crit: r.crit, hit: r.hit, skill, source: ctx.player });
     if (r.hit) { if (G.Inventory && G.Inventory.wear) G.Inventory.wear(ctx.player); if (m.takeDamage(r.amount)) C.killMonster(ctx, m); }
   };
+  // Phòng thủ giảm sát thương theo hiệu suất giảm dần: bằng 6 lần đòn đánh thì giảm một nửa, tối đa 80% (không bao giờ miễn nhiễm)
+  C.MIT_K = 6;
+  C.mitigation = (def, raw) => Math.min(0.8, Math.max(0, def) / (Math.max(0, def) + C.MIT_K * Math.max(1, raw)));
   C.damagePlayer = function (ctx, raw, element) {
     const p = ctx.player, b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(p) : {};
-    const guard = Math.min(0.6, (p.buffs || []).reduce((a, x) => a + (x.def || 0), 0)), dmg = Math.max(1, Math.round((raw * C.elementMultiplier(element, null) - (b.def || 0) * 0.5) * (1 - guard)));
+    const hit = raw * C.elementMultiplier(element, null);
+    const guard = Math.min(0.6, (p.buffs || []).reduce((a, x) => a + (x.def || 0), 0)), dmg = Math.max(1, Math.round(hit * (1 - C.mitigation(b.def || 0, hit)) * (1 - guard)));
     p.hp -= dmg; G.Events.emit('damage', { target: p, amount: dmg, crit: false, hit: true });
     if (p.hp <= 0) C.onPlayerDeath(ctx);
   };
@@ -138,7 +142,7 @@
       if (near) { approach(p, near.tile, s); return; }
     }
     if (!s.waypoints.length) { // không có waypoint: tự đi tìm con quái còn sống gần nhất trên bản đồ
-      const ign = s.ignore || {}, live = ctx.monsters.filter(m => m.state !== 'dead' && !m.isBoss && !ign[m.def && m.def.id]);
+      const ign = s.ignore || {}, inDungeon = !!(G.Map.current && G.Map.current.dungeon), live = ctx.monsters.filter(m => m.state !== 'dead' && (!m.isBoss || inDungeon) && !ign[m.def && m.def.id]); // trong phó bản, trùm là mục tiêu cuối nên tự đi tìm; boss thế giới thì không
       if (live.length) { const near = live.reduce((a, b) => dist(a.tile, p.tile) <= dist(b.tile, p.tile) ? a : b); approach(p, near.tile, s); }
       return;
     }
