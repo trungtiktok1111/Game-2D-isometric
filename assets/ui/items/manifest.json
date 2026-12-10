@@ -173,6 +173,60 @@
         "market",
         "world drop"
       ]
+    },
+    "ruong_dong_sat": {
+      "file": "ruong_dong_sat.webp",
+      "source": "generated hand-painted unique item",
+      "uses": [
+        "inventory",
+        "shop",
+        "market",
+        "world drop"
+      ]
+    },
+    "ruong_hong_anh": {
+      "file": "ruong_hong_anh.webp",
+      "source": "generated hand-painted unique item",
+      "uses": [
+        "inventory",
+        "shop",
+        "market",
+        "world drop"
+      ]
+    },
+    "hoi_thanh_phu": {
+      "file": "hoi_thanh_phu.webp",
+      "source": "generated hand-painted unique item",
+      "uses": [
+        "inventory",
+        "shop",
+        "market",
+        "world drop"
+      ]
+    },
+    "thong_thien_lenh": {
+      "file": "thong_thien_lenh.webp",
+      "source": "generated hand-painted unique item",
+      "uses": [
+        "inventory",
+        "shop",
+        "market",
+        "world drop"
+      ]
+    },
+    "huyen_tinh": {
+      "file": "../top-icons.webp",
+      "atlasCell": [
+        0,
+        1
+      ],
+      "source": "existing painted blue crystal; reused without new generation",
+      "uses": [
+        "inventory",
+        "shop",
+        "forge",
+        "world drop"
+      ]
     }
   }
 }
