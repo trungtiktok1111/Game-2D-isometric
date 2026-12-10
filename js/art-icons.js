@@ -9,24 +9,29 @@
     dao_moc: file('dao_moc'), kiem_thuy: file('kiem_thuy'),
     con_hoa: file('con_hoa'), dao_tho: file('dao_tho'),
     kiem_thai_cuc: file('kiem_thai_cuc'), dao_tuyet_phach: file('dao_tuyet_phach'),
-    con_cuu_thien: file('con_cuu_thien'), kiem_do_long: file('kiem_do_long')
+    con_cuu_thien: file('con_cuu_thien'), kiem_do_long: file('kiem_do_long'),
+    ruong_dong_sat: file('ruong_dong_sat'), ruong_hong_anh: file('ruong_hong_anh'),
+    hoi_thanh_phu: file('hoi_thanh_phu'), thong_thien_lenh: file('thong_thien_lenh')
   };
   // Existing hand-painted UI atlas. These are category illustrations, not item-specific art.
   const atlas = {
     hp_potion: [3, 0], mp_potion: [0, 1],
     ngua_xich_tho: [2, 0], ngua_bach_long: [2, 0]
   };
-  A.source = entry => entry && (exact[entry.id] || (atlas[entry.id] && 'atlas:' + atlas[entry.id].join(',')));
+  A.source = entry => entry && (exact[entry.id] ||
+    (entry.id === 'huyen_tinh' ? 'top:0,1' : atlas[entry.id] && 'atlas:' + atlas[entry.id].join(',')));
   A.apply = (node, entry) => {
     const source = A.source(entry);
     if (!source) return node;
     node.textContent = '';
     node.classList.add('painted-icon');
-    if (source.startsWith('atlas:')) {
-      const [x, y] = source.slice(6).split(',').map(Number);
-      node.style.backgroundImage = 'url("assets/ui/menu-icons.webp")';
-      node.style.backgroundSize = '400% 400%';
-      node.style.backgroundPosition = `${x * 100 / 3}% ${y * 100 / 3}%`;
+    if (source.startsWith('atlas:') || source.startsWith('top:')) {
+      const top = source.startsWith('top:');
+      const [x, y] = source.slice(top ? 4 : 6).split(',').map(Number);
+      const n = top ? 2 : 4;
+      node.style.backgroundImage = `url("assets/ui/${top ? 'top' : 'menu'}-icons.webp")`;
+      node.style.backgroundSize = `${n * 100}% ${n * 100}%`;
+      node.style.backgroundPosition = `${x * 100 / (n - 1)}% ${y * 100 / (n - 1)}%`;
     } else {
       node.style.backgroundImage = `url("${source}")`;
       node.style.backgroundSize = 'contain';
@@ -37,14 +42,16 @@
   const cache = {};
   A.draw = (ctx, entry, x, y, size) => {
     const source = A.source(entry); if (!source) return false;
-    const path = source.startsWith('atlas:') ? 'assets/ui/menu-icons.webp' : source;
+    const top = source.startsWith('top:');
+    const path = top ? 'assets/ui/top-icons.webp' : source.startsWith('atlas:') ? 'assets/ui/menu-icons.webp' : source;
     const image = cache[path] || (cache[path] = new Image());
     if (!image.src) image.src = path;
     if (!image.complete || !image.naturalWidth) return false;
-    if (source.startsWith('atlas:')) {
-      const [col, row] = source.slice(6).split(',').map(Number);
-      ctx.drawImage(image, col * image.width / 4, row * image.height / 4,
-        image.width / 4, image.height / 4, x - size / 2, y - size / 2, size, size);
+    if (top || source.startsWith('atlas:')) {
+      const n = top ? 2 : 4;
+      const [col, row] = source.slice(top ? 4 : 6).split(',').map(Number);
+      ctx.drawImage(image, col * image.width / n, row * image.height / n,
+        image.width / n, image.height / n, x - size / 2, y - size / 2, size, size);
     } else ctx.drawImage(image, x - size / 2, y - size / 2, size, size);
     return true;
   };
