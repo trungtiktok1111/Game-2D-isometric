@@ -119,7 +119,7 @@
       for (let y = 1; y < m.h - 1; y++) for (let x = 1; x < m.w - 1; x++) {
         if (m.tiles[y][x] !== 3 || isRiver(m, x, y)) continue;
         const r = hash(x, y, 9), kind = m.theme === 'snow' ? (r < .2 ? 'rock' : 'pine')
-          : m.theme === 'sand' ? (r < .12 ? 'ruin' : 'rock')
+          : m.theme === 'sand' ? (r < .012 ? 'ruin' : 'rock')
           : m.theme === 'lava' ? (r < .78 ? 'spire' : 'rock')
           : (r < .16 ? 'bamboo' : r < .34 ? 'rock' : 'tree');
         m.scenery.push({ x, y, kind });
