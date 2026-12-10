@@ -23,7 +23,7 @@
     const t = grid(w, h, (x, y) => {
       if (border(x, y, w, h)) return 3;
       const r = hash(x, y, seed);
-      if (r < 0.07) return 3;
+      if (r < 0.045) return 3;
       return 0;
     });
     // A continuous winding road replaces randomly scattered contrasting soil tiles.
