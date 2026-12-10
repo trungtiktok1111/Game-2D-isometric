@@ -68,7 +68,7 @@
       for (let y = 1; y < this.h - 1; y++) for (const x of [0, this.w - 1]) if (this.r() < 0.5) this.props.push({ k: this.pick(kinds), x, y, fp: 0, flip: this.r() < 0.5 });
     }
     clear(x, y, rad, mat) { for (let j = y - rad; j <= y + rad; j++) for (let i = x - rad; i <= x + rad; i++) if (this.inb(i, j, 0)) { this.tiles[j][i] = 0; if (this.occ[j][i] === 1) this.occ[j][i] = 0; if (mat !== undefined) this.ground[j][i] = mat; } }
-    npc(id, x, y) { this.clear(x, y, 0); this.npcs.push({ id, x, y }); }
+    npc(id, x, y) { this.clear(x, y, 0); for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) if (this.inb(i, j, 0) && this.occ[j][i] === 0) this.occ[j][i] = 2; this.npcs.push({ id, x, y }); }   // chừa lối quanh NPC
     portal(x, y, to, toX, toY, mat = MAT.dirt) { this.clear(x, y, 2, mat); this.occ.forEach((row, j) => row.forEach((v, i) => { if (Math.abs(i - x) <= 2 && Math.abs(j - y) <= 2) this.occ[j][i] = 2; })); this.portals.push({ x, y, to, toX, toY }); }
     finish(extra) {
       // đạo cụ chặn nằm trên đường/nước vừa dọn thì bỏ, tránh nhà giữa đường

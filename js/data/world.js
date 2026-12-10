@@ -4,24 +4,25 @@
   const ok = a => (a || []).filter(k => G.Data.Props[k]);   // bỏ id chưa đóng gói, tránh vỡ khi bộ sprite thay đổi
   const FR = PL.FOREST;
 
-  // ---------- THÔN (48×48): đường chữ thập, quảng trường đất, nhà dọc đường, ruộng/sông tùy nơi ----------
+  // ---------- THÔN (96×96): đường chữ thập, quảng trường đất, nhà dọc đường, ruộng/sông tùy nơi ----------
   function village(o) {
-    const p = new PL.Place({ id: o.id, name: o.name, w: 48, h: 48, kind: 'village', theme: o.theme, seed: o.seed, base: M.grass });
-    const sq = [19, 19, 10, 9];
-    p.road([[3, 23], [44, 23]], 2, M.dirt); p.road([[23, 7], [23, 40]], 2, M.dirt);
+    const N = 96, C = 46, p = new PL.Place({ id: o.id, name: o.name, w: N, h: N, kind: 'village', theme: o.theme, seed: o.seed, base: M.grass });
+    const sq = [38, 38, 20, 18];
+    p.road([[3, C], [N - 4, C]], 2, M.dirt); p.road([[C, 8], [C, N - 8]], 2, M.dirt);
+    for (const a of [22, 70]) { p.road([[8, a], [N - 9, a]], 1, M.dirt); p.road([[a, 8], [a, N - 9]], 1, M.dirt); }   // ngõ phụ
     p.rect(sq[0], sq[1], sq[2], sq[3], M.dirt, 2);
-    if (o.river) { const [rx, ry, rw, rh] = o.river; p.water(rx, ry, rw, rh); p.bridge(rx, 23, rw, 2); }
-    p.forest(ok(o.forest), 7, 0.55);
+    if (o.river) { const [rx, ry, rw, rh] = o.river; p.water(rx, ry, rw, rh); for (const y of [C, 22, 70]) p.bridge(rx, y, rw, y === C ? 2 : 1); }
+    p.forest(ok(o.forest), 12, 0.55);
     const stalls = ok(o.stalls), houses = ok(o.houses);
-    for (const [x, y] of [[sq[0] - 2, sq[1] + 1], [sq[0] + sq[2], sq[1] + 1], [sq[0] - 2, sq[1] + 6], [sq[0] + sq[2], sq[1] + 6]]) p.put(p.pick(stalls), x, y, p.r() < .5);
-    for (const [d, a0, a1, at] of [['h', 4, 18, 23], ['h', 30, 44, 23], ['v', 8, 19, 23], ['v', 29, 40, 23]]) { p.along(d, a0, a1, at, 2, -1, houses, 2, .15); p.along(d, a0, a1, at, 2, 1, houses, 2, .15); }
-    p.scatter(houses, 3, 6, 6, 42, 42);
+    for (const [x, y] of [[sq[0] - 2, sq[1] + 1], [sq[0] + sq[2], sq[1] + 1], [sq[0] - 2, sq[1] + 12], [sq[0] + sq[2], sq[1] + 12], [sq[0] + 8, sq[1] - 2], [sq[0] + 8, sq[1] + sq[3]]]) p.put(p.pick(stalls), x, y, p.r() < .5);
+    for (const [d, a0, a1, at, wd] of [['h', 6, 36, C, 2], ['h', 60, 90, C, 2], ['v', 10, 36, C, 2], ['v', 58, 86, C, 2], ['h', 10, 88, 22, 1], ['h', 10, 88, 70, 1], ['v', 10, 88, 22, 1], ['v', 10, 88, 70, 1]]) { p.along(d, a0, a1, at, wd, -1, houses, 2, .25); p.along(d, a0, a1, at, wd, 1, houses, 2, .25); }
+    p.scatter(houses, 40, 12, 12, 84, 84);
     if (o.field) { const [fx, fy, fw, fh, k] = o.field; for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) if ((x + y) % 2 === 0 && p.r() < .85) p.put(k, x, y); }
-    p.scatter(ok(o.trees), 16, 5, 5, 43, 43);
-    p.scatter(ok(o.decor), 22, 5, 5, 43, 43);
-    p.npc('ruong_chua_do', sq[0] + 2, sq[1] + 2); p.npc('chuong_quay', sq[0] + sq[2] - 3, sq[1] + 2); p.npc('tho_ren', sq[0] + 2, sq[1] + sq[3] - 3); p.npc('thuong_nhan', sq[0] + sq[2] - 3, sq[1] + sq[3] - 3);
-    p.portal(3, 23, o.from, o.toX, o.toY);
-    p.spawn = { x: 6, y: 23 };
+    p.scatter(ok(o.trees), 70, 6, 6, 90, 90);
+    p.scatter(ok(o.decor), 90, 6, 6, 90, 90);
+    p.npc('ruong_chua_do', sq[0] + 3, sq[1] + 3); p.npc('chuong_quay', sq[0] + sq[2] - 4, sq[1] + 3); p.npc('tho_ren', sq[0] + 3, sq[1] + sq[3] - 4); p.npc('thuong_nhan', sq[0] + sq[2] - 4, sq[1] + sq[3] - 4);
+    p.portal(3, C, o.from, o.toX, o.toY);
+    p.spawn = { x: 6, y: C };
     return p.finish();
   }
   const VOPT = [
@@ -29,16 +30,16 @@
       houses: ['dq_nha_tranh', 'dq_nha_vach_dat', 'dq_nha_tranh', 'dq_kho_lua', 'dq_chuong_trau', 'dq_coi_xay_lua'],
       stalls: ['m20_sap_do_an', 'm20_sap_tra_kho', 'dq_choi_canh_ruong'], forest: FR.plain, trees: ['dq_cay_da', 'dq_bui_tre', 'dq_bui_tre', 'kt2_cay_lieu'],
       decor: ['dq_bu_nhin', 'dq_dong_rom', 'dq_xe_keo_thoc', 'dq_sap_phoi_lua', 'dq_bao_thoc', 'dq_gia_do_guong', 'dq_bo_co_hoa_dai', 'dq_cum_lau_say', 'dq_coi_gia_gao'],
-      field: [30, 30, 13, 11, 'dq_khom_lua_chin'], river: [10, 2, 3, 44] },
+      field: [60, 60, 26, 22, 'dq_khom_lua_chin'], river: [20, 2, 4, 92] },
     { id: 'lang_ngu_ben', name: 'Làng Chài Ngư Bến', seed: 102, from: 'bacthaonguyen', fx: 6, fy: 6,
       houses: ['m23_nha_nghi', 'm23_nha_luoi', 'm23_nha_cuu_te', 'm23_kho_chung', 'm23_tong_da'],
       stalls: ['m23_sap_ca', 'm23_quay_chao', 'm23_sap_dan', 'm23_quan_tra'], forest: FR.plain, trees: ['m23_lieu_bo_song', 'm17_cum_co', 'dq_bui_tre'],
       decor: ['m23_gia_luoi', 'm23_ke_ro', 'm23_vuon_rau', 'm23_vo_san', 'm23_coc_neo', 'm23_da_ben_bo', 'm23_ban_ghe_thap', 'm23_gia_gay_tap', 'm17_thung_troi', 'm17_hang_hoa', 'm17_rao_day'],
-      river: [8, 2, 5, 44] },
+      river: [16, 2, 6, 92] },
     { id: 'lang_truc_lam', name: 'Làng Gốm Trúc Lâm', seed: 103, from: 'thanhthanh', fx: 6, fy: 6,
       houses: ['m20_nha_phoi_gom', 'm20_nha_tho_gom', 'm20_lo_gom', 'm20_xuong_det', 'rt_choi_tre'],
       stalls: ['m20_sap_bat_dia', 'm20_sap_do_an', 'm20_sap_tra_kho', 'm20_sap_vai_cham'], forest: ['dq_bui_tre', 'rt_bui_truc', 'm20_khom_truc', 'rt_da_co_thu', 'dq_bui_tre'], trees: ['m20_cay_dau', 'm20_moc_huong', 'm20_khom_truc', 'rt_bui_truc'],
-      decor: ['m20_xe_bo', 'm20_khung_cui', 'm20_ban_xoay_gom', 'm20_ke_phoi_gom', 'm20_gia_phoi_vai', 'm20_hang_che', 'm20_cay_canh_chau'], field: [30, 30, 13, 11, 'm20_hang_che'] },
+      decor: ['m20_xe_bo', 'm20_khung_cui', 'm20_ban_xoay_gom', 'm20_ke_phoi_gom', 'm20_gia_phoi_vai', 'm20_hang_che', 'm20_cay_canh_chau'], field: [60, 60, 26, 22, 'm20_hang_che'] },
     { id: 'lang_tuyet_linh', name: 'Làng Tuyết Linh', seed: 104, theme: 'snow', from: 'tuyetson', fx: 6, fy: 6,
       houses: ['m19_nha_dan', 'm19_kho_cui', 'm19_chuong_thu', 'm19_nha_tam_khoang', 'm19_quan_mi'],
       stalls: ['m19_sap_duoc_thao', 'm19_sap_rau_cu', 'm19_sap_tra_am', 'm19_sap_vai'], forest: FR.snow, trees: ['m19_cum_tung_tuyet', 'm19_mai_trang', 'm19_tre_moc_tuyet'],
@@ -46,34 +47,30 @@
     { id: 'lang_oc_dao', name: 'Làng Ốc Đảo', seed: 105, theme: 'sand', from: 'sa_mac', fx: 6, fy: 6,
       houses: ['m17_choi_mai_la', 'dq_nha_tranh', 'dq_kho_lua', 'm17_choi_mai_la'],
       stalls: ['m23_sap_dan', 'm23_quay_chao', 'm23_sap_do_kho'], forest: ['m17_cum_co', 'm17_cum_da_ngam', 'm17_vach_da', 'm17_cum_co'], trees: ['m17_cum_co', 'm17_cum_hoa_duong', 'm17_da_ven_bo'],
-      decor: ['m17_thung_troi', 'm17_hang_hoa', 'm17_cot_neo', 'm17_co_hieu', 'm17_den_cam_tay', 'm17_rao_day'], river: [10, 2, 3, 44] },
+      decor: ['m17_thung_troi', 'm17_hang_hoa', 'm17_cot_neo', 'm17_co_hieu', 'm17_den_cam_tay', 'm17_rao_day'], river: [20, 2, 4, 92] },
   ];
 
-  // ---------- THÀNH (72×72): lưới đại lộ lát đá, quảng trường giữa, kênh đào và công viên ----------
-  const GATE = { w: { at: [3, 35], in: [6, 35] }, e: { at: [68, 35], in: [65, 35] }, n: { at: [35, 3], in: [35, 6] }, s: { at: [35, 68], in: [35, 65] } };
+  // ---------- THÀNH (144×144): lưới đại lộ lát đá, quảng trường giữa, kênh đào và công viên ----------
+  const GATE = { w: { at: [3, 71], in: [6, 71] }, e: { at: [140, 71], in: [137, 71] }, n: { at: [71, 3], in: [71, 6] }, s: { at: [71, 140], in: [71, 137] } };
   function city(o) {
-    const p = new PL.Place({ id: o.id, name: o.name, w: 72, h: 72, kind: 'city', theme: o.theme, seed: o.seed, base: M.grass });
-    const houses = ok(o.houses), stalls = ok(o.stalls);
-    if (o.landmark) p.put(o.landmark, 33, 21);
-    for (const [x, y] of [[27, 25], [30, 25], [38, 25], [41, 25], [25, 29], [25, 40], [45, 29], [45, 40], [27, 45], [30, 45], [38, 45], [41, 45]]) if (stalls.length) p.put(p.pick(stalls), x, y, p.r() < .5);
-    p.road([[3, 34], [66, 34]], 3, M.stone); p.road([[34, 3], [34, 66]], 3, M.stone);
-    for (const a of [16, 52]) { p.road([[3, a], [66, a]], 2, M.stone); p.road([[a, 3], [a, 66]], 2, M.stone); }
-    p.rect(27, 27, 17, 17, M.stone, 2);
-    if (o.canal) {
-      const cx = o.canal; p.water(cx, 2, 3, 68);
-      for (const [y, wd] of [[16, 2], [34, 3], [52, 2]]) p.bridge(cx, y, 3, wd);
-    }
-    p.forest(ok(o.forest), 8, 0.6);
-    for (const [y, wd] of [[16, 2], [34, 3], [52, 2]]) for (const side of [-1, 1]) p.along('h', 4, 66, y, wd, side, houses, 1, .12);
-    for (const [x, wd] of [[16, 2], [34, 3], [52, 2]]) for (const side of [-1, 1]) p.along('v', 4, 66, x, wd, side, houses, 1, .12);
-    p.scatter(ok(o.trees), 60, 4, 4, 68, 68); p.scatter(ok(o.decor), 40, 4, 4, 68, 68);
-    p.npc('ruong_chua_do', 30, 31); p.npc('chuong_quay', 41, 31); p.npc('tho_ren', 30, 40); p.npc('thuong_nhan', 41, 40);
+    const N = 144, p = new PL.Place({ id: o.id, name: o.name, w: N, h: N, kind: 'city', theme: o.theme, seed: o.seed, base: M.grass });
+    const houses = ok(o.houses), stalls = ok(o.stalls), R = [[16, 2], [34, 2], [52, 2], [70, 3], [88, 2], [106, 2], [124, 2]];   // [vị trí, bề rộng] cả ngang lẫn dọc
+    if (o.landmark) p.put(o.landmark, 66, 40);
+    for (const [x, y] of [[54, 49], [60, 49], [78, 49], [84, 49], [49, 58], [49, 80], [92, 58], [92, 80], [54, 92], [60, 92], [78, 92], [84, 92], [66, 49], [72, 92]]) if (stalls.length) p.put(p.pick(stalls), x, y, p.r() < .5);
+    for (const [a, wd] of R) { p.road([[3, a], [N - 5, a]], wd, M.stone); p.road([[a, 3], [a, N - 5]], wd, M.stone); }
+    p.rect(55, 55, 33, 33, M.stone, 2);
+    if (o.canal) { const cx = o.canal; p.water(cx, 2, 3, N - 4); for (const [y, wd] of R) p.bridge(cx, y, 3, wd); }
+    p.forest(ok(o.forest), 14, 0.6);
+    for (const [a, wd] of R) for (const side of [-1, 1]) { p.along('h', 6, N - 8, a, wd, side, houses, 1, .1); p.along('v', 6, N - 8, a, wd, side, houses, 1, .1); }
+    p.scatter(houses, 160, 8, 8, N - 10, N - 10);   // nhà trong lòng các khu phố
+    p.scatter(ok(o.trees), 200, 6, 6, N - 8, N - 8); p.scatter(ok(o.decor), 160, 6, 6, N - 8, N - 8);
+    p.npc('ruong_chua_do', 62, 62); p.npc('chuong_quay', 80, 62); p.npc('tho_ren', 62, 80); p.npc('thuong_nhan', 80, 80);
     for (const [side, g] of Object.entries(o.gates || {})) { const gt = GATE[side]; p.portal(gt.at[0], gt.at[1], g[0], g[1], g[2], M.stone); }
-    p.spawn = { x: 35, y: 38 };
+    p.spawn = { x: 71, y: 76 };
     return p.finish();
   }
   const CITY = [
-    { id: 'thanh_do', name: 'Thành Đô', seed: 201, canal: 24,
+    { id: 'thanh_do', name: 'Thành Đô', seed: 201, canal: 43,
       houses: ['m20_nha_phoi_gom', 'm20_nha_tho_gom', 'm20_quan_com', 'm20_tra_quan', 'm21_khach_diem', 'm21_nha_dan', 'm21_quan_mi', 'm20_xuong_det', 'm21_xuong_den', 'm21_dinh_nghi'],
       stalls: ['m20_sap_bat_dia', 'm20_sap_do_an', 'm21_sap_dau', 'm21_sap_long_den', 'm21_sap_do_ngot'], forest: FR.plain, trees: ['m21_cay_lieu', 'kt2_cay_lieu', 'kt2_cay_moc_lan', 'm20_moc_huong', 'm21_cay_dau_qua'],
       decor: ['m21_gia_treo_den', 'm21_den_tru_do', 'm21_den_xanh_ngoc', 'kt1_den_long_pho', 'kt2_chau_mau_don', 'm20_cay_canh_chau', 'kt1_gieng_da'] },
@@ -81,7 +78,7 @@
       houses: ['ht_phu_de', 'ht_nha_pho', 'pc_01', 'pc_02', 'ht_nha_pho', 'pc_01', 'ht_phu_de'],
       stalls: ['pc_05', 'kt1_sap_rau', 'kt1_sap_gom'], forest: FR.plain, trees: ['kt2_cay_lieu', 'kt2_cay_moc_lan', 'kt2_bui_truc', 'dq_cay_da'],
       decor: ['kt1_den_long_pho', 'kt2_chau_mau_don', 'kt2_bon_sen', 'kt1_gieng_da', 'kt1_thung_va_bao_hang', 'kt1_bien_hieu_go'] },
-    { id: 'lam_an', name: 'Lâm An', seed: 203, canal: 44,
+    { id: 'lam_an', name: 'Lâm An', seed: 203, canal: 92,
       houses: ['m23_nha_nghi', 'm23_tong_da', 'pc_01', 'pc_02', 'm21_khach_diem', 'm21_nha_dan', 'm23_kho_chung', 'pc_01', 'm21_xuong_ep'],
       stalls: ['m23_sap_ca', 'm23_quay_chao', 'pc_05', 'm21_sap_tra'], forest: FR.plain, trees: ['m21_cay_lieu', 'm23_lieu_bo_song', 'm17_cum_co', 'kt2_cay_lieu'],
       decor: ['m23_ke_ro', 'm23_gia_luoi', 'm21_gia_treo_den', 'm17_hang_hoa', 'kt1_den_long_pho', 'm23_coc_neo'] },
@@ -91,26 +88,27 @@
       decor: ['m19_xe_keo_hang', 'm19_den_va_bien_go', 'm19_bon_ngam_go', 'm19_khung_phoi_thao_duoc', 'm19_luong_sam'] },
   ];
 
-  // ---------- SƠN MÔN (60×50): trục đá dọc từ cổng núi lên chính điện, sân nối sân ----------
+  // ---------- SƠN MÔN (120×100): trục đá dọc từ cổng núi lên chính điện, sân nối sân ----------
   function sect(o) {
-    const p = new PL.Place({ id: o.id, name: o.name, w: 60, h: 50, kind: 'sect', theme: o.theme, seed: o.seed, base: M.grass });
-    const halls = ok(o.halls), stalls = ok(o.stalls), yard = ok(o.yard), deco = ok(o.deco), H = i => halls.length ? halls[i % halls.length] : null;
+    const W = 120, H = 100, p = new PL.Place({ id: o.id, name: o.name, w: W, h: H, kind: 'sect', theme: o.theme, seed: o.seed, base: M.grass });
+    const halls = ok(o.halls), stalls = ok(o.stalls), yard = ok(o.yard), deco = ok(o.deco), H_ = i => halls.length ? halls[i % halls.length] : null;
     // công trình đặt TRƯỚC khi lát sân để sân chỉ phủ nền, không nuốt chỗ của nhà
-    p.put(o.hall, 4, 21);
-    if (o.tower) p.put(o.tower, 25, 12);
-    p.put(o.gate, 50, 23, false, true);
-    [[12, 11, 1], [12, 33, 0], [25, 33, 1], [31, 11, 0], [29, 34, 1], [39, 13, 0], [38, 32, 1]].forEach(([x, y, f], i) => { if (H(i)) p.put(H(i), x, y, !!f); });
-    for (const [x, y] of [[43, 17], [43, 29], [46, 19], [46, 27]]) if (stalls.length) p.put(p.pick(stalls), x, y, p.r() < .5);
-    for (const [x, y] of [[16, 23], [16, 26], [14, 19], [14, 29], [30, 23], [33, 26]]) if (deco.length) p.put(p.pick(deco), x, y);   // lư hương/đèn đá giữa sân
-    for (let i = 0; i < 9 && yard.length; i++) p.put(p.pick(yard), 31 + (i % 3) * 3, 36 + Math.floor(i / 3) * 2, p.r() < .5);
-    p.road([[7, 24], [52, 24]], 2, M.stone);
-    p.rect(11, 17, 11, 15, M.stone, 2); p.rect(27, 20, 10, 9, M.stone, 2); p.rect(29, 35, 11, 7, M.stone, 2);
-    if (o.pond) p.water(8, 38, 11, 7);
-    p.forest(ok(o.forest), 9, 0.6);
-    p.scatter(deco, 16, 6, 6, 54, 44); p.scatter(ok(o.trees), 40, 6, 6, 54, 44);
-    p.npc('chuong_mon', 15, 24); p.npc('ruong_chua_do', 29, 22); p.npc('chuong_quay', 35, 26); p.npc('tho_ren', 33, 33);
-    p.portal(57, 24, o.to[0], o.to[1], o.to[2], M.stone); p.clear(54, 24, 2, M.stone);
-    p.spawn = { x: 54, y: 24 };
+    p.put(o.hall, 8, 42);
+    if (o.tower) p.put(o.tower, 50, 24);
+    p.put(o.gate, 100, 46, false, true);
+    [[24, 22, 1], [24, 66, 0], [50, 66, 1], [62, 22, 0], [58, 68, 1], [78, 26, 0], [76, 64, 1], [36, 8, 0], [70, 8, 1], [90, 10, 0], [36, 84, 1], [66, 84, 0], [92, 78, 1], [14, 78, 0], [14, 14, 1]].forEach(([x, y, f], i) => { if (H_(i)) p.put(H_(i), x, y, !!f); });
+    for (const [x, y] of [[86, 34], [86, 58], [92, 38], [92, 54], [96, 30], [96, 62]]) if (stalls.length) p.put(p.pick(stalls), x, y, p.r() < .5);
+    for (const [x, y] of [[32, 46], [32, 52], [28, 38], [28, 58], [60, 46], [66, 52], [44, 40], [44, 58]]) if (deco.length) p.put(p.pick(deco), x, y);   // lư hương/đèn đá giữa sân
+    for (let i = 0; i < 16 && yard.length; i++) p.put(p.pick(yard), 62 + (i % 4) * 3, 72 + Math.floor(i / 4) * 2, p.r() < .5);
+    p.npc('chuong_mon', 30, 48); p.npc('ruong_chua_do', 58, 44); p.npc('chuong_quay', 70, 52); p.npc('tho_ren', 66, 78);
+    p.road([[14, 48], [W - 8, 48]], 2, M.stone); p.road([[52, 18], [52, 80]], 2, M.stone);
+    p.rect(22, 34, 22, 30, M.stone, 2); p.rect(54, 40, 20, 18, M.stone, 2); p.rect(58, 70, 22, 14, M.stone, 2);
+    if (o.pond) { p.water(16, 76, 22, 14); p.water(84, 12, 14, 10); }
+    p.forest(ok(o.forest), 14, 0.6);
+    p.scatter(halls, 60, 10, 10, 108, 90); p.scatter(yard.concat(deco), 90, 10, 10, 108, 90); p.scatter(stalls, 10, 10, 10, 108, 90);
+    p.scatter(deco, 40, 10, 10, 108, 90); p.scatter(ok(o.trees), 120, 8, 8, 112, 92);
+    p.portal(W - 3, 49, o.to[0], o.to[1], o.to[2], M.stone); p.clear(W - 6, 49, 2, M.stone);
+    p.spawn = { x: W - 6, y: 49 };
     return p.finish({ sectId: o.sectId, req: o.sectReq ? { sect: o.sectReq } : undefined });
   }
   const SECT = [
@@ -167,14 +165,14 @@
   gates.thanh_do.w = ['phuong_tuong', ...GATE.e.in]; gates.phuong_tuong.e = ['thanh_do', ...GATE.w.in];
   gates.phuong_tuong.w = ['bacthaonguyen', 56, 6];
   for (const s of SECT) {
-    if (s.city === 'duongchau') { s.to = ['duongchau', ...DC[s.gate][1]]; link('duongchau', ...DC[s.gate][0], s.id, 54, 24); }
-    else { s.to = [s.city, ...GATE[s.gate].in]; gates[s.city][s.gate] = [s.id, 54, 24]; }
+    if (s.city === 'duongchau') { s.to = ['duongchau', ...DC[s.gate][1]]; link('duongchau', ...DC[s.gate][0], s.id, 114, 49); }
+    else { s.to = [s.city, ...GATE[s.gate].in]; gates[s.city][s.gate] = [s.id, 114, 49]; }
   }
   for (const c of CITY) { c.gates = gates[c.id]; city(c); }
   for (const s of SECT) { s.gate = s.gate_ || s.gate; }
   // (cổng đã dùng ở trên; tên sprite cổng nằm ở gate_)
   for (const s of SECT) { const o = Object.assign({}, s, { gate: s.gate_ }); sect(o); }
-  for (const v of VOPT) { village(Object.assign({ toX: v.fx + 2, toY: v.fy }, v)); link(v.from, v.fx, v.fy, v.id, 6, 23); }
+  for (const v of VOPT) { village(Object.assign({ toX: v.fx + 2, toY: v.fy }, v)); link(v.from, v.fx, v.fy, v.id, 6, 46); }
   link('bacthaonguyen', 56, 6, 'phuong_tuong', 6, 35);
   Maps.phuong_tuong.portals.find(p => p.to === 'bacthaonguyen').toX = 53;
   Object.assign(G.Places, { VOPT, CITY, SECT });
