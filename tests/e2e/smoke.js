@@ -8,7 +8,7 @@ const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + nam
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -107,6 +107,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p3.waitForFunction(() => Game.Main.state.mapId === 'phoban_hang', null, { timeout: 8000 }).catch(() => {}); await sleep(1200);
   const dg = await p3.evaluate(() => ({ map: Game.Main.state.mapId, phase: Game.Dungeon.state && Game.Dungeon.state.phase, n: Game.Main.state.monsters.filter(m => m.noRespawn).length, hud: document.getElementById('dungeonhud').textContent }));
   ok('dungeon entered with first wave and HUD', dg.map === 'phoban_hang' && dg.phase === 'wave' && dg.n === 5 && /Đợt 1\/3/.test(dg.hud), dg);
+  // nhân vật sprite: chọn hình tượng → ảnh idle/attack/death tải được và được vẽ; bot trong thành cũng có sprite
+  await p3.evaluate(() => { const pl = Game.Main.state.player; pl.look = Object.assign({}, pl.look, { outfit: 'vodang_nu', gender: 'nu' }); Game.Sprites.preload('vodang_nu'); });
+  await p3.waitForFunction(() => ['idle', 'attack', 'death'].every(s => Game.Sprites.ready('vodang_nu', s)), null, { timeout: 8000 }).catch(() => {});
+  ok('sprite atlases (idle/attack/death) load for the chosen outfit', await p3.evaluate(() => ['idle', 'attack', 'death'].every(s => Game.Sprites.ready('vodang_nu', s))));
+  const nSprite = await p3.evaluate(() => { let n = 0; const c = document.getElementById('game').getContext('2d'), o = c.drawImage; c.drawImage = function () { n++; return o.apply(this, arguments); }; return new Promise(r => setTimeout(() => { c.drawImage = o; r(n); }, 400)); });
+  ok('canvas draws sprite frames', nSprite > 0, nSprite);
   ok('no errors in new-game session', err3.length === 0, err3.slice(0, 5));
 
   await browser.close();

@@ -289,7 +289,7 @@
     if (saved) boot(saved); else G.CreateUI.show(created => boot(created));
   };
   function boot(first) {
-    S.player = withGuild(first); const p = S.player; G.Pets.attach(p); G.Achievements.attach(p); G.Input.load(); G.Sprites.load('thieulam');
+    S.player = withGuild(first); const p = S.player; G.Pets.attach(p); G.Achievements.attach(p); G.Input.load(); G.Sprites.preload(G.Sprites.skinFor(p));
     H.init(); P.bind(S); P.initSkillbarDnD();
     siegeEl = document.createElement('div'); siegeEl.id = 'siege'; siegeEl.style.display = 'none'; document.body.appendChild(siegeEl);
     dunEl = document.createElement('div'); dunEl.id = 'dungeonhud'; dunEl.style.display = 'none'; document.body.appendChild(dunEl);

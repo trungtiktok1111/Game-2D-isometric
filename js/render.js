@@ -120,7 +120,7 @@
     if (p.x < -80 || p.y < -120 || p.x > cam.w + 80 || p.y > cam.h + 80) return;
     const st = Anim.state(e); if (st.gone) return;
     const dir = Anim.dirOf(e.facing), V = Anim.view(dir), off = Anim.offset(e), moving = !!(e.path && e.path.length > 0);
-    const skin = G.Sprites.skinFor(e), sprite = skin && G.Sprites.ready(skin) ? skin : null;
+    const skin = G.Sprites.skinFor(e), sprite = skin && (G.Sprites.ready(skin) || (G.Sprites.load(skin), false)) ? skin : null;
     const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
     const body = c => {
       c.save(); c.translate(lv.x * lung, lv.y * lung * 0.5); c.scale(V.flip * sc, sc);
