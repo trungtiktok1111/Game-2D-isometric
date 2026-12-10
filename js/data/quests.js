@@ -24,6 +24,6 @@
   add('q18', { name: 'Ma Tướng Hỏa Ngục', minLevel: 86, after: 'q17', desc: 'Dung nham cự nhân và ma tướng canh giữ hang rồng. Diệt 8 cự nhân và 8 ma tướng.', objectives: [kill('dung_nham', 8), kill('ma_tuong', 8)], reward: { exp: 220000, luong: 260000, items: [['huyen_tinh', 15]] } });
   add('q19', { name: 'Hỏa Long Đế', minLevel: 90, after: 'q18', desc: 'Hỏa Long Đế là kẻ thù cuối cùng của võ lâm. Hạ hắn để trở thành huyền thoại.', objectives: [{ type: 'boss', boss: 'long_de' }], reward: { exp: 400000, luong: 400000, kimBinh: 60, items: [['kiem_do_long', 1], ['ruong_hong_anh', 5]] } });
   add('d_kill', { name: 'Nhiệm Vụ Ngày: Trừ Hại', daily: true, minLevel: 5, desc: 'Tiêu diệt 30 quái bất kỳ. Làm lại được mỗi ngày.', objectives: [kill(null, 30)], reward: { exp: 2000, luong: 3000, items: [['hp_potion', 5]] } });
-  add('d_sect', { name: 'Môn Phái Hàng Ngày', daily: true, minLevel: 10, needSect: true, desc: 'Vì danh dự môn phái, tiêu diệt 20 quái bất kỳ. Làm lại được mỗi ngày.', objectives: [kill(null, 20)], reward: { exp: 3000, luong: 2000, items: [['huyen_tinh', 2]] } });
+  add('d_sect', { name: 'Môn Phái Hàng Ngày', daily: true, alt: ['chuong_mon'], minLevel: 10, needSect: true, desc: 'Vì danh dự môn phái, tiêu diệt 20 quái bất kỳ. Làm lại được mỗi ngày.', objectives: [kill(null, 20)], reward: { exp: 3000, luong: 2000, items: [['huyen_tinh', 2]] } });
   G.Data.Quests = Q;
 })();

@@ -26,14 +26,24 @@
   const node = (npc, id, t) => ({ npc, id, text: t.text, options: t.options });
   let lastResult = null;
   // Quan Sư: danh sách nhiệm vụ thay đổi theo người chơi nên dựng nút hội thoại lúc mở.
+  function questOption(p, id) {
+    const Qs = G.Quests, st = Qs.status(p, id), q = G.Data.Quests[id], tag = q.daily ? '[Ngày] ' : '';
+    if (st === 'ready') return { label: `${tag}Trả nhiệm vụ: ${q.name}`, action: 'q:turnin:' + id };
+    if (st === 'active') return { label: `${tag}(Đang làm) ${q.name} — ${Qs.progress(p, id).filter(o => !o.done).map(o => `${o.label} ${o.cur}/${o.need}`).join('; ')}`, action: 'q:info:' + id };
+    if (st === 'done') return { label: `${tag}${q.name} (hôm nay đã xong)`, action: 'q:info:' + id };
+    return { label: `${tag}Nhận: ${q.name}${p.level < q.minLevel ? ` (cần Lv${q.minLevel})` : ''}`, action: 'q:accept:' + id };
+  }
+  // thực hiện hành động nhiệm vụ q:accept|turnin|info:id, trả nút kết quả (quay về nút `back`)
+  function questAct(npcId, player, act, back) {
+    const m = /^q:(accept|turnin|info):(\w+)$/.exec(act || ''); if (!m) return null;
+    const Qs = G.Quests, q = G.Data.Quests[m[2]]; let msg;
+    if (m[1] === 'info') msg = q.desc;
+    else { const r = m[1] === 'accept' ? Qs.accept(player, m[2]) : Qs.turnIn(player, m[2]); msg = r.ok ? (m[1] === 'accept' ? `Ngươi đã nhận nhiệm vụ "${q.name}". ${q.desc}` : `Hoàn thành "${q.name}"! Nhận ${q.reward.exp} EXP và ${q.reward.luong} Ngân Lượng.`) : QMSG[r.reason] || 'Không làm được việc này.'; }
+    lastResult = { npc: npcId, id: '_result', text: msg, options: [{ label: 'Trở về', next: back }, END], back }; return lastResult;
+  }
   function questNode(p) {
     const Qs = G.Quests, ids = Qs.offered(p, 'quan_su'), options = [];
-    for (const id of ids) {
-      const st = Qs.status(p, id), q = G.Data.Quests[id], tag = q.daily ? '[Ngày] ' : '';
-      if (st === 'ready') options.push({ label: `${tag}Trả nhiệm vụ: ${q.name}`, action: 'q:turnin:' + id });
-      else if (st === 'active') options.push({ label: `${tag}(Đang làm) ${q.name} — ${Qs.progress(p, id).filter(o => !o.done).map(o => `${o.label} ${o.cur}/${o.need}`).join('; ')}`, action: 'q:info:' + id });
-      else options.push({ label: `${tag}Nhận: ${q.name}${p.level < q.minLevel ? ` (cần Lv${q.minLevel})` : ''}`, action: 'q:accept:' + id });
-    }
+    for (const id of ids) options.push(questOption(p, id));
     const Pt = G.Party;
     if (Pt) for (const x of Pt.questList(p)) {
       const q = G.Data.PartyQuests[x.id], pr = Pt.questProgress(p);
@@ -46,8 +56,43 @@
   }
   const QMSG = { level: 'Cấp của ngươi chưa đủ cho nhiệm vụ này.', sect: 'Cần gia nhập môn phái trước.', active: 'Ngươi đang làm nhiệm vụ này rồi.', doneToday: 'Hôm nay ngươi đã làm xong nhiệm vụ này, mai quay lại.', done: 'Ngươi đã hoàn thành nhiệm vụ này.', locked: 'Hãy hoàn thành nhiệm vụ trước đã.', bagFull: 'Hành trang đã đầy, hãy dọn bớt rồi quay lại.', notReady: 'Ngươi chưa hoàn thành đủ yêu cầu.', notActive: 'Ngươi chưa nhận nhiệm vụ này.', unknown: 'Không có nhiệm vụ này.' };
   const PQMSG = { size: 'Nhiệm vụ này cần có đồng đội: hãy lập tổ đội (nhấp tên người trong chat để mời, hoặc gõ /moi tên) rồi quay lại.', level: 'Cấp của ngươi chưa đủ cho nhiệm vụ tổ đội này.', active: 'Ngươi đang làm một nhiệm vụ tổ đội rồi, hãy hoàn thành trước.', doneToday: 'Hôm nay cả đội đã làm xong nhiệm vụ này, mai quay lại.', none: 'Ngươi chưa nhận nhiệm vụ tổ đội nào.', notReady: 'Cả đội chưa hoàn thành nhiệm vụ.', bagFull: 'Hành trang đã đầy, hãy dọn bớt rồi quay lại.' };
-  D.open = function (npcId, player) { if (npcId === 'quan_su') return player ? questNode(player) : null; const t = TREES[npcId]; if (!t) return null; return node(npcId, t.start, t.nodes[t.start]); };
+  // Chưởng Môn ngay trong sơn môn của phái mình: nhiệm vụ ngày, truyền công, bảo khố (không còn đổi phái ở đây cho khỏi bấm nhầm)
+  const BLESS = { perLevel: 800, dur: 1800, atk: 0.12, def: 0.12 }, STORE = [['hp_potion', 20], ['mp_potion', 20]], STORE_RATE = 0.7;
+  const hallSect = p => { const m = G.Map.current; return p && m && m.place === 'sect' && m.sectId && p.sect === m.sectId ? m.sectId : null; };
+  const hallPrice = (id, n) => Math.floor(G.Data.Items[id].price * STORE_RATE) * n;
+  function hallNode(p) {
+    const sd = G.Data.Sects[p.sect], learned = sd.skills.filter(k => p.learnedSkills && p.learnedSkills[k]).length;
+    const nextSk = sd.skills.map(k => G.Data.Skills[k]).find(k => !(p.learnedSkills && p.learnedSkills[k.id]));
+    const hint = nextSk ? (p.level >= nextSk.tier ? ` Tuyệt kỹ "${nextSk.name}" ngươi đã đủ sức học, mở bảng Kỹ Năng (K).` : ` Tuyệt kỹ kế tiếp "${nextSk.name}" cần đạt cấp ${nextSk.tier}.`) : ' Ngươi đã thông hết võ học bản môn.';
+    const options = [questOption(p, 'd_sect')];
+    options.push({ label: `Truyền công: Sư Môn Chân Khí (+${Math.round(BLESS.atk * 100)}% công/thủ ${BLESS.dur / 60} phút) — ${BLESS.perLevel * p.level} Ng.lượng`, action: 'hall:bless' });
+    for (const [id, n] of STORE) options.push({ label: `Sư Môn Bảo Khố: ${G.Data.Items[id].name} x${n} — ${hallPrice(id, n)} Ng.lượng (giá môn phái)`, action: `hall:buy:${id}:${n}` });
+    options.push(END);
+    return { npc: 'chuong_mon', id: '_hall', text: `Đệ tử ${sd.name} về sơn môn rồi sao? Ngươi đã lĩnh hội ${learned}/${sd.skills.length} tuyệt kỹ.${hint}`, options };
+  }
+  function hallAct(p, act) {
+    const G_ = G.Economy; let msg;
+    if (act === 'hall:bless') {
+      const cost = BLESS.perLevel * p.level;
+      if (!G_.spend(p, 'luong', cost)) msg = `Ngân lượng của ngươi chưa đủ (cần ${cost}) để ta truyền công.`;
+      else { p.buffs = p.buffs.filter(b => b.id !== 'sect_blessing'); p.buffs.push({ id: 'sect_blessing', icon: '🌟', name: 'Sư Môn Chân Khí', remaining: BLESS.dur, atk: BLESS.atk, def: BLESS.def }); msg = `Chân khí bản môn rót vào kinh mạch ngươi: công thủ tăng trong ${BLESS.dur / 60} phút.`; }
+    } else {
+      const m = /^hall:buy:(\w+):(\d+)$/.exec(act), id = m && m[1], n = m && +m[2];
+      if (!m || !STORE.some(s => s[0] === id && s[1] === n)) return null;
+      const cost = hallPrice(id, n), name = G.Data.Items[id].name;
+      if (!G_.spend(p, 'luong', cost)) msg = `Ngân lượng của ngươi chưa đủ (cần ${cost}).`;
+      else if (!G.Inventory.add(p, id, n)) { G_.earn(p, 'luong', cost); msg = 'Hành trang đã đầy, hãy dọn bớt rồi quay lại.'; }
+      else msg = `Ngươi nhận ${name} x${n} từ bảo khố bản môn, giá ${cost} Ng.lượng.`;
+    }
+    lastResult = { npc: 'chuong_mon', id: '_result', text: msg, options: [{ label: 'Trở về', next: '_hall' }, END], back: '_hall' }; return lastResult;
+  }
+  D.open = function (npcId, player) { if (npcId === 'chuong_mon' && hallSect(player)) return hallNode(player); if (npcId === 'quan_su') return player ? questNode(player) : null; const t = TREES[npcId]; if (!t) return null; return node(npcId, t.start, t.nodes[t.start]); };
   D.choose = function (npcId, nodeId, idx, player) {
+    if (npcId === 'chuong_mon' && hallSect(player)) {
+      const cur = nodeId === '_result' ? lastResult : hallNode(player), o = cur && cur.options[idx]; if (!o) return null;
+      if (o.next === '_hall') return hallNode(player);
+      return o.action && o.action.startsWith('q:') ? questAct(npcId, player, o.action, '_hall') : o.action ? hallAct(player, o.action) : null;
+    }
     if (npcId === 'quan_su') {
       const cur = nodeId === '_result' ? lastResult : questNode(player), o = cur && cur.options[idx]; if (!o) return null;
       if (o.next === '_quest') return questNode(player);
@@ -58,11 +103,7 @@
         else { const r = pm[1] === 'accept' ? Pt.questAccept(player, pm[2]) : Pt.questTurnIn(player); msg = r.ok ? (pm[1] === 'accept' ? `Ngươi đã nhận nhiệm vụ tổ đội "${pq.name}". ${pq.desc}` : `Hoàn thành "${pq.name}"! Nhận ${r.reward.exp} EXP và ${r.reward.luong} Ngân Lượng, thưởng thêm theo số người trong tổ đội.`) : PQMSG[r.reason] || 'Không làm được việc này.'; }
         lastResult = { npc: npcId, id: '_result', text: msg, options: [{ label: 'Trở về', next: '_quest' }, END], back: '_quest' }; return lastResult;
       }
-      const m = o.action && /^q:(accept|turnin|info):(\w+)$/.exec(o.action); if (!m) return null;
-      const Qs = G.Quests, q = G.Data.Quests[m[2]]; let msg;
-      if (m[1] === 'info') msg = q.desc;
-      else { const r = m[1] === 'accept' ? Qs.accept(player, m[2]) : Qs.turnIn(player, m[2]); msg = r.ok ? (m[1] === 'accept' ? `Ngươi đã nhận nhiệm vụ "${q.name}". ${q.desc}` : `Hoàn thành "${q.name}"! Nhận ${q.reward.exp} EXP và ${q.reward.luong} Ngân Lượng.`) : QMSG[r.reason] || 'Không thể thực hiện.'; }
-      lastResult = { npc: npcId, id: '_result', text: msg, options: [{ label: 'Trở về', next: '_quest' }, END], back: '_quest' }; return lastResult;
+      return questAct(npcId, player, o.action, '_quest');
     }
     const tree = TREES[npcId]; if (!tree) return null;
     const cur = nodeId === '_result' ? lastResult : tree.nodes[nodeId]; if (!cur) return null;

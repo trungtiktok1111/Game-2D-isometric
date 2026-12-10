@@ -54,7 +54,7 @@
     return { id, name: def(id).name, ready, text: ready ? 'Hoàn thành, hãy gặp Quan Sư trả nhiệm vụ.' : ob.filter(o => !o.done).map(o => `${o.label} (${o.cur}/${o.need})`).join('; ') };
   });
   // Chuỗi nhiệm vụ lấy từ NPC, theo thứ tự hiển thị.
-  Q.offered = (p, giver) => Object.keys(D.Quests).filter(id => def(id).giver === giver && Q.status(p, id) !== 'locked' && Q.status(p, id) !== 'done');
+  Q.offered = (p, giver) => Object.keys(D.Quests).filter(id => (def(id).giver === giver || (def(id).alt || []).includes(giver)) && Q.status(p, id) !== 'locked' && Q.status(p, id) !== 'done');
   // Gỡ id nhiệm vụ lạ và dữ liệu sai khi đọc file lưu.
   Q.sanitize = function (raw) {
     const o = fresh(); if (!raw || typeof raw !== 'object') return o;
