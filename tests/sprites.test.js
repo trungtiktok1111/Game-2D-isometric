@@ -21,12 +21,20 @@ test('sprites: all 17 skins ship idle, attack and death atlases whose real size 
 test('sprites: the Thiếu Lâm run cycle is the PNG atlas made from the 8 run sheets', () => {
   const r = D.thieulam.states.run, b = fs.readFileSync(path.join(ROOT, r.file));
   assert.equal(b.slice(1, 4).toString(), 'PNG'); assert.equal(b.readUInt32BE(16), r.frames * r.frameW); assert.equal(b.readUInt32BE(20), 8 * r.frameH);
-  for (const s of Object.keys(D)) if (s !== 'thieulam') assert.equal(D[s].states.run, undefined, s + ' has no run atlas (hop-run is procedural)');
+});
+test('sprites: the 16 other skins ship a real 8-direction run atlas (webp, 10 frames x 8 rows) whose size matches the metadata', () => {
+  for (const [skin, m] of Object.entries(D)) {
+    const r = m.states.run; assert.ok(r, skin + ' has a run state'); assert.equal(r.file, 'assets/sprites/' + skin + '_run.' + (skin === 'thieulam' ? 'png' : 'webp'));
+    if (skin === 'thieulam') continue; const b = fs.readFileSync(path.join(ROOT, r.file)); assert.equal(b.slice(0, 4).toString(), 'RIFF', skin + ' run is webp');
+    assert.equal(r.frames, 10, skin); assert.deepEqual(webpSize(b), { w: r.frames * r.frameW, h: 8 * r.frameH }, skin + ' run');
+    assert.deepEqual([r.frameW, r.frameH, r.footX, r.footY, r.drawScale], [128, 132, 64, 124, 0.5], skin + ' same cell/foot/scale as idle so the figure does not jump');
+    for (const st of ['idle', 'attack']) assert.equal(m.states[st].drawScale, r.drawScale, skin + ' ' + st + ' scale matches run');
+  }
 });
 test('sprites: rect picks the cell for state, direction row and frame column, wrapping around', () => {
   const sm = D.vodang_nam.states.attack, r = S.rect('vodang_nam', 'attack', 2, 3); assert.deepEqual(r, { sx: 3 * sm.frameW, sy: 2 * sm.frameH, sw: sm.frameW, sh: sm.frameH });
   assert.deepEqual(S.rect('vodang_nam', 'attack', 10, 13), S.rect('vodang_nam', 'attack', 2, 3)); assert.deepEqual(S.rect('vodang_nam', 'attack', -1, -1), S.rect('vodang_nam', 'attack', 7, sm.frames - 1));
-  assert.equal(S.rect('nope', 'idle', 0, 0), null); assert.equal(S.rect('vodang_nam', 'run', 0, 0), null);
+  assert.equal(S.rect('nope', 'idle', 0, 0), null); assert.equal(S.rect('vodang_nam', 'jump', 0, 0), null);
 });
 test('sprites: family and gender map to skin ids, single-gender sects ignore the requested gender', () => {
   assert.equal(S.skinId('vodang', 'nu'), 'vodang_nu'); assert.equal(S.skinId('vodang', 'nam'), 'vodang_nam'); assert.equal(S.skinId('thieulam', 'nu'), 'thieulam');
@@ -50,11 +58,13 @@ test('sprites: look validation accepts any shipped skin as outfit, a gender, but
   assert.equal(G.Create.validateLook(Object.assign({}, d, { outfit: '../../x' })), false); assert.equal(G.Create.validateLook(d), true);
   assert.equal(G.Create.validateLook(Object.assign({}, d, { gender: 'nu' })), true); assert.equal(G.Create.validateLook(Object.assign({}, d, { gender: 'khac' })), false);
 });
+const withoutRun = skin => { const r = D[skin].states.run; delete D[skin].states.run; return () => { D[skin].states.run = r; }; };
 test('sprites: pose - the right atlas and frame for each animation state', () => {
   const run = D.thieulam.states.run, a = S.pose({ name: 'walk', p: 0 }, 2, 0, 'thieulam'), b = S.pose({ name: 'walk', p: 0 }, 2, 1 / run.fps, 'thieulam');
   assert.equal(a.state, 'run'); assert.equal(a.frame, 0); assert.equal(b.frame, 1); assert.equal(S.pose({ name: 'walk', p: 0 }, 2, run.frames / run.fps, 'thieulam').frame, 0, 'run loops after a full cycle');
-  const w0 = S.pose({ name: 'walk', p: 0 }, 2, 0, 'vodang_nam'), w1 = S.pose({ name: 'walk', p: 0 }, 2, 0.17, 'vodang_nam'), w2 = S.pose({ name: 'walk', p: 0 }, 2, 0.52, 'vodang_nam');
+  const noRun = withoutRun('vodang_nam'); const w0 = S.pose({ name: 'walk', p: 0 }, 2, 0, 'vodang_nam'), w1 = S.pose({ name: 'walk', p: 0 }, 2, 0.17, 'vodang_nam'), w2 = S.pose({ name: 'walk', p: 0 }, 2, 0.52, 'vodang_nam');
   assert.equal(w1.state, 'idle'); assert.equal(w1.frame, 0, 'skin without a run atlas keeps the upright idle pose'); assert.ok(w1.lift > 0 && w0.lift === 0, 'and hops'); assert.ok(w1.lean !== w2.lean, 'and sways');
+  noRun(); const rv = D.vodang_nam.states.run, v0 = S.pose({ name: 'walk', p: 0 }, 2, 0.17, 'vodang_nam'); assert.deepEqual([v0.state, v0.frame], ['run', Math.floor(0.17 * rv.fps)], 'every skin runs with its real cycle');
   const at = D.vodang_nam.states.attack, k0 = S.pose({ name: 'attack', p: 0 }, 0, 9, 'vodang_nam'), k1 = S.pose({ name: 'attack', p: 0.999 }, 0, 9, 'vodang_nam'), kc = S.pose({ name: 'cast', p: 0.5 }, 0, 9, 'vodang_nam');
   assert.deepEqual([k0.state, k0.frame, k1.state, k1.frame, kc.state, kc.frame], ['attack', 0, 'attack', at.frames - 1, 'attack', Math.floor(0.5 * at.frames)]);
   const dt = D.vodang_nam.states.death; assert.deepEqual([S.pose({ name: 'die', p: 0 }, 0, 9, 'vodang_nam').state, S.pose({ name: 'die', p: 0 }, 0, 9, 'vodang_nam').frame, S.pose({ name: 'die', p: 1 }, 0, 9, 'vodang_nam').frame], ['death', 0, dt.frames - 1]);
@@ -63,12 +73,12 @@ test('sprites: pose - the right atlas and frame for each animation state', () =>
   assert.ok(S.pose({ name: 'hit', p: 0.5 }, 0, 1, 'vodang_nam').lean < 0, 'recoils when hit'); assert.equal(S.pose({ name: 'sit', p: 0 }, 0, 1, 'vodang_nam').state, 'idle');
 });
 test('sprites: running sideways swings the legs, and Thiếu Lâm has a real run cycle in all 8 directions', () => {
-  const T = t => S.pose({ name: 'walk', p: 0 }, 0, t, 'vodang_nam');
+  const restore = withoutRun('vodang_nam'); const T = t => S.pose({ name: 'walk', p: 0 }, 0, t, 'vodang_nam');
   const strides = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].map(t => T(t).stride); assert.ok(strides.some(x => x > 0.05) && strides.some(x => x < -0.05), 'legs swing both ways on E');
   const S2 = S.pose({ name: 'walk', p: 0 }, 2, 0.12, 'vodang_nam'); assert.ok(Math.abs(S2.stride) < 0.4 * Math.abs(S.pose({ name: 'walk', p: 0 }, 0, 0.12, 'vodang_nam').stride) + 1e-9, 'front view barely swings');
   assert.equal(S.pose({ name: 'idle', p: 0 }, 0, 0.12, 'vodang_nam').stride || 0, 0, 'standing still does not swing');
-  for (let d = 0; d < 8; d++) { const w = S.pose({ name: 'walk', p: 0 }, d, 0.3, 'thieulam'); assert.equal(w.state, 'run', 'dir ' + d + ' uses the real run cycle (no gliding)'); assert.ok(!w.stride && !w.lift); }
-  clearAll(); const calls = []; const ctx = fakeCtx(calls); S._inject('vodang_nam', { width: 1, height: 1 });
+  restore(); for (const skin of Object.keys(D)) for (let d = 0; d < 8; d++) { const w = S.pose({ name: 'walk', p: 0 }, d, 0.3, skin); assert.equal(w.state, 'run', skin + ' dir ' + d + ' uses the real run cycle (no gliding)'); assert.ok(!w.stride && !w.lift); }
+  withoutRun('vodang_nam'); clearAll(); const calls = []; const ctx = fakeCtx(calls); S._inject('vodang_nam', { width: 1, height: 1 });
   S.draw(ctx, 'vodang_nam', 0, { state: 'idle', frame: 0, lean: 0, squash: 1, lift: 0, stride: 0.2 }); assert.equal(calls.filter(c => c[0] === 'drawImage').length, 2, 'upper body and swinging lower body');
   assert.ok(calls.filter(c => c[0] === 'transform').length >= 1); calls.length = 0; S.draw(ctx, 'vodang_nam', 0, { state: 'idle', frame: 0, lean: 0, squash: 1, lift: 0 }); assert.equal(calls.filter(c => c[0] === 'drawImage').length, 1); clearAll();
 });
