@@ -11,7 +11,9 @@
     kiem_thai_cuc: file('kiem_thai_cuc'), dao_tuyet_phach: file('dao_tuyet_phach'),
     con_cuu_thien: file('con_cuu_thien'), kiem_do_long: file('kiem_do_long'),
     ruong_dong_sat: file('ruong_dong_sat'), ruong_hong_anh: file('ruong_hong_anh'),
-    hoi_thanh_phu: file('hoi_thanh_phu'), thong_thien_lenh: file('thong_thien_lenh')
+    hoi_thanh_phu: file('hoi_thanh_phu'), thong_thien_lenh: file('thong_thien_lenh'),
+    manh_sach_ren: file('manh_sach_ren'), the_giao_dich: file('the_giao_dich'),
+    ngoc_lo_hoan_lau: file('ngoc_lo_hoan_lau'), trung_thu_cung: file('trung_thu_cung')
   };
   // Existing hand-painted UI atlas. These are category illustrations, not item-specific art.
   const atlas = {

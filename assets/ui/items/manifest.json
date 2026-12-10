@@ -227,6 +227,46 @@
         "forge",
         "world drop"
       ]
+    },
+    "manh_sach_ren": {
+      "file": "manh_sach_ren.webp",
+      "source": "generated hand-painted unique inventory object",
+      "uses": [
+        "inventory",
+        "shop",
+        "market",
+        "world drop"
+      ]
+    },
+    "the_giao_dich": {
+      "file": "the_giao_dich.webp",
+      "source": "generated hand-painted unique inventory object",
+      "uses": [
+        "inventory",
+        "shop",
+        "market",
+        "world drop"
+      ]
+    },
+    "ngoc_lo_hoan_lau": {
+      "file": "ngoc_lo_hoan_lau.webp",
+      "source": "generated hand-painted unique inventory object",
+      "uses": [
+        "inventory",
+        "shop",
+        "market",
+        "world drop"
+      ]
+    },
+    "trung_thu_cung": {
+      "file": "trung_thu_cung.webp",
+      "source": "generated hand-painted unique inventory object",
+      "uses": [
+        "inventory",
+        "shop",
+        "market",
+        "world drop"
+      ]
     }
   }
 }
