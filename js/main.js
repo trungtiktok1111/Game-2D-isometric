@@ -252,7 +252,14 @@
   }
   function render(dt) {
     const w = Cam.w, h = Cam.h, p = S.player, md = G.Map.current;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0b0906'; g.fillRect(0, 0, w, h);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const sky = md.theme === 'sand' ? ['#dec796', '#b69b71']
+      : md.theme === 'snow' ? ['#e2ebeb', '#9cb6c5']
+      : md.theme === 'lava' ? ['#514445', '#2b282e']
+      : ['#87986a', '#60794f'];
+    const backdrop = g.createLinearGradient(0, 0, 0, h);
+    backdrop.addColorStop(0, sky[0]); backdrop.addColorStop(1, sky[1]);
+    g.fillStyle = backdrop; g.fillRect(0, 0, w, h);
     const sh = G.FX.shakeStep(dt); g.save(); g.translate(Math.round(sh.x), Math.round(sh.y));
     G.Map.draw(g, Cam);
     for (const pt of md.portals || []) R.drawPortal(g, pt, Cam, G.Data.Maps[pt.to].name);

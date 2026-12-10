@@ -24,8 +24,13 @@
       if (border(x, y, w, h)) return 3;
       const r = hash(x, y, seed);
       if (r < 0.07) return 3;
-      return r < 0.3 ? 1 : 0;
+      return 0;
     });
+    // A continuous winding road replaces randomly scattered contrasting soil tiles.
+    for (let x = 1; x < w - 1; x++) {
+      const cy = Math.round(h / 2 + 1.3 * Math.sin(x / 6));
+      for (let dy = -1; dy <= 0; dy++) t[cy + dy][x] = 1;
+    }
     for (let y = 1; y < h - 1; y++) {
       const rx = riverX + Math.round(3 * Math.sin(y / 5));
       for (let k = 0; k < 3; k++) t[y][rx + k] = (y >= h / 2 - 2 && y <= h / 2 + 1) ? 4 : 3;
