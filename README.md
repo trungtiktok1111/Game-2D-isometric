@@ -136,6 +136,7 @@ docs/               thiết kế, kế hoạch, ảnh chụp màn hình
 ```bash
 node tests/run.js          # test đơn vị, chỉ cần Node
 node tests/e2e/smoke.js    # smoke test trình duyệt, cần Playwright + Chromium
+node tests/e2e/hud-hide.js # ẩn/hiện khung chat, tổ đội, nhiệm vụ, bản đồ nhỏ; nhớ trạng thái
 node tests/sim/run.js 6 70 1   # G.Auto chơi một mình (không giao diện) đi hết hành trình (Lv99 sau ~4–5 giờ chơi): [giờ] [cấp dừng] [seed] → nhịp lên cấp, số lần chết, nhiệm vụ, trang bị, chỗ kẹt
 ```
 

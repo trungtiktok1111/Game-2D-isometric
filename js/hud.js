@@ -23,17 +23,22 @@
       const sync = () => { ic.textContent = A.settings().muted ? '🔇' : '🔊'; }; sync();
       b.onclick = () => { A.setSettings({ muted: !A.settings().muted }); A.saveSettings(); A.unlock(); sync(); if (!A.settings().muted) A.play('click'); }; H.syncSound = sync; lb.title = 'Bật/tắt âm thanh'; }
     // minimap
-    const mm = $('minimap'); const wrap = el('div', 'mw', mm); R.mmCanvas = el('canvas', '', wrap); R.mapName = el('span', 'mn', wrap, ''); R.mapTime = el('span', 'mtime', wrap, ''); H.mmSet(mmBig());   // tên bản đồ nằm đè lên cảnh như Võ Lâm
+    const mm = $('minimap'); const wrap = el('div', 'mw', mm); R.mmCanvas = el('canvas', '', wrap); R.mapName = el('span', 'mn', wrap, ''); R.mapTime = el('span', 'mtime', wrap, ''); H.mmSet(mmBig()); H.applyHid();   // tên bản đồ nằm đè lên cảnh như Võ Lâm
     const mb = el('div', 'mb', mm); R.coord = el('span', '', mb, '0/0'); const bt = el('span', 'mbb', mb);
     const zoom = el('button', 'gbtn mi', bt, '⛶'); zoom.title = 'Phóng to / thu nhỏ bản đồ nhỏ (nhìn được rộng gấp đôi)'; zoom.onclick = () => { const b = !mmBig(); try { globalThis.localStorage.setItem('vltk_mm_big', b ? '1' : '0'); } catch (e) { /* không lưu được */ } H.mmSet(b); };
+    const mh = el('button', 'gbtn mi mh', bt, '–'); mh.title = 'Ẩn / hiện bản đồ'; mh.onclick = () => H.toggleHide('mini');
     const find = el('button', 'gbtn', bt, 'Tìm'); find.onclick = () => act('panel:guide');
+    $('party').addEventListener('click', e => { if (e.target.closest('.pt')) { H.toggleHide('party'); H.renderParty(G.Main.state.player, G.Main.state.bots || []); } });
+    $('quest').addEventListener('click', e => { if (e.target.closest('.qt')) { H.toggleHide('quest'); H.renderQuests(G.Main.state.player); } });
     // right strip
+    { const hb = el('button', '', $('strip'), '👁'); hb.id = 'hidebtn'; hb.title = 'Ẩn / hiện các khung chữ (chat, tổ đội, nhiệm vụ)'; hb.onclick = () => H.toggleHideText(); R.hideBtn = hb; }
     for (const [e, a, tip] of [['🎁', 'daily', 'Quà đăng nhập'], ['🔥', 'travel:bacthaonguyen', 'Đến nơi có Boss'], ['📜', 'toggleQuest', 'Nhiệm vụ'], ['🏆', 'panel:guide', 'Bản đồ đề xuất'], ['🛡', 'panel:character', 'Nhân vật'], ['⭐', 'panel:skills', 'Kỹ năng']]) {
       const b = el('button', '', $('strip'), e); b.title = tip; b.onclick = () => act(a);
     }
     // chat
     const chat = $('chat'); R.msgs = el('div', 'msgs', chat); const tabs = el('div', 'tabs', chat); R.tabs = {};
     for (const c of G.Chat.CHANNELS) { const b = el('button', c.id === H.chatTab ? 'on' : '', tabs, c.label); b.onclick = () => H.setTab(c.id); R.tabs[c.id] = b; }
+    { const cz = el('button', 'cz', tabs, '▾'); cz.title = 'Ẩn / hiện khung chat'; cz.onclick = () => H.toggleHide('chat'); }
     const inp = el('div', 'inp', chat); R.input = el('input', '', inp); R.input.placeholder = 'Nhấn Enter để chat…'; R.input.maxLength = 120;
     R.input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const t = R.input.value.trim(); if (t) G.Events.emit('chatSend', { channel: H.chatTab, text: t }); R.input.value = ''; R.input.blur(); } if (e.key === 'Escape') R.input.blur(); });
     const send = el('button', 'gbtn', inp, '➤'); send.onclick = () => { const e = new KeyboardEvent('keydown', { key: 'Enter' }); R.input.dispatchEvent(e); };
@@ -78,7 +83,17 @@
   H.renderChat = function () { R.msgs.textContent = ''; for (const m of G.Chat.get(H.chatTab).slice(-60)) addLine(m); };
   const HINT = { mat: 'Nhắn riêng: tên nội dung (hoặc /w tên nội dung)', ten: '@tên nội dung — nhắc tên người trong bản đồ', banghoi: 'Chat với bang hội…', monphai: 'Chat với môn phái…' };
   H.setTab = function (id) { H.chatTab = id; for (const k in R.tabs) R.tabs[k].className = k === id ? 'on' : ''; R.input.placeholder = HINT[id] || 'Nhấn Enter để chat… (/help xem lệnh)'; H.renderChat(); };
-  H.focusChat = () => R.input.focus();
+  H.focusChat = () => { if (H.hid.chat) H.toggleHide('chat', false); R.input.focus(); };
+  // ---- ẩn/hiện các khung (chat, tổ đội, nhiệm vụ, bản đồ nhỏ), nhớ trạng thái ----
+  const HKEY = 'vltk_hud_hide', loadHid = () => { try { return JSON.parse(globalThis.localStorage.getItem(HKEY) || '{}') || {}; } catch (e) { return {}; } };
+  H.hid = loadHid();
+  H.applyHid = function () {
+    for (const k of ['chat', 'party', 'quest', 'mini']) document.body.classList.toggle('hid-' + k, !!H.hid[k]);
+    document.documentElement.style.setProperty('--mmh', (H.hid.mini ? 0 : (H.mmBox ? H.mmBox.h : 100)) + 'px');
+    if (R.hideBtn) R.hideBtn.classList.toggle('on', !!(H.hid.chat && H.hid.party && H.hid.quest));
+  };
+  H.toggleHide = function (k, v) { H.hid[k] = v === undefined ? !H.hid[k] : !!v; try { globalThis.localStorage.setItem(HKEY, JSON.stringify(H.hid)); } catch (e) { /* không lưu được */ } H.applyHid(); };
+  H.toggleHideText = function () { const all = H.hid.chat && H.hid.party && H.hid.quest, v = !all; for (const k of ['chat', 'party', 'quest']) H.hid[k] = v; H.toggleHide('chat', v); };
   H.whisperTo = function (name) { H.setTab('mat'); R.input.value = name + ' '; R.input.focus(); };
   H.chatFocused = () => document.activeElement === R.input;
 
@@ -139,7 +154,7 @@
   };
   H.renderParty = function (p, bots) {
     const box = $('party'); box.textContent = ''; const col = { Tong: '#3b6fd4', Kim: '#b3382c' }, ms = G.Party ? G.Party.members(p) : [];
-    el('div', 'pt', box, `Tổ Đội ${ms.length + 1}/${G.Party ? G.Party.MAX + 1 : 5}`);
+    el('div', 'pt', box, `Tổ Đội ${ms.length + 1}/${G.Party ? G.Party.MAX + 1 : 5} ${H.hid.party ? '▸' : '▾'}`).title = 'Ẩn / hiện danh sách';
     if (!ms.length) { el('div', 'pe', box, 'Chưa có tổ đội. Nhấp tên người trong chat hoặc trên bản đồ để mời.'); return; }
     for (const mem of ms) {
       const b = bots.find(x => x.isParty && x.name === mem.name), m = el('div', 'm', box); m.title = 'Nhấp để xem vị trí và trang bị';
@@ -156,7 +171,7 @@
   H.mmSet = function (big) {
     const { w, h } = G.Map.mmSize(big, innerWidth, innerHeight), d = Math.min(2, globalThis.devicePixelRatio || 1); H.mmBox = { w, h, d, big };
     R.mmCanvas.width = Math.round(w * d); R.mmCanvas.height = Math.round(h * d); R.mmCanvas.style.width = w + 'px'; R.mmCanvas.style.height = h + 'px';
-    document.getElementById('minimap').style.width = (w + 8) + 'px'; document.documentElement.style.setProperty('--mmw', w + 'px'); document.documentElement.style.setProperty('--mmh', h + 'px'); document.body.classList.toggle('mmbig', !!big); if (G.Map.current && G.Main && G.Main.state && G.Main.state.player) H.renderMinimap(G.Main.state.player, G.Main.state);
+    document.getElementById('minimap').style.width = (w + 8) + 'px'; document.documentElement.style.setProperty('--mmw', w + 'px'); H.applyHid(); document.body.classList.toggle('mmbig', !!big); if (G.Map.current && G.Main && G.Main.state && G.Main.state.player) H.renderMinimap(G.Main.state.player, G.Main.state);
   };
   H.mmDraw = function (c, mk, p) { const b = H.mmBox; c.setTransform(b.d, 0, 0, b.d, 0, 0); G.Map.drawMinimap(c, b.w, b.h, mk, { x: p.pos.x, y: p.pos.y }, G.Map.mmScale(innerWidth, innerHeight), G.Camera && G.Camera.w ? G.Camera : null); };
   H.renderMinimap = function (p, ctx) {
@@ -174,7 +189,7 @@
   };
   H.renderQuests = function (p) {
     const q = $('quest'), Q = H.quests; if (q.dataset.hidden === '1') { q.style.display = 'none'; return; } q.style.display = 'block'; q.textContent = '';
-    const t = el('div', 'qt', q); el('span', '', t, 'Nhiệm vụ Theo Dấu'); el('span', '', t, '◂');
+    const t = el('div', 'qt', q); el('span', '', t, 'Nhiệm vụ Theo Dấu'); el('span', '', t, H.hid.quest ? '▸' : '◂'); t.title = 'Ẩn / hiện nội dung';
     const next = Object.keys(G.Dialogue.MILESTONES).map(Number).find(l => !p.milestonesClaimed.includes(l));
     const line = (h, body, ok, nav) => { const d = el('div', 'q' + (nav ? ' link' : ''), q); el('span', 'h', d, h + ': '); el('span', ok ? 'ok' : 'b', d, body); if (nav) { d.title = 'Nhấp để tự đi tới nơi nhận / làm nhiệm vụ'; d.onclick = () => G.Events.emit('navQuest', { id: nav }); } };
     if (next) line('Nhiệm Vụ Tân Thủ', p.level >= next ? `Đã đạt Lv${next}, hãy gặp Lễ Quan nhận thưởng.` : `Đạt Lv${next} rồi nói chuyện với Lễ Quan (${p.level}/${next})`, p.level >= next, '_newbie');

@@ -49,10 +49,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #minimap .mb{display:flex;justify-content:space-between;align-items:center;padding:2px 0 3px;font-size:11px}
 #minimap .mb>span:first-child{color:#42e04a;font-weight:bold;font-size:12px;text-shadow:0 1px 0 #000;letter-spacing:.5px}
 #minimap .mb .gbtn{padding:0 6px;font-size:11px;line-height:16px;height:18px}#minimap .mbb{display:flex;gap:3px}#minimap .mb .gbtn.mi{padding:0 4px}
-#strip{position:fixed;top:calc(var(--mmh,100px) + 42px);right:0;display:flex;flex-direction:column;gap:3px;z-index:5}
+#strip{position:fixed;top:max(62px,calc(var(--mmh,100px) + 42px));right:0;display:flex;flex-direction:column;gap:3px;z-index:5}
 #strip button{width:34px;height:34px;border:1px solid #a98433;border-right:0;background:linear-gradient(#4a3a1c,#1c150a);border-radius:4px 0 0 4px;font-size:17px;padding:0}
 #strip button:hover{filter:brightness(1.35)}
-#quest{position:fixed;top:calc(var(--mmh,100px) + 42px);right:40px;width:min(240px,26vw);padding:6px 8px;z-index:5;max-height:34vh;overflow:hidden}
+#quest{position:fixed;top:max(62px,calc(var(--mmh,100px) + 42px));right:40px;width:min(240px,26vw);padding:6px 8px;z-index:5;max-height:34vh;overflow:hidden}
 #quest .qt{font-size:13px;color:#fff;border-bottom:1px solid rgba(201,162,74,.4);padding-bottom:3px;margin-bottom:4px;display:flex;justify-content:space-between}
 #quest .q{margin:3px 0;line-height:15px}#quest .q.link{cursor:pointer;border-radius:3px;padding:0 2px}#quest .q.link:hover{background:rgba(255,210,74,.16);text-decoration:underline}.q .h{color:#ffd24a}.q .b{color:#7be07b}.q .ok{color:#7be07b}
 #bossbar{position:fixed;top:30px;left:50%;transform:translateX(-50%);width:min(540px,52vw);z-index:6;display:none;text-align:center}
@@ -61,11 +61,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bossbar .bb i{position:absolute;inset:0;width:100%;background:linear-gradient(#ff6a5a,#a5160c);transition:width .2s}
 #bossbar .bb b{position:absolute;inset:0;line-height:15px;font-size:11px;color:#fff;font-weight:normal;text-shadow:0 0 3px #000}
 /* chat */
-#chat{position:fixed;left:6px;bottom:48px;width:min(440px,44vw);height:min(230px,32vh);display:flex;flex-direction:column;z-index:5}
+#chat{position:fixed;left:6px;bottom:48px;width:min(320px,34vw);height:min(130px,22vh);display:flex;flex-direction:column;z-index:5}
 #chat .msgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:3px 6px;background:rgba(8,6,4,.55);border:1px solid rgba(201,162,74,.35);border-bottom:0;line-height:15px;user-select:text;-webkit-user-select:text;scrollbar-width:thin}
 #chat .msgs div{word-break:break-word}
 #chat .tabs{display:flex;background:#16110b;border:1px solid #6a5222}
-#chat .tabs button{flex:1;padding:1px 2px;background:#201a10;border:0;border-right:1px solid #3a2d17;color:#9aa88c;font-size:11px}
+#chat .tabs button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;padding:1px 0;background:#201a10;border:0;border-right:1px solid #3a2d17;color:#9aa88c;font-size:10px}
 #chat .tabs button.on{background:#4a3a1c;color:#ffe9a8}#chat .tabs button.new{color:#ff6a5a}
 #chat .inp{display:flex;gap:3px;background:rgba(8,6,4,.8);border:1px solid #6a5222;border-top:0;padding:2px}
 #chat input{flex:1;background:#0b0906;border:1px solid #3a2d17;color:#fff;padding:2px 5px;font:inherit;outline:0}
@@ -217,3 +217,11 @@ body.touch .slot{width:48px;height:48px}body.touch .rbtn{min-width:46px;min-heig
 #login .lchars{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 #login .lchar{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #3a2d17;background:rgba(0,0,0,.3)}#login .lchar.empty{opacity:.75}
 #login .lname{flex:1;font-size:16px;color:#ffe9a8}#login .llv{color:#c9b88a;font-size:12px}
+
+/* ẩn/hiện khung */
+#chat .tabs .cz{flex:0 0 22px;color:#ffe9a8;border-right:0}
+body.hid-chat #chat{height:auto}body.hid-chat #chat .msgs,body.hid-chat #chat .inp{display:none}
+body.hid-party #party .m,body.hid-party #party .pe{display:none}#party .pt{cursor:pointer;user-select:none}
+body.hid-quest #quest .q{display:none}#quest .qt{cursor:pointer;user-select:none}body.hid-quest #quest .qt{border-bottom:0;margin-bottom:0;padding-bottom:0}
+body.hid-mini #minimap .mw{display:none}
+#strip #hidebtn.on{background:linear-gradient(#6b5226,#2a1f0d);box-shadow:inset 0 0 0 1px #ffd24a}
