@@ -18,7 +18,11 @@
     const m = maps()[id]; if (!m) return { ok: false, reason: 'unknown' };
     if (m.battleground) return { ok: false, reason: 'instance' };
     if (id === G.Dungeon.MAP) { const c = G.Dungeon.canEnter(p); return c.ok ? { ok: true, dungeon: true } : { ok: false, reason: c.reason, need: c.reason === 'level' ? G.Dungeon.MIN_LEVEL : undefined }; }
-    const r = m.req || {};
+    return T.gate(p, id);
+  };
+  // luật vào bản đồ thường (cấp, môn phái): dùng cho cả đi qua cổng lẫn lệnh bài
+  T.gate = function (p, id) {
+    const m = maps()[id], r = (m && m.req) || {};
     if (r.level && p.level < r.level) return { ok: false, reason: 'level', need: r.level };
     if (r.sect && p.sect !== r.sect) return { ok: false, reason: 'sect', need: r.sect };
     return { ok: true };

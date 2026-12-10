@@ -36,6 +36,10 @@ function createHub(opts) {
   // ---------- thế giới ----------
   const roomOf = p => isInstanceMap(p.mapId) ? p.mapId + '#' + p.id : p.mapId;
   const inRoom = p => { const r = roomOf(p), a = []; for (const q of players.values()) if (q !== p && roomOf(q) === r) a.push(q); return a; };
+  // phái đọc từ bản lưu của khách (như cấp độ: máy chủ chưa kiểm chứng được), chỉ nhận id phái có thật
+  const sectOf = v => (typeof v === 'string' && GD.Data.Sects && GD.Data.Sects[v] ? v : null);
+  // điều kiện vào bản đồ (cấp, phái) — dùng cho cả cổng lẫn dịch chuyển; trả lý do từ chối hoặc null
+  const entryBar = (p, id) => { const rq = Maps[id].req; if (!rq) return null; if (rq.level && p.level < rq.level) return 'level'; if (rq.sect && p.sect !== rq.sect) return 'sect'; return null; };
   const pub = p => ({ id: p.id, name: p.name, level: p.level, look: p.look, faction: p.faction, mapId: p.mapId, x: p.x, y: p.y, f: p.f });
   const spawnOf = id => Maps[id].spawn;
   function persist(p) {
@@ -62,7 +66,7 @@ function createHub(opts) {
     conn.user = user; online.set(user, conn);
     const token = newToken(); sessions.set(token, { user, exp: now() + LIM.TOKEN_MS }); return token;
   }
-  const charView = c => ({ id: c.id, name: c.name, level: c.level, look: c.look, faction: c.faction, mapId: c.mapId });
+  const charView = c => ({ id: c.id, name: c.name, level: c.level, sect: sectOf(c.sect), look: c.look, faction: c.faction, mapId: c.mapId });
   const myChars = conn => (db.accounts[conn.user].chars || []).map(id => db.chars[id]).filter(Boolean);
 
   const H = {
@@ -128,7 +132,7 @@ function createHub(opts) {
       const p = conn.player; if (!p) return fail(conn, m, 'not_in_world'); if (typeof m.to !== 'string' || !Maps[m.to] || isInstanceMap(m.to)) return fail(conn, m, 'invalid');
       if (m.via === 'tele') {                      // Thông Thiên Lệnh / Hồi Thành Phù: tới bản đồ thường bất kỳ, không cần cổng (có/không có lệnh bài do bản lưu của khách, không kiểm chứng được)
         if (isInstanceMap(p.mapId) || p.mapId === m.to) return fail(conn, m, 'invalid');
-        const rq = Maps[m.to].req; if (rq && rq.level && p.level < rq.level) return fail(conn, m, 'level');
+        const bar = entryBar(p, m.to); if (bar) return fail(conn, m, bar);
         if (now() - p.lastTele < LIM.TELE_GAP) return fail(conn, m, 'too_often');
         p.lastTele = now(); placeIn(p, m.to, spawnOf(m.to).x, spawnOf(m.to).y); return res(conn, m, enterInfo(p));
       }
@@ -137,6 +141,7 @@ function createHub(opts) {
         p.lastTown = now(); placeIn(p, TOWN, spawnOf(TOWN).x, spawnOf(TOWN).y); return res(conn, m, enterInfo(p));
       }
       const pt = (Maps[p.mapId].portals || []).find(q => q.to === m.to && cheb(q, { x: p.x, y: p.y }) <= 3); if (!pt) return fail(conn, m, 'not_near_portal');
+      const bar = entryBar(p, m.to); if (bar) return fail(conn, m, bar);
       placeIn(p, m.to, pt.toX, pt.toY); res(conn, m, enterInfo(p));
     },
     instance(conn, m) {
@@ -162,7 +167,7 @@ function createHub(opts) {
       const p = conn.player; if (!p) return fail(conn, m, 'not_in_world'); if (typeof m.state !== 'string' || m.state.length > LIM.MAX_SAVE) return fail(conn, m, 'invalid');
       let o; try { o = JSON.parse(m.state); } catch (e) { return fail(conn, m, 'invalid'); } if (!o || typeof o !== 'object' || !Number.isInteger(o.level) || o.level < 1 || o.level > 99) return fail(conn, m, 'invalid');
       if (now() - p.lastSave < LIM.SAVE_GAP) return fail(conn, m, 'too_often');
-      p.lastSave = now(); const c = db.chars[p.id]; c.state = m.state; c.level = o.level; store.dirty();
+      p.lastSave = now(); const c = db.chars[p.id]; c.state = m.state; c.level = o.level; c.sect = p.sect = sectOf(o.sect); store.dirty();
       if (p.level !== o.level) { p.level = o.level; for (const q of inRoom(p)) out(q.conn, { type: 'lvl', id: p.id, level: p.level }); } res(conn, m, {});
     },
   };

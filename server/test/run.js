@@ -36,6 +36,14 @@ let n = 0, fails = 0; const t = async (name, f) => { try { await f(); n++; conso
     b.s.close(); assert.equal((await a.wait(m => m.type === 'leave')).id, cb.id);
     a.s.close();
   });
+  await t('sect mountains: the server refuses outsiders and opens for disciples, on the teleport path too', async () => {
+    const a = await ws(port); assert.ok((await a.req('register', { user: 'sectguy', pass: 'secret1' })).ok);
+    const c = (await a.req('createChar', { name: 'Sectguy', look: look(), faction: 'Tong' })).char; assert.ok((await a.req('enter', { char: c.id })).ok);
+    let r = await a.req('travel', { to: 'son_mon_vo_dang', via: 'tele' }); assert.equal(r.ok, false); assert.equal(r.err, 'sect');
+    assert.ok((await a.req('save', { state: JSON.stringify({ level: 20, sect: 'caibang' }) })).ok);
+    r = await a.req('travel', { to: 'son_mon_vo_dang', via: 'tele' }); assert.equal(r.ok, false, 'another sect is still an outsider'); assert.equal(r.err, 'sect');
+    r = await a.req('travel', { to: 'son_mon_cai_bang', via: 'tele' }); assert.ok(r.ok, 'own mountain opens: ' + JSON.stringify(r)); a.s.close();
+  });
   await t('an oversized frame closes the connection instead of being parsed', async () => { const a = await ws(port); a.s.send('x'.repeat(600 * 1024)); await new Promise(r => setTimeout(r, 300)); assert.ok(a.closed); });
   await t('binary frames and garbage are ignored without killing the server', async () => { const a = await ws(port); a.s.send(Buffer.from([1, 2, 3])); a.s.send('not json'); const r = await a.req('ping', {}); assert.ok(r.ok); a.s.close(); });
   await gs.close(); console.log(n + ' passed, ' + fails + ' failed'); process.exit(fails ? 1 : 0);

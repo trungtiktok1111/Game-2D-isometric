@@ -25,7 +25,7 @@
     return { isNpc: true, npcId: n.id, name: NPCNAME[n.id] || n.id, level: 99, hp: 1, maxHp: 1, tile: { x: n.x, y: n.y }, pos: { x: n.x, y: n.y }, path: [], facing: 2, mounted: false, faction: 'Tong' };
   }
   // Online: đổi bản đồ phải được máy chủ cho phép (cổng, phụ bản, về thành); máy chủ trả vị trí và người chơi trong bản đồ mới.
-  const TRAVEL_WHY = { not_near_portal: 'Hãy đến gần cổng dịch chuyển rồi hãy đi.', too_often: 'Bạn vừa về thành, hãy đợi vài giây.', invalid: 'Không thể đến nơi này.', level: 'Chưa đủ cấp để vào nơi này.', closed: 'Mất kết nối máy chủ.', offline: 'Mất kết nối máy chủ.', timeout: 'Máy chủ không trả lời.' };
+  const TRAVEL_WHY = { not_near_portal: 'Hãy đến gần cổng dịch chuyển rồi hãy đi.', too_often: 'Bạn vừa về thành, hãy đợi vài giây.', invalid: 'Không thể đến nơi này.', level: 'Chưa đủ cấp để vào nơi này.', sect: 'Nơi này chỉ dành cho đệ tử môn phái tương ứng.', closed: 'Mất kết nối máy chủ.', offline: 'Mất kết nối máy chủ.', timeout: 'Máy chủ không trả lời.' };
   let pendingVia = null;   // 'tele' | 'scroll': lần đổi bản đồ tới là dịch chuyển bằng lệnh bài/phù, không qua cổng
   function changeOnline(id, tile, done) {
     const O = G.Online, md = G.Data.Maps[id]; if (O.busy) { if (done) done(); return; }
@@ -293,7 +293,7 @@
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
     if (G.Map.current.battleground && !G.PvP.state.active) { bgIdle += dt; if (bgIdle >= BG_RETURN) { bgIdle = 0; loadMap('duongchau'); } } else bgIdle = 0; // hết trận: xem kết quả vài giây rồi tự về Dương Châu
     G.Pets.tick(dt, S); G.Dungeon.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); updateAutoChip(dt); G.Skills.tick(dt, p); p.regen(dt);
-    if (portalCd <= 0 && G.Map.current.portals && !(G.Map.current.dungeon && C.state.auto)) for (const pt of G.Map.current.portals) if (cheb(p.tile, pt) <= 1) { travelTo(pt.to, { x: pt.toX, y: pt.toY }); break; }
+    if (portalCd <= 0 && G.Map.current.portals && !(G.Map.current.dungeon && C.state.auto)) for (const pt of G.Map.current.portals) if (cheb(p.tile, pt) <= 1) { const g = G.Travel.gate(p, pt.to); if (!g.ok) { portalCd = 4; p.path = []; say(g.reason === 'level' ? `Cổng ${G.Data.Maps[pt.to].name}: cần đạt cấp ${g.need}.` : `${G.Data.Maps[pt.to].name} chỉ dành cho đệ tử ${(G.Data.Sects[g.need] || {}).name || 'môn phái'}.`, '#ffd24a'); break; } travelTo(pt.to, { x: pt.toX, y: pt.toY }); break; }
     if (mark) { mark.age += dt; if (mark.age > 0.8 || !p.path.length) mark = null; }
     Cam.follow(p.pos, dt); H.update(p, dt, S); updateSiege(); updateDungeon(); updateCursor();
   }

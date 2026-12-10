@@ -77,3 +77,9 @@ test('destinations: lists every place with its state so the panel can show locks
   assert.ok(by(G.Dungeon.MAP) && by(G.Dungeon.MAP).kind === 'dungeon' && !by(G.Dungeon.MAP).ok && by(G.Dungeon.MAP).reason === 'level', 'dungeon locked for a level-10 player');
   assert.ok(T.REASON.level && T.REASON.noToken && T.REASON.cooldown && T.REASON.busy && T.REASON.here, 'every refusal has a message');
 });
+test('travel: walking through a portal obeys the same entry rules (a sect mountain turns outsiders away, and says why)', () => {
+  const p = new G.Entities.Player({ name: 'Khach' }); p.level = 30; const T = G.Travel;
+  assert.deepEqual(T.gate(p, 'son_mon_vo_dang'), { ok: false, reason: 'sect', need: 'vodang' });
+  p.sect = 'vodang'; assert.equal(T.gate(p, 'son_mon_vo_dang').ok, true); assert.equal(T.gate(p, 'huongthuy').ok, true, 'ordinary maps have no entry rule');
+  assert.equal(T.gate(p, 'phoban_hang').ok, true, 'instances keep their own rules (entered by event, not by portal)');
+});
