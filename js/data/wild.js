@@ -1,0 +1,96 @@
+(function () {
+  // Dựng các bãi săn quái rộng (G.Places.FIELDS) từ cùng bộ sprite thôn/thành: đường đất uốn khúc từ cổng, ao hồ, rừng ở rìa, từng đám cây, và các bãi quái mọc
+  // dần theo cấp khi đi sâu vào trong. Xác định theo seed (client và máy chủ ra cùng một bản đồ); chọn loài quái dùng bộ sinh số riêng nên không làm lệch hình vẽ.
+  const G = globalThis.Game, PL = G.Places, M = PL.MAT, D = G.Data, Maps = D.Maps, FR = PL.FOREST;
+  const ok = a => (a || []).filter(k => D.Props[k]);
+  const POOL = {
+    grass: { trees: ok(['dq_cay_da', 'dq_bui_tre', 'kt2_cay_lieu', 'kt2_cay_moc_lan', 'm23_lieu_bo_song', 'm20_cay_dau', 'm20_moc_huong', 'dq_cay_da', 'm22_bach_qua']), shrubs: ok(['rt_da_co_thu', 'm17_cum_co', 'dq_bui_ma_non', 'rt_bui_truc', 'm22_da_reu', 'dq_bo_co_hoa_dai', 'm20_khom_truc', 'kt2_bui_truc']), decor: ok(['m23_coc_neo', 'dq_dong_rom', 'dq_bao_thoc', 'm22_hoa_cuc', 'm17_hang_hoa', 'm23_da_ben_bo']) },
+    snow: { trees: ok(['m19_cum_tung_tuyet', 'tl_thong_tuyet', 'm19_mai_trang', 'm19_tre_moc_tuyet']), shrubs: ok(['tl_co_kho_va_da_tuyet', 'm19_tre_moc_tuyet', 'm19_mai_trang']), decor: ok(['m19_bon_ngam_go', 'm19_khom_cu_cai', 'm19_luong_sam']) },
+    sand: { trees: ok(['m17_cum_co', 'm17_cum_hoa_duong', 'm17_da_ven_bo', 'm17_cum_da_ngam', 'm17_vach_da']), shrubs: ok(['m17_cum_co', 'm17_cum_da_ngam', 'm17_cum_hoa_duong']), decor: ok(['m17_thung_troi', 'm17_cot_neo', 'm17_hang_hoa']) },
+    lava: { trees: ok(['m18_cum_hac_diem', 'm18_tung_kho', 'm18_vach_bazan', 'm18_cum_tinh_the', 'm18_bia_da']), shrubs: ok(['m18_cum_tinh_the', 'm18_cum_hac_diem', 'm18_tung_kho']), decor: ok(['m18_thung_quang', 'm18_co_rach', 'm18_dung_cu_ren']) },
+  };
+  const monstersIn = (lo, hi) => Object.values(D.Monsters || {}).filter(m => m.level >= lo && m.level <= hi && !m.boss);
+  // Chọn quái cho một đám theo cấp L: loài có cấp gần L nhất (cho phép hai loài gần nhất để bãi không đơn điệu)
+  function speciesFor(pool, L, r) {
+    if (!pool.length) return null;
+    const s = pool.slice().sort((a, b) => Math.abs(a.level - L) - Math.abs(b.level - L)).slice(0, 2);
+    return s[r() < 0.65 ? 0 : s.length - 1].id;
+  }
+  const nearRoad = (p, x, y, d) => { for (let j = y - d; j <= y + d; j++) for (let i = x - d; i <= x + d; i++) if (p.inb(i, j, 0) && p.occ[j][i] === 2) return true; return false; };
+  // đặt khoảng trống (occ=2: không có cây/ao mọc lên) quanh một điểm
+  function reserve(p, x, y, rad) { for (let j = y - rad; j <= y + rad; j++) for (let i = x - rad; i <= x + rad; i++) if (p.inb(i, j, 2) && p.occ[j][i] === 0) p.occ[j][i] = 2; }
+  // đường gấp khúc từ (x0,y0) tới (x1,y1) theo trục: ngang rồi dọc
+  const branch = (p, x0, y0, x1, y1, wd = 1) => p.road([[x0, y0], [x1, y0], [x1, y1]], wd, M.dirt);
+
+  function wild(o) {
+    const W = o.w, H = o.h, cy = H >> 1, theme = o.theme || 'grass', pool = POOL[theme] || POOL.grass, rs = PL.rngf(o.seed + 7919);
+    const p = new PL.Place({ id: o.id, name: o.name, w: W, h: H, kind: 'field', theme, seed: o.seed, base: M.grass });
+    // 1. trục đường chính uốn khúc từ cổng Tây sang Đông (từng đoạn ngang, mỗi đoạn lệch lên/xuống một chút)
+    const spine = [[3, cy]]; let sx = 3, sy = cy;
+    while (sx < W - 30) { sx = Math.min(W - 30, sx + 18 + Math.floor(p.r() * 16)); spine.push([sx, sy]); const ny = Math.max(28, Math.min(H - 28, sy + Math.floor((p.r() - 0.5) * 36))); if (ny !== sy) { sy = ny; spine.push([sx, sy]); } }
+    if (o.east) { spine.push([W - 4, sy]); if (sy !== cy) spine.push([W - 4, cy]); }
+    p.road(spine, 2, M.dirt);
+    // 2. các đám quái trên lưới lệch ngẫu nhiên, mỗi đám có sân trống và đường nhánh nối vào trục
+    const SP = o.spacing || 26, groups = [], lvls = o.lo === undefined ? null : [o.lo, o.hi];
+    const spineAt = x => { let best = spine[0][1]; for (const [px, py] of spine) if (px <= x) best = py; return best; };
+    for (let gy = 22; gy < H - 20; gy += SP) for (let gx = 30; gx < W - 18; gx += SP) {
+      const x = gx + Math.floor((p.r() - 0.5) * 12), y = gy + Math.floor((p.r() - 0.5) * 12);
+      if (Math.abs(y - spineAt(x)) < 10) continue;                                    // không đặt đám quái sát đường chính (người mới đi qua không bị vây)
+      if (o.bossSpawn && (Math.hypot(x - o.bossSpawn.x, y - o.bossSpawn.y) < 18 || Math.abs(y - cy) < 12)) continue;   // đường thẳng từ cổng tới boss cũng phải sạch quái
+      groups.push({ x, y });
+    }
+    for (const g of groups) { reserve(p, g.x, g.y, 5); branch(p, g.x, spineAt(g.x), g.x, g.y, 1); }
+    if (o.bossSpawn) reserve(p, o.bossSpawn.x, o.bossSpawn.y, 7);
+    // 3. ao hồ (chỉ ở chỗ còn trống hoàn toàn)
+    const free = (x, y, w, h) => { for (let j = y - 2; j < y + h + 2; j++) for (let i = x - 2; i < x + w + 2; i++) if (!p.inb(i, j, 3) || p.occ[j][i] !== 0) return false; return true; };
+    for (let n = 0, t = 0; n < Math.max(3, Math.round(W * H / 4500)) && t < 200; t++) {
+      const w = 8 + Math.floor(p.r() * 14), h = 6 + Math.floor(p.r() * 10), x = 12 + Math.floor(p.r() * (W - 24 - w)), y = 12 + Math.floor(p.r() * (H - 24 - h));
+      if (free(x, y, w, h)) { p.water(x, y, w, h); n++; }
+    }
+    // 4. rừng rìa bản đồ, đám cây rải theo cụm, bụi và đồ nhỏ
+    p.forest(ok(o.forest || (theme === 'snow' ? FR.snow : pool.trees)), 12, 0.6);
+    const clump = (kinds, centers, per, rad) => { for (let c = 0; c < centers; c++) { const cx = 10 + Math.floor(p.r() * (W - 20)), cyy = 10 + Math.floor(p.r() * (H - 20)); for (let i = 0; i < per; i++) p.put(p.pick(kinds), cx + Math.floor((p.r() - 0.5) * rad * 2), cyy + Math.floor((p.r() - 0.5) * rad * 2), p.r() < 0.5); } };
+    const area = W * H;
+    clump(pool.trees, Math.round(area / 420), 14, 7);
+    p.scatter(pool.trees, Math.round(area * 0.012), 8, 8, W - 8, H - 8);
+    p.scatter(pool.shrubs, Math.round(area * 0.012), 8, 8, W - 8, H - 8);
+    p.scatter(pool.decor, Math.round(area * 0.006), 8, 8, W - 8, H - 8);
+    // 5. cổng
+    const back = o.back, east = o.east;
+    if (back) p.portal(3, cy, back.to, back.toX, back.toY, M.dirt);
+    if (east) p.portal(W - 4, cy, east.to, east.toX, east.toY, M.dirt);
+    for (const l of o.links || []) { p.portal(l.x, l.y, l.to, l.toX, l.toY, M.dirt); branch(p, l.x, l.y, l.x, spineAt(l.x), 1); }
+    p.spawn = { x: 6, y: cy };
+    // 6. quái: cấp tăng dần theo độ sâu trong bản đồ (cổng Tây thấp nhất)
+    const pop = o.species ? o.species.map(id => (D.Monsters || {})[id]).filter(Boolean) : lvls ? monstersIn(lvls[0] - 2, lvls[1] + 2) : [], spawns = [];
+    for (const g of groups) {
+      const t = Math.max(0, Math.min(1, (g.x - 24) / (W - 48) + (rs() - 0.5) * 0.12)), L = lvls ? lvls[0] + (lvls[1] - lvls[0]) * t : 1, sp = speciesFor(pop, L, rs);
+      if (sp) spawns.push({ monster: sp, x: g.x, y: g.y, count: 5 + Math.floor(rs() * 3) });
+    }
+    const extra = { safe: false, town: false, place: undefined, field: true, monsterSpawns: spawns, spawn: p.spawn };
+    if (o.boss) { extra.boss = o.boss; extra.bossSpawn = o.bossSpawn; }
+    if (o.req) extra.req = o.req;
+    const m = p.finish(extra); m.npcs = []; return m;
+  }
+  PL.wild = wild;
+  // Các bản đồ quái cũ (chuỗi Hương Thủy → Hỏa Long Cốc) dựng lại thật rộng, giữ id, tên, boss, loài quái và các cổng sang thôn
+  const REGION = [['huongthuy', 160, 'duongchau'], ['bacthaonguyen', 192], ['thanhthanh', 192], ['tuyetson', 208], ['sa_mac', 224], ['hoa_dia', 224]];
+  const chain = REGION.map(r => r[0]);
+  REGION.forEach(([id, size], i) => {
+    const old = Maps[id]; if (!old) return;
+    const prev = i ? chain[i - 1] : 'duongchau', next = chain[i + 1], cy = size >> 1, lv = old.monsterSpawns.map(s => ((D.Monsters || {})[s.monster] || { level: 1 }).level);
+    const sizeOf = k => (REGION.find(r => r[0] === k) || [0, 0])[1];
+    const o = { id, name: old.name, w: size, h: size, theme: old.theme, seed: 601 + i, lo: Math.min(...lv), hi: Math.max(...lv), species: [...new Set(old.monsterSpawns.map(s => s.monster))], spacing: 24,
+      boss: old.boss, bossSpawn: old.boss ? { x: size - 16, y: cy } : undefined,
+      back: prev === 'duongchau' ? { to: 'duongchau', toX: 45, toY: 25 } : { to: prev, toX: sizeOf(prev) - 6, toY: sizeOf(prev) >> 1 },
+      east: next ? { to: next, toX: 6, toY: sizeOf(next) >> 1 } : undefined,
+      links: old.portals.filter(q => q.to !== prev && q.to !== next).map(q => ({ x: q.x, y: q.y, to: q.to, toX: q.toX, toY: q.toY })) };
+    wild(o);
+  });
+  // cửa Dương Châu → Hương Thủy: chỗ đứng mới ở đầu bản đồ rộng
+  Object.assign(Maps.duongchau.portals.find(q => q.to === 'huongthuy'), { toX: 6, toY: 80 });
+  for (const f of PL.FIELDS) {
+    const d = PL.fieldDoor(f);
+    wild(Object.assign({}, f, { back: { to: f.town, toX: d.in[0], toY: d.in[1] } }));
+  }
+})();

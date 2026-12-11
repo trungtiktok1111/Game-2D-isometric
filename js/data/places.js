@@ -5,7 +5,7 @@
   const grid = (w, h, v) => Array.from({ length: h }, () => Array(w).fill(v));
   const rngf = seed => { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223) >>> 0; return s / 4294967296; }; };
   // Nhân vật cao ~65px trên màn hình, ô rộng 64px: ảnh gốc của gói vẽ nhà chỉ cao hơn người ~1,6 lần nên phóng lên theo loại để nhà cao ~3 người, cây to hơn người, đồ nhỏ vẫn vừa tay
-  const SCALE = { b: 1.75, s: 1.55, w: 1.55, f: 1.5, t: 1.5, p: 1.35 };
+  const SCALE = { b: 1.75, s: 1.55, w: 1.55, f: 1.5, t: 1.35, p: 1.35 };
   const scaleOf = k => { const p = P[k]; return p ? (SCALE[p.tag] || 1) : 1; };
   // ô chiếm theo loại sprite (theo cỡ đã phóng): b nhà, s quầy, w tường/cổng, f cảnh lớn, t cây, p đồ nhỏ
   function fpOf(k) {

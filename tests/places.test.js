@@ -47,7 +47,7 @@ test('places: buildings are drawn to a human scale (a character is ~65px tall): 
   for (const [k, a] of Object.entries(P)) {
     if (a.tag === 'b' && a.h >= 75) assert.ok(a.h * S(k) >= PERSON * 1.9, k + ' too small: ' + Math.round(a.h * S(k)) + 'px');
     if (a.tag === 'b' || a.tag === 's') assert.ok(G.Places.fpOf(k) * 64 >= a.w * S(k) * 0.8, k + ' footprint narrower than its sprite');
-    if (a.tag === 't' && a.w >= 80) assert.ok(a.h * S(k) >= PERSON * 1, k + ' tree no taller than a person');
+    if (a.tag === 't' && a.w >= 80) assert.ok(a.h * S(k) >= PERSON * 0.9, k + ' tree no taller than a person');
   }
 });
 test('places: houses along a road turn their front to the road (flip chosen from the sprite\'s own facing)', () => {

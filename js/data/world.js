@@ -3,6 +3,7 @@
   const G = globalThis.Game, PL = G.Places, M = PL.MAT, Maps = G.Data.Maps;
   const ok = a => (a || []).filter(k => G.Data.Props[k]);   // bỏ id chưa đóng gói, tránh vỡ khi bộ sprite thay đổi
   const FR = PL.FOREST;
+  const fieldGate = (p, id, mat) => { const f = PL.fieldOf(id); if (f) { const d = PL.fieldDoor(f); p.portal(d.at[0], d.at[1], f.id, 6, f.h >> 1, mat); } };   // cổng ra bãi săn quái của nơi này
 
   // ---------- THÔN (96×96): đường chữ thập, quảng trường đất, nhà dọc đường, ruộng/sông tùy nơi ----------
   function village(o) {
@@ -22,6 +23,7 @@
     p.scatter(ok(o.decor), 90, 6, 6, 90, 90);
     p.npc('ruong_chua_do', sq[0] + 3, sq[1] + 3); p.npc('chuong_quay', sq[0] + sq[2] - 4, sq[1] + 3); p.npc('tho_ren', sq[0] + 3, sq[1] + sq[3] - 4); p.npc('thuong_nhan', sq[0] + sq[2] - 4, sq[1] + sq[3] - 4);
     p.portal(3, C, o.from, o.toX, o.toY);
+    fieldGate(p, o.id, M.dirt);
     p.spawn = { x: 6, y: C };
     return p.finish();
   }
@@ -66,6 +68,7 @@
     p.scatter(ok(o.trees), 200, 6, 6, N - 8, N - 8); p.scatter(ok(o.decor), 160, 6, 6, N - 8, N - 8);
     p.npc('ruong_chua_do', 62, 62); p.npc('chuong_quay', 80, 62); p.npc('tho_ren', 62, 80); p.npc('thuong_nhan', 80, 80);
     for (const [side, g] of Object.entries(o.gates || {})) { const gt = GATE[side]; p.portal(gt.at[0], gt.at[1], g[0], g[1], g[2], M.stone); }
+    fieldGate(p, o.id, M.stone);
     p.spawn = { x: 71, y: 76 };
     return p.finish();
   }
@@ -101,13 +104,14 @@
     for (const [x, y] of [[32, 46], [32, 52], [28, 38], [28, 58], [60, 46], [66, 52], [44, 40], [44, 58]]) if (deco.length) p.put(p.pick(deco), x, y);   // lư hương/đèn đá giữa sân
     for (let i = 0; i < 16 && yard.length; i++) p.put(p.pick(yard), 62 + (i % 4) * 3, 72 + Math.floor(i / 4) * 2, p.r() < .5);
     p.npc('chuong_mon', 30, 48); p.npc('ruong_chua_do', 58, 44); p.npc('chuong_quay', 70, 52); p.npc('tho_ren', 66, 78);
-    p.road([[14, 48], [W - 8, 48]], 2, M.stone); p.road([[52, 18], [52, 80]], 2, M.stone);
+    p.road([[14, 48], [W - 8, 48]], 2, M.stone); p.road([[52, 4], [52, 80]], 2, M.stone);
     p.rect(22, 34, 22, 30, M.stone, 2); p.rect(54, 40, 20, 18, M.stone, 2); p.rect(58, 70, 22, 14, M.stone, 2);
     if (o.pond) { p.water(16, 76, 22, 14); p.water(84, 12, 14, 10); }
     p.forest(ok(o.forest), 14, 0.6);
     p.scatter(halls, 60, 10, 10, 108, 90); p.scatter(yard.concat(deco), 90, 10, 10, 108, 90); p.scatter(stalls, 10, 10, 10, 108, 90);
     p.scatter(deco, 40, 10, 10, 108, 90); p.scatter(ok(o.trees), 120, 8, 8, 112, 92);
     p.portal(W - 3, 49, o.to[0], o.to[1], o.to[2], M.stone); p.clear(W - 6, 49, 2, M.stone);
+    fieldGate(p, o.id, M.stone);
     p.spawn = { x: W - 6, y: 49 };
     return p.finish({ sectId: o.sectId, req: o.sectReq ? { sect: o.sectReq } : undefined });
   }

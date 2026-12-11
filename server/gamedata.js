@@ -2,7 +2,7 @@
 // để máy chủ và client dùng CÙNG MỘT luật (cùng một bản đồ, cùng một cách kiểm tra tên) mà không đụng biến toàn cục của tiến trình.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
-const ORDER = ['core', 'data/sprites', 'data/skills', 'data/sects', 'data/maps', 'data/props', 'data/places', 'data/world', 'map', 'create'];
+const ORDER = ['core', 'data/sprites', 'data/skills', 'data/sects', 'data/maps', 'data/props', 'data/places', 'data/fields', 'data/world', 'data/wild', 'map', 'create'];
 function load() {
   const ctx = vm.createContext({ console, Math, JSON, Date, Object, Array, Number, String, Set, Map, Promise, setTimeout, clearTimeout });
   ctx.globalThis = ctx; // các tệp dùng globalThis.Game

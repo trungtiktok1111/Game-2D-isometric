@@ -78,7 +78,9 @@
   C.updateMonsters = function (dt, ctx) {
     C.ctx = ctx;
     if (G.Map.current && G.Map.current.safe) return;
+    const pt = ctx.player.tile;
     for (const m of ctx.monsters.slice()) {
+      if (m.state !== 'dead' && !m.poison && !m.isBoss && Math.max(Math.abs(m.tile.x - pt.x), Math.abs(m.tile.y - pt.y)) > 44) continue;   // bãi quái rộng hàng trăm con: quái ở xa đứng yên cho nhẹ máy
       if (m.poison && m.state !== 'dead') {
         const step = Math.min(dt, m.poison.t); m.poison.t -= step; m.poison.acc = (m.poison.acc || 0) + step; let dead = false;
         while (m.poison.acc >= 1 - 1e-6 && !dead) { m.poison.acc -= 1; G.Events.emit('damage', { target: m, amount: Math.round(m.poison.dps), hit: true, crit: false, skill: null }); if (m.takeDamage(Math.round(m.poison.dps))) { C.killMonster(ctx, m); dead = true; } }

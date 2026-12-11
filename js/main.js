@@ -315,7 +315,7 @@
     for (const b of G.PvP.state.active ? G.PvP.state.banners : []) R.drawBanner(g, b, Cam);
     const t = C.state.target; if (t && t.state !== 'dead') { const q = screenOf(t); g.save(); g.strokeStyle = '#ff6a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 22, 11, 0, 0, 7); g.stroke(); g.restore(); }
     const pet = G.Pets.entity(p), props = G.Map.visibleScenery ? G.Map.visibleScenery(Cam) : [];
-    const ents = [p].concat(S.bots, S.monsters, S.npcs, pet ? [pet] : [],
+    const ents = [p].concat(S.bots, S.monsters.length > 60 ? S.monsters.filter(m => Math.abs(m.tile.x - p.tile.x) <= 40 && Math.abs(m.tile.y - p.tile.y) <= 40) : S.monsters, S.npcs, pet ? [pet] : [],
       props.map(o => ({ scenery: o, pos: o, depth: G.Map.sceneDepth(o) })))
       .sort((a, b) => (a.depth ?? R.depth(a)) - (b.depth ?? R.depth(b)));
     for (const e of ents) {

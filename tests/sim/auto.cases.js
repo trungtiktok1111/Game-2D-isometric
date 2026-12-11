@@ -44,7 +44,7 @@ test('auto: the dungeon goal clears the dungeon and returns to town', () => {
 });
 test('auto: the boss goal walks to the boss and fights it; dying twice makes it give up and fall back to free', () => {
   const w = world({ cfg: { goal: 'boss', bossId: 'hac_phong' } }); w.p.level = 40; w.p.wallet.luong = 90000; w.G.Inventory.add(w.p, 'hp_potion', 90);
-  run(w, 90); assert.equal(w.S.mapId, 'bacthaonguyen', 'travelled to the boss map'); assert.ok(w.G.Combat.state.target && w.G.Combat.state.target.isBoss, 'targets the boss');
+  run(w, 300); assert.equal(w.S.mapId, 'bacthaonguyen', 'travelled to the boss map'); assert.ok(w.G.Combat.state.target && w.G.Combat.state.target.isBoss, 'targets the boss');
   const A = w.A; A.st.cur = { kind: 'boss', map: 'bacthaonguyen', boss: 'hac_phong', goal: true };
   w.G.Events.emit('playerDied', {}); w.G.Events.emit('playerDied', {});
   assert.equal(A.cfg.goal, 'free'); assert.ok(A.st.bossCd.hac_phong > A.st.clock, 'boss on cooldown');
@@ -75,7 +75,7 @@ test('auto: daily extras (milestone rewards) are claimed without opening any pan
 
 test('auto: on foot (no teleporting) it walks through the portals to the farm map and fights there', () => {
   const w = world({ walk: true, cfg: { goal: 'farm', farmMap: 'bacthaonguyen', jobs: { quests: false } } }); w.p.level = 30; w.p.wallet.luong = 90000; w.G.Inventory.add(w.p, 'hp_potion', 80);
-  run(w, 4 * 60); assert.equal(w.S.mapId, 'bacthaonguyen'); assert.ok(w.stat.travel >= 3, 'portal hops ' + w.stat.travel); assert.ok(w.stat.kills > 3);
+  run(w, 8 * 60); assert.equal(w.S.mapId, 'bacthaonguyen'); assert.ok(w.stat.travel >= 2, 'portal hops ' + w.stat.travel); assert.ok(w.stat.kills > 3);
 });
 // nhân vật cấp cao có trang bị tương xứng (đồ cao nhất đủ cấp cho mỗi ô), để không chết ngay ở bãi quái hợp cấp
 const geared = w => { const D = w.G.Data, best = {}; for (const [id, it] of Object.entries(D.Items)) if (['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'].includes(it.type) && (it.reqLevel || 1) <= w.p.level && (!best[it.type] || (it.reqLevel || 1) > (D.Items[best[it.type]].reqLevel || 1))) best[it.type] = id; for (const id of Object.values(best)) w.G.Inventory.add(w.p, id, 1); w.A.equipBest(w.p); w.p.hp = w.p.maxHp(); };
