@@ -161,6 +161,174 @@
       "alpha_verified": true,
       "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
       "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "dao_0",
+      "name": "Đao Pháp Nhập Môn",
+      "file": "dao_0.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "dao_10",
+      "name": "Phách Địa Đao",
+      "file": "dao_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "dao_20",
+      "name": "Truy Phong Đao",
+      "file": "dao_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "dao_30",
+      "name": "Liệt Sơn Đao",
+      "file": "dao_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "dao_40",
+      "name": "Huyết Ảnh Đao",
+      "file": "dao_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "dao_50",
+      "name": "Thiên Địa Đao",
+      "file": "dao_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "dao_60",
+      "name": "Trảm Long Đao",
+      "file": "dao_60.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "chung_0",
+      "name": "Điểm Huyệt Thủ",
+      "file": "chung_0.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "chung_10",
+      "name": "Khinh Công Phi Thân",
+      "file": "chung_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "chung_20",
+      "name": "Hộ Thể Chân Khí",
+      "file": "chung_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "chung_30",
+      "name": "Dưỡng Sinh Quyết",
+      "file": "chung_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "chung_40",
+      "name": "Tụ Khí Quyết",
+      "file": "chung_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "chung_50",
+      "name": "Tâm Pháp Vòng Sáng",
+      "file": "chung_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "chung_60",
+      "name": "Nội Công Tuyệt Đỉnh",
+      "file": "chung_60.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
     }
   ]
 }
