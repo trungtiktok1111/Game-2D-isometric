@@ -62,6 +62,18 @@
         if (this.r() >= skip && this.put(k, x, y, flipFor(k, want, this.r))) c += fp + gap; else c += 1;
       }
     }
+    // hàng nhà thẳng hàng: mép nam của nhà chạm ngõ y=lane, mặt tiền quay nam (SW), cách nhau gap ô, né các đoạn x trong avoid. Trả về số nhà đã dựng
+    row(lane, x0, x1, kinds, gap = 1, avoid = []) {
+      let c = x0, n = 0;
+      while (c < x1) {
+        const k = this.pick(kinds), fp = Math.max(1, fpOf(k)); if (fpOf(k) < 0) continue;
+        const bad = avoid.find(([a, b]) => c + fp - 1 >= a && c <= b);
+        if (bad) { c = bad[1] + 1; continue; }
+        if (c + fp > x1) break;
+        if (this.put(k, c, lane - fp, FACE[k] === 'R')) { n++; c += fp + gap; } else c++;
+      }
+      return n;
+    }
     scatter(kinds, n, x0, y0, x1, y1) {   // rải cảnh vật ngẫu nhiên trong vùng, né chỗ đã có
       for (let i = 0, t = 0; i < n && t < n * 8; t++) { const x = x0 + Math.floor(this.r() * (x1 - x0)), y = y0 + Math.floor(this.r() * (y1 - y0)); if (this.put(this.pick(kinds), x, y, this.r() < 0.5)) i++; }
     }

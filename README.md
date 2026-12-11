@@ -75,6 +75,7 @@ Ngoài ra:
 - **Hiệu ứng kỹ năng** theo loại vũ khí và hệ ngũ hành (kiếm khí, chưởng ấn, côn quét, hào quang), hạt, rung màn hình khi bạo kích / boss, hiệu ứng lên cấp.
 - **Âm thanh và nhạc nền** tạo bằng Web Audio (không dùng tệp âm thanh): tiếng đánh, kỹ năng theo hệ, nhặt đồ, lên cấp, cổng dịch chuyển… và nhạc ngũ cung riêng cho thành / dã ngoại / boss. Chỉnh âm lượng ở bảng Hệ thống hoặc nút 🔊 trên HUD.
 - **Thế giới dựng từ tài nguyên (không dùng tranh toàn cảnh)**: 5 thôn 96×96 (Hòa Bình, Ngư Bến, Trúc Lâm, Tuyết Linh, Ốc Đảo), 4 thành lớn 144×144 (Thành Đô, Biện Kinh, Lâm An, Phượng Tường; Dương Châu là thành thứ năm) và 10 sơn môn 120×100, nối với nhau bằng cổng dịch chuyển. Mỗi nơi được **sinh bằng mã** (`js/data/places.js` + `world.js`): đường, nước, cầu, quảng trường, nhà, cây… đặt theo vật cản thật; nền vẽ bằng tile của game. Mỗi thôn/thành/sơn môn đều có Rương Chứa Đồ, Chưởng Quầy, Thợ Rèn, Thương Nhân.
+- **Quy hoạch thôn theo lối xưa**: cổng làng ở rìa tây → đường làng thẳng vào sân đình giữa làng (đình ở phía bắc sân, quay mặt nam; thềm đá, giếng, cây đa, ao, quầy hàng quanh sân); vòng ngõ ôm sân, nhà xếp thành hàng thẳng, chân nhà chạm ngõ, tất cả cùng quay mặt về nam (`Place.row`); sau nhà là vườn, phía nam là ruộng, ngoài cùng là lũy cây. Thành và sơn môn sẽ theo quy tắc riêng ở bước sau.
 - 22 bot đi lại, chat và chiến đấu để tạo cảm giác đông người, **đúng cấp theo từng bản đồ** (khoảng cấp quái ±3), cùng quà đăng nhập 7 ngày.
 
 ## Chế độ online (máy chủ riêng)

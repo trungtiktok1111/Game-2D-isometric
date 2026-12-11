@@ -4,47 +4,61 @@
   const ok = a => (a || []).filter(k => G.Data.Props[k]);   // bỏ id chưa đóng gói, tránh vỡ khi bộ sprite thay đổi
   const FR = PL.FOREST;
 
-  // ---------- THÔN (96×96): đường chữ thập, quảng trường đất, nhà dọc đường, ruộng/sông tùy nơi ----------
+  // ---------- THÔN (96×96): quy hoạch như làng xưa ----------
+  // Cổng làng ở rìa tây → đường làng chạy thẳng vào sân đình ở giữa (đình ở phía bắc sân, quay mặt về nam, trước đình là thềm đá, giếng, cây đa, ao ở phía nam).
+  // Quanh sân là vòng ngõ; nhà xếp thành hàng thẳng, mỗi hàng chân nhà chạm một ngõ, tất cả cùng quay mặt về nam (tọa bắc hướng nam); sau nhà là vườn, ngoài cùng là ruộng và lũy cây.
   function village(o) {
     const N = 96, C = 46, p = new PL.Place({ id: o.id, name: o.name, w: N, h: N, kind: 'village', theme: o.theme, seed: o.seed, base: M.grass });
-    const sq = [38, 38, 20, 18];
-    p.road([[3, C], [N - 4, C]], 2, M.dirt); p.road([[C, 8], [C, N - 8]], 2, M.dirt);
-    for (const a of [22, 70]) { p.road([[8, a], [N - 9, a]], 1, M.dirt); p.road([[a, 8], [a, N - 9]], 1, M.dirt); }   // ngõ phụ
-    p.rect(sq[0], sq[1], sq[2], sq[3], M.dirt, 2);
-    if (o.river) { const [rx, ry, rw, rh] = o.river; p.water(rx, ry, rw, rh); for (const y of [C, 22, 70]) p.bridge(rx, y, rw, y === C ? 2 : 1); }
-    p.forest(ok(o.forest), 12, 0.55);
-    const stalls = ok(o.stalls), houses = ok(o.houses);
-    for (const [x, y] of [[sq[0] - 2, sq[1] + 1], [sq[0] + sq[2], sq[1] + 1], [sq[0] - 2, sq[1] + 12], [sq[0] + sq[2], sq[1] + 12], [sq[0] + 8, sq[1] - 2], [sq[0] + 8, sq[1] + sq[3]]]) { const k = p.pick(stalls); p.put(k, x, y, p.faceTo(k, x, y, sq[0] + sq[2] / 2, sq[1] + sq[3] / 2)); }   // quầy quay mặt vào quảng trường
-    for (const [d, a0, a1, at, wd] of [['h', 6, 36, C, 2], ['h', 60, 90, C, 2], ['v', 10, 36, C, 2], ['v', 58, 86, C, 2], ['h', 10, 88, 22, 1], ['h', 10, 88, 70, 1], ['v', 10, 88, 22, 1], ['v', 10, 88, 70, 1]]) { p.along(d, a0, a1, at, wd, -1, houses, 2, .25); p.along(d, a0, a1, at, wd, 1, houses, 2, .25); }
-    p.scatter(houses, 40, 12, 12, 84, 84);
-    if (o.field) { const [fx, fy, fw, fh, k] = o.field; for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) if ((x + y) % 2 === 0 && p.r() < .85) p.put(k, x, y); }
-    p.scatter(ok(o.trees), 70, 6, 6, 90, 90);
-    p.scatter(ok(o.decor), 90, 6, 6, 90, 90);
-    p.npc('ruong_chua_do', sq[0] + 3, sq[1] + 3); p.npc('chuong_quay', sq[0] + sq[2] - 4, sq[1] + 3); p.npc('tho_ren', sq[0] + 3, sq[1] + sq[3] - 4); p.npc('thuong_nhan', sq[0] + sq[2] - 4, sq[1] + sq[3] - 4);
+    const houses = ok(o.houses), stalls = ok(o.stalls), trees = ok(o.trees), decor = ok(o.decor), fl = k => PL.FACE[k] === 'R';
+    const X0 = C - 10, X1 = C + 10, Y0 = C - 10, Y1 = C + 7;   // sân đình 21×18
+    p.rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, M.dirt);
+    const hall = ok([o.hall])[0], H = hall ? Math.max(1, PL.fpOf(hall)) : 0, hx = C - (H >> 1), hy = Y0 + 1;
+    if (hall) { p.put(hall, hx, hy, fl(hall)); p.rect(C - 5, hy + H, 11, 3, M.stone); }   // thềm đá trước đình
+    const flank = (dir, x) => { for (let i = 0; i < 2; i++) { const k = p.pick(stalls), fp = Math.max(1, PL.fpOf(k)); if (dir < 0) x -= fp + 1; if (p.put(k, x, hy, fl(k))) { if (dir > 0) x += fp + 1; } else if (dir > 0) x += 1; } };
+    flank(-1, hx - 1); flank(1, hx + H + 1);   // quầy hai bên đình, quay mặt về nam
+    p.put('kt1_gieng_da', X1 - 2, Y0 + 6, false); p.put(o.big || trees[0], X0 + 1, Y0 + 6, p.r() < .5);
+    for (const x of [X0 + 1, X1 - 2]) { const k = p.pick(stalls); p.put(k, x, C + 2, fl(k)); }   // hai quầy bên bờ ao, quay mặt về nam
+    // đường: đường làng từ cổng vào sân, bốn ngõ ngang, hai ngõ dọc ôm hai bên sân
+    const LANES = [24, 35, 58, 69], ALLEY = [C - 12, C + 12];
+    p.road([[3, C], [N - 4, C]], 2, M.dirt);
+    for (const l of LANES) p.road([[8, l], [N - 9, l]], 1, M.dirt);
+    for (const a of ALLEY) p.road([[a, 24], [a, 69]], 1, M.dirt);
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) if (p.occ[y][x] === 0) p.occ[y][x] = 2;   // sân là đất trống đi lại, không rải thêm gì
+    p.water(C - 6, C + 4, 13, 4);   // ao trước sân
+    if (o.river) { const [rx, ry, rw, rh] = o.river; p.water(rx, ry, rw, rh); for (const y of [C, ...LANES]) p.bridge(rx, y, rw, y === C ? 2 : 1); }
+    // các hàng nhà
+    const al = ALLEY.map(a => [a - 1, a + 1]), plaza = [[X0 - 3, X1 + 3]];
+    for (const [lane, avoid] of [[24, al], [35, al], [C, plaza], [58, plaza], [69, al]]) p.row(lane, 8, N - 8, houses, 1, avoid);
+    p.forest(ok(o.forest), 5, 0.75);   // lũy cây quanh làng
+    // sau nhà: vườn cây; phía bắc: vườn; phía nam: ruộng
+    for (const [y0, y1] of [[9, 19], [25, 30], [36, 41], [48, 53], [59, 64]]) { const a = (N - 20) * (y1 - y0 + 1); p.scatter(trees, Math.round(a / 22), 10, y0, N - 10, y1 + 1); p.scatter(decor, Math.round(a / 40), 10, y0, N - 10, y1 + 1); }
+    p.scatter(trees, 14, 10, 71, N - 10, 86); p.scatter(decor, 10, 10, 71, N - 10, 86);
+    if (o.field) { const k = o.field[4]; for (let y = 73; y < 84; y++) for (let x = 48; x < 86; x++) if ((x + y) % 2 === 0 && p.r() < .85) p.put(k, x, y); }
+    p.npc('ruong_chua_do', X0 + 2, C - 2); p.npc('chuong_quay', X1 - 2, C - 2); p.npc('tho_ren', C - 4, C + 3); p.npc('thuong_nhan', C + 4, C + 3);
     p.portal(3, C, o.from, o.toX, o.toY);
     p.spawn = { x: 6, y: C };
     return p.finish();
   }
   const VOPT = [
-    { id: 'lang_hoa_binh', name: 'Làng Hòa Bình', seed: 101, from: 'huongthuy', fx: 6, fy: 6,
+    { id: 'lang_hoa_binh', name: 'Làng Hòa Bình', seed: 101, hall: 'm21_dinh_nghi', from: 'huongthuy', fx: 6, fy: 6,
       houses: ['dq_nha_tranh', 'dq_nha_vach_dat', 'dq_nha_tranh', 'dq_kho_lua', 'dq_chuong_trau', 'dq_coi_xay_lua'],
       stalls: ['m20_sap_do_an', 'm20_sap_tra_kho', 'dq_choi_canh_ruong'], forest: FR.plain, trees: ['dq_cay_da', 'dq_bui_tre', 'dq_bui_tre', 'kt2_cay_lieu'],
       decor: ['dq_bu_nhin', 'dq_dong_rom', 'dq_xe_keo_thoc', 'dq_sap_phoi_lua', 'dq_bao_thoc', 'dq_gia_do_guong', 'dq_bo_co_hoa_dai', 'dq_cum_lau_say', 'dq_coi_gia_gao'],
       field: [60, 60, 26, 22, 'dq_khom_lua_chin'], river: [20, 2, 4, 92] },
-    { id: 'lang_ngu_ben', name: 'Làng Chài Ngư Bến', seed: 102, from: 'bacthaonguyen', fx: 6, fy: 6,
-      houses: ['m23_nha_nghi', 'm23_nha_luoi', 'm23_nha_cuu_te', 'm23_kho_chung', 'm23_tong_da'],
+    { id: 'lang_ngu_ben', name: 'Làng Chài Ngư Bến', seed: 102, hall: 'm23_tong_da', from: 'bacthaonguyen', fx: 6, fy: 6,
+      houses: ['m23_nha_nghi', 'm23_nha_luoi', 'm23_nha_cuu_te', 'm23_kho_chung'],
       stalls: ['m23_sap_ca', 'm23_quay_chao', 'm23_sap_dan', 'm23_quan_tra'], forest: FR.plain, trees: ['m23_lieu_bo_song', 'm17_cum_co', 'dq_bui_tre'],
       decor: ['m23_gia_luoi', 'm23_ke_ro', 'm23_vuon_rau', 'm23_vo_san', 'm23_coc_neo', 'm23_da_ben_bo', 'm23_ban_ghe_thap', 'm23_gia_gay_tap', 'm17_thung_troi', 'm17_hang_hoa', 'm17_rao_day'],
       river: [16, 2, 6, 92] },
-    { id: 'lang_truc_lam', name: 'Làng Gốm Trúc Lâm', seed: 103, from: 'thanhthanh', fx: 6, fy: 6,
+    { id: 'lang_truc_lam', name: 'Làng Gốm Trúc Lâm', seed: 103, hall: 'rt_mieu_rung', from: 'thanhthanh', fx: 6, fy: 6,
       houses: ['m20_nha_phoi_gom', 'm20_nha_tho_gom', 'm20_lo_gom', 'm20_xuong_det', 'rt_choi_tre'],
       stalls: ['m20_sap_bat_dia', 'm20_sap_do_an', 'm20_sap_tra_kho', 'm20_sap_vai_cham'], forest: ['dq_bui_tre', 'rt_bui_truc', 'm20_khom_truc', 'rt_da_co_thu', 'dq_bui_tre'], trees: ['m20_cay_dau', 'm20_moc_huong', 'm20_khom_truc', 'rt_bui_truc'],
       decor: ['m20_xe_bo', 'm20_khung_cui', 'm20_ban_xoay_gom', 'm20_ke_phoi_gom', 'm20_gia_phoi_vai', 'm20_hang_che', 'm20_cay_canh_chau'], field: [60, 60, 26, 22, 'm20_hang_che'] },
-    { id: 'lang_tuyet_linh', name: 'Làng Tuyết Linh', seed: 104, theme: 'snow', from: 'tuyetson', fx: 6, fy: 6,
-      houses: ['m19_nha_dan', 'm19_kho_cui', 'm19_chuong_thu', 'm19_nha_tam_khoang', 'm19_quan_mi'],
+    { id: 'lang_tuyet_linh', name: 'Làng Tuyết Linh', seed: 104, theme: 'snow', hall: 'm19_nha_tam_khoang', from: 'tuyetson', fx: 6, fy: 6,
+      houses: ['m19_nha_dan', 'm19_kho_cui', 'm19_chuong_thu', 'm19_quan_mi'],
       stalls: ['m19_sap_duoc_thao', 'm19_sap_rau_cu', 'm19_sap_tra_am', 'm19_sap_vai'], forest: FR.snow, trees: ['m19_cum_tung_tuyet', 'm19_mai_trang', 'm19_tre_moc_tuyet'],
       decor: ['m19_xe_keo_hang', 'm19_khom_cu_cai', 'm19_luong_sam', 'm19_khung_phoi_thao_duoc', 'm19_bon_ngam_go', 'm19_den_va_bien_go'] },
-    { id: 'lang_oc_dao', name: 'Làng Ốc Đảo', seed: 105, theme: 'sand', from: 'sa_mac', fx: 6, fy: 6,
+    { id: 'lang_oc_dao', name: 'Làng Ốc Đảo', seed: 105, theme: 'sand', hall: 'm21_dinh_nghi', big: 'm17_cum_hoa_duong', from: 'sa_mac', fx: 6, fy: 6,
       houses: ['m17_choi_mai_la', 'dq_nha_tranh', 'dq_kho_lua', 'm17_choi_mai_la'],
       stalls: ['m23_sap_dan', 'm23_quay_chao', 'm23_sap_do_kho'], forest: ['m17_cum_co', 'm17_cum_da_ngam', 'm17_vach_da', 'm17_cum_co'], trees: ['m17_cum_co', 'm17_cum_hoa_duong', 'm17_da_ven_bo'],
       decor: ['m17_thung_troi', 'm17_hang_hoa', 'm17_cot_neo', 'm17_co_hieu', 'm17_den_cam_tay', 'm17_rao_day'], river: [20, 2, 4, 92] },
