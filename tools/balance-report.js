@@ -9,7 +9,7 @@ const LV = [1, 3, 5, 8, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 
 const med = a => { a = a.slice().sort((x, y) => x - y); return a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
 function table(sect) {
   console.log('Lv  máu quái  sát thương | giây/con (mục tiêu) | %máu mất/con | thuốc/con | EXP/con | máu người');
-  for (const L of LV) { const r = duel(L, { kills: 20, sect, seed: 11 }); console.log(String(L).padEnd(3), String(r.def.hp).padStart(8), String(r.def.dmg).padStart(7), '    |', r.secPerKill.toFixed(1).padStart(6), '(' + (4 + 0.07 * L).toFixed(1) + ')', '   |', (r.hpLostPct * 100).toFixed(1).padStart(8) + '%', '   |', (r.potions / r.kills).toFixed(2).padStart(6), '   |', String(r.def.exp).padStart(5), ' |', r.maxHp); }
+  for (const L of LV) { const r = duel(L, { kills: 20, sect, seed: 11 }); console.log(String(L).padEnd(3), String(r.def.hp).padStart(8), String(r.def.dmg).padStart(7), '    |', r.secPerKill.toFixed(1).padStart(6), '(' + globalThis.Game.Balance.ttk(L).toFixed(1) + ')', '   |', (r.hpLostPct * 100).toFixed(1).padStart(8) + '%', '   |', (r.potions / r.kills).toFixed(2).padStart(6), '   |', String(r.def.exp).padStart(5), ' |', r.maxHp); }
 }
 if (process.argv.includes('--calibrate')) {
   const sects = Object.keys(require('../tests/load').loadGame().Data.Sects);

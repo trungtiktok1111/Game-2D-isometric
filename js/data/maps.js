@@ -105,6 +105,12 @@
       ...['non_truc', 'ao_da', 'giay_vai_gai', 'khoi_dong', 'hai_phi_van', 'quan_ngoc', 'hai_dap_tuyet', 'day_ho_phach', 'nhan_vang'].map(item => ({ item, cur: 'luong', tab: 5 })),
     ] },
   };
+  // trang bị thường (không thuộc bộ) từ Lv10 đều mua được bằng lượng: giá ≈ 100/200/400 lần lượng thu mỗi con quái cùng cấp (Lv10–39 / 40–69 / 70+); bộ trang bị và đồ cực phẩm chỉ do trùm rơi
+  if (G.Data.Items) { const T = G.Data.Shops.tapHoa.stock, GEAR = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'];
+    for (const i of Object.values(G.Data.Items)) if (GEAR.includes(i.type) && !i.set && (i.reqLevel || 1) >= 10) {
+      const L = i.reqLevel, price = Math.round((5 + 6 * L) * (L >= 70 ? 400 : L >= 40 ? 200 : 100) / 100) * 100, e = T.find(x => x.item === i.id);
+      if (e) Object.assign(e, { cur: 'luong', price }); else T.push({ item: i.id, cur: 'luong', tab: 5, price });
+    } }
   // gợi ý nơi luyện theo cấp: tên bản đồ thật của game, và tên khu vực trong bãi săn môn phái (xem G.Data.SectAreas)
   G.Data.LevelGuide = [
     { from: 10, to: 20, maps: ['Cẩm Tú Thành (bãi quanh thành)', 'Long Hưng Thành (bãi quanh thành)', 'Thủy Nguyệt Thành (bãi quanh thành)', 'Phong Lăng Thành (bãi quanh thành)', 'Ngoại Viên (bãi môn phái)'] },

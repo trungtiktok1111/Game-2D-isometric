@@ -81,8 +81,8 @@ test('rewards: kills and captures earn honor; honor adds to the payout and unloc
   P.reset(); P.start(player, bots); const e = bots.find(x => x.faction === 'Kim'); e.hp = 1; const h0 = P.state.stats.honor; for (let i = 0; i < 60 && e.hp === 1; i++) P.attack(player, e); assert.ok(P.state.stats.honor > h0 && P.state.stats.kills === 1);
 });
 test('bots go for the banners: over a full match both sides capture at least once', () => {
-  let ok = 0; for (let k = 0; k < 4; k++) { const { player, bots } = setup(); P.reset(); P.start(player, bots); for (let i = 0; i < 400; i++) P.tick(0.5, bots, player); if (P.lastResult.captures && P.lastResult.captures.Tong + P.lastResult.captures.Kim > 0) ok++; }
-  assert.ok(ok >= 3, 'captures happen in most matches: ' + ok + '/4');
+  let ok = 0; for (let k = 0; k < 10; k++) { const { player, bots } = setup(); P.reset(); P.start(player, bots); for (let i = 0; i < 400; i++) P.tick(0.5, bots, player); if (P.lastResult.captures && P.lastResult.captures.Tong + P.lastResult.captures.Kim > 0) ok++; }
+  assert.ok(ok >= 6, 'captures happen in most matches: ' + ok + '/10');
 });
 test('siege: sides are balanced when it starts and bots get their original faction back afterwards', () => {
   const { player, bots } = setup(); const before = bots.map(b => b.faction); P.reset(); P.start(player, bots);

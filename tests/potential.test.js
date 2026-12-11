@@ -63,7 +63,8 @@ test('new mechanics: shield absorbs damage, lifesteal heals, multi hits several 
     G.Skills.use(p, 0, ctx.monsters[0], ctx); assert.ok(hits.length >= sk.multi, 'hits ' + hits.length + ' of ' + sk.multi); }
   { const sk = find('execute'), p = lv(80, sk.sect); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999;
     const run = frac => { G.Skills.reset(); p.mp = 9999; const ctx = mk(p, [['heo_trang', 11, 20]]), m = ctx.monsters[0]; m.maxHp = 99999; m.hp = m.maxHp * frac; const h0 = m.hp; G.Skills.use(p, 0, m, ctx); return h0 - m.hp; };
-    assert.ok(run(0.2) > run(0.9) * (1 + sk.execute * 0.5), 'more damage on a wounded target'); }
+    const avg = f => { let t = 0; for (let i = 0; i < 16; i++) t += run(f); return t / 16; };   // trung bình nhiều lần: một đòn đơn lẻ có thể trượt hoặc chí mạng
+    assert.ok(avg(0.2) > avg(0.9) * (1 + sk.execute * 0.5), 'more damage on a wounded target'); }
   { const sk = find('mpGain'), p = lv(80, sk.sect); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = sk.mpCost; const ctx = mk(p, [['heo_trang', 11, 20]]); G.Skills.use(p, 0, null, ctx); assert.ok(p.mp > p.maxMp() * sk.mpGain * 0.5, 'mp refilled'); }
   G.Util.rand = old;
 });
