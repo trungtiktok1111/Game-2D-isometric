@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17 nhân vật cưỡi ngựa — 8 hướng</title>
+<style>
+body{margin:0;background:#202a25;color:#f4ead7;font:15px system-ui}
+main{max-width:1180px;margin:auto;padding:22px}
+select,button{font:inherit;color:#fff;background:#35453d;border:1px solid #bc9b65;border-radius:7px;padding:7px 12px}
+canvas{width:100%;height:auto;background:#829875;border-radius:8px;box-shadow:0 4px 20px #0008}
+small{display:block;margin:12px 0 18px;color:#ded6bf}
+</style>
+<main><h1>17 nhân vật · 8 hướng cưỡi ngựa</h1>
+<label>Màu ngựa: <select id="coat"><option value="ngua_xich_tho">Nâu hạt dẻ</option><option value="ngua_bach_long">Trắng bạc</option></select></label>
+<button id="motion">Tạm dừng</button>
+<small>Một chuỗi ngựa 8 hướng × 8 tư thế dùng chung. Mỗi nhân vật có 8 tư thế ngồi thật, đặt cùng điểm yên và chân ngựa; màu lông chỉ đổi trên lớp ngựa.</small>
+<canvas id="scene" width="1120" height="2180"></canvas><p id="status">Đang tải...</p></main>
+<script>globalThis.Game={};</script><script src="js/mount-sprites.js?v=modular17a"></script>
+<script>
+(() => {
+const names=[['thieulam','Thiếu Lâm nam'],['vodang_nam','Võ Đang nam'],['vodang_nu','Võ Đang nữ'],
+['caibang_nam','Cái Bang nam'],['caibang_nu','Cái Bang nữ'],['duongmon_nam','Đường Môn nam'],
+['duongmon_nu','Đường Môn nữ'],['ngudoc_nam','Ngũ Độc nam'],['ngudoc_nu','Ngũ Độc nữ'],
+['minhgiao_nam','Minh Giáo nam'],['minhgiao_nu','Minh Giáo nữ'],['conlon_nam','Côn Lôn nam'],
+['conlon_nu','Côn Lôn nữ'],['hoason_nam','Hoa Sơn nam'],['hoason_nu','Hoa Sơn nữ'],
+['ngamy_nu','Nga My nữ'],['como_nu','Cổ Mộ nữ']];
+const labels=['Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc','Bắc','Đông Bắc'];
+const c=document.querySelector('#scene'),ctx=c.getContext('2d'),M=Game.MountSprites;
+let paused=false,clock=0,last=0;
+names.forEach(([skin])=>M.loadRider(skin));
+document.querySelector('#motion').onclick=()=>{paused=!paused;document.querySelector('#motion').textContent=paused?'Tiếp tục':'Tạm dừng'};
+function frame(now){if(!paused)clock+=Math.min((now-last)/1000,.05)||0;last=now;
+ctx.fillStyle='#829875';ctx.fillRect(0,0,c.width,c.height);
+ctx.fillStyle='#e9d8af';ctx.font='14px system-ui';labels.forEach((label,d)=>ctx.fillText(label,145+d*120,32));
+const id=document.querySelector('#coat').value;
+names.forEach(([skin,name],r)=>{const y=100+r*120;
+ctx.fillStyle=r%2?'#768d6b':'#8aa078';ctx.fillRect(0,y-62,c.width,120);
+ctx.fillStyle='#fff5db';ctx.font='14px system-ui';ctx.fillText(name,8,y+7);
+for(let d=0;d<8;d++){
+  ctx.save();ctx.translate(166+d*120,y+38);ctx.scale(1.16,1.16);
+  M.draw(ctx,{isPlayer:true,equipment:{mount:id},path:[1]},skin,{},d,{name:'walk'},clock,{flip:1});ctx.restore();
+}});
+const ready=names.filter(([skin])=>M.riderReady(skin)).length;
+document.querySelector('#status').textContent=`Đã tải ${ready}/17 tư thế nhân vật · ${id==='ngua_bach_long'?'ngựa trắng':'ngựa nâu'}`;
+requestAnimationFrame(frame)}requestAnimationFrame(frame);
+})();
+</script></html>

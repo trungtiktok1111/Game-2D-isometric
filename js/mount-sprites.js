@@ -4,6 +4,8 @@
   const CELL = 192, FOOT_X = 96, FOOT_Y = 178, SCALE = .43, FPS = 11, SEATED_FPS = 14;
   const coats = ['ngua_xich_tho', 'ngua_bach_long'];
   const images = {};
+  const modularRiders = {};
+  let commonHorse, whiteHorse;
   const seated = {};
   const seatedFiles = { rust: 'caibang_nam_rust_gallop_v2', green: 'caibang_nam_green_seated' };
   const hash = s => { let h = 7; for (const ch of s || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
@@ -33,6 +35,57 @@
   };
   M._injectSeated = (variant, image) => { seated[variant] = image; }; // render test
 
+  const riderIds = new Set([
+    'thieulam', 'vodang_nam', 'vodang_nu', 'caibang_nam', 'caibang_nu',
+    'duongmon_nam', 'duongmon_nu', 'ngudoc_nam', 'ngudoc_nu',
+    'minhgiao_nam', 'minhgiao_nu', 'conlon_nam', 'conlon_nu',
+    'hoason_nam', 'hoason_nu', 'ngamy_nu', 'como_nu'
+  ]);
+  M.loadCommon = function () {
+    if (commonHorse !== undefined || typeof Image === 'undefined') return;
+    commonHorse = null;
+    const im = new Image();
+    im.onload = () => { commonHorse = im; whiteHorse = undefined; };
+    im.onerror = () => { commonHorse = false; };
+    im.src = 'assets/mounts/horse_gallop_common.webp?v=modular1';
+  };
+  M.loadRider = function (skin) {
+    if (!riderIds.has(skin) || modularRiders[skin] !== undefined || typeof Image === 'undefined') return;
+    modularRiders[skin] = null;
+    const im = new Image();
+    im.onload = () => { modularRiders[skin] = im; };
+    im.onerror = () => { modularRiders[skin] = false; };
+    im.src = `assets/mounts/rider_${skin}.webp?v=modular1`;
+  };
+  M._injectCommon = image => { commonHorse = image; whiteHorse = undefined; };
+  M._injectRider = (skin, image) => { modularRiders[skin] = image; };
+  M.riderReady = skin => !!modularRiders[skin];
+
+  // Recolor the one painted horse at load time. No new horse poses are drawn:
+  // the 64 alpha masks, hoof pivots and mane movement remain the same.
+  function coatImage(id) {
+    if (id !== 'ngua_bach_long') return commonHorse;
+    if (whiteHorse !== undefined) return whiteHorse;
+    if (!commonHorse || typeof document === 'undefined') return commonHorse;
+    const cv = document.createElement('canvas');
+    cv.width = commonHorse.width; cv.height = commonHorse.height;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(commonHorse, 0, 0);
+    const img = cx.getImageData(0, 0, cv.width, cv.height), p = img.data;
+    for (let k = 0; k < p.length; k += 4) {
+      const r = p[k], g = p[k+1], b = p[k+2];
+      const warm = Math.max(0, Math.min(1, (r-g-8)/35, (g-b+8)/25,
+        (r-65)/35, (220-r)/30));
+      if (warm <= 0 || p[k+3] < 15) continue;
+      const l = r*.6 + g*.4, target = [Math.min(250,l*1.18+58),
+        Math.min(253,l*1.23+62), Math.min(255,l*1.3+68)];
+      for (let j = 0; j < 3; j++) p[k+j] = Math.round(p[k+j]*(1-warm) + target[j]*warm);
+    }
+    cx.putImageData(img, 0, 0);
+    whiteHorse = cv;
+    return cv;
+  }
+
   function leg(ctx, seatX, dir, look, bob, near) {
     const front = dir === 2 || dir === 6;
     const side = dir === 0 || dir === 1 || dir === 7 ? 1 : -1;
@@ -61,6 +114,29 @@
     const moving = st.name === 'walk' && e.path && e.path.length > 0;
     const frame = moving ? Math.floor(t * FPS) % 4 : 2;
     const row = ((dir % 8) + 8) % 8;
+    // Every official character uses a separate seated pose over the SAME
+    // hand-painted eight-direction horse cycle. A coat palette is applied
+    // only to horse pixels, so clothing and equipment retain their colors.
+    if (riderIds.has(skin)) {
+      M.loadCommon(); M.loadRider(skin);
+      const horse = coatImage(id), rider = modularRiders[skin];
+      if (horse && rider) {
+        const phase = moving ? Math.floor(t * SEATED_FPS) % 8 : 0;
+        const dx = -FOOT_X * SCALE, dy = -FOOT_Y * SCALE;
+        ctx.drawImage(horse, phase * CELL, row * CELL, CELL, CELL,
+          dx, dy, CELL * SCALE, CELL * SCALE);
+        const bob = moving ? [0,1,0,-1,0,1,0,-1][phase] * SCALE : 0;
+        ctx.drawImage(rider, 0, row * CELL, CELL, CELL,
+          dx, dy + bob, CELL * SCALE, CELL * SCALE);
+        return true;
+      }
+      // A missing rider is not replaced with a cropped standing figure.
+      if (horse) {
+        ctx.drawImage(horse, 0, row * CELL, CELL, CELL,
+          -FOOT_X * SCALE, -FOOT_Y * SCALE, CELL * SCALE, CELL * SCALE);
+        return true;
+      }
+    }
     // Complete painted horse-and-rider frames. The legs straddle the saddle
     // in the artwork itself; no standing torso, clip, or generated limb joins.
     if (skin === 'caibang_nam' && id === 'ngua_xich_tho') {
@@ -101,6 +177,7 @@
     return true;
   };
   M.preload();
+  M.loadCommon();
   M.loadSeated('rust');
   M.loadSeated('green');
 })();
