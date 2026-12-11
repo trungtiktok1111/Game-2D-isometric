@@ -54,3 +54,24 @@ test('Bạch Long variant and procedural outfit keep the rider seated', () => {
   assert.equal(events.find(x => x[0] === 'horse')[1].id, 'white');
   assert.deepEqual(events.find(x => x[0] === 'human'), ['human', true, 'none']);
 });
+
+test('painted Cái Bang rider sits on the saddle in every direction and phase', () => {
+  mount._injectSeated('rust', { id: 'painted-rust' });
+  mount._injectSeated('green', { id: 'painted-green' });
+  for (const variant of ['rust', 'green']) {
+    const e = { isPlayer: true, look: { mountedOutfit: variant }, equipment: { mount: 'ngua_xich_tho' }, path: [{ x: 1 }] };
+    for (let dir = 0; dir < 8; dir++) for (let frame = 0; frame < 4; frame++) {
+      events.length = 0;
+      assert.equal(mount.draw(canvas(), e, 'caibang_nam', {}, dir,
+        { name: 'walk' }, frame / 11 + .001, { flip: 1 }), true);
+      const art = events.filter(x => x[0] === 'horse');
+      assert.equal(art.length, 1);
+      assert.equal(art[0][1].id, `painted-${variant}`);
+      assert.equal(art[0][2], frame * 192);
+      assert.equal(art[0][3], dir * 192);
+      assert.equal(art[0][6], -96 * .43);
+      assert.equal(art[0][7], -178 * .43);
+      assert.equal(events.some(x => x[0] === 'rider' || x[0] === 'human'), false);
+    }
+  }
+});
