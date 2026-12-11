@@ -8,15 +8,18 @@
     su_gia: [0, 256], thuong_nhan: [0, 256]
   };
   const image = {};
+  // The atlas geometry changed from legacy 2172×724 to 1024×256. A versioned
+  // URL prevents an old cached sheet being cropped with the new cell geometry.
+  const atlasVersion = 'npc-8views-20261211';
   for (const id of Object.keys(ART)) {
-    const im = new Image(); im.src = 'assets/npcs/' + id + '.webp'; image[id] = im;
+    const im = new Image(); im.src = 'assets/npcs/' + id + '.webp?v=' + atlasVersion; image[id] = im;
   }
   // Every NPC atlas uses E, SE, S, SW, W, NW, N, NE.
   G.NpcSprites = {
     has(id) { return !!ART[id]; },
     draw(ctx, id, dir) {
       const im = image[id], crop = ART[id];
-      if (!im || !im.complete || !im.naturalWidth) return false;
+      if (!im || !im.complete || im.naturalWidth !== 1024 || im.naturalHeight !== 256) return false;
       const cell = im.naturalWidth / 8, top = crop[0], height = crop[1] - top;
       const facing = (dir + 8) % 8;
       ctx.drawImage(im, facing * cell, top, cell, height,
