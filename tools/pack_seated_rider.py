@@ -1,8 +1,9 @@
-"""Package the painted Cái Bang saddle poses into 8-direction, 4-frame atlases.
+"""Package the painted Cái Bang saddle poses into 8-direction, 8-frame atlases.
 
 Source sheets contain eight independently painted phases per direction. This
-script selects four even phases, removes red generation residue, and aligns the
-lowest hoof to the shared mount ground pivot. It never invents limb positions.
+script keeps all eight, removes red generation residue, and aligns the lowest
+hoof to the shared mount ground pivot. Each cell uses one fixed scale, so a
+gallop phase does not make the horse or rider change size.
 """
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parents[1]
 CELL = 192
 FOOT_Y = 178
-PHASES = (0, 2, 4, 6)
+PHASES = tuple(range(8))
 
 
 def clean_frame(source, col, row):
@@ -37,15 +38,12 @@ def clean_frame(source, col, row):
     px[:, :, 3][~mask] = 0
     # Clear the color of fully transparent pixels to avoid texture bleed.
     px[:, :, :3][px[:, :, 3] == 0] = 0
-    art = Image.fromarray(px, 'RGBA')
-    bounds = art.getchannel('A').getbbox()
-    if not bounds:
+    art = Image.fromarray(px, 'RGBA').resize((180, 180), Image.Resampling.LANCZOS)
+    feet = np.where(np.asarray(art.getchannel('A')) > 90)[0]
+    if not len(feet):
         raise ValueError(f'Empty frame after cleaning: row {row}, column {col}')
-    art = art.crop(bounds)
-    # The mounted figure occupies 184px at source scale, with transparent pad.
-    art.thumbnail((184, 174), Image.Resampling.LANCZOS)
     out = Image.new('RGBA', (CELL, CELL))
-    out.alpha_composite(art, ((CELL - art.width) // 2, FOOT_Y - art.height + 1))
+    out.alpha_composite(art, (6, FOOT_Y - int(feet.max())))
     return out
 
 
@@ -54,7 +52,7 @@ def main():
     target.mkdir(parents=True, exist_ok=True)
     for outfit in ('rust', 'green'):
         source = Image.open(ROOT / 'pilot-assets' / f'mounted-{outfit}.png').convert('RGBA')
-        atlas = Image.new('RGBA', (CELL * 4, CELL * 8))
+        atlas = Image.new('RGBA', (CELL * 8, CELL * 8))
         for row in range(8):
             for frame, col in enumerate(PHASES):
                 atlas.alpha_composite(clean_frame(source, col, row), (frame * CELL, row * CELL))
