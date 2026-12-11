@@ -29,7 +29,7 @@
     const im = new Image();
     im.onload = () => { seated[variant] = im; };
     im.onerror = () => { seated[variant] = false; };
-    im.src = `assets/mounts/${seatedFiles[variant]}.webp`;
+    im.src = `assets/mounts/${seatedFiles[variant]}.webp?v=seated8b`;
   };
   M._injectSeated = (variant, image) => { seated[variant] = image; }; // render test
 

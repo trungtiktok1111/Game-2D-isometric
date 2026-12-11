@@ -19,8 +19,12 @@ PHASES = tuple(range(8))
 
 def clean_frame(source, col, row):
     w, h = source.size
-    frame = source.crop((round(col * w / 8), round(row * h / 8),
-                         round((col + 1) * w / 8), round((row + 1) * h / 8)))
+    # The side-view paintings slightly overlap their nominal grid cells. A
+    # larger read window captures the muzzle/tail, then connected components
+    # remove the adjacent frame's detached fragment.
+    overhang = 20 if row in (0, 4) else 0
+    frame = source.crop((max(0, round(col * w / 8) - overhang), round(row * h / 8),
+                         min(w, round((col + 1) * w / 8) + overhang), round((row + 1) * h / 8)))
     px = np.array(frame.convert('RGBA'))
     r, g, b = (px[:, :, i].astype(np.int16) for i in range(3))
     # The old source has vivid red and magenta noise outside the painting.
@@ -38,12 +42,15 @@ def clean_frame(source, col, row):
     px[:, :, 3][~mask] = 0
     # Clear the color of fully transparent pixels to avoid texture bleed.
     px[:, :, :3][px[:, :, 3] == 0] = 0
-    art = Image.fromarray(px, 'RGBA').resize((180, 180), Image.Resampling.LANCZOS)
+    art = Image.fromarray(px, 'RGBA')
+    art = art.crop(art.getchannel('A').getbbox())
+    scale = 180 / (h / 8)  # fixed for every gait phase and facing
+    art = art.resize((round(art.width * scale), round(art.height * scale)), Image.Resampling.LANCZOS)
     feet = np.where(np.asarray(art.getchannel('A')) > 90)[0]
     if not len(feet):
         raise ValueError(f'Empty frame after cleaning: row {row}, column {col}')
     out = Image.new('RGBA', (CELL, CELL))
-    out.alpha_composite(art, (6, FOOT_Y - int(feet.max())))
+    out.alpha_composite(art, ((CELL - art.width) // 2, FOOT_Y - int(feet.max())))
     return out
 
 
