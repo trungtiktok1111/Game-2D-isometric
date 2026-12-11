@@ -9,11 +9,10 @@ test('field monsters: 9 village species (Lv1–9, one per level), 10 city specie
   const s = of('sect'); assert.equal(s.length, 32); assert.equal(D.SectAreas.length, 8);
   D.SectAreas.forEach((a, i) => { const m = s.filter(x => x.band === i + 1); assert.equal(m.length, 4, a.name); for (const x of m) assert.ok(x.level >= a.lo && x.level <= a.hi, x.id + ' in ' + a.name); });
 });
-test('field monsters: every one is new (unique id and name), drawable, drops potions, and its base art file exists', () => {
+test('field monsters: every one is new (unique id and name), drawable, drops potions, and has its own code-drawn look', () => {
   const names = new Set(Object.values(Mon).map(m => m.name)); assert.equal(names.size, Object.keys(Mon).length, 'names unique');
   for (const m of Object.values(Mon).filter(x => x.field)) {
-    assert.ok(G.AnimalSprites.has(m.id), m.id + ' drawable'); assert.ok(m.art && m.art.base, m.id);
-    assert.ok(['png', 'webp'].some(e => fs.existsSync(path.join(__dirname, '..', 'assets/animals', m.art.base + '_run.' + e))), m.id + ' base art');
+    assert.ok(G.AnimalSprites.has(m.id), m.id + ' drawable'); assert.ok(!m.art, m.id + ' no longer borrows old art');
     assert.ok(m.drops.some(d => d.item === 'hp_potion'), m.id + ' drops'); assert.ok(m.hp > 0 && m.dmg > 0 && m.exp > 0);
   }
 });
@@ -58,4 +57,13 @@ test('map label shows the hunting area you stand in', () => {
   const m = Maps.son_mon_thieu_lam, z = m.safeZone, S = G.Map; S.current = m;
   assert.equal(S.areaLabel({ x: z.x0 + 5, y: z.y0 + 5 }), m.name);
   const sp = m.monsterSpawns.find(s => G.Map.areaIndex(m, s.x, s.y) === 3); assert.ok(/Thạch Lâm \(Lv40–49\)/.test(S.areaLabel({ x: sp.x, y: sp.y })), S.areaLabel({ x: sp.x, y: sp.y }));
+});
+
+test('code-drawn creatures: every field monster has a valid look, all looks differ, and every direction x frame draws without error', () => {
+  const CA = G.CreatureArt, defs = G.Data.FieldMonsterDefs, seen = new Set(), calls = {};
+  const g = { addColorStop() {} }, ctx = new Proxy({}, { get: (t, k) => k === 'createRadialGradient' ? () => g : (...a) => { calls[k] = (calls[k] || 0) + 1; }, set: () => true });
+  for (const f of defs) { assert.ok(f.look && CA.PLANS.includes(f.look.plan), f.id + ' plan'); assert.ok(/^#[0-9a-f]{6}$/i.test(f.look.c), f.id + ' colour'); const key = JSON.stringify(f.look); assert.ok(!seen.has(key), f.id + ' duplicates another look'); seen.add(key); for (let d = 0; d < 8; d++) for (let fr = 0; fr < 4; fr++) CA.drawCell(ctx, f.look, d, fr); }
+  assert.ok(calls.ellipse > 1000 && calls.stroke > 1000, 'something was actually drawn');
+  assert.ok(new Set(defs.map(f => f.look.plan)).size >= 8, 'at least eight different body plans');
+  assert.ok(Array.isArray(G.Data.PaintedAnimals), 'hand-painted override list exists');
 });

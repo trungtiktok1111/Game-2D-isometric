@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Bảng quái vẽ bằng code (mẫu để vẽ lại)</title>
+<style>body{background:#6b8a4a;font:13px sans-serif;margin:12px}.c{display:inline-block;margin:6px;padding:6px;background:#0003;border-radius:4px;vertical-align:top}.c img{display:block;width:320px;image-rendering:auto;background:#5d7a40}a{color:#fff}</style></head><body>
+<h2>Quái bãi săn — hình mẫu do code vẽ</h2>
+<p>Mỗi ảnh là atlas 640×1280: 4 cột (khung chạy) × 8 hàng (hướng Đ, ĐN, N, TN, T, TB, B, ĐB), ô 160×160, chân đặt ở (80,144). Bấm "Tải PNG" để lấy file mẫu, vẽ đè lên rồi lưu thành <code>assets/animals/&lt;id&gt;_run.webp</code> và thêm id vào <code>G.Data.PaintedAnimals</code> (js/data/field-monsters.js).</p>
+<div id="out"></div>
+<script>globalThis.Game = { Data: {} };</script>
+<script src="../js/creature-art.js"></script>
+<script src="../js/data/field-monsters.js"></script>
+<script>
+  const out = document.getElementById('out');
+  for (const d of Game.Data.FieldMonsterDefs) {
+    const cv = Game.CreatureArt.atlas(d.look), url = cv.toDataURL('image/png'), box = document.createElement('div'); box.className = 'c';
+    box.innerHTML = `<b>${d.name}</b> (${d.id}, Lv${d.level})<br><img src="${url}"><a download="${d.id}_run.png" href="${url}">Tải PNG</a>`; out.appendChild(box);
+  }
+</script></body></html>
