@@ -135,7 +135,8 @@
     "cell_px": [192, 192],
     "hoof_anchor_px": [96, 178],
     "runtime_scale": 0.43,
-    "coat_variants": "Chestnut source; white horse derived by palette conversion in memory, not a newly painted motion set",
+    "coat_variants": "Chestnut source; restrained silver-gray horse derived by palette conversion in memory, with painted shadows retained",
+    "normalized_rider_visible_height_px": 82,
     "tack": "Painted saddle and reins in the common horse artwork; accessory swapping requires separate tack artwork",
     "limitations": "Rider pose is one painting per direction with small vertical follow motion; the alternate Cái Bang male outfit is separate, while other outfit swaps, weapons and saddle accessories do not yet have separate equipment art."
   }

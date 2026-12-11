@@ -47,7 +47,7 @@
     const im = new Image();
     im.onload = () => { commonHorse = im; whiteHorse = undefined; };
     im.onerror = () => { commonHorse = false; };
-    im.src = 'assets/mounts/horse_gallop_common.webp?v=modular1';
+    im.src = 'assets/mounts/horse_gallop_common.webp?v=modular2';
   };
   M.loadRider = function (skin) {
     if (!(riderIds.has(skin) || skin === 'caibang_nam_green') || modularRiders[skin] !== undefined || typeof Image === 'undefined') return;
@@ -55,7 +55,7 @@
     const im = new Image();
     im.onload = () => { modularRiders[skin] = im; };
     im.onerror = () => { modularRiders[skin] = false; };
-    im.src = `assets/mounts/rider_${skin}.webp?v=modular1`;
+    im.src = `assets/mounts/rider_${skin}.webp?v=modular2`;
   };
   M._injectCommon = image => { commonHorse = image; whiteHorse = undefined; };
   M._injectRider = (skin, image) => { modularRiders[skin] = image; };
@@ -74,11 +74,13 @@
     const img = cx.getImageData(0, 0, cv.width, cv.height), p = img.data;
     for (let k = 0; k < p.length; k += 4) {
       const r = p[k], g = p[k+1], b = p[k+2];
-      const warm = Math.max(0, Math.min(1, (r-g-8)/35, (g-b+8)/25,
-        (r-65)/35, (220-r)/30));
+      const warm = Math.max(0, Math.min(1, (r-g-6)/25, (g-b+3)/18,
+        (r-55)/30));
       if (warm <= 0 || p[k+3] < 15) continue;
-      const l = r*.6 + g*.4, target = [Math.min(250,l*1.18+58),
-        Math.min(253,l*1.23+62), Math.min(255,l*1.3+68)];
+      // Keep the original painted shadow range. The old curve clipped the
+      // highlights to pure white and left rust-colored patches in the coat.
+      const l = r*.6 + g*.4, target = [Math.min(223,l*.90+40),
+        Math.min(228,l*.92+43), Math.min(232,l*.95+47)];
       for (let j = 0; j < 3; j++) p[k+j] = Math.round(p[k+j]*(1-warm) + target[j]*warm);
     }
     cx.putImageData(img, 0, 0);

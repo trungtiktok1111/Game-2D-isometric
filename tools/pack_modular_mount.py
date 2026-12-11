@@ -39,7 +39,7 @@ def cell_at(im, col, row, cols, rows):
                     round((col + 1) * w / cols), round((row + 1) * h / rows)))
 
 
-def resize_figure(cell, target_h=105):
+def resize_figure(cell, target_h=82):
     # A fixed visible height across all 17, while keeping each figure's aspect.
     alpha = cell.getchannel("A")
     bbox = alpha.point(lambda v: 255 if v > 135 else 0).getbbox()
@@ -72,7 +72,8 @@ def riders():
         for d in range(8):
             pose = resize_figure(cell_at(im, d % 4, d // 4, 4, 2))
             # The saddle is about y=80; hips in each figure sit about 65%
-            # down the visible body. Hooves are anchored at (96,178).
+            # down the visible body. Use the same visible rider height for
+            # every outfit so the head stays in proportion to the horse.
             x = (CELL - pose.width) // 2
             y = 80 - round(pose.height * .64)
             atlas.alpha_composite(pose, (x, y + d * CELL))
