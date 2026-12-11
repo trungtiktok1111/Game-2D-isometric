@@ -5,7 +5,7 @@
   const coats = ['ngua_xich_tho', 'ngua_bach_long'];
   const images = {};
   const seated = {};
-  const seatedFiles = { rust: 'caibang_nam_rust_seated', green: 'caibang_nam_green_seated' };
+  const seatedFiles = { rust: 'caibang_nam_rust_gallop_v2', green: 'caibang_nam_green_seated' };
   const hash = s => { let h = 7; for (const ch of s || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
   const mountId = e => {
     const item = e.equipment && e.equipment.mount;
@@ -29,7 +29,7 @@
     const im = new Image();
     im.onload = () => { seated[variant] = im; };
     im.onerror = () => { seated[variant] = false; };
-    im.src = `assets/mounts/${seatedFiles[variant]}.webp?v=seated8c`;
+    im.src = `assets/mounts/${seatedFiles[variant]}.webp?v=gallop8v2`;
   };
   M._injectSeated = (variant, image) => { seated[variant] = image; }; // render test
 
