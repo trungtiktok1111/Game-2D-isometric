@@ -4,18 +4,26 @@
   const G = globalThis.Game, P = G.Data.Props || {}, Maps = G.Data.Maps;
   const grid = (w, h, v) => Array.from({ length: h }, () => Array(w).fill(v));
   const rngf = seed => { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223) >>> 0; return s / 4294967296; }; };
-  // ô chiếm theo loại sprite: b nhà, s quầy, w tường/cổng, f cảnh lớn, t cây, p đồ nhỏ
+  // Nhân vật cao ~65px trên màn hình, ô rộng 64px: ảnh gốc của gói vẽ nhà chỉ cao hơn người ~1,6 lần nên phóng lên theo loại để nhà cao ~3 người, cây to hơn người, đồ nhỏ vẫn vừa tay
+  const SCALE = { b: 1.75, s: 1.55, w: 1.55, f: 1.5, t: 1.5, p: 1.35 };
+  const scaleOf = k => { const p = P[k]; return p ? (SCALE[p.tag] || 1) : 1; };
+  // ô chiếm theo loại sprite (theo cỡ đã phóng): b nhà, s quầy, w tường/cổng, f cảnh lớn, t cây, p đồ nhỏ
   function fpOf(k) {
     const p = P[k]; if (!p) return -1;
-    const w = p.w, t = p.tag;
+    const w = p.w * scaleOf(k), t = p.tag;
     if (t === 'b') return Math.max(2, Math.round(w / 64));
-    if (t === 's') return w >= 95 ? 2 : 1;
+    if (t === 's') return Math.max(1, Math.round(w / 64));
     if (t === 'w') return Math.max(1, Math.round(w / 64));
     if (t === 'f') return w >= 100 ? 2 : 1;
     if (t === 't') return w >= 80 ? 1 : 0;
     if (t === 'p') return w >= 60 ? 1 : 0;
     return 0;
   }
+  // Mặt tiền (cửa, bậc thềm, quầy) của ảnh gốc quay về góc dưới-trái ('L', hướng Tây Nam = +y) hay dưới-phải ('R', hướng Đông Nam = +x). Ảnh không ghi ở đây là mặt tiền nhìn thẳng, lật thế nào cũng được.
+  // Camera chỉ thấy hai mặt này, nên lật ngang là cách duy nhất xoay mặt tiền cho hợp đường.
+  const FACE = { dq_kho_lua: 'L', dq_choi_canh_ruong: 'L', m23_nha_nghi: 'L', m23_tong_da: 'L', m19_nha_tam_khoang: 'L', m20_tra_quan: 'L', tl_lo_ren: 'L', m22_vo_duong: 'L', vs_dinh_thien: 'L', m18_lo_ren: 'L', kn_dien_do: 'L',
+    pc_01: 'R', m17_choi_mai_la: 'R', ht_nha_pho: 'R', m22_nha_kho: 'R' };
+  const flipFor = (k, want, r) => FACE[k] && want ? FACE[k] !== want : r() < 0.5;   // want: 'L' | 'R' | undefined (không ưu tiên)
   const MAT = { grass: 0, dirt: 1, stone: 2, water: 3, plank: 4 };
   class Place {
     constructor(o) {
@@ -41,6 +49,7 @@
       if (fp > 0) for (let j = y; j < y + n; j++) for (let i = x; i < x + n; i++) { this.occ[j][i] = pass ? 2 : 1; if (!pass) this.tiles[j][i] = 3; }
       this.props.push({ k, x, y, fp, flip: !!flip, pass: !!pass }); return true;
     }
+    faceTo(k, x, y, tx, ty) { const dx = tx - x, dy = ty - y; return flipFor(k, dy >= dx ? 'L' : 'R', this.r); }   // lật cho mặt tiền quay về điểm (tx,ty) (quảng trường, sân chính...)
     pick(a) { return a[Math.floor(this.r() * a.length)]; }
     // dãy nhà dọc theo đường nằm ngang (row, các cột x0..x1, bề rộng wd) hoặc đường đứng (kiểu 'v'); side: -1 phía trên/trái, +1 phía dưới/phải
     along(dir, a0, a1, at, wd, side, kinds, gap = 0, skip = 0.0) {
@@ -49,7 +58,8 @@
         const k = this.pick(kinds), fp = Math.max(1, fpOf(k)); if (fpOf(k) < 0) continue;
         let x, y;
         if (dir === 'h') { x = c; y = side < 0 ? at - fp : at + wd; } else { y = c; x = side < 0 ? at - fp : at + wd; }
-        if (this.r() >= skip && this.put(k, x, y, this.r() < 0.5)) c += fp + gap; else c += 1;
+        const want = dir === 'h' ? (side < 0 ? 'L' : undefined) : (side < 0 ? 'R' : undefined);   // phía thấy được mặt tiền: nhà bắc đường ngang quay Tây Nam, nhà tây đường dọc quay Đông Nam
+        if (this.r() >= skip && this.put(k, x, y, flipFor(k, want, this.r))) c += fp + gap; else c += 1;
       }
     }
     scatter(kinds, n, x0, y0, x1, y1) {   // rải cảnh vật ngẫu nhiên trong vùng, né chỗ đã có
@@ -78,7 +88,7 @@
       Maps[m.id] = m; return m;
     }
   }
-  G.Places = { Place, fpOf, MAT, rngf };
+  G.Places = { Place, fpOf, scaleOf, FACE, MAT, rngf };
   // dải cây theo bối cảnh
   const FOREST = {
     plain: ['dq_cay_da', 'dq_bui_tre', 'rt_da_co_thu', 'kt2_cay_lieu', 'dq_cay_da', 'dq_bui_tre'],

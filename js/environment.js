@@ -197,10 +197,11 @@
   // công trình dựng từ sprite lẻ: tâm chân = giữa nền chiếm (fp×fp ô), đáy ảnh nằm ngay trước góc nền
   function drawProp(ctx, o, cam) {
     const a = G.Data.Props[o.kind], img = propImg(o.kind); if (!a || !img.complete || !img.naturalWidth) return;
-    const n = Math.max(1, o.fp), c = M.toScreen(o.x, o.y, cam), cx = c.x, cy = c.y + (n - 1) * HH, by = cy + (o.fp ? a.w * 0.2 : 4);
-    if (o.fp || a.w >= 60) { ctx.fillStyle = 'rgba(24,25,20,.2)'; ctx.beginPath(); ctx.ellipse(cx, by - 2, a.w * .3, Math.max(4, a.w * .08), 0, 0, 7); ctx.fill(); }
-    if (o.flip) { ctx.save(); ctx.translate(Math.round(cx), 0); ctx.scale(-1, 1); ctx.drawImage(img, -Math.round(a.w / 2), Math.round(by - a.h), a.w, a.h); ctx.restore(); }
-    else ctx.drawImage(img, Math.round(cx - a.w / 2), Math.round(by - a.h), a.w, a.h);
+    const sc = G.Places ? G.Places.scaleOf(o.kind) : 1, w = a.w * sc, h = a.h * sc;
+    const n = Math.max(1, o.fp), c = M.toScreen(o.x, o.y, cam), cx = c.x, cy = c.y + (n - 1) * HH, by = cy + (o.fp ? w * 0.2 : 4);
+    if (o.fp || w >= 60) { ctx.fillStyle = 'rgba(24,25,20,.2)'; ctx.beginPath(); ctx.ellipse(cx, by - 2, w * .3, Math.max(4, w * .08), 0, 0, 7); ctx.fill(); }
+    if (o.flip) { ctx.save(); ctx.translate(Math.round(cx), 0); ctx.scale(-1, 1); ctx.drawImage(img, -Math.round(w / 2), Math.round(by - h), w, h); ctx.restore(); }
+    else ctx.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), w, h);
   }
   M.drawScenery = function (ctx, o, cam) {
     if (o.prop) return drawProp(ctx, o, cam);

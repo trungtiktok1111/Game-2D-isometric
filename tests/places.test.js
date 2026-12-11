@@ -42,3 +42,21 @@ test('places: a sect mountain asks for its own sect when the sect exists, and th
   for (const id of Object.keys(G.Data.Sects)) assert.ok(own.some(m => m.req && m.req.sect === id), id + ' has no mountain');
   for (const m of own) { if (m.req) assert.ok(G.Data.Sects[m.req.sect], m.id); assert.ok(m.sectId, m.id + ' tagged for its sect'); }
 });
+test('places: buildings are drawn to a human scale (a character is ~65px tall): houses at least 1.9 people high, footprints as wide as the drawn sprite', () => {
+  const PERSON = 65, S = G.Places.scaleOf;
+  for (const [k, a] of Object.entries(P)) {
+    if (a.tag === 'b' && a.h >= 75) assert.ok(a.h * S(k) >= PERSON * 1.9, k + ' too small: ' + Math.round(a.h * S(k)) + 'px');
+    if (a.tag === 'b' || a.tag === 's') assert.ok(G.Places.fpOf(k) * 64 >= a.w * S(k) * 0.8, k + ' footprint narrower than its sprite');
+    if (a.tag === 't' && a.w >= 80) assert.ok(a.h * S(k) >= PERSON * 1, k + ' tree no taller than a person');
+  }
+});
+test('places: houses along a road turn their front to the road (flip chosen from the sprite\'s own facing)', () => {
+  const mk = () => new G.Places.Place({ id: 'x', name: 'x', w: 60, h: 60, kind: 'village', seed: 7 });
+  const run = (dir, side, k) => { const p = mk(); p.along(dir, 4, 56, 30, 2, side, [k], 1, 0); assert.ok(p.props.length > 3); return p.props.map(q => q.flip); };
+  assert.ok(run('h', -1, 'dq_kho_lua').every(f => f === false), 'SW-fronted house north of an east-west road');
+  assert.ok(run('h', -1, 'pc_01').every(f => f === true), 'SE-fronted house north of an east-west road gets mirrored');
+  assert.ok(run('v', -1, 'dq_kho_lua').every(f => f === true), 'SW-fronted house west of a north-south road gets mirrored');
+  assert.ok(run('v', -1, 'pc_01').every(f => f === false), 'SE-fronted house west of a north-south road');
+  const mixed = run('h', 1, 'dq_kho_lua'); assert.ok(mixed.includes(true) && mixed.includes(false), 'the hidden side keeps variety');
+  const p = mk(); assert.equal(p.faceTo('dq_kho_lua', 10, 10, 10, 30), false); assert.equal(p.faceTo('dq_kho_lua', 10, 10, 40, 10), true);
+});

@@ -14,7 +14,7 @@
     if (o.river) { const [rx, ry, rw, rh] = o.river; p.water(rx, ry, rw, rh); for (const y of [C, 22, 70]) p.bridge(rx, y, rw, y === C ? 2 : 1); }
     p.forest(ok(o.forest), 12, 0.55);
     const stalls = ok(o.stalls), houses = ok(o.houses);
-    for (const [x, y] of [[sq[0] - 2, sq[1] + 1], [sq[0] + sq[2], sq[1] + 1], [sq[0] - 2, sq[1] + 12], [sq[0] + sq[2], sq[1] + 12], [sq[0] + 8, sq[1] - 2], [sq[0] + 8, sq[1] + sq[3]]]) p.put(p.pick(stalls), x, y, p.r() < .5);
+    for (const [x, y] of [[sq[0] - 2, sq[1] + 1], [sq[0] + sq[2], sq[1] + 1], [sq[0] - 2, sq[1] + 12], [sq[0] + sq[2], sq[1] + 12], [sq[0] + 8, sq[1] - 2], [sq[0] + 8, sq[1] + sq[3]]]) { const k = p.pick(stalls); p.put(k, x, y, p.faceTo(k, x, y, sq[0] + sq[2] / 2, sq[1] + sq[3] / 2)); }   // quầy quay mặt vào quảng trường
     for (const [d, a0, a1, at, wd] of [['h', 6, 36, C, 2], ['h', 60, 90, C, 2], ['v', 10, 36, C, 2], ['v', 58, 86, C, 2], ['h', 10, 88, 22, 1], ['h', 10, 88, 70, 1], ['v', 10, 88, 22, 1], ['v', 10, 88, 70, 1]]) { p.along(d, a0, a1, at, wd, -1, houses, 2, .25); p.along(d, a0, a1, at, wd, 1, houses, 2, .25); }
     p.scatter(houses, 40, 12, 12, 84, 84);
     if (o.field) { const [fx, fy, fw, fh, k] = o.field; for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) if ((x + y) % 2 === 0 && p.r() < .85) p.put(k, x, y); }
@@ -56,7 +56,7 @@
     const N = 144, p = new PL.Place({ id: o.id, name: o.name, w: N, h: N, kind: 'city', theme: o.theme, seed: o.seed, base: M.grass });
     const houses = ok(o.houses), stalls = ok(o.stalls), R = [[16, 2], [34, 2], [52, 2], [70, 3], [88, 2], [106, 2], [124, 2]];   // [vị trí, bề rộng] cả ngang lẫn dọc
     if (o.landmark) p.put(o.landmark, 66, 40);
-    for (const [x, y] of [[54, 49], [60, 49], [78, 49], [84, 49], [49, 58], [49, 80], [92, 58], [92, 80], [54, 92], [60, 92], [78, 92], [84, 92], [66, 49], [72, 92]]) if (stalls.length) p.put(p.pick(stalls), x, y, p.r() < .5);
+    for (const [x, y] of [[54, 49], [60, 49], [78, 49], [84, 49], [49, 58], [49, 80], [92, 58], [92, 80], [54, 92], [60, 92], [78, 92], [84, 92], [66, 49], [72, 92]]) if (stalls.length) { const k = p.pick(stalls); p.put(k, x, y, p.faceTo(k, x, y, 71, 71)); }
     for (const [a, wd] of R) { p.road([[3, a], [N - 5, a]], wd, M.stone); p.road([[a, 3], [a, N - 5]], wd, M.stone); }
     p.rect(55, 55, 33, 33, M.stone, 2);
     if (o.canal) { const cx = o.canal; p.water(cx, 2, 3, N - 4); for (const [y, wd] of R) p.bridge(cx, y, 3, wd); }
@@ -93,11 +93,11 @@
     const W = 120, H = 100, p = new PL.Place({ id: o.id, name: o.name, w: W, h: H, kind: 'sect', theme: o.theme, seed: o.seed, base: M.grass });
     const halls = ok(o.halls), stalls = ok(o.stalls), yard = ok(o.yard), deco = ok(o.deco), H_ = i => halls.length ? halls[i % halls.length] : null;
     // công trình đặt TRƯỚC khi lát sân để sân chỉ phủ nền, không nuốt chỗ của nhà
-    p.put(o.hall, 8, 42);
+    p.put(o.hall, 8, 42, p.faceTo(o.hall, 8, 42, 52, 48));
     if (o.tower) p.put(o.tower, 50, 24);
     p.put(o.gate, 100, 46, false, true);
-    [[24, 22, 1], [24, 66, 0], [50, 66, 1], [62, 22, 0], [58, 68, 1], [78, 26, 0], [76, 64, 1], [36, 8, 0], [70, 8, 1], [90, 10, 0], [36, 84, 1], [66, 84, 0], [92, 78, 1], [14, 78, 0], [14, 14, 1]].forEach(([x, y, f], i) => { if (H_(i)) p.put(H_(i), x, y, !!f); });
-    for (const [x, y] of [[86, 34], [86, 58], [92, 38], [92, 54], [96, 30], [96, 62]]) if (stalls.length) p.put(p.pick(stalls), x, y, p.r() < .5);
+    [[24, 22, 1], [24, 66, 0], [50, 66, 1], [62, 22, 0], [58, 68, 1], [78, 26, 0], [76, 64, 1], [36, 8, 0], [70, 8, 1], [90, 10, 0], [36, 84, 1], [66, 84, 0], [92, 78, 1], [14, 78, 0], [14, 14, 1]].forEach(([x, y, f], i) => { if (H_(i)) p.put(H_(i), x, y, p.faceTo(H_(i), x, y, 52, 48)); });
+    for (const [x, y] of [[86, 34], [86, 58], [92, 38], [92, 54], [96, 30], [96, 62]]) if (stalls.length) { const k = p.pick(stalls); p.put(k, x, y, p.faceTo(k, x, y, 74, 48)); }
     for (const [x, y] of [[32, 46], [32, 52], [28, 38], [28, 58], [60, 46], [66, 52], [44, 40], [44, 58]]) if (deco.length) p.put(p.pick(deco), x, y);   // lư hương/đèn đá giữa sân
     for (let i = 0; i < 16 && yard.length; i++) p.put(p.pick(yard), 62 + (i % 4) * 3, 72 + Math.floor(i / 4) * 2, p.r() < .5);
     p.npc('chuong_mon', 30, 48); p.npc('ruong_chua_do', 58, 44); p.npc('chuong_quay', 70, 52); p.npc('tho_ren', 66, 78);
