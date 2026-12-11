@@ -13,6 +13,7 @@
     if (s.active[id]) return objectives(p, id).every(o => o.done) ? 'ready' : 'active';
     if (q.daily) { if (doneToday(p, id)) return 'done'; } else if (s.done.includes(id)) return 'done';
     if (q.after && !s.done.includes(q.after)) return 'locked';
+    if (q.sect && p.sect !== q.sect) return 'locked';
     return 'available';
   };
   const label = (o) => o.type === 'kill' ? `Tiêu diệt ${o.monster ? D.Monsters[o.monster].name : 'quái bất kỳ'}` : o.type === 'collect' ? `Có ${D.Items[o.item].name}` : o.type === 'visit' ? `Đến ${D.Maps[o.map].name}` : o.type === 'sect' ? 'Gia nhập môn phái' : o.type === 'boss' ? `Hạ ${D.Bosses[o.boss].name}` : `Đạt cấp ${o.n}`;

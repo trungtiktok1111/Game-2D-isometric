@@ -25,5 +25,13 @@
   add('q19', { name: 'Hỏa Long Đế', minLevel: 90, after: 'q18', desc: 'Hỏa Long Đế là kẻ thù cuối cùng của võ lâm. Hạ hắn để trở thành huyền thoại.', objectives: [{ type: 'boss', boss: 'long_de' }], reward: { exp: 400000, luong: 400000, kimBinh: 60, items: [['kiem_do_long', 1], ['ruong_hong_anh', 5]] } });
   add('d_kill', { name: 'Nhiệm Vụ Ngày: Trừ Hại', daily: true, minLevel: 5, desc: 'Tiêu diệt 30 quái bất kỳ. Làm lại được mỗi ngày.', objectives: [kill(null, 30)], reward: { exp: 2000, luong: 3000, items: [['hp_potion', 5]] } });
   add('d_sect', { name: 'Môn Phái Hàng Ngày', daily: true, alt: ['chuong_mon'], minLevel: 10, needSect: true, desc: 'Vì danh dự môn phái, tiêu diệt 20 quái bất kỳ. Làm lại được mỗi ngày.', objectives: [kill(null, 20)], reward: { exp: 3000, luong: 2000, items: [['huyen_tinh', 2]] } });
+  // Nhiệm vụ khám phá: đến từng thôn, thành, và sơn môn của phái mình (không theo chuỗi chính, làm lúc nào cũng được)
+  const places = k => Object.values(G.Data.Maps).filter(m => m.place === k).map(m => m.id), visitAll = ids => ids.map(map => ({ type: 'visit', map }));
+  add('e_thon', { name: 'Dạo Quanh Thôn Xóm', minLevel: 5, desc: 'Giang hồ không chỉ có Dương Châu. Hãy đặt chân đến cả năm thôn làng quanh các vùng đất: Hòa Bình, Ngư Bến, Trúc Lâm, Tuyết Linh và Ốc Đảo. Có nơi nằm sau vùng quái dữ — hãy dùng Thông Thiên Lệnh (Tạp Hóa, 20 Kim Bính) để đến nơi tức thì.', explore: true, objectives: visitAll(places('village')), reward: { exp: 1500, luong: 3000, items: [['hoi_thanh_phu', 5]] } });
+  add('e_thanh', { name: 'Du Lãm Tứ Đại Thành', minLevel: 15, after: 'e_thon', desc: 'Bốn đại thành Thành Đô, Biện Kinh, Lâm An và Phượng Tường phồn hoa hơn hẳn Dương Châu. Hãy ghé từng nơi; xong việc Quan Sư tặng một Thông Thiên Lệnh để đi lại tức thì.', explore: true, objectives: visitAll(places('city')), reward: { exp: 8000, luong: 10000, items: [['thong_thien_lenh', 1]] } });
+  for (const m of Object.values(G.Data.Maps).filter(x => x.place === 'sect' && x.req && x.req.sect)) {
+    const s = G.Data.Sects[m.req.sect];
+    add('e_son_' + m.req.sect, { name: 'Về Thăm Sơn Môn ' + s.name, minLevel: 10, sect: m.req.sect, explore: true, desc: `Đã là đệ tử ${s.name}, hãy về sơn môn thăm Chưởng Môn và các sư huynh đệ (vào cổng sơn môn từ thành lớn gần nhất).`, objectives: visitAll([m.id]), reward: { exp: 3000, luong: 3000, kimBinh: 5 } });
+  }
   G.Data.Quests = Q;
 })();

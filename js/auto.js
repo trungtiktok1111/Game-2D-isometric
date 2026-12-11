@@ -149,6 +149,8 @@
     return A.bossMaps().filter(m => A.distance(from, m.id) <= 3).filter(m => A.st.bossCd[m.boss] === undefined || A.st.bossCd[m.boss] <= A.st.clock)
       .filter(m => bossDef(m.boss) && p.level >= bossDef(m.boss).level - 2).sort((a, b) => bossDef(b.boss).level - bossDef(a.boss).level)[0] || null;
   }
+  // nhiệm vụ khám phá (thăm cả chục bản đồ, có nơi nằm sau vùng quái cấp cao) chỉ nhận khi dịch chuyển thẳng được: có Thông Thiên Lệnh
+  const wantsQuest = (p, q) => !q.explore || (A.cfg.jobs.tele && I.count(p, 'thong_thien_lenh') > 0 && p.level >= q.minLevel + 5);   // đi khám phá khi đã dư sức, đừng bỏ luyện cấp
   // nhiệm vụ: trả về việc cần làm kế tiếp, hoặc null
   function questActivity(p) {
     const Q = G.Quests, Pt = G.Party, pq = Pt && Pt.questProgress(p);
@@ -170,8 +172,7 @@
       }
     }
     if (pq && !pq.ready && D.PartyQuests[pq.id].type === 'kill' && Pt.members(p).length) return { kind: 'grind', map: bandMap(p), why: 'nhiệm vụ tổ đội' };
-    const next = Object.values(D.Quests).find(q => !q.daily && !p.quests.done.includes(q.id) && !p.quests.active[q.id]);
-    if (next && Q.status(p, next.id) === 'available' && p.level >= next.minLevel) return { kind: 'town', why: 'nhận nhiệm vụ' };
+    if (Object.values(D.Quests).some(q => !q.daily && wantsQuest(p, q) && Q.status(p, q.id) === 'available' && p.level >= q.minLevel)) return { kind: 'town', why: 'nhận nhiệm vụ' };
     return null;
   }
   // lý do phải về thành, hoặc null
@@ -321,7 +322,7 @@
     if (j.quests || cfg.goal === 'quests') for (let g = 0; g < 6; g++) {
       let moved = false;
       for (const id of Object.keys(p.quests.active)) if (Q.status(p, id) === 'ready' && Q.turnIn(p, id).ok) { moved = true; notes.push('trả ' + D.Quests[id].name); }
-      for (const id of Q.offered(p, 'quan_su')) if (Q.status(p, id) === 'available' && p.level >= D.Quests[id].minLevel && Q.accept(p, id).ok) { moved = true; notes.push('nhận ' + D.Quests[id].name); }
+      for (const id of Q.offered(p, 'quan_su')) if (Q.status(p, id) === 'available' && p.level >= D.Quests[id].minLevel && wantsQuest(p, D.Quests[id]) && Q.accept(p, id).ok) { moved = true; notes.push('nhận ' + D.Quests[id].name); }
       if (!moved) break;
     }
     if ((j.quests || cfg.goal === 'quests') && G.Party) { // nhiệm vụ tổ đội: trả khi xong, nhận cái mới khi có đồng đội
