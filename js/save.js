@@ -1,10 +1,11 @@
 (function () {
   const G = globalThis.Game;
-  const S = G.Save = { KEY: 'vltk_demo_save_v1', VERSION: 3 };
-  const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'guildContrib', 'guildPaid', 'autoCfg', 'party', 'faction', 'milestonesClaimed', 'sect', 'pet', 'stats', 'ach', 'look', 'created', 'dungeon', 'quests', 'pk', 'mapId', 'mounted', 'chest', 'lastTown'];
+  const S = G.Save = { KEY: 'vltk_demo_save_v1', VERSION: 4 };
+  const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'potential', 'pstats', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'guildContrib', 'guildPaid', 'autoCfg', 'party', 'faction', 'milestonesClaimed', 'sect', 'pet', 'stats', 'ach', 'look', 'created', 'dungeon', 'quests', 'pk', 'mapId', 'mounted', 'chest', 'lastTown'];
   const store = () => { try { return globalThis.localStorage || null; } catch (e) { return null; } };
   // Mỗi bước nâng đúng một phiên bản; thêm bước mới ở cuối khi đổi định dạng.
   const STEPS = {
+    3: o => { const ls = Object.assign({ quyen_0: 1, con_0: 1, dao_0: 1, chung_0: 1 }, o.learnedSkills); return Object.assign(o, { v: 4, learnedSkills: ls, potential: 5 * (o.level || 1), pstats: { str: 0, agi: 0, vit: 0, spi: 0 } }); }, // v4: điểm tiềm năng (5 mỗi cấp, tính bù cho nhân vật cũ) + bốn võ công cơ bản học sẵn
     2: o => Object.assign(o, { v: 3 }), // v3: rương chứa đồ + thành trì gần nhất (hai trường mới được làm sạch khi nạp)
     1: o => Object.assign(o, { v: 2 }), // v2: ngoại hình, phó bản, thú cưng, thành tựu (đã được làm sạch khi nạp)
   };
@@ -36,6 +37,8 @@
       if (!o.wallet || typeof o.wallet !== 'object') o.wallet = d.wallet;
       for (const k of ['luong', 'xu', 'kimBinh']) if (!(o.wallet[k] >= 0)) o.wallet[k] = 0;
       if (o.sect && !G.Data.Sects[o.sect]) o.sect = null;
+      { const K = G.Stats.KEYS, cap = G.Stats.PER_LEVEL * o.level, st = {}; let tot = 0; for (const k of K) { const v = Math.floor(o.pstats && o.pstats[k]); st[k] = v > 0 ? v : 0; tot += st[k]; }
+        if (tot > cap) { for (const k of K) st[k] = 0; tot = 0; } o.pstats = st; const pt = Math.floor(o.potential); o.potential = pt >= 0 ? Math.min(pt, cap - tot) : cap - tot; }
       if (!o.guild || !G.Guild.GUILDS.some(g => g.name === o.guild)) { o.guild = null; o.rank = null; o.guildContrib = 0; o.guildPaid = ''; } else { o.guildContrib = Number.isFinite(o.guildContrib) && o.guildContrib > 0 ? Math.floor(o.guildContrib) : 0; o.guildPaid = typeof o.guildPaid === 'string' ? o.guildPaid.slice(0, 10) : ''; o.rank = G.Guild.RANK_STEPS.some(s => s.rank === o.rank) ? o.rank : G.Guild.rankFor(o.guildContrib); }
       o.quests = G.Quests.sanitize(o.quests); o.pet = G.Pets.clean(o.pet); Object.assign(o, G.Achievements.sanitize(o));
       o.dungeon = G.Dungeon.sanitize(o.dungeon); o.autoCfg = G.Auto ? G.Auto.sanitize(o.autoCfg) : null; o.party = G.Party ? G.Party.sanitize(o.party) : null;

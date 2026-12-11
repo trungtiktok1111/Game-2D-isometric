@@ -5,11 +5,11 @@ const E = G.Entities, Sc = G.Sects, D = G.Data;
 const lv = (n, o) => Object.assign(new E.Player({ tile: { x: 10, y: 20 } }), { level: n, skillPoints: 20 }, o || {});
 const mk = (p, defs) => { const monsters = defs.map(([id, x, y]) => new E.Monster(D.Monsters[id], x, y)); const ctx = { player: p, monsters, drops: [] }; G.Combat.ctx = ctx; return ctx; };
 
-test('ten sects, each with five exclusive skills that exist in Data.Skills', () => {
+test('ten sects, each with eight exclusive skills that exist in Data.Skills', () => {
   const ids = Object.keys(D.Sects); assert.equal(ids.length, 10);
   for (const id of ids) {
-    const s = D.Sects[id]; assert.ok(s.name && s.desc && s.color && s.element, id); assert.equal(s.skills.length, 5);
-    assert.equal(new Set(s.skills.map(k => D.Skills[k].tier)).size, 5, id + ' tiers differ');
+    const s = D.Sects[id]; assert.ok(s.name && s.desc && s.color && s.element, id); assert.equal(s.skills.length, 8);
+    assert.equal(new Set(s.skills.map(k => D.Skills[k].tier)).size, 8, id + ' tiers differ');
     for (const k of s.skills) { const sk = D.Skills[k]; assert.equal(sk.sect, id); assert.ok(['quyen', 'con', 'dao', 'chung'].includes(sk.weapon)); assert.ok(sk.mpCost > 0 && sk.cooldown > 0); }
   }
   assert.equal(new Set(ids.map(i => D.Sects[i].name)).size, 10);
@@ -20,11 +20,11 @@ test('join: needs level 10, sets the sect, free the first time', () => {
   assert.equal(Sc.join(p, 'thieulam').reason, 'already'); assert.equal(Sc.join(p, 'khong-co').reason, 'unknown');
 });
 test('changing sect costs money, wipes old sect skills and their bar slots, keeps common skills', () => {
-  const p = lv(30); Sc.join(p, 'thieulam'); const sk = D.Sects.thieulam.skills[0]; assert.ok(G.Skills.learn(p, sk)); assert.ok(G.Skills.learn(p, 'dao_10'));
+  const p = lv(30); Sc.join(p, 'thieulam'); const sk = D.Sects.thieulam.skills[0]; assert.ok(G.Skills.learn(p, sk)); assert.ok(p.learnedSkills.dao_0, 'basic skill is free');
   assert.ok(p.skillBar.includes(sk)); const points = p.skillPoints;
   p.wallet.luong = 100; assert.equal(Sc.join(p, 'caibang').reason, 'money'); assert.equal(p.sect, 'thieulam');
   p.wallet.luong = 20000; const r = Sc.join(p, 'caibang'); assert.equal(r.ok, true); assert.equal(p.sect, 'caibang'); assert.equal(p.wallet.luong, 20000 - Sc.CHANGE_COST);
-  assert.equal(p.learnedSkills[sk], undefined); assert.ok(!p.skillBar.includes(sk)); assert.ok(p.learnedSkills.dao_10, 'common skill kept'); assert.ok(p.skillPoints > points, 'skill points refunded');
+  assert.equal(p.learnedSkills[sk], undefined); assert.ok(!p.skillBar.includes(sk)); assert.ok(p.learnedSkills.dao_0, 'basic skills kept'); assert.ok(p.skillPoints > points, 'skill points refunded');
 });
 test('only the own sect may learn sect skills, and tier level still applies', () => {
   const p = lv(40); const tl = D.Sects.thieulam.skills; assert.equal(G.Skills.canLearn(p, tl[0]).reason, 'sect');
@@ -85,10 +85,10 @@ test('the five newer sects play differently: distinct elements spread, poison fo
 test('every skill of every sect can be learned and cast in a fight, and does what its description says', () => {
   const oldRand = G.Util.rand; G.Util.rand = () => 0.0;
   for (const id of Object.keys(D.Sects)) for (const sid of D.Sects[id].skills) {
-    const sk = D.Skills[sid], p = lv(60); Sc.join(p, id); G.Skills.reset(); assert.ok(G.Skills.learn(p, sid), sid + ' learnable'); p.mp = 9999; p.hp = Math.floor(p.maxHp() / 3);
+    const sk = D.Skills[sid], p = lv(80); Sc.join(p, id); G.Skills.reset(); assert.ok(G.Skills.learn(p, sid), sid + ' learnable'); p.mp = 9999; p.hp = Math.floor(p.maxHp() / 3);
     const ctx = mk(p, [['heo_trang', 11, 20]]), m = ctx.monsters[0], hp = m.hp, php = p.hp, r = G.Skills.use(p, p.skillBar.indexOf(sid), m, ctx);
     assert.equal(r.ok, true, sid + ' cast');
-    if (sk.heal) assert.ok(p.hp > php, sid + ' heals'); else if (sk.buffFx) assert.ok(p.buffs.some(b => b.id === sid), sid + ' buffs'); else assert.ok(m.hp < hp, sid + ' hurts');
+    if (sk.heal) assert.ok(p.hp > php, sid + ' heals'); else if (sk.buffFx) assert.ok(p.buffs.some(b => b.id === sid), sid + ' buffs'); else if (sk.shield) assert.ok(p.shield > 0, sid + ' shields'); else if (sk.mpGain) assert.ok(p.mp > 0, sid + ' refills'); else assert.ok(m.hp < hp, sid + ' hurts');
   }
   G.Util.rand = oldRand;
 });

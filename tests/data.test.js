@@ -12,7 +12,7 @@ test('items count and required entries', () => {
   assert.ok(Object.values(D.Items).filter(i => i.type === 'chest').length >= 2);
 });
 test('skills tiers and weapon columns', () => {
-  const tiers = new Set([0,10,20,30,40,50,60]);
+  const tiers = new Set([0,10,20,30,40,50,60,70,80]);
   for (const s of Object.values(D.Skills)) assert.ok(tiers.has(s.tier), s.id);
   const common = Object.values(D.Skills).filter(s => !s.sect);
   for (const w of ['quyen','con','dao','chung']) {

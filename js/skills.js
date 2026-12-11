@@ -7,7 +7,8 @@
   S.canLearn = function (p, id) {
     const s = def(id); if (!s) return { ok: false, reason: 'unknown' };
     if ((p.learnedSkills[id] || 0) >= s.maxRank) return { ok: false, reason: 'maxRank' };
-    if (s.sect && p.sect !== s.sect) return { ok: false, reason: 'sect' };
+    if (!s.sect) return { ok: false, reason: 'sectOnly' };   // điểm kỹ năng chỉ cộng vào võ công môn phái; võ công cơ bản (cấp 0) học sẵn
+    if (p.sect !== s.sect) return { ok: false, reason: 'sect' };
     if (p.level < Math.max(1, s.tier)) return { ok: false, reason: 'level' };
     if (p.skillPoints <= 0) return { ok: false, reason: 'noPoints' };
     return { ok: true };
@@ -41,14 +42,24 @@
     }
     p.mp -= s.mpCost; cd[id] = s.cooldown;
     if (buff) {
-      if (s.heal) G.Sects.applyHeal(p, s.heal * (1 + 0.1 * (rank - 1)));
-      if (!s.heal || s.buffFx) { const fx = s.buffFx || {}; p.buffs = p.buffs.filter(b => b.id !== id); p.buffs.push({ id, icon: s.icon, name: s.name, remaining: fx.dur || 30, atk: fx.atk || 0, def: fx.def || 0 }); }
+      const up = 1 + 0.1 * (rank - 1);
+      if (s.heal) G.Sects.applyHeal(p, s.heal * up);
+      if (s.shield) { p.shield = p.maxHp() * s.shield * up; p.shieldT = (s.buffFx && s.buffFx.dur) || 20; }
+      if (s.mpGain) p.mp = Math.min(p.maxMp(), p.mp + p.maxMp() * s.mpGain * up);
+      if ((!s.heal && !s.mpGain) || s.buffFx || (s.shield && !s.heal && !s.mpGain)) { const fx = s.buffFx || {}; p.buffs = p.buffs.filter(b => b.id !== id); p.buffs.push({ id, icon: s.icon, name: s.name, remaining: fx.dur || 30, atk: fx.atk || 0, def: fx.def || 0 }); }
       G.Events.emit('buff', { id }); return { ok: true, buff: true, heal: !!s.heal };
     }
-    const r = G.Combat.calcDamage(p, target, { dmgMult: s.dmgMult * (1 + 0.1 * (rank - 1)), element: s.element });
     const c = ctx || (G.Combat.ctx && G.Combat.ctx.player === p ? G.Combat.ctx : null);
-    if (c) G.Combat.dealDamage(c, target, r, s);
-    const dmgMult = s.dmgMult * (1 + 0.1 * (rank - 1)), st = G.Combat.playerStats(p);
+    // nội lực làm chiêu thức mạnh hơn; kết liễu: thêm sát thương lên mục tiêu dưới 35% máu; nhiều đòn: mỗi đòn nhẹ hơn nhưng tổng lớn hơn
+    const sb = G.Stats ? G.Stats.bonus(p) : { skillPct: 0 }, wounded = target.maxHp > 0 && target.hp / target.maxHp <= 0.35, hits = s.multi || 1;
+    const dmgMult = s.dmgMult * (1 + 0.1 * (rank - 1)) * (1 + sb.skillPct) * (s.execute && wounded ? 1 + s.execute : 1), st = G.Combat.playerStats(p);
+    let r = null, dealt = 0;
+    for (let h = 0; h < hits && target.state !== 'dead'; h++) {
+      const rr = G.Combat.calcDamage(p, target, { dmgMult: dmgMult * (hits > 1 ? 0.6 : 1), element: s.element, crit: s.crit }); if (!r) r = rr; else r.amount += rr.amount;
+      if (c) G.Combat.dealDamage(c, target, rr, s); dealt += rr.hit ? rr.amount : 0;
+    }
+    r = r || { hit: false, amount: 0 };
+    if (s.lifesteal && dealt) p.hp = Math.min(p.maxHp(), p.hp + dealt * s.lifesteal);
     const afflict = (m, hit) => { if (!hit || m.state === 'dead') return; if (s.stun) m.stunned = Math.max(m.stunned || 0, s.stun); if (s.poison) m.poison = { dps: (st.dmgMin + st.dmgMax) / 2 * s.poison.mult, t: s.poison.t, acc: 0 }; };
     afflict(target, r.hit);
     const aoeFoes = G.PvP && G.PvP.state.active ? (c && c.bots || []).filter(b => b.faction !== p.faction && b.hp > 0) : []; // trong chiến trường, diện rộng trúng cả bot địch
@@ -61,7 +72,7 @@
   };
   S.tick = function (dt, p) {
     for (const k of Object.keys(cd)) cd[k] = Math.max(0, cd[k] - dt);
-    if (p) { for (const b of p.buffs) b.remaining -= dt; p.buffs = p.buffs.filter(b => b.remaining > 0); }
+    if (p) { for (const b of p.buffs) b.remaining -= dt; p.buffs = p.buffs.filter(b => b.remaining > 0); if (p.shield > 0) { p.shieldT = (p.shieldT || 0) - dt; if (p.shieldT <= 0) p.shield = 0; } }
   };
   S.autoUse = function (p, target) {
     S._bar = p.skillBar; let range = false, last = { ok: false, reason: 'empty' };

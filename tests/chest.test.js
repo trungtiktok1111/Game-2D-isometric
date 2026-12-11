@@ -16,7 +16,7 @@ test('chest: a new player has an empty 48-slot chest and the setting survives sa
   const q = S.fromJSON(S.serialize(p)); assert.equal(q.chest.length, 48); assert.equal(q.chest.find(s => s).id, 'hp_potion'); assert.equal(q.chest.find(s => s).qty, 5); assert.equal(q.lastTown, 'duongchau');
 });
 test('save: version 3, v2 saves migrate to an empty chest, bad chest data is cleaned', () => {
-  assert.equal(S.VERSION, 3); assert.equal(S.migrate({ v: 2, level: 3 }).v, 3);
+  assert.ok(S.VERSION >= 3); assert.equal(S.migrate({ v: 2, level: 3 }).v, S.VERSION);
   const o = JSON.parse(S.serialize(mk())); o.v = 2; delete o.chest; delete o.lastTown; const q = S.fromJSON(JSON.stringify(o)); assert.equal(q.chest.length, 48); assert.equal(q.lastTown, 'duongchau');
   const b = JSON.parse(S.serialize(mk())); b.chest = [{ id: 'khong_co', qty: 3 }, { id: 'hp_potion', qty: 9999 }, { id: 'hp_potion', qty: -4 }, 7, null]; b.lastTown = 'huongthuy'; const r = S.fromJSON(JSON.stringify(b));
   assert.equal(r.chest.length, 48); assert.equal(r.chest[0], null); assert.equal(r.chest[1].qty, G.Data.Items.hp_potion.stack); assert.equal(r.chest[2], null); assert.equal(r.chest[3], null); assert.equal(r.lastTown, 'duongchau');

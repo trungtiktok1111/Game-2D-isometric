@@ -44,7 +44,7 @@ test('auto: the dungeon goal clears the dungeon and returns to town', () => {
 });
 test('auto: the boss goal walks to the boss and fights it; dying twice makes it give up and fall back to free', () => {
   const w = world({ cfg: { goal: 'boss', bossId: 'hac_phong' } }); w.p.level = 40; w.p.wallet.luong = 90000; w.G.Inventory.add(w.p, 'hp_potion', 90);
-  run(w, 300); assert.equal(w.S.mapId, 'bacthaonguyen', 'travelled to the boss map'); assert.ok(w.G.Combat.state.target && w.G.Combat.state.target.isBoss, 'targets the boss');
+  run(w, 120); assert.equal(w.S.mapId, 'bacthaonguyen', 'travelled to the boss map'); assert.ok(w.G.Combat.state.target && w.G.Combat.state.target.isBoss, 'targets the boss');
   const A = w.A; A.st.cur = { kind: 'boss', map: 'bacthaonguyen', boss: 'hac_phong', goal: true };
   w.G.Events.emit('playerDied', {}); w.G.Events.emit('playerDied', {});
   assert.equal(A.cfg.goal, 'free'); assert.ok(A.st.bossCd.hac_phong > A.st.clock, 'boss on cooldown');
@@ -64,8 +64,9 @@ test('auto: forging raises equipped gear to the chosen level but never past the 
   assert.ok(plus >= 1 && plus <= G.Forge.SAFE, 'plus ' + plus);
 });
 test('auto: unspent skill points are learned and put on the skill bar', () => {
-  const w = world(); w.p.level = 20; w.p.skillPoints = 4; const n = w.A.learnSkills(w.p);
-  assert.ok(n >= 1 && w.p.skillPoints < 4); assert.ok(w.p.skillBar.some(Boolean));
+  const w = world(); w.p.level = 20; w.p.skillPoints = 4; w.p.sect = 'thieulam'; const n = w.A.learnSkills(w.p);
+  assert.ok(n >= 1 && w.p.skillPoints < 4); assert.ok(w.p.skillBar.some(id => id && id.startsWith('thieulam_'))); assert.equal(w.p.potential, 0, 'potential points were spent too'); assert.ok(w.G.Stats.spent(w.p) > 0);
+  const n2 = world(); n2.p.level = 20; n2.p.skillPoints = 4; assert.equal(n2.A.learnSkills(n2.p), 0, 'no sect, no skill points spent'); assert.equal(n2.p.skillPoints, 4);
 });
 test('auto: daily extras (milestone rewards) are claimed without opening any panel', () => {
   const w = world(); w.p.level = 12; let claimed = 0; w.A.host.claimDaily = () => { claimed++; return true; };

@@ -13,8 +13,8 @@
     if (e.dmgMin !== undefined) return e;
     if (e.isPlayer) {
       const b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(e) : {};
-      const base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 }, mul = 1 + e.sectPassive().dmgPct + e.petBonus().dmgPct + (e.buffs || []).reduce((a, x) => a + (x.atk || 0), 0);
-      return { dmgMin: Math.round((base.dmgMin + (b.dmgMin || 0)) * mul), dmgMax: Math.round((base.dmgMax + (b.dmgMax || 0)) * mul), accuracy: b.accuracy || 0, element: b.element || null, def: b.def || 0 };
+      const sb = G.Stats ? G.Stats.bonus(e) : { dmgPct: 0, acc: 0 }, base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 }, mul = 1 + sb.dmgPct + e.sectPassive().dmgPct + e.petBonus().dmgPct + (e.buffs || []).reduce((a, x) => a + (x.atk || 0), 0);
+      return { dmgMin: Math.round((base.dmgMin + (b.dmgMin || 0)) * mul), dmgMax: Math.round((base.dmgMax + (b.dmgMax || 0)) * mul), accuracy: (b.accuracy || 0) + sb.acc, element: b.element || null, def: b.def || 0 };
     }
     if (e.def && e.def.dmg) return { dmgMin: Math.round(e.def.dmg * 0.8), dmgMax: Math.round(e.def.dmg * 1.2), element: e.element, accuracy: 0 };
     return { dmgMin: 2 + (e.level || 1) * 2, dmgMax: 5 + (e.level || 1) * 3, element: null, accuracy: 0 };
@@ -24,7 +24,7 @@
     const s = stats(att);
     const hit = U.rand() < U.clamp(0.75 + (s.accuracy || 0), 0.3, 1);
     if (!hit) return { hit: false, crit: false, amount: 0 };
-    const crit = U.rand() < 0.1;
+    const crit = U.rand() < 0.1 + (att.isPlayer && G.Stats ? G.Stats.bonus(att).crit : 0) + ((skill && skill.crit) || 0);
     const el = (skill && skill.element) || s.element || null;
     const amount = Math.max(1, Math.round(U.randInt(s.dmgMin, s.dmgMax) * ((skill && skill.dmgMult) || 1) * C.elementMultiplier(el, def.element) * (crit ? 1.5 : 1)));
     return { hit, crit, amount };
@@ -62,7 +62,8 @@
     const p = ctx.player, b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(p) : {};
     const hit = raw * C.elementMultiplier(element, null);
     const guard = Math.min(0.6, (p.buffs || []).reduce((a, x) => a + (x.def || 0), 0)), dmg = Math.max(1, Math.round(hit * (1 - C.mitigation(b.def || 0, hit)) * (1 - guard)));
-    p.hp -= dmg; G.Events.emit('damage', { target: p, amount: dmg, crit: false, hit: true });
+    let left = dmg; if (p.shield > 0) { const soak = Math.min(p.shield, left); p.shield -= soak; left -= soak; }
+    p.hp -= left; G.Events.emit('damage', { target: p, amount: dmg, crit: false, hit: true });
     if (p.hp <= 0) C.onPlayerDeath(ctx);
   };
   C.onPlayerDeath = function (ctx) {

@@ -29,7 +29,7 @@
     constructor(s) {
       super((s && s.tile) || G.Data.Maps.duongchau.spawn);
       Object.assign(this, {
-        isPlayer: true, name: 'HiệpKhách', level: 1, exp: 0, stamina: 100, skillPoints: 1, learnedSkills: {}, skillBar: Array(9).fill(null),
+        isPlayer: true, name: 'HiệpKhách', level: 1, exp: 0, stamina: 100, skillPoints: 1, potential: 5, pstats: { str: 0, agi: 0, vit: 0, spi: 0 }, learnedSkills: { quyen_0: 1, con_0: 1, dao_0: 1, chung_0: 1 }, skillBar: ['quyen_0', 'con_0', 'dao_0', 'chung_0', null, null, null, null, null],
         inventory: Array(G.Const.BAG).fill(null), chest: Array(G.Const.CHEST).fill(null), lastTown: 'duongchau', equipment: Object.fromEntries(SLOTS.map(k => [k, null])),
         wallet: { luong: 58130, xu: 17, kimBinh: 40 }, guild: null, rank: null, guildContrib: 0, guildPaid: '', autoCfg: null, party: null, faction: 'Tong', buffs: [], mounted: false, milestonesClaimed: [], sect: null, pet: null, look: null, created: false, dungeon: null, stats: null, ach: {}, quests: { done: [], active: {}, daily: {} }, pk: 0, mapId: 'duongchau', dead: false,
       }, s || {});
@@ -37,15 +37,15 @@
       this.hp = s && s.hp != null ? s.hp : this.maxHp(); this.mp = s && s.mp != null ? s.mp : this.maxMp();
     }
     bonus() { return (G.Inventory && G.Inventory.bonus) ? G.Inventory.bonus(this) : { hp: 0, mp: 0 }; }
-    maxHp() { return Math.round((100 + 20 * (this.level - 1) + (this.bonus().hp || 0)) * (1 + this.sectPassive().hpPct + this.petBonus().hpPct)); }
-    maxMp() { return Math.round((50 + 10 * (this.level - 1) + (this.bonus().mp || 0)) * (1 + this.sectPassive().mpPct)); }
+    maxHp() { return Math.round((100 + 20 * (this.level - 1) + (this.bonus().hp || 0) + (G.Stats ? G.Stats.bonus(this).hp : 0)) * (1 + this.sectPassive().hpPct + this.petBonus().hpPct)); }
+    maxMp() { return Math.round((50 + 10 * (this.level - 1) + (this.bonus().mp || 0) + (G.Stats ? G.Stats.bonus(this).mp : 0)) * (1 + this.sectPassive().mpPct)); }
     petBonus() { return G.Pets ? G.Pets.bonus(this) : { dmgPct: 0, hpPct: 0 }; }
     sectPassive() { return G.Sects ? G.Sects.passive(this) : { hpPct: 0, mpPct: 0, dmgPct: 0 }; }
     speedMul() { return ((G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1) * (this.sprint ? G.Move.SPRINT_MUL : 1); }
     gainExp(n) {
       if (this.level >= G.Const.MAXLV) { this.exp = 0; return 0; }
       n = Math.round(n * (G.Guild && G.Guild.expMult ? G.Guild.expMult(this) : 1)); this.exp += n; let gained = 0;
-      while (this.level < G.Const.MAXLV && this.exp >= E.expToNext(this.level)) { this.exp -= E.expToNext(this.level); this.level++; this.skillPoints++; gained++; }
+      while (this.level < G.Const.MAXLV && this.exp >= E.expToNext(this.level)) { this.exp -= E.expToNext(this.level); this.level++; this.skillPoints++; this.potential = (this.potential || 0) + (G.Stats ? G.Stats.PER_LEVEL : 5); gained++; }
       if (this.level >= G.Const.MAXLV) this.exp = 0;
       if (gained) { this.hp = this.maxHp(); this.mp = this.maxMp(); G.Events.emit('levelup', { level: this.level }); }
       return gained;

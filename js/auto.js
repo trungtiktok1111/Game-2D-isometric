@@ -220,10 +220,11 @@
     return changed;
   };
   A.learnSkills = function (p) {
-    const line = ['dao_0', 'dao_10', 'dao_20', 'dao_30', 'dao_40', 'dao_50', 'dao_60', 'chung_20', 'chung_10'], sect = p.sect ? D.Sects[p.sect].skills : [];
+    const sect = p.sect ? D.Sects[p.sect].skills : [];   // điểm kỹ năng chỉ cộng vào võ công môn phái
     let n = 0;
+    if (G.Stats && p.potential > 0) { G.Stats.suggest(p); }   // điểm tiềm năng chia theo hệ số của phái
     for (let guard = 0; guard < 80 && p.skillPoints > 0; guard++) {
-      const ids = sect.concat(line).filter(id => G.Skills.canLearn(p, id).ok); if (!ids.length) break;
+      const ids = sect.filter(id => G.Skills.canLearn(p, id).ok); if (!ids.length) break;
       const fresh_ = ids.filter(id => !p.learnedSkills[id]), pick = (fresh_.length ? fresh_ : ids).sort((a, b) => D.Skills[b].tier - D.Skills[a].tier)[0];
       if (G.Skills.learn(p, pick)) n++; else break;
     }
