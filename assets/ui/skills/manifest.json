@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "display_px_range": [
+    32,
+    46
+  ],
+  "art_direction": "hand-painted martial gesture, warm antique gold; transparent standalone UI icon",
+  "assets": [
+    {
+      "id": "quyen_10",
+      "name": "Thái Tổ Trường Quyền",
+      "file": "quyen_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "quyen_20",
+      "name": "Phục Hổ Quyền",
+      "file": "quyen_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "quyen_30",
+      "name": "Hàng Long Chưởng",
+      "file": "quyen_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "quyen_40",
+      "name": "Kim Cương Thủ",
+      "file": "quyen_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "quyen_50",
+      "name": "Phật Quang Chưởng",
+      "file": "quyen_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "quyen_60",
+      "name": "Đại Lực Kim Cương",
+      "file": "quyen_60.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    }
+  ]
+}
