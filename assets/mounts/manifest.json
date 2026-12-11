@@ -107,5 +107,20 @@
     ],
     "reference_motion": "User supplied Full_Pack.zip is motion reference only; its side/front pixel art cannot be rotated into an isometric view.",
     "source_phases": "all original eight independently painted phases; fixed scale and hoof pivot"
+  },
+  "repainted_gallop_pilot": {
+    "status": "integrated_for_visual_review",
+    "skin": "caibang_nam",
+    "mount": "ngua_xich_tho",
+    "outfit": "rust",
+    "source_directory": "pilot-assets/mounted-gait-source",
+    "export": "caibang_nam_rust_gallop_v2.webp",
+    "direction_order": ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
+    "painted_gallop_poses_per_direction": 8,
+    "atlas_size_px": [1536, 1536],
+    "cell_px": [192, 192],
+    "background": "RGBA export with red generation matte removed",
+    "motion_reference": "User's boar and spider sheets informed gait timing, not horse pixels or projection",
+    "remaining_limitations": "Eight individually painted poses per direction; planned 12–16 poses not yet painted. Green outfit, white horse, and 16 other skins still use previous art; visual runtime approval pending."
   }
 }
