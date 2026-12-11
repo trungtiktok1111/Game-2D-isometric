@@ -2,9 +2,13 @@
   const G = globalThis.Game;
   const A = G.ArtIcons = {};
   const file = (id) => `assets/ui/items/${id}.webp`;
+  const skillFile = (id) => `assets/ui/skills/${id}.webp`;
   const exact = {
     mu_vai: file('mu_vai'), ao_vai: file('ao_vai'), giay_co: file('giay_co'),
     quyen_0: file('quyen_0'),
+    quyen_10: skillFile('quyen_10'), quyen_20: skillFile('quyen_20'),
+    quyen_30: skillFile('quyen_30'), quyen_40: skillFile('quyen_40'),
+    quyen_50: skillFile('quyen_50'), quyen_60: skillFile('quyen_60'),
     kiem_go: file('kiem_go'), kiem_kim: file('kiem_kim'),
     dao_moc: file('dao_moc'), kiem_thuy: file('kiem_thuy'),
     con_hoa: file('con_hoa'), dao_tho: file('dao_tho'),
