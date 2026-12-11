@@ -77,6 +77,90 @@
       "alpha_verified": true,
       "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
       "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "con_0",
+      "name": "Côn Pháp Cơ Bản",
+      "file": "con_0.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "con_10",
+      "name": "Quét Ngang Côn",
+      "file": "con_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "con_20",
+      "name": "Mê Tung Côn",
+      "file": "con_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "con_30",
+      "name": "Thiết Bổng Phá Không",
+      "file": "con_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "con_40",
+      "name": "Long Đằng Côn",
+      "file": "con_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "con_50",
+      "name": "Phong Ma Côn",
+      "file": "con_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "con_60",
+      "name": "Bá Vương Côn",
+      "file": "con_60.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
     }
   ]
 }
