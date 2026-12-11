@@ -4,6 +4,8 @@
   const CELL = 192, FOOT_X = 96, FOOT_Y = 178, SCALE = .43, FPS = 11;
   const coats = ['ngua_xich_tho', 'ngua_bach_long'];
   const images = {};
+  const seated = {};
+  const seatedFiles = { rust: 'caibang_nam_rust_seated', green: 'caibang_nam_green_seated' };
   const hash = s => { let h = 7; for (const ch of s || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
   const mountId = e => {
     const item = e.equipment && e.equipment.mount;
@@ -21,6 +23,15 @@
   M.preload = () => coats.forEach(M.load);
   M.ready = id => !!images[id];
   M._inject = (id, image) => { images[id] = image; }; // render test
+  M.loadSeated = function (variant) {
+    if (!seatedFiles[variant] || seated[variant] !== undefined || typeof Image === 'undefined') return;
+    seated[variant] = null;
+    const im = new Image();
+    im.onload = () => { seated[variant] = im; };
+    im.onerror = () => { seated[variant] = false; };
+    im.src = `assets/mounts/${seatedFiles[variant]}.webp`;
+  };
+  M._injectSeated = (variant, image) => { seated[variant] = image; }; // render test
 
   function leg(ctx, seatX, dir, look, bob, near) {
     const front = dir === 2 || dir === 6;
@@ -47,12 +58,24 @@
   // the saddle rather than displaying the original full standing pose.
   M.draw = function (ctx, e, skin, look, dir, st, t, view) {
     const id = mountId(e);
-    M.load(id);
-    const im = images[id];
-    if (!im) return false;
     const moving = st.name === 'walk' && e.path && e.path.length > 0;
     const frame = moving ? Math.floor(t * FPS) % 4 : 2;
     const row = ((dir % 8) + 8) % 8;
+    // Complete painted horse-and-rider frames. The legs straddle the saddle
+    // in the artwork itself; no standing torso, clip, or generated limb joins.
+    if (skin === 'caibang_nam' && id === 'ngua_xich_tho') {
+      const variant = e.look && e.look.mountedOutfit === 'green' ? 'green' : 'rust';
+      M.loadSeated(variant);
+      const painted = seated[variant];
+      if (painted) {
+        ctx.drawImage(painted, frame * CELL, row * CELL, CELL, CELL,
+          -FOOT_X * SCALE, -FOOT_Y * SCALE, CELL * SCALE, CELL * SCALE);
+        return true;
+      }
+    }
+    M.load(id);
+    const im = images[id];
+    if (!im) return false;
     const seatX = [-7, -4, 0, 4, 7, 4, 0, -4][row];
     const bob = moving ? [-.8, .6, -.4, .8][frame] : Math.sin(t * 2) * .35;
     ctx.save();
@@ -77,4 +100,6 @@
     return true;
   };
   M.preload();
+  M.loadSeated('rust');
+  M.loadSeated('green');
 })();
