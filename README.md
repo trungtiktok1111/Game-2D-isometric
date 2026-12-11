@@ -38,7 +38,7 @@ Tiến trình (cấp, túi đồ, trang bị, tiền, kỹ năng, vị trí) t�
 4. **Thanh kỹ năng + cây kỹ năng** 28 kỹ năng (mỗi môn phái có hiệu ứng ký hiệu riêng: Pháp Luân vàng, Thái Cực xoay, khí độc bong bóng, hoa sen nở, chùm ám khí) (4 vũ khí × 7 bậc), điểm kỹ năng, cooldown, kéo-thả.
 5. **Auto-combat + auto-farm theo tọa độ**: tự chọn mục tiêu, tự nhặt, tự uống thuốc, đi qua tối đa 5 waypoint; bảng **Trợ Thủ Kiếm Hiệp** đủ tùy chọn.
 6. **Quái vật có AI**: lang thang, aggro, đuổi, đánh, chết, rớt đồ, hồi sinh.
-7. **Trang bị paper-doll, tooltip nhiều dòng, hệ ngũ hành** (Kim › Mộc › Thổ › Thủy › Hỏa › Kim: ×1.3 / ×0.7), độ bền. Trang bị theo 9 bậc cấp (Lv10 → Lv90) cho vũ khí, mũ, áo, giày, dây chuyền, nhẫn; **6 bộ 3 món** (Trấn Phái Lv20, Huyền Thiết Lv40, Long Vân Lv60, Hắc Long Lv70, Cửu Thiên Lv80, Thiên Mệnh Lv90) thưởng thêm khi mặc 2 và 3 món. Quái, boss, phó bản rơi đúng bậc; Phòng thủ giảm sát thương theo hiệu suất giảm dần (tối đa 80%); thuốc hồi một phần máu tối đa.
+7. **Trang bị paper-doll, tooltip nhiều dòng, hệ ngũ hành** (Kim › Mộc › Thổ › Thủy › Hỏa › Kim: ×1.3 / ×0.7), độ bền (vũ khí hao 0,01/đòn ≈ vài giờ cày, báo chat khi còn 20% và khi hỏng — vũ khí hỏng mất hết chỉ số; **Thợ Rèn → "Sửa trang bị"** sửa toàn bộ với phí ≈10% giá món theo phần hao, bot Tự Động Hành Trình tự sửa ở thành). Trang bị theo 9 bậc cấp (Lv10 → Lv90) cho vũ khí, mũ, áo, giày, dây chuyền, nhẫn; **6 bộ 3 món** (Trấn Phái Lv20, Huyền Thiết Lv40, Long Vân Lv60, Hắc Long Lv70, Cửu Thiên Lv80, Thiên Mệnh Lv90) thưởng thêm khi mặc 2 và 3 món. Quái, boss, phó bản rơi đúng bậc; Phòng thủ giảm sát thương theo hiệu suất giảm dần (tối đa 80%); thuốc hồi một phần máu tối đa.
 8. **Bản đồ đề xuất** theo mốc 10 cấp, tự đánh dấu mốc hiện tại.
 9. **NPC hội thoại phân nhánh** và **thưởng mốc cấp** (Lv10 … Lv89).
 10. **Boss thế giới** với thanh máu lớn, đòn AoE, chia thưởng theo đóng góp. Boss **giữ nguyên máu** khi bạn chết hoặc rời đi (hồi dần, sau 10 phút mới hồi đầy); đồng đội trong bang/đội thật sự chạy tới đánh cùng, đóng góp một phần nhỏ sát thương.
@@ -165,3 +165,5 @@ node tests/sim/run.js 6 70 1   # G.Auto chơi một mình (không giao diện) �
 
 - Dự án chỉ mang tính học tập/demo; bản chơi đơn không cần mạng (bản online cần tự chạy máy chủ), không có thanh toán thật (Kim Bính chỉ là số ảo).
 - Mọi tên kỹ năng, vật phẩm, quái vật đều tự đặt, không dùng asset hay âm thanh có bản quyền.
+
+- **Đánh thường có sàn sát thương**: đòn đánh thường (không kỹ năng) của người chơi vào quái tối thiểu bằng 30% sức đánh của người chơi chuẩn cùng cấp (`Balance.basicFloor`), nên đánh tay / hết nội lực / cộng điểm kém vẫn hạ quái cùng cấp trong ~12 s (Lv88), không còn ~3 phút/con; dùng kỹ năng vẫn nhanh gấp 2–3 lần.

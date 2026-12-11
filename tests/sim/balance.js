@@ -8,7 +8,8 @@ function makePlayer(G, level, o) {
   p.sect = o.sect; p.potential = 5 * level; p.skillPoints = level; G.Stats.suggest(p);
   const items = Object.values(D.Items), cap = Math.max(1, level - o.gearLag);
   for (const [slot, type] of SLOTS) { const c = items.filter(i => i.type === type && (i.reqLevel || 1) <= cap && !i.set).sort((a, b) => (b.reqLevel || 1) - (a.reqLevel || 1))[0]; if (c) p.equipment[slot] = { id: c.id, dur: c.durability }; }
-  if (o.weapon) p.equipment.weapon = { id: o.weapon, dur: D.Items[o.weapon].durability };   // thử người chơi cầm vũ khí kém
+  if (o.weapon) p.equipment.weapon = { id: o.weapon, dur: D.Items[o.weapon].durability };
+  if (o.weaponDur != null && p.equipment.weapon) p.equipment.weapon.dur = o.weaponDur;   // vũ khí hỏng (dur 0)   // thử người chơi cầm vũ khí kém
   // học kỹ năng của phái: lần lượt các kỹ năng đủ cấp, dồn điểm vào kỹ năng tấn công mạnh nhất còn lại
   const sk = Object.values(D.Skills).filter(s => s.sect === p.sect).sort((a, b) => a.tier - b.tier);
   for (const s of sk) if (p.level >= Math.max(1, s.tier)) G.Skills.learn(p, s.id);
@@ -18,14 +19,14 @@ function makePlayer(G, level, o) {
 }
 // đánh `kills` con quái cấp `mlevel` (mặc định bằng cấp người chơi); pack = số con xúm lại cùng lúc
 function duel(level, o) {
-  o = Object.assign({ kills: 30, pack: 1, mlevel: level, dt: 0.1, potions: 99, def: null, seed: 7, maxTime: 3600, warm: 0, warmKills: 8 }, o || {});
+  o = Object.assign({ kills: 30, pack: 1, useSkills: true, mlevel: level, dt: 0.1, potions: 99, def: null, seed: 7, maxTime: 3600, warm: 0, warmKills: 8 }, o || {});
   const G = loadGame(), D = G.Data, U = G.Util, C = G.Combat, E = G.Entities; U.seed(o.seed);
   G.Map.load('huongthuy'); G.Skills.reset();
   const p = makePlayer(G, level, o), proto = o.def || Object.values(D.Monsters).filter(m => m.field).sort((a, b) => Math.abs(a.level - o.mlevel) - Math.abs(b.level - o.mlevel))[0];
   const def = Object.assign({}, proto, { level: o.mlevel }), ctx = { player: p, monsters: [], drops: [] };
   p.wallet.luong = 0; if (G.Inventory.add) G.Inventory.add(p, 'hp_potion', Math.min(99, o.potions));
   const saved = Object.assign({}, C.state);
-  Object.assign(C.state, { auto: true, autoLoot: false, waypoints: [], wpIndex: 0, target: null, deadWait: 0, randomTarget: false, range: 500, useSkills: true, autoBuff: true, hpPct: 0.5 });
+  Object.assign(C.state, { auto: true, autoLoot: false, waypoints: [], wpIndex: 0, target: null, deadWait: 0, randomTarget: false, range: 500, useSkills: o.useSkills, autoBuff: true, hpPct: 0.5 });
   const spots = [[11, 20], [9, 20], [10, 21], [10, 19], [11, 21]];
   const spawn = () => { while (ctx.monsters.length < o.pack) { const s = spots[ctx.monsters.length % spots.length], m = new E.Monster(def, s[0], s[1]); m.state = 'idle'; ctx.monsters.push(m); } };
   const out = { level, mlevel: o.mlevel, kills: 0, time: 0, hpLost: 0, deaths: 0, potions: 0, exp: 0, luong: 0, drops: {}, hp: p.maxHp(), dmgHit: 0, player: p, def };

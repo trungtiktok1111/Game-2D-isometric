@@ -23,6 +23,9 @@
   B.expToNext = lv => Math.round(100 * Math.pow(lv, 1.5));
   const ref = (L, i) => { const R = B.REF; if (L <= R[0][0]) return R[0][i]; for (let k = 1; k < R.length; k++) if (L <= R[k][0]) { const a = R[k - 1], b = R[k], t = (L - a[0]) / (b[0] - a[0]); return i === 1 ? a[1] * Math.pow(b[1] / a[1], t) : a[i] + (b[i] - a[i]) * t; } return R[R.length - 1][i]; };
   B.player = L => ({ dps: ref(L, 1), hp: ref(L, 2), def: ref(L, 3) });
+  // đánh thường (không kỹ năng) vào quái: sàn sát thương một đòn = BASIC_SHARE sức đánh của người chơi chuẩn → đánh tay/hết nội lực/cộng điểm kém vẫn hạ được quái (không phải 3 phút/con)
+  B.BASIC_SHARE = 0.3; B.PLAYER_CD = 0.9;
+  B.basicFloor = L => Math.round(B.BASIC_SHARE * ref(L, 1) * B.PLAYER_CD);
   // sát thương một đòn của quái sao cho sau khi trừ phòng thủ (G.Combat.mitigation: def/(def+6·raw)) tổng số đòn trong thời gian hạ quái lấy đi SOLO_LOSS máu
   B.rawDamage = (L, loss) => { const p = B.player(L), n = B.ttk(L) / B.ATTACK_CD, X = (loss == null ? B.SOLO_LOSS : loss) * p.hp / n; return (6 * X + Math.sqrt(36 * X * X + 24 * X * p.def)) / 12; };
   // quái thường theo cấp

@@ -26,7 +26,8 @@
     if (!hit) return { hit: false, crit: false, amount: 0 };
     const crit = U.rand() < 0.1 + (att.isPlayer && G.Stats ? G.Stats.bonus(att).crit : 0) + ((skill && skill.crit) || 0);
     const el = (skill && skill.element) || s.element || null;
-    const amount = Math.max(1, Math.round(U.randInt(s.dmgMin, s.dmgMax) * ((skill && skill.dmgMult) || 1) * C.elementMultiplier(el, def.element) * (crit ? 1.5 : 1) * (att.isPlayer && def.level ? G.Balance.dmgOutMult(att.level - def.level) : 1)));
+    const basic = !skill && att.isPlayer && def && !def.isPlayer && def.level;   // đánh thường của người chơi vào quái
+    const amount = Math.max(1, Math.round((basic ? Math.max(U.randInt(s.dmgMin, s.dmgMax), G.Balance.basicFloor(att.level)) : U.randInt(s.dmgMin, s.dmgMax)) * ((skill && skill.dmgMult) || 1) * C.elementMultiplier(el, def.element) * (crit ? 1.5 : 1) * (att.isPlayer && def.level ? G.Balance.dmgOutMult(att.level - def.level) : 1)));
     return { hit, crit, amount };
   };
   const rangeTiles = () => C.state.range / G.Const.TILE_W;

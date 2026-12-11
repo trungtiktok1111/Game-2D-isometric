@@ -160,6 +160,7 @@
   G.Events.on('dialogueAction', e => {
     P.close('dialogue');
     if (e.action === 'openShop') P.open('shop'); else if (e.action === 'openMarket') P.open('market'); else if (e.action === 'openForge') P.open('forge');
+    else if (e.action === 'repairAll') { const r = G.Inventory.repair(S.player); say(!r.ok ? `Không đủ Ng.lượng để sửa (cần ${r.cost}).` : r.cost ? `Thợ Rèn đã sửa xong trang bị, phí ${r.cost} Ng.lượng.` : 'Trang bị của ngươi còn tốt, chưa cần sửa.', r.ok ? '#8fe38f' : '#ff6a5a'); }
     else if (e.action === 'openChest') { P.open('chest'); P.open('inventory'); }
     else if (e.action === 'enterDungeon') { const c = G.Dungeon.canEnter(S.player); if (!c.ok) say(G.Dungeon.REASON[c.reason], '#ff6a5a'); else { G.Dungeon.enter(S.player); travelTo(G.Dungeon.MAP); } }
     else if (e.action === 'startSiege') startSiege(); else if (e.action.startsWith('travel:')) travelTo(e.action.slice(7));

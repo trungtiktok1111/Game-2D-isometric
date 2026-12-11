@@ -82,7 +82,22 @@
     return out;
   };
   const setLabel = x => [x.def && `Phòng thủ +${x.def}`, x.hp && `Sinh lực +${x.hp}`, x.mp && `Nội lực +${x.mp}`, x.dmg && `Sát thương +${x.dmg}`].filter(Boolean).join(', ');
-  I.wear = function (p) { const w = p.equipment.weapon; if (w && w.dur > 0) w.dur = Math.max(0, w.dur - 0.05); };
+  // hao mòn vũ khí: chậm (một buổi cày dài không hỏng), báo khi còn 20% và khi hỏng; sửa ở Thợ Rèn (I.repair)
+  I.WEAR = 0.01; I.REPAIR_RATE = 0.1;
+  I.wear = function (p) {
+    const w = p.equipment.weapon; if (!w || !(w.dur > 0)) return; const it = items()[w.id], max = (it && it.durability) || 0, was = w.dur;
+    w.dur = Math.max(0, w.dur - I.WEAR); if (!max) return;
+    if (w.dur <= 0) say(`Vũ khí ${it.name} đã hỏng! Mất hết chỉ số, hãy đến Thợ Rèn sửa.`, '#ff6a5a');
+    else if (was > max * 0.2 && w.dur <= max * 0.2) say(`Vũ khí ${it.name} sắp hỏng (còn ${Math.ceil(w.dur)}/${max}), hãy đến Thợ Rèn sửa.`, '#ffd24a');
+  };
+  const worn = p => Object.entries((p && p.equipment) || {}).filter(([k, e]) => e && k !== 'mount' && items()[e.id] && items()[e.id].durability && e.dur != null && e.dur < items()[e.id].durability);
+  I.repairCost = p => worn(p).reduce((s, [, e]) => { const it = items()[e.id]; return s + Math.ceil(it.price * I.REPAIR_RATE * (1 - e.dur / it.durability)); }, 0);
+  I.repair = function (p) {
+    const cost = I.repairCost(p); if (!cost) return { ok: true, cost: 0 };
+    if (!G.Economy.spend(p, 'luong', cost)) return { ok: false, reason: 'funds', cost };
+    for (const [, e] of worn(p)) e.dur = items()[e.id].durability;
+    G.Events.emit('equipChanged', {}); return { ok: true, cost };
+  };
   const GEMLAB = { dmg: 'Sát thương', def: 'Phòng thủ', hp: 'Sinh lực', mp: 'Nội lực', acc: 'Chính xác' };
   const gemLine = g => g.stat === 'acc' ? `${GEMLAB.acc} +${Math.round(g.value * 100)}%` : `${GEMLAB[g.stat]} +${g.value}`;
   I.gemLine = gemLine;

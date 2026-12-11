@@ -336,6 +336,7 @@
       for (const x of Pt.questList(p)) if (x.status === 'available' && p.level >= x.minLevel && Pt.questAccept(p, x.id).ok) { notes.push('nhận NV tổ đội ' + x.name); break; }
     }
     if (j.supplies) buyPotions(p);
+    if (j.gear) { const r = I.repair(p); if (r.ok && r.cost) notes.push('sửa đồ ' + r.cost); }
     if (j.gear) { const b = buyGear(p); A.equipBest(p); const s = declutter(p); if (b) notes.push('mua ' + b + ' món'); if (s) notes.push('bán ' + s + ' món'); }
     for (const id of Object.keys(p.quests.active)) if (Q.status(p, id) === 'ready') { A.st.questBlock = A.st.clock + 300; notes.push('chưa trả được ' + D.Quests[id].name + ' (túi đầy?)'); }
     if (j.skills) A.learnSkills(p);

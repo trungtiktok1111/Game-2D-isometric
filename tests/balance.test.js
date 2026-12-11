@@ -74,3 +74,10 @@ test('balance: a poorly equipped character (starter sword) farms same-level mons
 test('balance: outleveling monsters makes them easier — a character 17 levels above hits ~1.3× harder and takes far less damage', () => {
   assert.ok(B.dmgOutMult(17) >= 1.3 && B.dmgOutMult(17) <= 1.5 && B.dmgOutMult(0) === 1 && B.dmgOutMult(-5) === 1 && B.dmgOutMult(60) <= 1.5, 'damage dealt by level gap'); assert.ok(B.dmgInMult(17) <= 0.4, 'damage taken by level gap ' + B.dmgInMult(17));
 });
+// Đánh thường (không dùng kỹ năng / hết nội lực / tự điều khiển tay) cũng phải hạ được quái trong thời gian chấp nhận được, kể cả khi cộng điểm/vũ khí kém
+test('balance: attacking with basic hits only (no skills) kills a monster in at most 5x the target time, even with a weak build', () => {
+  for (const L of [20, 50, 88]) {
+    const r = duel(L, { kills: 3, warmKills: 1, sect: 'vodang', weapon: 'kiem_go', mlevel: L - 6, useSkills: false, maxTime: 900 });
+    assert.equal(r.deaths, 0, `Lv${L} died`); assert.ok(r.secPerKill <= ttk(L) * 5, `Lv${L}: ${r.secPerKill.toFixed(1)}s per kill vs ${(ttk(L) * 5).toFixed(1)}s`);
+  }
+});
