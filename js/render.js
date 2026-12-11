@@ -197,12 +197,17 @@
     ctx.restore();
   };
 
+  let dropStack = {};
+  R.beginDrops = () => { dropStack = {}; };   // mỗi khung hình: đếm số món chồng cùng ô để xếp tên lên nhau
   R.drawDrop = function (ctx, d, cam) {
     const p = G.Map.toScreen(d.tile.x, d.tile.y, cam), t = T0(), b = Math.sin(t * 4 + d.tile.x) * 3, it = G.Data.Items[d.item];
     ctx.save(); ctx.fillStyle = 'rgba(255,220,80,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 12, 6, 0, 0, 7); ctx.fill();
     if (!G.ArtIcons.draw(ctx, it, p.x, p.y - 4, 24)) {
       ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(it ? it.icon : '📦', p.x, p.y + 2);
     }
+    const k = d.tile.x + ',' + d.tile.y, n = dropStack[k] = (dropStack[k] || 0) + 1, name = it ? it.name + (d.qty > 1 ? ' ×' + d.qty : '') : '?', GEAR = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'], y = p.y - 36 - (n - 1) * 13;
+    ctx.font = 'bold 11px Tahoma, "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText(name, p.x, y);
+    ctx.fillStyle = it && it.set ? '#ffa94d' : it && GEAR.includes(it.type) ? '#7fe3ff' : '#f4f1e0'; ctx.fillText(name, p.x, y);
     ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(p.x, p.y - 28 + b); ctx.lineTo(p.x + 5, p.y - 22 + b); ctx.lineTo(p.x, p.y - 16 + b); ctx.lineTo(p.x - 5, p.y - 22 + b); ctx.closePath(); ctx.fill();
     ctx.restore();
   };

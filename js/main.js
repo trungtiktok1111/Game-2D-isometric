@@ -318,7 +318,7 @@
     G.Map.draw(g, Cam);
     for (const pt of md.portals || []) R.drawPortal(g, pt, Cam, G.Data.Maps[pt.to].name);
     if (mark) { const q = G.Map.toScreen(mark.x, mark.y, Cam); g.save(); g.strokeStyle = `rgba(255,230,120,${1 - mark.age / 0.8})`; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 18 - mark.age * 8, 9 - mark.age * 4, 0, 0, 7); g.stroke(); g.restore(); }
-    for (const d of S.drops) R.drawDrop(g, d, Cam);
+    R.beginDrops(); for (const d of S.drops) R.drawDrop(g, d, Cam);
     for (const b of G.PvP.state.active ? G.PvP.state.banners : []) R.drawBanner(g, b, Cam);
     const t = C.state.target; if (t && t.state !== 'dead') { const q = screenOf(t); g.save(); g.strokeStyle = '#ff6a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 22, 11, 0, 0, 7); g.stroke(); g.restore(); }
     const pet = G.Pets.entity(p), props = G.Map.visibleScenery ? G.Map.visibleScenery(Cam) : [];
