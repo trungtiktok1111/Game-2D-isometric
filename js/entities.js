@@ -11,6 +11,7 @@
     constructor(tile) { this.tile = { x: tile.x, y: tile.y }; this.pos = { x: tile.x, y: tile.y }; this.path = []; this.speed = 4; this.facing = 0; }
     setPath(p) { this.path = p.slice(); }
     step(dt) {
+      if (this.leap) return false;   // đang phi thân: vị trí do G.Move điều khiển
       let budget = this.speed * (this.speedMul ? this.speedMul() : 1) * dt;
       while (this.path.length && budget > 0) {
         const n = this.path[0], dx = n.x - this.pos.x, dy = n.y - this.pos.y, d = Math.hypot(dx, dy);
@@ -40,7 +41,7 @@
     maxMp() { return Math.round((50 + 10 * (this.level - 1) + (this.bonus().mp || 0)) * (1 + this.sectPassive().mpPct)); }
     petBonus() { return G.Pets ? G.Pets.bonus(this) : { dmgPct: 0, hpPct: 0 }; }
     sectPassive() { return G.Sects ? G.Sects.passive(this) : { hpPct: 0, mpPct: 0, dmgPct: 0 }; }
-    speedMul() { return (G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1; }
+    speedMul() { return ((G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1) * (this.sprint ? G.Move.SPRINT_MUL : 1); }
     gainExp(n) {
       if (this.level >= G.Const.MAXLV) { this.exp = 0; return 0; }
       n = Math.round(n * (G.Guild && G.Guild.expMult ? G.Guild.expMult(this) : 1)); this.exp += n; let gained = 0;
@@ -50,7 +51,6 @@
       return gained;
     }
     regen(dt) {
-      this.stamina = U.clamp(this.stamina + 4 * dt, 0, 100);
       if (this.dead) return;
       this.hp = Math.min(this.maxHp(), this.hp + this.maxHp() * 0.004 * dt);
       this.mp = Math.min(this.maxMp(), this.mp + this.maxMp() * 0.01 * dt);

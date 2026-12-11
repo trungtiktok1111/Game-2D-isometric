@@ -9,7 +9,7 @@ const LIM = {
   MSG_PER_SEC: 40, FLOOD_KICK: 600,           // tin/giây mỗi kết nối; số tin bị chặn trong một giây thì ngắt kết nối
   LOGIN_FAILS: 5, LOCK_MS: 60000, REG_PER_HOUR_IP: 20, TOKEN_MS: 7 * 86400000,
   SLOTS: 3, CHAT_GAP: 1500, WHISPER_GAP: 500, CHAT_LEN: 120, SAVE_GAP: 5000,
-  TOWN_GAP: 10000, TELE_GAP: 3000, MAX_SPEED: 8,                                // ô/giây tối đa chấp nhận (đi bộ 4, cưỡi ngựa 6.4, còn dư để trừ trễ mạng)
+  TOWN_GAP: 10000, TELE_GAP: 3000, MAX_SPEED: 11,                               // ô/giây tối đa chấp nhận (đi bộ 4, cưỡi ngựa 6.4, chạy nước rút trên ngựa 9.6, phi thân 10; còn dư để trừ trễ mạng)
   POS_SLACK: 1.6, MAX_DT: 3, MIN_DT: 0.2,      // dung sai: cho phép thêm vài ô; thời gian tính tối đa 3 giây, tối thiểu 0.2 giây
   CHEAT_N: 10, CHEAT_WINDOW: 10000,
   AOI: 40, SNAP_EVERY: 0.2, IDLE_MS: 90000, AUTOSAVE_S: 30,

@@ -16,9 +16,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar{position:relative;height:14px;background:#080604;border:1px solid #3a2d17;border-radius:2px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;transition:width .15s}
 .bar b{position:absolute;inset:0;text-align:center;font-size:10px;line-height:13px;font-weight:normal;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
-.bar.hp{flex:3}.bar.hp i{background:linear-gradient(#6fd24a,#2d7a1c)}
-.bar.mp{flex:3}.bar.mp i{background:linear-gradient(#e0574a,#8a1d14)}
-.bar.sp{flex:2}.bar.sp i{background:linear-gradient(#4aa0e8,#1c4f8a)}
+.bar.hp{flex:3}.bar.hp i{background:linear-gradient(#e85a4a,#8a1d14)}
+.bar.mp{flex:3}.bar.mp i{background:linear-gradient(#4aa0e8,#1c4f8a)}
+.bar.sp{flex:2}.bar.sp i{background:linear-gradient(#6fd24a,#2d7a1c)}
 .bar.xp{flex:3}.bar.xp i{background:linear-gradient(#b9b6a8,#6a675c)}
 #hud .rank{color:#cbb98a;min-width:44px;text-align:right}
 #lantern{position:fixed;top:24px;left:50%;width:34px;height:52px;margin-left:-17px;transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite;z-index:4;pointer-events:none}

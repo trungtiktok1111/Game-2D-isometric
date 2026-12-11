@@ -51,7 +51,7 @@
     const sb = $('skillbar'); R.slots = [];
     const menu = el('div', 'menu', sb); R.mini = {};
     const mini = menu;
-    for (const [e, a, tip] of [['⚔', 'toggleAuto', 'Tự động đánh (H)'], ['🧲', 'toggleLoot', 'Tự nhặt (Alt+Space)'], ['🐎', 'mount', 'Cưỡi ngựa (Z)'], ['🧪', 'potion:hp', 'Dùng Kim Sang Dược (F1)'], ['🍶', 'potion:mp', 'Dùng Hồi Khí Tán (F2)']]) { const b = el('button', 'mic', mini, e); b.title = tip; b.onclick = () => act(a); R.mini[a] = b; }
+    for (const [e, a, tip] of [['⚔', 'toggleAuto', 'Tự động đánh (H)'], ['🧲', 'toggleLoot', 'Tự nhặt (Alt+Space)'], ['🐎', 'mount', 'Cưỡi ngựa (Z)'], ['🧪', 'potion:hp', 'Dùng Kim Sang Dược (F1)'], ['🍶', 'potion:mp', 'Dùng Hồi Khí Tán (F2)'], ['🏃', 'sprint', 'Chạy nước rút (giữ Shift hoặc bấm bật tắt) — tốn thể lực'], ['🪽', 'leap', 'Phi thân (X): vọt 4 ô theo hướng đi — tốn 30 thể lực']]) { const b = el('button', 'mic', mini, e); b.title = tip; b.onclick = () => act(a); R.mini[a] = b; }
     el('span', 'sep', menu);
     for (const [e, a, tip] of [['🎒', 'panel:inventory', 'Túi (I)'], ['🧍', 'panel:character', 'Nhân vật (C)'], ['📖', 'panel:skills', 'Kỹ năng (K)'], ['🗺', 'panel:guide', 'Bản đồ đề xuất (M)'], ['🤖', 'panel:assist', 'Trợ Thủ (J)'], ['🛒', 'panel:shop', 'Cửa hàng (B)'], ['⚖', 'panel:market', 'Chợ giao dịch (T)'], ['🏰', 'siege', 'Chiến trường (P)'], ['🐾', 'panel:pet', 'Thú cưng (O)'], ['🏆', 'panel:achieve', 'Thành tựu & xếp hạng (Y)'], ['👥', 'panel:guild', 'Bang hội (G)'], ['⚙', 'panel:settings', 'Cài đặt']]) { const b = el('button', 'mic', menu, e); b.title = tip; b.onclick = () => act(a); }
     const pot = el('div', 'group', sb); R.pot = {};
@@ -142,7 +142,7 @@
     R.sp.i.style.width = p.stamina + '%'; setText(R.sp.t, `${Math.ceil(p.stamina)}/100`);
     const xr = p.level >= G.Const.MAXLV ? 1 : p.exp / need; R.xp.i.style.width = (xr * 100) + '%'; setText(R.xp.t, (xr * 100).toFixed(0) + '%');
     const C = G.Combat.state;
-    R.bigAuto.classList.toggle('on', C.auto); R.mini.toggleAuto.classList.toggle('on', C.auto); R.mini.toggleLoot.classList.toggle('on', C.autoLoot); R.mini.mount.classList.toggle('on', p.mounted); R.bigMount.classList.toggle('on', p.mounted);
+    R.bigAuto.classList.toggle('on', C.auto); R.mini.toggleAuto.classList.toggle('on', C.auto); R.mini.toggleLoot.classList.toggle('on', C.autoLoot); R.mini.mount.classList.toggle('on', p.mounted); R.mini.sprint.classList.toggle('on', !!p.sprint); R.bigMount.classList.toggle('on', p.mounted);
     $('autotext').style.display = C.auto ? 'block' : 'none'; $('autotext').style.top = (ctx && ctx.autoTextY ? ctx.autoTextY : 40) + (ctx && ctx.autoTextY ? 'px' : '%');
     for (const id in R.pot) setText(R.pot[id], String(G.Inventory.count(p, id)));
     R.slots.forEach((sl, i) => {

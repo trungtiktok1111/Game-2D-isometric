@@ -2,8 +2,8 @@
   const G = globalThis.Game;
   const I = G.Input = { KEY: 'vltk_demo_keys' };
   // hành động → phím mặc định. WASD/mũi tên dành cho di chuyển nên không gán được.
-  const DEFAULTS = { inventory: 'KeyI', character: 'KeyC', skills: 'KeyK', guide: 'KeyM', assist: 'KeyJ', shop: 'KeyB', market: 'KeyT', guild: 'KeyG', pet: 'KeyO', achieve: 'KeyY', auto: 'KeyH', mount: 'KeyZ', siege: 'KeyP', autopilot: 'KeyU', tele: 'KeyL', scroll: 'F3', hp: 'F1', mp: 'F2' };
-  I.LABELS = { inventory: 'Vật phẩm', character: 'Nhân vật', skills: 'Kỹ năng', guide: 'Bản đồ đề xuất', assist: 'Trợ thủ', shop: 'Cửa hàng', market: 'Chợ', guild: 'Bang hội', pet: 'Thú cưng', achieve: 'Thành tựu', auto: 'Tự động đánh', mount: 'Cưỡi ngựa', siege: 'Chiến trường', autopilot: 'Tự Động Hành Trình', tele: 'Thông Thiên Lệnh', scroll: 'Dùng Hồi Thành Phù', hp: 'Dùng Kim Sang Dược', mp: 'Dùng Hồi Khí Tán' };
+  const DEFAULTS = { inventory: 'KeyI', character: 'KeyC', skills: 'KeyK', guide: 'KeyM', assist: 'KeyJ', shop: 'KeyB', market: 'KeyT', guild: 'KeyG', pet: 'KeyO', achieve: 'KeyY', auto: 'KeyH', mount: 'KeyZ', siege: 'KeyP', autopilot: 'KeyU', tele: 'KeyL', scroll: 'F3', hp: 'F1', mp: 'F2', leap: 'KeyX' };
+  I.LABELS = { inventory: 'Vật phẩm', character: 'Nhân vật', skills: 'Kỹ năng', guide: 'Bản đồ đề xuất', assist: 'Trợ thủ', shop: 'Cửa hàng', market: 'Chợ', guild: 'Bang hội', pet: 'Thú cưng', achieve: 'Thành tựu', auto: 'Tự động đánh', mount: 'Cưỡi ngựa', siege: 'Chiến trường', autopilot: 'Tự Động Hành Trình', tele: 'Thông Thiên Lệnh', scroll: 'Dùng Hồi Thành Phù', hp: 'Dùng Kim Sang Dược', mp: 'Dùng Hồi Khí Tán', leap: 'Phi thân (khinh công)' };
   const MOVE = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'] };
   const RESERVED = new Set(['Enter', 'Escape', 'Space', 'Tab', ...Object.values(MOVE).flat()]);
   I.isReserved = c => RESERVED.has(c) || /^Digit[0-9]$/.test(c) || /^Numpad/.test(c);

@@ -20,9 +20,9 @@ test('explore: the city tour waits for the village tour; a sect visit shows only
 });
 test('explore: walking into each village completes the tour and pays out Hồi Thành Phù; the city tour pays a Thông Thiên Lệnh', () => {
   const p = lv(20); assert.ok(Q.accept(p, 'e_thon').ok); for (const m of placesOf('village').slice(0, 4)) visit(p, m); assert.equal(Q.status(p, 'e_thon'), 'active');
-  visit(p, placesOf('village')[4]); assert.equal(Q.status(p, 'e_thon'), 'ready'); const lu = p.wallet.luong; assert.ok(Q.turnIn(p, 'e_thon').ok); assert.ok(I.count(p, 'hoi_thanh_phu') >= 5); assert.ok(p.wallet.luong > lu);
+  visit(p, placesOf('village')[4]); assert.equal(Q.status(p, 'e_thon'), 'ready'); const lu = p.wallet.luong; assert.ok(Q.turnIn(p, 'e_thon').ok); assert.equal(I.count(p, 'hoi_thanh_phu'), 0, 'scrolls are bought, never handed out'); assert.ok(p.wallet.luong > lu);
   assert.equal(Q.status(p, 'e_thon'), 'done'); assert.equal(Q.status(p, 'e_thanh'), 'available');
-  assert.ok(Q.accept(p, 'e_thanh').ok); for (const m of placesOf('city')) visit(p, m); assert.ok(Q.turnIn(p, 'e_thanh').ok); assert.equal(I.count(p, 'thong_thien_lenh'), 1);
+  assert.ok(Q.accept(p, 'e_thanh').ok); for (const m of placesOf('city')) visit(p, m); assert.ok(Q.turnIn(p, 'e_thanh').ok); assert.equal(I.count(p, 'thong_thien_lenh'), 0, 'the token is bought, never handed out');
 });
 test('explore: the autopilot and the quest tracker both send you to the next unvisited place', () => {
   const p = lv(10, 'thieulam'); Q.accept(p, 'e_thon'); visit(p, placesOf('village')[0]);

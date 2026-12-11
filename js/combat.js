@@ -69,10 +69,11 @@
     const p = ctx.player, s = C.state;
     p.exp = Math.max(0, p.exp - Math.floor(p.exp * 0.1));
     p.path = []; s.target = null; s.deadWait = 2;
-    if (ctx.changeMap) ctx.changeMap('duongchau'); else { G.Map.load('duongchau'); if (ctx.monsters) ctx.monsters.length = 0; }
-    p.mapId = 'duongchau'; p.teleport(G.Data.Maps.duongchau.spawn);
+    const home = G.Travel ? G.Travel.lastTown(p) : 'duongchau';   // hồi sinh ở thành bạn đã gửi rương/giao dịch gần nhất
+    if (ctx.changeMap) ctx.changeMap(home); else { G.Map.load(home); if (ctx.monsters) ctx.monsters.length = 0; }
+    p.mapId = home; p.teleport(G.Data.Maps[home].spawn);
     p.hp = Math.round(p.maxHp() / 2); p.mp = Math.round(p.maxMp() / 2);
-    say('Bạn đã trọng thương, được đưa về thành. Mất 10% kinh nghiệm.', '#ff6a5a');
+    say(`Bạn đã trọng thương, được đưa về ${G.Data.Maps[home].name}. Mất 10% kinh nghiệm.`, '#ff6a5a');
     G.Events.emit('playerDied', {});
   };
   C.updateMonsters = function (dt, ctx) {

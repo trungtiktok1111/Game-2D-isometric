@@ -144,7 +144,7 @@
     const skin = G.Sprites.skinFor(e), sprite = skin && (G.Sprites.ready(skin) || (G.Sprites.load(skin), false)) ? skin : null;
     const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
     const body = c => {
-      c.save(); c.translate(lv.x * lung, lv.y * lung * 0.5); c.scale(V.flip * sc, sc);
+      c.save(); c.translate(lv.x * lung, lv.y * lung * 0.5 - (e.leapH || 0)); c.scale(V.flip * sc, sc);
       const animalSkin = e.isMonster && G.AnimalSprites && G.AnimalSprites.has(e.def.id);
       const animalRun = animalSkin && st.name === 'walk';
       const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !animalRun && (animalSkin || !(e.isBoss || R.HUMAN_MONSTERS[e.def.id])) ? Figure.bodyXform(c, st, dir, t, seed) : 1);

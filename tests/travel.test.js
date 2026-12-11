@@ -83,3 +83,9 @@ test('travel: walking through a portal obeys the same entry rules (a sect mounta
   p.sect = 'vodang'; assert.equal(T.gate(p, 'son_mon_vo_dang').ok, true); assert.equal(T.gate(p, 'huongthuy').ok, true, 'ordinary maps have no entry rule');
   assert.equal(T.gate(p, 'phoban_hang').ok, true, 'instances keep their own rules (entered by event, not by portal)');
 });
+test('Hồi Thành Phù and Thông Thiên Lệnh can only be bought: no quest, boss, monster or achievement gives them', () => {
+  const G = require('./load').loadGame(), D = G.Data, ids = ['hoi_thanh_phu', 'thong_thien_lenh'];
+  for (const q of Object.values(D.Quests)) for (const [id] of (q.reward && q.reward.items) || []) assert.ok(!ids.includes(id), q.id + ' rewards ' + id);
+  for (const m of [...Object.values(D.Monsters), ...Object.values(D.Bosses)]) for (const d of m.drops) assert.ok(!ids.includes(d.item), m.id + ' drops ' + d.item);
+  const shop = D.Shops.tapHoa.stock; for (const id of ids) assert.ok(shop.some(s => s.item === id), id + ' is sold at the Tạp Hóa');
+});

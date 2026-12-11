@@ -40,6 +40,12 @@ test('onPlayerDeath respawns in town with 50% hp and -10% exp', () => {
   assert.equal(ctx.player.hp, Math.round(ctx.player.maxHp() / 2)); assert.equal(ctx.player.exp, 450);
   assert.equal(C.state.target, null); assert.ok(C.state.deadWait > 0); assert.equal(G.Map.current.id, 'duongchau');
 });
+test('onPlayerDeath respawns at the town where the player last used the chest (or traded), not always Dương Châu', () => {
+  const ctx = mk({ level: 20 }); ctx.player.lastTown = 'thanh_do'; ctx.player.hp = 0;
+  C.onPlayerDeath(ctx); assert.equal(G.Map.current.id, 'thanh_do'); assert.equal(ctx.player.mapId, 'thanh_do');
+  assert.deepEqual(ctx.player.tile, G.Data.Maps.thanh_do.spawn); assert.ok(G.Map.safeAt(ctx.player.tile), 'wakes up inside the safe zone');
+  ctx.player.lastTown = 'khong_co'; ctx.player.hp = 0; C.onPlayerDeath(ctx); assert.equal(G.Map.current.id, 'duongchau');
+});
 test('onPlayerDeath never makes exp negative', () => {
   const ctx = mk(); ctx.player.exp = 0; C.onPlayerDeath(ctx); assert.equal(ctx.player.exp, 0);
 });

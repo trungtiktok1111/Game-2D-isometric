@@ -144,6 +144,8 @@
     else if (a === 'mount') toggleMount();
     else if (a === 'potion:hp') usePotion('hp_potion', 'Kim Sang Dược');
     else if (a === 'potion:mp') usePotion('mp_potion', 'Hồi Khí Tán');
+    else if (a === 'sprint') { sprintOn = !sprintOn; say(sprintOn ? 'Bật chạy nước rút (tốn thể lực)' : 'Tắt chạy nước rút', '#ffd24a'); }
+    else if (a === 'leap') doLeap();
     else if (a === 'toggleQuest') H.toggleQuest();
     else if (a === 'daily') claimDaily();
     else if (a === 'autopilot') { G.Auto.setOn(!G.Auto.cfg.on, S); P.refresh('assist'); }
@@ -208,7 +210,7 @@
   }
   // đi bằng WASD/mũi tên hoặc cần cảm ứng: nối thêm một ô vào đường đi khi sắp hết
   function driveByKeys(p) {
-    if (p.dead || P.isOpen('dialogue')) return;
+    if (p.dead || p.leap || P.isOpen('dialogue')) return;
     const kv = G.Input.moveVec(keysDown), tv = G.Touch ? G.Touch.vec() : { x: 0, y: 0 };
     const v = (kv.x || kv.y) ? kv : G.Input.snap8(tv); if (!v.x && !v.y) return;
     G.Auto.interrupt(8); G.Nav.cancel('user'); C.state.auto = false; C.state.target = null; pendingNpc = null; mark = null;
@@ -218,7 +220,12 @@
   }
   function cancelMove() { S.player.path = []; C.state.target = null; pendingNpc = null; G.Nav.cancel('user'); }
   const PANELS = new Set(['tele', 'inventory', 'character', 'skills', 'guide', 'assist', 'shop', 'market', 'guild', 'pet', 'achieve']);
-  const keysDown = new Set();
+  const keysDown = new Set(); let sprintOn = false;
+  function doLeap() {   // phi thân theo hướng đang giữ phím, không giữ thì theo hướng đang quay mặt
+    const p = S.player, kv = G.Input.moveVec(keysDown), tv = G.Touch ? G.Touch.vec() : { x: 0, y: 0 }, v = (kv.x || kv.y) ? kv : (tv.x || tv.y) ? G.Input.snap8(tv) : null;
+    const st = v ? G.Input.tileStep(v) : (() => { const s8 = G.Input.snap8({ x: Math.cos(p.facing), y: Math.sin(p.facing) }); return { x: s8.x, y: s8.y }; })();
+    const r = G.Move.leap(p, st.x, st.y); if (r.ok) { G.Auto.interrupt(8); G.Nav.cancel('user'); C.state.auto = false; C.state.target = null; pendingNpc = null; mark = null; G.Audio.play('buff'); } else if (G.Move.REASON[r.reason]) say(G.Move.REASON[r.reason], '#ffd24a');
+  }
   function onKeyUp(e) { keysDown.delete(e.code); }
   function onKey(e) {
     if (e.code && !e.repeat) keysDown.add(e.code);
@@ -232,7 +239,7 @@
     if (e.altKey) return;
     const act = G.Input.actionFor(e.code);
     if (act === 'auto') doAction('toggleAuto'); else if (act === 'mount') toggleMount(); else if (act === 'hp') { usePotion('hp_potion', 'Kim Sang Dược'); e.preventDefault(); }
-    else if (act === 'mp') { usePotion('mp_potion', 'Hồi Khí Tán'); e.preventDefault(); } else if (act === 'scroll') { useScrollKey(); e.preventDefault(); } else if (act === 'siege') startSiege(); else if (act === 'autopilot') doAction('autopilot');
+    else if (act === 'mp') { usePotion('mp_potion', 'Hồi Khí Tán'); e.preventDefault(); } else if (act === 'scroll') { useScrollKey(); e.preventDefault(); } else if (act === 'leap') { doLeap(); e.preventDefault(); } else if (act === 'siege') startSiege(); else if (act === 'autopilot') doAction('autopilot');
     else if (PANELS.has(act)) P.toggle(act);
     else if (G.Input.moveVec(new Set([e.code])).x || G.Input.moveVec(new Set([e.code])).y) e.preventDefault();
   }
@@ -288,7 +295,7 @@
     if (musicCheck <= 0) { musicCheck = 1; G.Audio.setMusic(G.Audio.kindFor(G.Map.safeAt(p.tile) ? { safe: true } : G.Map.current, !!(G.Boss.entity && G.Boss.entity.mapId === S.mapId && G.Boss.entity.state !== 'dead' && cheb(p.tile, G.Boss.entity.tile) <= 14))); }
     if (pendingNpc && cheb(p.tile, pendingNpc.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', pendingNpc.npcId); pendingNpc = null; }
     if (M.online) G.Online.tickPos(dt, p);
-    G.Nav.tick(dt, S); G.Party.tick(dt, S); G.Auto.tick(dt, S); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
+    G.Nav.tick(dt, S); G.Party.tick(dt, S); G.Auto.tick(dt, S); G.Move.tick(p, dt, sprintOn || keysDown.has('ShiftLeft') || keysDown.has('ShiftRight')); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
     if (G.Map.current.battleground && !G.PvP.state.active) { bgIdle += dt; if (bgIdle >= BG_RETURN) { bgIdle = 0; loadMap('duongchau'); } } else bgIdle = 0; // hết trận: xem kết quả vài giây rồi tự về Dương Châu
