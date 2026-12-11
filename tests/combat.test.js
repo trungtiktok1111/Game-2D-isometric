@@ -109,7 +109,7 @@ test('in a dungeon, auto walks to the boss once it is the only thing left; out i
   const near = (x, y) => { for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (G.Map.isWalkable(x + dx, y + dy)) return { x: x + dx, y: y + dy }; };
   const run = map => {
     G.Map.load(map); const sp = G.Data.Maps[map].spawn, t = near(sp.x + 14, sp.y), me = near(sp.x, sp.y);
-    const player = new E.Player({ tile: me, level: 30 }), boss = new E.Monster(Object.assign({}, G.Data.Bosses.hac_phong, { aggroRange: 3 }), t.x, t.y); boss.isBoss = true;
+    const player = new E.Player({ tile: me, level: 30 }); player.maxHp = () => 1e9; player.hp = 1e9; const boss = new E.Monster(Object.assign({}, G.Data.Bosses.hac_phong, { aggroRange: 3 }), t.x, t.y); boss.isBoss = true;
     const ctx = { player, monsters: [boss], drops: [] }; Object.assign(C.state, { auto: true, autoLoot: false, waypoints: [], wpIndex: 0, target: null, deadWait: 0, randomTarget: false, range: 500, ignore: {} });
     const d0 = Math.hypot(player.tile.x - t.x, player.tile.y - t.y); for (let i = 0; i < 80; i++) frame(ctx, 0.1);
     C.state.auto = false; return d0 - Math.hypot(player.tile.x - t.x, player.tile.y - t.y);

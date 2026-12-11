@@ -13,7 +13,7 @@
     if (e.dmgMin !== undefined) return e;
     if (e.isPlayer) {
       const b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(e) : {};
-      const sb = G.Stats ? G.Stats.bonus(e) : { dmgPct: 0, acc: 0 }, base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 }, mul = 1 + sb.dmgPct + e.sectPassive().dmgPct + e.petBonus().dmgPct + (e.buffs || []).reduce((a, x) => a + (x.atk || 0), 0);
+      const sb = G.Stats ? G.Stats.bonus(e) : { dmgPct: 0, acc: 0 }, base = { dmgMin: 3 + e.level * 2, dmgMax: 6 + e.level * 3 }, mul = (1 + sb.dmgPct + e.sectPassive().dmgPct + e.petBonus().dmgPct + (e.buffs || []).reduce((a, x) => a + (x.atk || 0), 0)) * G.Balance.sectMul(e.sect);
       return { dmgMin: Math.round((base.dmgMin + (b.dmgMin || 0)) * mul), dmgMax: Math.round((base.dmgMax + (b.dmgMax || 0)) * mul), accuracy: (b.accuracy || 0) + sb.acc, element: b.element || null, def: b.def || 0 };
     }
     if (e.def && e.def.dmg) return { dmgMin: Math.round(e.def.dmg * 0.8), dmgMax: Math.round(e.def.dmg * 1.2), element: e.element, accuracy: 0 };
@@ -22,7 +22,7 @@
   C.playerStats = stats;
   C.calcDamage = function (att, def, skill) {
     const s = stats(att);
-    const hit = U.rand() < U.clamp(0.75 + (s.accuracy || 0), 0.3, 1);
+    const gapAcc = att.isPlayer && def && def.level ? G.Balance.accGap(att.level - def.level) : 0, hit = U.rand() < U.clamp(0.75 + (s.accuracy || 0) + gapAcc, 0.3, 1);
     if (!hit) return { hit: false, crit: false, amount: 0 };
     const crit = U.rand() < 0.1 + (att.isPlayer && G.Stats ? G.Stats.bonus(att).crit : 0) + ((skill && skill.crit) || 0);
     const el = (skill && skill.element) || s.element || null;
@@ -42,7 +42,7 @@
   C.killMonster = function (ctx, m, opt) {
     const def = m.def, p = ctx.player, by = opt && opt.by;
     if (m.isBoss) { if (C.state.target === m) C.state.target = null; G.Events.emit('monsterKilled', { monster: m, exp: 0 }); return; }
-    const diff = p.level - def.level, mult = diff > 10 ? 0.3 : 1, share = by ? (opt.share || 0.5) : 1, pm = !by && G.Party ? G.Party.expMult(ctx) : 1;
+    const diff = p.level - def.level, mult = G.Balance.expMult(diff), share = by ? (opt.share || 0.5) : 1, pm = !by && G.Party ? G.Party.expMult(ctx) : 1;
     const exp = Math.round(def.exp * mult * share * pm), luong = Math.round(def.luong * share);
     p.gainExp(exp); G.Economy ? G.Economy.earn(p, 'luong', luong) : (p.wallet.luong += luong);
     for (const d of def.drops) if (U.rand() < d.rate) ctx.drops.push({ id: Math.random().toString(36).slice(2), item: d.item, qty: 1, tile: { x: m.tile.x + U.randInt(-1, 1), y: m.tile.y + U.randInt(-1, 1) }, ttl: 60 });
@@ -58,9 +58,9 @@
   // Phòng thủ giảm sát thương theo hiệu suất giảm dần: bằng 6 lần đòn đánh thì giảm một nửa, tối đa 80% (không bao giờ miễn nhiễm)
   C.MIT_K = 6;
   C.mitigation = (def, raw) => Math.min(0.8, Math.max(0, def) / (Math.max(0, def) + C.MIT_K * Math.max(1, raw)));
-  C.damagePlayer = function (ctx, raw, element) {
+  C.damagePlayer = function (ctx, raw, element, mlevel) {   // mlevel: cấp quái đánh (quái cao cấp hơn đánh đau hơn, thấp cấp hơn đánh nhẹ hơn)
     const p = ctx.player, b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(p) : {};
-    const hit = raw * C.elementMultiplier(element, null);
+    const hit = raw * C.elementMultiplier(element, null) * (mlevel ? G.Balance.dmgInMult(p.level - mlevel) : 1);
     const guard = Math.min(0.6, (p.buffs || []).reduce((a, x) => a + (x.def || 0), 0)), dmg = Math.max(1, Math.round(hit * (1 - C.mitigation(b.def || 0, hit)) * (1 - guard)));
     let left = dmg; if (p.shield > 0) { const soak = Math.min(p.shield, left); p.shield -= soak; left -= soak; }
     p.hp -= left; G.Events.emit('damage', { target: p, amount: dmg, crit: false, hit: true });
@@ -88,7 +88,7 @@
         while (m.poison.acc >= 1 - 1e-6 && !dead) { m.poison.acc -= 1; G.Events.emit('damage', { target: m, amount: Math.round(m.poison.dps), hit: true, crit: false, skill: null }); if (m.takeDamage(Math.round(m.poison.dps))) { C.killMonster(ctx, m); dead = true; } }
         if (dead || m.poison.t <= 1e-9) m.poison = null;
       }
-      const r = m.update(dt, calm ? null : pt); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element); }
+      const r = m.update(dt, calm ? null : pt); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element, m.level); }
   };
   const GEAR = { weapon: 1, helmet: 1, armor: 1, boots: 1, necklace: 1, ring: 1 };
   const isJunk = d => { const it = G.Data.Items[d.item]; return !!it && it.price * d.qty < 40; };

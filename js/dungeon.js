@@ -32,10 +32,10 @@
     return (ok.length >= 2 ? ok.slice(-3) : all.slice(0, 2)).map(m => m.id);
   };
   // phó bản đánh theo đợt nhiều quái cùng lúc nên sát thương/máu từng con thấp hơn quái ngoài đồng
-  D.scaleDef = (base, lv) => Object.assign({}, base, { level: lv, hp: Math.round((40 + lv * 38) * 0.8), dmg: Math.round((4 + lv * 3) * 0.45), exp: 20 + lv * 14, luong: 5 + lv * 6, aggroRange: 9 });
+  D.scaleDef = (base, lv) => { const m = G.Balance.monster(lv); return Object.assign({}, base, { level: lv, hp: Math.round(m.hp * 0.8), dmg: Math.round(m.dmg * 0.7), exp: m.exp, luong: m.luong, aggroRange: 9 }); };   // đánh theo đợt, quái xúm lại: yếu hơn quái ngoài bãi một chút
   D.bossDef = function (lv) {
     const base = Object.values(G.Data.Bosses).reduce((a, b) => (Math.abs(a.level - lv) <= Math.abs(b.level - lv) ? a : b));
-    return Object.assign({}, base, { level: lv, hp: 1500 + lv * 250, dmg: 20 + lv * 2, exp: 0, luong: 0, drops: [], aggroRange: 10, speed: 1.5 });
+    return Object.assign({}, base, Object.assign({ level: lv, exp: 0, luong: 0, drops: [], aggroRange: 10, speed: 1.5 }, (b => ({ hp: Math.round(b.hp * 0.3), dmg: Math.round(b.dmg * 0.8) }))(G.Balance.boss(lv))));
   };
   function spot(near) {
     const m = G.Map.current;

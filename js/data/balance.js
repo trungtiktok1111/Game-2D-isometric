@@ -1,0 +1,48 @@
+(function () {
+  // Cân bằng chiến đấu: MỘT nơi duy nhất quyết định máu / sát thương / kinh nghiệm / tiền của quái theo cấp.
+  // Cách làm: lấy "người chơi chuẩn" (bảng REF: sức đánh, máu, phòng thủ của người chơi điển hình cấp L, đo bằng tests/sim/balance.js, trung vị 10 phái, trang bị chậm 5 cấp)
+  // rồi suy ra quái từ MỤC TIÊU THIẾT KẾ: hạ một con cùng cấp mất ttk(L) giây, mỗi con lấy đi SOLO_LOSS máu của người chơi, lên cấp cần killsToLevel(L) con.
+  // Bảng REF được kiểm bằng tests/balance.test.js: đổi sức mạnh người chơi (kỹ năng, trang bị, chỉ số) mà không cập nhật REF thì test báo đỏ → chạy `node tools/balance-report.js` để đo lại.
+  const G = globalThis.Game, B = G.Balance = {};
+  B.REF = [  // [cấp, sát thương/giây hiệu dụng (trung vị 10 phái, đo trên quái thật), máu tối đa, phòng thủ]
+    [1, 19, 198, 15], [3, 32, 283, 15], [5, 42, 390, 15], [8, 58, 561, 15], [10, 82, 754, 49], 
+    [15, 250, 1264, 130], [20, 440, 1671, 177], [25, 878, 1948, 177], [30, 1015, 2701, 342], [35, 1870, 3367, 477], 
+    [40, 1766, 3817, 537], [45, 3376, 4094, 537], [50, 3433, 4717, 657], [55, 7085, 5513, 837], [60, 7421, 5964, 897], 
+    [65, 9989, 6240, 897], [70, 11950, 6863, 1017], [75, 15767, 7141, 1017], [80, 18310, 7591, 1077], [85, 19631, 7869, 1077], 
+    [90, 22566, 8491, 1197],
+  ];
+  // Hệ số sát thương theo phái: cân sức đánh bền (đánh liên tục, hết nội lực vẫn phải đánh tiếp) giữa 10 phái về cùng một mức, bù cho phái thiên về hộ thân/hỗ trợ (Thiếu Lâm, Cái Bang, Nga Mi…). Do `tools/balance-report.js --calibrate` đo và ghi lại.
+  B.SECT = { thieulam: 1.9, vodang: 0.97, caibang: 1.75, nga_mi: 1, duongmon: 0.96, ngudoc: 0.91, minhgiao: 1, hoason: 1.06, conlon: 1.06, como: 0.84 };
+  B.sectMul = sect => (sect && B.SECT[sect]) || 1;
+  B.ATTACK_CD = 1.2;     // quái đánh mỗi 1,2 giây (entities.js)
+  B.SOLO_LOSS = 0.10;    // một con quái cùng cấp lấy đi ~10% máu tối đa của người chơi chuẩn
+  B.K_HP = 1;            // hệ số hiệu chỉnh sau khi đo thực tế (hụt đòn, thời gian áp sát...)
+  B.K_DMG = 1;
+  B.ttk = L => 4 + 0.07 * L;                                    // giây hạ một con cùng cấp: 4 s (Lv1) → 10 s (Lv90)
+  B.killsToLevel = L => 6 + 1.7 * L;                            // số con cùng cấp cần hạ để lên cấp L → L+1: 8 → 160
+  B.expToNext = lv => Math.round(100 * Math.pow(lv, 1.5));
+  const ref = (L, i) => { const R = B.REF; if (L <= R[0][0]) return R[0][i]; for (let k = 1; k < R.length; k++) if (L <= R[k][0]) { const a = R[k - 1], b = R[k], t = (L - a[0]) / (b[0] - a[0]); return i === 1 ? a[1] * Math.pow(b[1] / a[1], t) : a[i] + (b[i] - a[i]) * t; } return R[R.length - 1][i]; };
+  B.player = L => ({ dps: ref(L, 1), hp: ref(L, 2), def: ref(L, 3) });
+  // sát thương một đòn của quái sao cho sau khi trừ phòng thủ (G.Combat.mitigation: def/(def+6·raw)) tổng số đòn trong thời gian hạ quái lấy đi SOLO_LOSS máu
+  B.rawDamage = (L, loss) => { const p = B.player(L), n = B.ttk(L) / B.ATTACK_CD, X = (loss == null ? B.SOLO_LOSS : loss) * p.hp / n; return (6 * X + Math.sqrt(36 * X * X + 24 * X * p.def)) / 12; };
+  // quái thường theo cấp
+  B.monster = L => ({ hp: Math.max(20, Math.round(ref(L, 1) * B.ttk(L) * B.K_HP)), dmg: Math.max(2, Math.round(B.rawDamage(L) * B.K_DMG)), exp: Math.round(B.expToNext(L) / B.killsToLevel(L)), luong: 5 + 6 * L });
+  // chênh cấp (cấp người chơi − cấp quái) → hệ số kinh nghiệm: quái cao hơn thưởng thêm (tối đa +30%), thấp hơn nhiều gần như vô giá trị
+  B.expMult = gap => gap >= 20 ? 0.05 : gap >= 15 ? 0.1 : gap >= 10 ? 0.3 : gap >= 5 ? 0.7 : gap > -5 ? 1 : Math.min(1.3, 1 + 0.04 * -gap);
+  // chênh cấp (cấp người chơi − cấp quái): quái cao cấp hơn đánh đau hơn (+5%/cấp, tối đa +50%) và khó trúng hơn (−1,5%/cấp, tối đa −15%); quái thấp cấp yếu đi (−3%/cấp, tối thiểu ×0,4)
+  B.dmgInMult = gap => gap < 0 ? Math.min(1.5, 1 - 0.05 * gap) : Math.max(0.4, 1 - 0.03 * gap);
+  B.accGap = gap => gap < 0 ? -Math.min(0.15, -0.015 * gap) : 0;
+  // trùm: đánh một mình ~ bossSecs(L) giây; đòn mạnh hơn quái thường 1,5 lần
+  B.bossSecs = L => 150 + 1.5 * L;
+  B.boss = L => ({ hp: Math.round(ref(L, 1) * B.bossSecs(L) * B.K_HP), dmg: Math.round(B.rawDamage(L) * 1.5 * B.K_DMG) });
+  // Bảng rơi đồ của quái bãi săn theo cấp (xác suất mỗi con). Mục tiêu: cứ ~3–4 con có một món (thuốc, nguyên liệu, đá), thuốc rơi gần bằng mức tiêu hao (hp ≈ 0,07–0,35 lọ/con),
+  // vài phần trăm cho rương; trang bị hiếm: mỗi món ~1%/con (~100 con mới ra đúng món cần) nhưng tổng cộng ~1 món mỗi 20 con (xem data/monsters.js).
+  B.drops = L => {
+    const d = [{ item: 'hp_potion', rate: L < 5 ? 0.25 : L < 10 ? 0.2 : L < 60 ? 0.16 : 0.12 }];
+    if (L >= 2) d.push({ item: 'mp_potion', rate: 0.1 }); if (L <= 6) d.push({ item: 'giay_co', rate: 0.03 }); if (L >= 5 && L < 10) d.push({ item: 'nhan_dong', rate: 0.04 });
+    if (L >= 10) d.push({ item: 'huyen_tinh', rate: Math.min(0.4, 0.08 + L * 0.004) }); if (L >= 10 && L < 40) d.push({ item: 'manh_sach_ren', rate: 0.12 });
+    if (L >= 20) d.push(L >= 50 ? { item: 'ruong_hong_anh', rate: 0.03 + (L - 50) * 0.001 } : { item: 'ruong_dong_sat', rate: 0.03 }); if (L >= 40) d.push({ item: 'ngoc_lo_hoan_lau', rate: 0.1 + (L - 40) * 0.002 });
+    return d.map(x => ({ item: x.item, rate: Math.round(x.rate * 1000) / 1000 }));
+  };
+  B.GEAR_RATE = 0.01;   // mỗi món trang bị đúng cấp; món cao hơn cấp quái một chút rơi ít hơn (×0,6)
+})();

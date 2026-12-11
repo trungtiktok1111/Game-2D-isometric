@@ -77,7 +77,7 @@
     aoeTimer -= dt;
     if (aoeTimer <= 0) {
       aoeTimer = 6; G.Events.emit('bossAoe', { tile: e.tile });
-      if (ctx.player && cheb(ctx.player.tile, e.tile) <= 4) G.Combat.damagePlayer(ctx, e.def.dmg, e.element);
+      if (ctx.player && cheb(ctx.player.tile, e.tile) <= 4) G.Combat.damagePlayer(ctx, e.def.dmg, e.element, e.level);
     }
   };
   G.Events.on('damage', ev => {

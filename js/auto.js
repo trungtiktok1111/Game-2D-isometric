@@ -125,7 +125,9 @@
 
   // ---------- lựa chọn ----------
   // quái rơi vật phẩm này nhiều nhất (để đi săn khi nhiệm vụ cần thu thập)
-  const dropper = item => { let best = null, rate = 0; for (const m of Object.values(D.Monsters)) for (const d of m.drops || []) if (d.item === item && d.rate > rate && mapsOf(m.id).some(mp => !(D.Maps[mp].req && D.Maps[mp].req.sect))) { best = m.id; rate = d.rate; } return best; };
+  const dropper = (item, p) => { let best = null, rate = 0, low = null; const cap = p ? p.level + 5 : 999;   // chỉ đi săn loài vừa sức; không có thì loài cấp thấp nhất
+    for (const m of Object.values(D.Monsters)) for (const d of m.drops || []) if (d.item === item && mapsOf(m.id).some(mp => !(D.Maps[mp].req && D.Maps[mp].req.sect))) { if (m.level <= cap && d.rate > rate) { best = m.id; rate = d.rate; } if (!low || m.level < D.Monsters[low].level) low = m.id; }
+    return best || low; };
   function bandMap(p) { // bản đồ có quái hợp cấp nhất
     let best = null;
     for (const m of Object.values(D.Maps)) {
@@ -165,7 +167,7 @@
       for (let i = 0; i < q.objectives.length; i++) {
         const o = q.objectives[i], pr = Q.progress(p, id)[i]; if (pr.done) continue;
         if (o.type === 'kill' || o.type === 'collect') {
-          const mid = o.type === 'kill' ? o.monster : dropper(o.item);
+          const mid = o.type === 'kill' ? o.monster : dropper(o.item, p);
           if (!mid) return { kind: 'grind', map: bandMap(p), why: id };
           const ms = mapsOf(mid); if (ms.length) return { kind: 'hunt', map: ms[0], only: [mid], why: id };
         }

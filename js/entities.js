@@ -2,7 +2,7 @@
   const G = globalThis.Game;
   const U = G.Util;
   const E = G.Entities = {};
-  E.expToNext = lv => Math.round(100 * Math.pow(lv, 1.5));
+  E.expToNext = lv => G.Balance.expToNext(lv);
   const SLOTS = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring1', 'ring2', 'mount'];
   E.SLOTS = SLOTS;
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

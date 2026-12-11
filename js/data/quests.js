@@ -33,5 +33,7 @@
     const s = G.Data.Sects[m.req.sect];
     add('e_son_' + m.req.sect, { name: 'Về Thăm Sơn Môn ' + s.name, minLevel: 10, sect: m.req.sect, explore: true, desc: `Đã là đệ tử ${s.name}, hãy về sơn môn thăm Chưởng Môn và các sư huynh đệ (vào cổng sơn môn từ thành lớn gần nhất).`, objectives: visitAll([m.id]), reward: { exp: 3000, luong: 3000, kimBinh: 5 } });
   }
+  // EXP chuỗi nhiệm vụ chính theo đường cong cấp (data/balance.js): nhiệm vụ thường ≈ 0,8 cấp, đánh trùm ≈ 1,5 cấp — hai nhiệm vụ đầu giữ nguyên để người mới có cú hích
+  for (const q of Object.values(Q)) if (/^q\d/.test(q.id) && q.minLevel >= 5) q.reward.exp = Math.round(G.Balance.expToNext(q.minLevel) * (q.objectives.some(o => o.type === 'boss') ? 1.5 : 0.8) / 100) * 100;
   G.Data.Quests = Q;
 })();
