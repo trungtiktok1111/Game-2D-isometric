@@ -89,8 +89,68 @@
   });
   // cửa Dương Châu → Hương Thủy: chỗ đứng mới ở đầu bản đồ rộng
   Object.assign(Maps.duongchau.portals.find(q => q.to === 'huongthuy'), { toX: 6, toY: 80 });
-  for (const f of PL.FIELDS) {
-    const d = PL.fieldDoor(f);
-    wild(Object.assign({}, f, { back: { to: f.town, toX: d.in[0], toY: d.in[1] } }));
+  // Khu dân cư (thôn/thành/sơn môn đã dựng ở world.js) được đặt vào GIỮA một bản đồ lớn hơn; vành ngoài là bãi quái. Các cổng sang nơi khác dời ra mép ngoài của bản đồ
+  // và nối với cổng của khu dân cư bằng một con đường xuyên bãi quái. Khu dân cư là khu an toàn (safeZone), phần còn lại là bãi săn.
+  function embed(f) {
+    const t = Maps[f.town]; if (!t) return;
+    const MG = f.margin, W = t.w + 2 * MG, H = t.h + 2 * MG, ox = MG, oy = MG, theme = t.theme || 'grass', pool = POOL[theme] || POOL.grass, rs = PL.rngf(f.seed + 7919);
+    const p = new PL.Place({ id: t.id, name: t.name, w: W, h: H, kind: t.place, theme, seed: f.seed, base: M.grass });
+    for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) { p.tiles[oy + y][ox + x] = t.tiles[y][x]; p.ground[oy + y][ox + x] = t.ground[y][x]; p.occ[oy + y][ox + x] = t.tiles[y][x] === 3 ? 1 : 2; }
+    for (const q of t.props) p.props.push(Object.assign({}, q, { x: q.x + ox, y: q.y + oy }));
+    for (const n of t.npcs) p.npcs.push({ id: n.id, x: n.x + ox, y: n.y + oy });
+    const zone = { x0: ox + 2, y0: oy + 2, x1: ox + t.w - 3, y1: oy + t.h - 3 };
+    // cổng: dời ra mép ngoài, nối đường
+    const gates = [];
+    for (const q of t.portals) {
+      const dl = q.x, dr = t.w - 1 - q.x, dt = q.y, db = t.h - 1 - q.y, m = Math.min(dl, dr, dt, db), gx = q.x + ox, gy = q.y + oy, off = Math.floor((rs() - 0.5) * 24);
+      let ex, ey, ax, ay, pts;
+      if (m === dl) { ex = 3; ey = gy + off; ax = 6; ay = ey; pts = [[ex, ey], [(ex + gx) >> 1, ey], [(ex + gx) >> 1, gy], [gx, gy]]; }
+      else if (m === dr) { ex = W - 4; ey = gy + off; ax = W - 7; ay = ey; pts = [[ex, ey], [(ex + gx) >> 1, ey], [(ex + gx) >> 1, gy], [gx, gy]]; }
+      else if (m === dt) { ex = gx + off; ey = 3; ax = ex; ay = 6; pts = [[ex, ey], [ex, (ey + gy) >> 1], [gx, (ey + gy) >> 1], [gx, gy]]; }
+      else { ex = gx + off; ey = H - 4; ax = ex; ay = H - 7; pts = [[ex, ey], [ex, (ey + gy) >> 1], [gx, (ey + gy) >> 1], [gx, gy]]; }
+      // mở vành đá/rừng 2 ô ngoài cùng của khu dân cư ngay tại cổng (khi còn là bản đồ riêng, cổng nằm sát trong vành này)
+      const xs = m === dl ? [ox, gx] : m === dr ? [gx, ox + t.w - 1] : [gx - 1, gx + 1], ys = m === dt ? [oy, gy] : m === db ? [gy, oy + t.h - 1] : [gy - 1, gy + 1];
+      for (let j = ys[0]; j <= ys[1]; j++) for (let i = xs[0]; i <= xs[1]; i++) { p.tiles[j][i] = 0; if (p.occ[j][i] === 1) p.occ[j][i] = 2; }
+      p.road(pts.map(([x, y]) => [x - 1, y - 1]), 3, M.dirt);
+      gates.push({ q, ex, ey, ax, ay });
+    }
+    // vòng đường đất quanh khu dân cư (cắt các đường cổng), như lối mòn quanh sơn môn/thôn trong ảnh bản đồ cũ
+    { const d = 22, x0 = zone.x0 - d, y0 = zone.y0 - d, x1 = zone.x1 + d, y1 = zone.y1 + d; p.road([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], 2, M.dirt); }
+    // bãi quái: lưới lệch, tránh khu dân cư và đường chính; cấp tăng theo khoảng cách từ khu dân cư
+    const SP = 20, groups = [], R = 14;
+    const dist = (x, y) => Math.max(zone.x0 - x, x - zone.x1, zone.y0 - y, y - zone.y1, 0);
+    for (let gy = 20; gy < H - 16; gy += SP) for (let gx = 20; gx < W - 16; gx += SP) {
+      const x = gx + Math.floor((p.r() - 0.5) * 14), y = gy + Math.floor((p.r() - 0.5) * 14);
+      if (dist(x, y) < R || nearRoad(p, x, y, 8) || x < 16 || y < 16 || x > W - 16 || y > H - 16) continue;
+      groups.push({ x, y });
+    }
+    for (const g of groups) reserve(p, g.x, g.y, 5);
+    const free = (x, y, w, h) => { for (let j = y - 2; j < y + h + 2; j++) for (let i = x - 2; i < x + w + 2; i++) if (!p.inb(i, j, 3) || p.occ[j][i] !== 0) return false; return true; };
+    for (let n = 0, k = 0; n < Math.round(W * H / 4500) && k < 300; k++) {
+      const w = 8 + Math.floor(p.r() * 14), h = 6 + Math.floor(p.r() * 10), x = 12 + Math.floor(p.r() * (W - 24 - w)), y = 12 + Math.floor(p.r() * (H - 24 - h));
+      if (free(x, y, w, h)) { p.water(x, y, w, h); n++; }
+    }
+    p.forest(ok(theme === 'snow' ? FR.snow : pool.trees), 12, 0.6);
+    const area = W * H, clump = (kinds, centers, per, rad) => { for (let c = 0; c < centers; c++) { const cx = 10 + Math.floor(p.r() * (W - 20)), cyy = 10 + Math.floor(p.r() * (H - 20)); for (let i = 0; i < per; i++) p.put(p.pick(kinds), cx + Math.floor((p.r() - 0.5) * 14), cyy + Math.floor((p.r() - 0.5) * 14), p.r() < 0.5); } };
+    clump(pool.trees, Math.round(area / 420), 14, 7);
+    p.scatter(pool.trees, Math.round(area * 0.012), 8, 8, W - 8, H - 8); p.scatter(pool.shrubs, Math.round(area * 0.012), 8, 8, W - 8, H - 8); p.scatter(pool.decor, Math.round(area * 0.006), 8, 8, W - 8, H - 8);
+    for (const g of gates) p.portal(g.ex, g.ey, g.q.to, g.q.toX, g.q.toY, M.dirt);
+    p.spawn = { x: t.spawn.x + ox, y: t.spawn.y + oy };
+    const pop = monstersIn(f.lo - 2, f.hi + 2), spawns = [];
+    for (const g of groups) {
+      const tt = Math.max(0, Math.min(1, (dist(g.x, g.y) - R) / (MG - R - 12) + (rs() - 0.5) * 0.15)), sp = speciesFor(pop, f.lo + (f.hi - f.lo) * tt, rs);
+      if (sp) spawns.push({ monster: sp, x: g.x, y: g.y, count: 5 + Math.floor(rs() * 3) });
+    }
+    const extra = { safe: false, town: true, safeZone: zone, monsterSpawns: spawns, spawn: p.spawn, wildRing: MG };
+    if (t.sectId) extra.sectId = t.sectId; if (t.req) extra.req = t.req;
+    const m = p.finish(extra);
+    // cổng đến từ nơi khác: đứng ở mép ngoài của cổng tương ứng, rồi đi đường vào khu dân cư
+    for (const o of Object.values(Maps)) for (const q of o.portals) if (q.to === t.id && o !== m) {
+      let bg = null, bd = 1e9; for (const g of gates) { const d = Math.abs(g.q.x - q.toX) + Math.abs(g.q.y - q.toY); if (d < bd) { bd = d; bg = g; } }
+      if (bg) { q.toX = bg.ax; q.toY = bg.ay; }
+    }
+    return m;
   }
+  PL.embed = embed;
+  for (const f of PL.FIELDS) embed(f);
 })();

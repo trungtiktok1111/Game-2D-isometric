@@ -78,7 +78,7 @@
   C.updateMonsters = function (dt, ctx) {
     C.ctx = ctx;
     if (G.Map.current && G.Map.current.safe) return;
-    const pt = ctx.player.tile;
+    const pt = ctx.player.tile, calm = G.Map.safeAt(pt);   // người chơi đứng trong khu an toàn: quái ngoài bãi không đánh, không đuổi
     for (const m of ctx.monsters.slice()) {
       if (m.state !== 'dead' && !m.poison && !m.isBoss && Math.max(Math.abs(m.tile.x - pt.x), Math.abs(m.tile.y - pt.y)) > 44) continue;   // bãi quái rộng hàng trăm con: quái ở xa đứng yên cho nhẹ máy
       if (m.poison && m.state !== 'dead') {
@@ -86,7 +86,7 @@
         while (m.poison.acc >= 1 - 1e-6 && !dead) { m.poison.acc -= 1; G.Events.emit('damage', { target: m, amount: Math.round(m.poison.dps), hit: true, crit: false, skill: null }); if (m.takeDamage(Math.round(m.poison.dps))) { C.killMonster(ctx, m); dead = true; } }
         if (dead || m.poison.t <= 1e-9) m.poison = null;
       }
-      const r = m.update(dt, ctx.player.tile); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element); }
+      const r = m.update(dt, calm ? null : pt); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element); }
   };
   const GEAR = { weapon: 1, helmet: 1, armor: 1, boots: 1, necklace: 1, ring: 1 };
   const isJunk = d => { const it = G.Data.Items[d.item]; return !!it && it.price * d.qty < 40; };
@@ -130,7 +130,7 @@
     s.atkCd -= dt; s.repath -= dt; s.lootWarn -= dt; s.retargetTimer -= dt; s.potCd = (s.potCd || 0) - dt;
     for (let i = ctx.drops.length - 1; i >= 0; i--) { ctx.drops[i].ttl -= dt; if (ctx.drops[i].ttl <= 0) ctx.drops.splice(i, 1); }
     if (s.deadWait > 0) { s.deadWait -= dt; return; }
-    if (G.Map.current && G.Map.current.safe) { s.target = null; return; }
+    if (G.Map.current && (G.Map.current.safe || G.Map.safeAt(p.tile))) { s.target = null; return; }
     // uống thuốc khi đang tự đánh hoặc đang chạy Hành Trình: máu dưới hpPct (mặc định 35%), nội lực dưới mpPct (mặc định tắt)
     if ((s.auto || (G.Auto && G.Auto.cfg.on)) && s.potCd <= 0 && G.Inventory && G.Inventory.findItem) {
       const hpPct = s.hpPct == null ? 0.35 : s.hpPct, mpPct = s.mpPct || 0;

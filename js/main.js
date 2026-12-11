@@ -56,7 +56,7 @@
   S.changeMap = id => loadMap(id);
   function travelTo(id, tile) {
     if (M.loading || !G.Data.Maps[id]) return;
-    if (id === S.mapId && !tile) { say('Bạn đang ở bản đồ này rồi.', '#ffd24a'); return; }
+    if (id === S.mapId && !tile && !(G.Data.Maps[id].safeZone && !G.Map.safeAt(S.player.tile))) { say('Bạn đang ở bản đồ này rồi.', '#ffd24a'); return; }
     M.loading = true; S.player.path = []; C.state.target = null; G.Audio.play('portal');
     H.showLoading('Đang chuyển đến ' + G.Data.Maps[id].name + '…', 900, () => loadMap(id, tile, () => { M.loading = false; saveNow(); }));
   }
@@ -96,7 +96,7 @@
   // ---------- hành động ----------
   const FAIL = { cooldown: 'Kỹ năng chưa hồi', mp: 'Không đủ nội lực', range: 'Mục tiêu ngoài tầm', empty: null };
   function useSlot(i) {
-    const p = S.player, st = C.state; if (G.Map.current.safe) { if (p.skillBar[i] && G.Data.Skills[p.skillBar[i]].weapon === 'chung') G.Skills.use(p, i, null, S); else say('Không thể dùng kỹ năng chiến đấu trong thành.', '#ffd24a'); return; }
+    const p = S.player, st = C.state; if (G.Map.current.safe || G.Map.safeAt(p.tile)) { if (p.skillBar[i] && G.Data.Skills[p.skillBar[i]].weapon === 'chung') G.Skills.use(p, i, null, S); else say('Không thể dùng kỹ năng chiến đấu trong thành.', '#ffd24a'); return; }
     let t = st.target; if (!t || t.state === 'dead' || (t.isBot && (t.hp <= 0 || !G.PvP.state.active))) t = G.PvP.state.active ? G.PvP.pickFoe(p, S.bots, 10) : C.pickTarget(p, S.monsters);
     const r = G.Skills.use(p, i, t, S);
     if (r.ok) { if (t && !r.buff) st.target = t; } else if (FAIL[r.reason]) say(FAIL[r.reason], '#ff6a5a');
@@ -285,7 +285,7 @@
     const p = S.player, st = C.state;
     if (M.loading) { Cam.follow(p.pos, dt); return; }
     portalCd -= dt; G.Audio.tick(dt); musicCheck -= dt;
-    if (musicCheck <= 0) { musicCheck = 1; G.Audio.setMusic(G.Audio.kindFor(G.Map.current, !!(G.Boss.entity && G.Boss.entity.mapId === S.mapId && G.Boss.entity.state !== 'dead' && cheb(p.tile, G.Boss.entity.tile) <= 14))); }
+    if (musicCheck <= 0) { musicCheck = 1; G.Audio.setMusic(G.Audio.kindFor(G.Map.safeAt(p.tile) ? { safe: true } : G.Map.current, !!(G.Boss.entity && G.Boss.entity.mapId === S.mapId && G.Boss.entity.state !== 'dead' && cheb(p.tile, G.Boss.entity.tile) <= 14))); }
     if (pendingNpc && cheb(p.tile, pendingNpc.tile) <= 2) { p.path = []; G.Audio.play('npc'); P.open('dialogue', pendingNpc.npcId); pendingNpc = null; }
     if (M.online) G.Online.tickPos(dt, p);
     G.Nav.tick(dt, S); G.Party.tick(dt, S); G.Auto.tick(dt, S); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
@@ -322,7 +322,7 @@
       if (e.scenery) G.Map.drawScenery(g, e.scenery, Cam);
       else R.drawEntity(g, e, Cam, e.isBot && e.state === 'fight' ? { fight: true } : undefined);
     }
-    G.FX.draw(g, Cam, dt); R.drawFx(g, Cam, dt); g.restore(); R.drawPetals(g, w, h, dt, !!md.safe);
+    G.FX.draw(g, Cam, dt); R.drawFx(g, Cam, dt); g.restore(); R.drawPetals(g, w, h, dt, G.Map.safeAt(p.tile));
   }
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;

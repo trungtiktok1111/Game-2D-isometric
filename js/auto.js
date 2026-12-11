@@ -95,7 +95,7 @@
     while (q.length) { const [m, d] = q.shift(); for (const pt of (D.Maps[m] && D.Maps[m].portals) || []) { if (pt.to === to) return d + 1; if (!seen.has(pt.to) && D.Maps[pt.to] && !D.Maps[pt.to].dungeon) { seen.add(pt.to); q.push([pt.to, d + 1]); } } }
     return 1;
   };
-  const inTown = S => !!(D.Maps[S.mapId] && D.Maps[S.mapId].town);   // phù đưa về thành gần nhất (không nhất thiết Dương Châu): việc vặt làm được ở bất kỳ thành nào
+  const inTown = S => !!(D.Maps[S.mapId] && D.Maps[S.mapId].town && (!D.Maps[S.mapId].safeZone || G.Map.safeAt(S.player.tile)));   // phù đưa về thành gần nhất (không nhất thiết Dương Châu): việc vặt làm được ở bất kỳ thành nào
   const free = p => p.inventory.filter(x => !x).length;
   // đi tới bản đồ `id`; true khi đã ở đó
   function goMap(S, id) {

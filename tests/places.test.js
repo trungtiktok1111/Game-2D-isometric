@@ -17,7 +17,7 @@ test('places: spawn, portals and NPCs are all reachable on foot, and the NPCs a 
     for (const p of m.portals) assert.ok(r.has(p.y * m.w + p.x), m.id + ' portal ' + p.x + ',' + p.y);
     for (const n of m.npcs) assert.ok(r.has(n.y * m.w + n.x), m.id + ' npc ' + n.id);
     for (const id of ['ruong_chua_do', 'chuong_quay']) assert.ok(m.npcs.some(n => n.id === id), m.id + ' needs ' + id);
-    assert.ok(m.safe && m.town, m.id + ' is a safe town');
+    assert.ok((m.safe || m.safeZone) && m.town, m.id + ' is a safe town');
   }
 });
 test('places: solid buildings really block their footprint, and gates let you through', () => {

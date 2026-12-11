@@ -29,10 +29,12 @@
   };
   const cool = () => T.now() - T.last < T.COOLDOWN;
   const fail = (reason, extra) => Object.assign({ ok: false, reason }, extra);
+  // đang đứng ngoài khu an toàn của chính bản đồ có thôn/thành/sơn môn giữa bãi quái: về thành là về lại giữa khu an toàn, không phải 'đang ở đó rồi'
+  const outsideZone = (p, id) => { const z = maps()[id] && maps()[id].safeZone, t = p && p.tile; return !!(z && t && (t.x < z.x0 || t.x > z.x1 || t.y < z.y0 || t.y > z.y1)); };
   T.useScroll = function (p, here) {
     if (G.Inventory.count(p, 'hoi_thanh_phu') < 1) return fail('noItem');
     if (isInstance(here)) return fail('busy');
-    const to = T.lastTown(p); if (to === here) return fail('here');
+    const to = T.lastTown(p); if (to === here && !outsideZone(p, here)) return fail('here');
     if (cool()) return fail('cooldown');
     G.Inventory.remove(p, G.Inventory.findItem(p, 'hoi_thanh_phu'), 1); T.last = T.now(); return { ok: true, to };
   };
@@ -40,7 +42,7 @@
     if (G.Inventory.count(p, 'thong_thien_lenh') < 1) return fail('noToken');
     if (!maps()[to]) return fail('unknown');
     if (isInstance(here)) return fail('busy');
-    if (to === here) return fail('here');
+    if (to === here && !outsideZone(p, here)) return fail('here');
     const c = T.entryCheck(p, to); if (!c.ok) return fail(c.reason, { need: c.need });
     if (cool()) return fail('cooldown');
     T.last = T.now(); return { ok: true, to, dungeon: !!c.dungeon };

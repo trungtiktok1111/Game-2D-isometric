@@ -13,7 +13,7 @@
   Gd.colorFor = e => { const g = Gd.GUILDS.find(x => x.name === (e && e.guild)); return g ? g.color : '#cfcfcf'; };
   // Cấp bot theo bản đồ: quanh dải cấp quái của map đó; thành thị thì đủ mọi cấp
   Gd.levelRange = function (mapId) {
-    const m = G.Data.Maps[mapId]; if (!m || m.safe || !(m.monsterSpawns || []).length) return [10, 70];
+    const m = G.Data.Maps[mapId]; if (!m || m.safe || m.town || !(m.monsterSpawns || []).length) return [10, 70];
     const ml = m.monsterSpawns.map(s => G.Data.Monsters[s.monster].level); return [Math.min(...ml) - 3, Math.max(...ml) + 3];
   };
   Gd.spawnBots = function (n = 22, mapId, avoid) {

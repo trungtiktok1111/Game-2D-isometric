@@ -10,6 +10,8 @@
 
   M.sceneDepth = o => o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? .75 : 0);
   M.load = function (id) { M.current = G.Data.Maps[id]; M.minimapCache = null; return M.current; };
+  // Khu an toàn: cả bản đồ (m.safe) hoặc một vùng chữ nhật bên trong (m.safeZone: thôn/thành/sơn môn nằm giữa bãi quái); t = ô {x,y}
+  M.safeAt = t => { const m = M.current; if (!m || !t) return false; const z = m.safeZone; return z ? t.x >= z.x0 && t.x <= z.x1 && t.y >= z.y0 && t.y <= z.y1 : !!m.safe; };
   M.isWalkable = (x, y) => { const m = M.current; return !!m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3; };
   M.toScreen = (tx, ty, cam) => ({ x: (tx - ty) * HW - cam.x + cam.w / 2, y: (tx + ty + 1) * HH - cam.y + cam.h / 2 });
   M.toTile = (sx, sy, cam) => {
