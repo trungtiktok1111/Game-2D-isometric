@@ -121,6 +121,22 @@
     "cell_px": [192, 192],
     "background": "RGBA export with red generation matte removed",
     "motion_reference": "User's boar and spider sheets informed gait timing, not horse pixels or projection",
-    "remaining_limitations": "Eight individually painted poses per direction; planned 12–16 poses not yet painted. Green outfit, white horse, and 16 other skins still use previous art; visual runtime approval pending."
+    "remaining_limitations": "The original flattened pilot remains for comparison. Runtime uses modular_mount_v1 for all 17 official skins."
+  },
+  "modular_mount_v1": {
+    "status": "integrated_for_runtime_review",
+    "shared_horse": "horse_gallop_common.webp",
+    "source_directory": "pilot-assets/modular-mount-source",
+    "rider_template": "rider_{skin}.webp",
+    "skin_count": 17,
+    "directions": ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
+    "horse_frames_per_direction": 8,
+    "rider_poses_per_direction": 1,
+    "cell_px": [192, 192],
+    "hoof_anchor_px": [96, 178],
+    "runtime_scale": 0.43,
+    "coat_variants": "Chestnut source; white horse derived by palette conversion in memory, not a newly painted motion set",
+    "tack": "Painted saddle and reins in the common horse artwork; accessory swapping requires separate tack artwork",
+    "limitations": "Rider pose is one painting per direction with small vertical follow motion; clothes, weapons and saddle accessories do not yet have separate equipment art."
   }
 }
