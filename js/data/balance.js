@@ -34,15 +34,18 @@
   B.accGap = gap => gap < 0 ? -Math.min(0.15, -0.015 * gap) : 0;
   // trùm: đánh một mình ~ bossSecs(L) giây; đòn mạnh hơn quái thường 1,5 lần
   B.bossSecs = L => 150 + 1.5 * L;
-  B.boss = L => ({ hp: Math.round(ref(L, 1) * B.bossSecs(L) * B.K_HP), dmg: Math.round(B.rawDamage(L) * 1.5 * B.K_DMG) });
-  // Bảng rơi đồ của quái bãi săn theo cấp (xác suất mỗi con). Mục tiêu: cứ ~3–4 con có một món (thuốc, nguyên liệu, đá), thuốc rơi gần bằng mức tiêu hao (hp ≈ 0,07–0,35 lọ/con),
-  // vài phần trăm cho rương; trang bị hiếm: mỗi món ~1%/con (~100 con mới ra đúng món cần) nhưng tổng cộng ~1 món mỗi 20 con (xem data/monsters.js).
+  B.BOSS_PAY = 2;   // một phút đánh trùm trả gấp đôi một phút cày quái thường (EXP và lượng); phần thưởng chính của trùm là đồ rơi
+  B.boss = L => { const m = B.monster(L), k = B.BOSS_PAY * B.bossSecs(L) / (B.ttk(L) + 3); return { hp: Math.round(ref(L, 1) * B.bossSecs(L) * B.K_HP), dmg: Math.round(B.rawDamage(L) * 1.5 * B.K_DMG), exp: Math.round(m.exp * k), luong: Math.round(m.luong * k) }; };
+  // Bảng rơi đồ của quái bãi săn theo cấp (xác suất mỗi con); trang bị rơi do data/monsters.js dùng B.gearRate.
+  // đồ rơi của quái thường: KHÔNG có thuốc (thuốc mua ở cửa hàng); chỉ trang bị, nguyên liệu, ngọc, rương
   B.drops = L => {
-    const d = [{ item: 'hp_potion', rate: L < 5 ? 0.25 : L < 10 ? 0.2 : L < 60 ? 0.16 : 0.12 }];
-    if (L >= 2) d.push({ item: 'mp_potion', rate: 0.1 }); if (L <= 6) d.push({ item: 'giay_co', rate: 0.03 }); if (L >= 5 && L < 10) d.push({ item: 'nhan_dong', rate: 0.04 });
-    if (L >= 10) d.push({ item: 'huyen_tinh', rate: Math.min(0.4, 0.08 + L * 0.004) }); if (L >= 10 && L < 40) d.push({ item: 'manh_sach_ren', rate: 0.12 });
+    const d = [];
+    if (L <= 6) d.push({ item: 'giay_co', rate: 0.025 }); if (L >= 5 && L < 10) d.push({ item: 'nhan_dong', rate: 0.025 });
+    if (L >= 10) d.push({ item: 'huyen_tinh', rate: Math.min(0.4, 0.08 + L * 0.004) }); if (L < 40) d.push({ item: 'manh_sach_ren', rate: L < 10 ? 0.06 : 0.12 });
     if (L >= 20) d.push(L >= 50 ? { item: 'ruong_hong_anh', rate: 0.03 + (L - 50) * 0.001 } : { item: 'ruong_dong_sat', rate: 0.03 }); if (L >= 40) d.push({ item: 'ngoc_lo_hoan_lau', rate: 0.1 + (L - 40) * 0.002 });
     return d.map(x => ({ item: x.item, rate: Math.round(x.rate * 1000) / 1000 }));
   };
-  B.GEAR_RATE = 0.01;   // mỗi món trang bị đúng cấp; món cao hơn cấp quái một chút rơi ít hơn (×0,6)
+  // hồi sinh: quái thường luôn cùng một thời gian ngắn (không phân biệt cấp); trùm hồi rất chậm và mỗi lần ở một chỗ ngẫu nhiên (js/bossfight.js)
+  B.RESPAWN_MOB = 15; B.RESPAWN_BOSS = 600;
+  B.gearRate = (L, onLevel) => (L < 10 ? 0.015 : 0.012) * (onLevel ? 1 : 0.6);   // mỗi món trang bị; món cao hơn cấp quái một chút rơi ít hơn
 })();

@@ -18,9 +18,9 @@ test('kill fires bossKilled exactly once and deactivates', () => {
   B.hit('A', B.state.maxHp); B.hit('A', 999); B.hit('B', 999); G.Events.off('bossKilled', f);
   assert.equal(n, 1); assert.equal(B.state.active, false);
 });
-test('boss respawns after 120s with full hp', () => {
+test('boss respawns after RESPAWN_BOSS seconds with full hp', () => {
   B.spawn('bacthaonguyen'); B.hit('A', B.state.maxHp); const ctx = mkctx();
-  B.tick(100, ctx); assert.equal(B.state.active, false); B.tick(30, ctx); assert.equal(B.state.active, true); assert.equal(B.state.hp, B.state.maxHp); assert.deepEqual(B.state.contributions, {});
+  B.tick(B.RESPAWN - 20, ctx); assert.equal(B.state.active, false); B.tick(30, ctx); assert.equal(B.state.active, true); assert.equal(B.state.hp, B.state.maxHp); assert.deepEqual(B.state.contributions, {});
 });
 test('nearby bots chip at the boss', () => {
   const ctx = mkctx(); B.spawn('bacthaonguyen'); const t = B.entity.tile;
@@ -70,13 +70,13 @@ test('boss: slowly heals while you are away and forgets the fight after ten minu
   B.spawn('bacthaonguyen', true); assert.equal(B.entity.hp, B.entity.maxHp, 'full again after the window'); assert.deepEqual(B.state.contributions, {});
 });
 test('boss: a killed boss is not remembered, and each boss keeps its own state', () => {
-  warm(); B.hit('Me', B.state.maxHp * 2); assert.equal(B.entity.state, 'dead'); B.spawn('bacthaonguyen', true); assert.equal(B.entity.hp, B.entity.maxHp, 'fresh after a kill');
+  warm(); B.hit('Me', B.state.maxHp * 2); assert.equal(B.entity.state, 'dead'); B.spawn('bacthaonguyen', true); assert.equal(B.entity.state, 'dead', 'a kill is not forgotten: it stays dead until its respawn time'); B.tick(B.RESPAWN + 1, { player: null, bots: [] }); assert.equal(B.entity.hp, B.entity.maxHp, 'fresh after it respawns');
   fresh(); B.spawn('bacthaonguyen', true); B.hit('Me', B.state.maxHp * 0.3); B.spawn('thanhthanh', true); assert.equal(B.entity.hp, B.entity.maxHp, 'other boss untouched'); B.hit('Me', B.state.maxHp * 0.5);
   B.spawn('bacthaonguyen', true); assert.ok(Math.abs(B.entity.hp / B.entity.maxHp - 0.7) < 0.02); B.spawn('thanhthanh', true); assert.ok(Math.abs(B.entity.hp / B.entity.maxHp - 0.5) < 0.02);
 });
 test('boss: without the restore flag spawn still starts full (dungeon / debug callers)', () => { warm(); B.hit('Me', B.state.maxHp * 0.5); B.spawn('bacthaonguyen'); assert.equal(B.entity.hp, B.entity.maxHp); });
 test('boss: your party bots walk over and fight it when you are at the boss, and stay home when you are far away', () => {
-  const e = warm(); const bots = Gd.spawnBots(22, 'bacthaonguyen'); const p = new E.Player({ name: 'Me', level: 40, guild: bots.find(b => b.guild).guild, tile: { x: e.tile.x - 6, y: e.tile.y } });
+  const e = warm(); e.teleport(G.Data.Maps.bacthaonguyen.bossSpawn); e.spawn = { x: e.tile.x, y: e.tile.y }; /* trùm về chỗ cố định cho bài đo khoảng cách */ const bots = Gd.spawnBots(22, 'bacthaonguyen'); const p = new E.Player({ name: 'Me', level: 40, guild: bots.find(b => b.guild).guild, tile: { x: e.tile.x - 6, y: e.tile.y } });
   bots.forEach((b, i) => b.teleport({ x: e.tile.x - 16 - (i % 5), y: e.tile.y - 2 + (i % 5) })); const crew = Gd.party(p, bots).slice(0, 4);
   const ctx = { player: p, bots, monsters: [], drops: [] };
   for (let i = 0; i < 400; i++) { B.tick(0.1, ctx); for (const b of bots) b.update(0.1); p.hp = p.maxHp(); }

@@ -9,6 +9,7 @@
   const hops = (p, to) => G.Auto.distance(p.mapId || 'duongchau', to);
 
   // ---------- tìm đích ----------
+  const liveBoss = m => { const b = G.Boss && G.Boss.entity; return b && b.mapId === m.id && b.state !== 'dead' ? { x: b.tile.x, y: b.tile.y } : null; };   // trùm hồi sinh ở chỗ ngẫu nhiên: chỉ đường tới chỗ nó đang đứng
   Nav.npcSpot = function (id) {
     for (const m of Object.values(D.Maps)) { const n = (m.npcs || []).find(x => x.id === id); if (n) return { mapId: m.id, tile: { x: n.x, y: n.y } }; }
     return null;
@@ -43,7 +44,7 @@
       if (o.type === 'kill') t = o.monster ? Nav.huntTarget(p, o.monster) : Nav.levelTarget(p);
       else if (o.type === 'collect') t = dropSource(p, o.item);
       else if (o.type === 'visit') t = { mapId: o.map, tile: null, label: `Đi tới ${mname(o.map)}` };
-      else if (o.type === 'boss') { const m = Object.values(D.Maps).find(x => x.boss === o.boss); t = m ? { mapId: m.id, tile: m.bossSpawn || m.spawn, label: `${D.Bosses[o.boss].name} (${m.name})` } : null; }
+      else if (o.type === 'boss') { const m = Object.values(D.Maps).find(x => x.boss === o.boss); t = m ? { mapId: m.id, tile: liveBoss(m) || m.bossSpawn || m.spawn, label: `${D.Bosses[o.boss].name} (${m.name})` } : null; }
       else if (o.type === 'sect') t = Nav.npcTarget('chuong_mon');
       else if (o.type === 'level') t = Nav.levelTarget(p);
       if (t) return t;

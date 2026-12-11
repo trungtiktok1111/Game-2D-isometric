@@ -43,13 +43,22 @@ test('balance: boss fights last minutes solo at the boss level, and a boss hit c
     assert.ok(secs >= 90 && secs <= 600, `${b.id} Lv${b.level}: ${secs.toFixed(0)}s solo`);
   }
 });
-test('balance: potion and gear drops — enough to feel rewarded, rare enough to matter', () => {
-  const field = Object.values(D.Monsters).filter(m => m.field), GEAR = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'], it = id => D.Items[id];
+test('balance: monsters drop gear and materials — never potions; potion upkeep is paid by kill income', () => {
+  const all = [...Object.values(D.Monsters), ...Object.values(D.Bosses)], field = Object.values(D.Monsters).filter(m => m.field), GEAR = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'], it = id => D.Items[id];
+  for (const m of all) for (const d of m.drops) assert.notEqual(it(d.item).type, 'potion', `${m.id} drops the potion ${d.item}`);
   for (const m of field) {
-    const hp = m.drops.filter(d => d.item === 'hp_potion').reduce((a, d) => a + d.rate, 0), gear = m.drops.filter(d => GEAR.includes(it(d.item).type)), g = gear.reduce((a, d) => a + d.rate, 0);
-    assert.ok(hp >= 0.1 && hp <= 0.3, `${m.id} hp potion ${hp}`); if (m.level >= 10) { assert.ok(g >= 0.025 && g <= 0.08, `${m.id} gear drop chance ${g.toFixed(3)}`); assert.ok(gear.every(d => d.rate <= 0.02), `${m.id} single gear rate`); }
-    const any = 1 - m.drops.reduce((a, d) => a * (1 - d.rate), 1); assert.ok(any >= 0.25 && any <= 0.95, `${m.id} chance of any drop ${any.toFixed(2)}`);
+    const gear = m.drops.filter(d => GEAR.includes(it(d.item).type)), g = gear.reduce((a, d) => a + d.rate, 0), lo = m.level < 10 ? 0.05 : 0.025;
+    assert.ok(gear.length >= 3, `${m.id} (Lv${m.level}) only ${gear.length} gear items`); assert.ok(g >= lo && g <= (m.level < 10 ? 0.16 : 0.1), `${m.id} gear drop chance ${g.toFixed(3)}`); assert.ok(gear.every(d => d.rate <= 0.025), `${m.id} single gear rate`);
+    const any = 1 - m.drops.reduce((a, d) => a * (1 - d.rate), 1); assert.ok(any >= 0.12 && any <= 0.95, `${m.id} chance of any drop ${any.toFixed(2)}`);
   }
-  // mọi món trang bị thường (không thuộc bộ) cấp 10..90 phải rơi được từ ít nhất một loài quái trong dải cấp của nó
-  for (const id of Object.keys(D.Items)) { const x = it(id); if (!GEAR.includes(x.type) || x.set || (x.reqLevel || 1) < 10) continue; const from = [...field, ...Object.values(D.Bosses)].filter(m => m.drops.some(d => d.item === id) && m.level >= x.reqLevel - 15 && m.level <= x.reqLevel + 15); assert.ok(from.length >= 1, `${id} (Lv${x.reqLevel}) is never dropped by monsters of its level`); }
+  // mọi món trang bị thường (không thuộc bộ) phải rơi được từ ít nhất một loài quái / trùm trong dải cấp của nó
+  for (const id of Object.keys(D.Items)) { const x = it(id); if (!GEAR.includes(x.type) || x.set || (x.reqLevel || 1) < 5) continue; const from = [...field, ...Object.values(D.Bosses)].filter(m => m.drops.some(d => d.item === id) && m.level >= x.reqLevel - 15 && m.level <= x.reqLevel + 15); assert.ok(from.length >= 1, `${id} (Lv${x.reqLevel}) is never dropped by monsters of its level`); }
+  // thuốc mua bằng lượng: tiền thuốc mỗi con quái chỉ chiếm một phần tiền thu được mỗi con (đầu game cao hơn vì thuốc 120 máu hồi dư khi máu tối đa mới ~200; chưa tính tiền bán đồ rơi)
+  for (const L of LV) { const m = M(L), cost = m.pots * it('hp_potion').price, income = B.monster(L).luong; assert.ok(cost <= income * (L < 10 ? 0.5 : 0.3), `Lv${L}: potions cost ${cost.toFixed(1)} per kill vs ${income} luong income`); }
+});
+test('balance: a boss kill is worth a few minutes of grinding per minute fought, not an exp fountain', () => {
+  for (const b of Object.values(D.Bosses)) {
+    const m = B.monster(b.level), perSecBoss = b.exp / B.bossSecs(b.level), perSecMob = m.exp / (ttk(b.level) + 3), r = perSecBoss / perSecMob; assert.ok(r >= 0.8 && r <= 2.5, `${b.id}: boss exp per second is ${r.toFixed(2)}× grinding`);
+    const lr = (b.luong / B.bossSecs(b.level)) / (m.luong / (ttk(b.level) + 3)); assert.ok(lr >= 0.8 && lr <= 3, `${b.id}: boss luong per second ${lr.toFixed(2)}×`);
+  }
 });

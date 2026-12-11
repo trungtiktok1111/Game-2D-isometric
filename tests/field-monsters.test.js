@@ -9,11 +9,11 @@ test('field monsters: 9 village species (Lv1–9, one per level), 10 city specie
   const s = of('sect'); assert.equal(s.length, 32); assert.equal(D.SectAreas.length, 8);
   D.SectAreas.forEach((a, i) => { const m = s.filter(x => x.band === i + 1); assert.equal(m.length, 4, a.name); for (const x of m) assert.ok(x.level >= a.lo && x.level <= a.hi, x.id + ' in ' + a.name); });
 });
-test('field monsters: every one is new (unique id and name), drawable, drops potions, and has its own code-drawn look', () => {
+test('field monsters: every one is new (unique id and name), drawable, drops gear (no potions), and has its own code-drawn look', () => {
   const names = new Set(Object.values(Mon).map(m => m.name)); assert.equal(names.size, Object.keys(Mon).length, 'names unique');
   for (const m of Object.values(Mon).filter(x => x.field)) {
     assert.ok(G.AnimalSprites.has(m.id), m.id + ' drawable'); assert.ok(!m.art, m.id + ' no longer borrows old art');
-    assert.ok(m.drops.some(d => d.item === 'hp_potion'), m.id + ' drops'); assert.ok(m.hp > 0 && m.dmg > 0 && m.exp > 0);
+    assert.ok(m.drops.length > 0 && m.drops.every(d => G.Data.Items[d.item].type !== 'potion'), m.id + ' drops'); assert.ok(m.hp > 0 && m.dmg > 0 && m.exp > 0);
   }
 });
 test('field monsters: no old (quest-chain) monster appears in any village, city or sect hunting ground, and vice versa', () => {
