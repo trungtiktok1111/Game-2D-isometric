@@ -33,12 +33,12 @@
   ],
   "foot_anchor": "bottom center on ground",
   "npc_display_height_px": 65,
-  "world_sprite_status": "eight elevated-camera NPC atlas candidates integrated; awaiting live visual review",
+  "world_sprite_status": "eight elevated-camera NPC candidates integrated and full-body live-checked; final art approval pending",
   "assets": [
     {
       "id": "quan_su",
       "file": "quan_su.webp",
-      "status": "elevated_camera_candidate_pending_live_review",
+      "status": "elevated_camera_candidate_live_checked_pending_art_approval",
       "frame_px": [
         128,
         256
@@ -62,7 +62,7 @@
     {
       "id": "tho_ren",
       "file": "tho_ren.webp",
-      "status": "elevated_camera_candidate_pending_live_review",
+      "status": "elevated_camera_candidate_live_checked_pending_art_approval",
       "frame_px": [
         128,
         256
@@ -86,7 +86,7 @@
     {
       "id": "quan_phoban",
       "file": "quan_phoban.webp",
-      "status": "elevated_camera_candidate_pending_live_review",
+      "status": "elevated_camera_candidate_live_checked_pending_art_approval",
       "frame_px": [
         128,
         256
@@ -110,7 +110,7 @@
     {
       "id": "chuong_mon",
       "file": "chuong_mon.webp",
-      "status": "elevated_camera_candidate_pending_live_review",
+      "status": "elevated_camera_candidate_live_checked_pending_art_approval",
       "frame_px": [
         128,
         256
@@ -134,7 +134,7 @@
     {
       "id": "chuong_quay",
       "file": "chuong_quay.webp",
-      "status": "elevated_camera_candidate_pending_live_review",
+      "status": "elevated_camera_candidate_live_checked_pending_art_approval",
       "frame_px": [
         128,
         256
@@ -158,7 +158,7 @@
     {
       "id": "le_quan",
       "file": "le_quan.webp",
-      "status": "elevated_camera_candidate_pending_live_review",
+      "status": "elevated_camera_candidate_live_checked_pending_art_approval",
       "frame_px": [
         128,
         256
@@ -182,7 +182,7 @@
     {
       "id": "su_gia",
       "file": "su_gia.webp",
-      "status": "elevated_camera_candidate_pending_live_review",
+      "status": "elevated_camera_candidate_live_checked_pending_art_approval",
       "frame_px": [
         128,
         256
@@ -206,7 +206,7 @@
     {
       "id": "thuong_nhan",
       "file": "thuong_nhan.webp",
-      "status": "elevated_camera_candidate_pending_live_review",
+      "status": "elevated_camera_candidate_live_checked_pending_art_approval",
       "frame_px": [
         128,
         256

@@ -329,6 +329,607 @@
       "alpha_verified": true,
       "usage": "skill panel and quickbar; UI icon, not world isometric sprite",
       "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "thieulam_10",
+      "name": "La Hán Quyền",
+      "file": "thieulam_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "thieulam_20",
+      "name": "Kim Chung Tráo",
+      "file": "thieulam_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "thieulam_30",
+      "name": "Long Trảo Thủ",
+      "file": "thieulam_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "thieulam_40",
+      "name": "Phật Quang Phổ Chiếu",
+      "file": "thieulam_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "thieulam_50",
+      "name": "Bàn Nhược Chưởng",
+      "file": "thieulam_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "vodang_10",
+      "name": "Thái Cực Kiếm",
+      "file": "vodang_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "vodang_20",
+      "name": "Lưỡng Nghi Kiếm Pháp",
+      "file": "vodang_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "vodang_30",
+      "name": "Thuần Dương Vô Cực",
+      "file": "vodang_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "vodang_40",
+      "name": "Thiên Địa Vô Cực",
+      "file": "vodang_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "vodang_50",
+      "name": "Thái Cực Quyết",
+      "file": "vodang_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "caibang_10",
+      "name": "Đả Cẩu Bổng",
+      "file": "caibang_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "caibang_20",
+      "name": "Thiên Hạ Vô Cẩu",
+      "file": "caibang_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "caibang_30",
+      "name": "Túy Quyền Bổng",
+      "file": "caibang_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "caibang_40",
+      "name": "Phản Ứng Bổng",
+      "file": "caibang_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "caibang_50",
+      "name": "Đả Cẩu Bổng Tuyệt",
+      "file": "caibang_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "nga_mi_10",
+      "name": "Phật Quang Kiếm",
+      "file": "nga_mi_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "nga_mi_20",
+      "name": "Từ Bi Hộ Thể",
+      "file": "nga_mi_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "nga_mi_30",
+      "name": "Tụ Linh Quyết",
+      "file": "nga_mi_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "nga_mi_40",
+      "name": "Phổ Độ Chúng Sinh",
+      "file": "nga_mi_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "nga_mi_50",
+      "name": "Nga Mi Kiếm Trận",
+      "file": "nga_mi_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "duongmon_10",
+      "name": "Mãn Thiên Hoa Vũ",
+      "file": "duongmon_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "duongmon_20",
+      "name": "Độc Sa Chưởng",
+      "file": "duongmon_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "duongmon_30",
+      "name": "Phi Đao Liên Hoàn",
+      "file": "duongmon_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "duongmon_40",
+      "name": "Huyết Ảnh Châm",
+      "file": "duongmon_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "duongmon_50",
+      "name": "Đường Môn Tuyệt Kỹ",
+      "file": "duongmon_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "ngudoc_10",
+      "name": "Xà Độc Châm",
+      "file": "ngudoc_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "ngudoc_20",
+      "name": "Ngũ Độc Chưởng",
+      "file": "ngudoc_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "ngudoc_30",
+      "name": "Thiềm Công",
+      "file": "ngudoc_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "ngudoc_40",
+      "name": "Vạn Độc Phệ Tâm",
+      "file": "ngudoc_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "ngudoc_50",
+      "name": "Ngũ Độc Thần Công",
+      "file": "ngudoc_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "minhgiao_10",
+      "name": "Thánh Hỏa Chưởng",
+      "file": "minhgiao_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "minhgiao_20",
+      "name": "Càn Khôn Đại Na Di",
+      "file": "minhgiao_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "minhgiao_30",
+      "name": "Minh Tôn Hỏa Diễm",
+      "file": "minhgiao_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "minhgiao_40",
+      "name": "Thánh Hỏa Quang",
+      "file": "minhgiao_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "minhgiao_50",
+      "name": "Thiên Hỏa Liệu Nguyên",
+      "file": "minhgiao_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "hoason_10",
+      "name": "Hoa Sơn Kiếm Pháp",
+      "file": "hoason_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "hoason_20",
+      "name": "Phá Kiếm Thức",
+      "file": "hoason_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "hoason_30",
+      "name": "Tử Hà Thần Công",
+      "file": "hoason_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "hoason_40",
+      "name": "Hỗn Nguyên Kiếm",
+      "file": "hoason_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "hoason_50",
+      "name": "Hoa Sơn Luận Kiếm",
+      "file": "hoason_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "conlon_10",
+      "name": "Côn Lôn Kiếm Pháp",
+      "file": "conlon_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "conlon_20",
+      "name": "Băng Phách Kiếm",
+      "file": "conlon_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "conlon_30",
+      "name": "Tuyết Sơn Hộ Thể",
+      "file": "conlon_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "conlon_40",
+      "name": "Hàn Băng Tuyệt",
+      "file": "conlon_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "conlon_50",
+      "name": "Thiên Sơn Tuyết Kiếm",
+      "file": "conlon_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "como_10",
+      "name": "Ngọc Nữ Kiếm Pháp",
+      "file": "como_10.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "como_20",
+      "name": "Ngọc Nữ Tâm Kinh",
+      "file": "como_20.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "como_30",
+      "name": "Tiểu Vô Tương Công",
+      "file": "como_30.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "como_40",
+      "name": "Mỹ Nữ Quyền Pháp",
+      "file": "como_40.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
+    },
+    {
+      "id": "como_50",
+      "name": "Cổ Mộ Tuyệt Học",
+      "file": "como_50.webp",
+      "canvas_px": [
+        128,
+        128
+      ],
+      "alpha_verified": true,
+      "usage": "sect skill panel and quickbar; UI icon, not world isometric sprite",
+      "status": "integrated_candidate_pending_live_review"
     }
-  ]
+  ],
+  "sect_source": "one five-cell painted sheet per sect, cropped into separate verified-alpha 128 px UI files"
 }
