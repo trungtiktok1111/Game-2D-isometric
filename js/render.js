@@ -138,7 +138,9 @@
     o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);
     if (p.x < -80 || p.y < -120 || p.x > cam.w + 80 || p.y > cam.h + 80) return;
     const st = Anim.state(e); if (st.gone) return;
-    const dir = Anim.dirOf(e.facing), V = Anim.view(dir), off = Anim.offset(e);
+    // NPC cố định trong thành nhìn về phía camera (khung S), để người chơi thấy mặt.
+    // Người chơi, bot, quái và thú cưỡi vẫn dùng hướng di chuyển thật.
+    const dir = e.isNpc ? 2 : Anim.dirOf(e.facing), V = Anim.view(dir), off = Anim.offset(e);
     const skin = G.Sprites.skinFor(e), sprite = skin && (G.Sprites.ready(skin) || (G.Sprites.load(skin), false)) ? skin : null;
     const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
     const body = c => {
