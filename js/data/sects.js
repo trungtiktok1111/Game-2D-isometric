@@ -11,13 +11,13 @@
     vodang: { name: 'Võ Đang', color: '#4a90e2', element: 'tho', desc: 'Lấy nhu thắng cương: kiếm pháp biến hóa, tăng sức công cho bản thân.', passive: { dmgPct: 0.08 }, skills: [
       K('Thái Cực Kiếm', 'dao', '☯️'), K('Lưỡng Nghi Kiếm Pháp', 'dao', '🌓', { aoe: 1.5 }), K('Thuần Dương Vô Cực', 'chung', '☀️', { buffFx: { atk: 0.25, dur: 40 } }),
       K('Thiên Địa Vô Cực', 'dao', '⚔️', { bonus: 0.4 }), K('Thái Cực Quyết', 'dao', '🌀', { aoe: 2.5, stun: 1 })] },
-    caibang: { name: 'Cái Bang', color: '#9a7a3a', element: 'moc', desc: 'Côn pháp quái dị, đòn độc và choáng, chịu đòn giỏi.', passive: { hpPct: 0.08, dmgPct: 0.05 }, skills: [
+    caibang: { name: 'Cái Bang', color: '#9a7a3a', element: 'hoa', desc: 'Côn pháp quái dị, đòn độc và choáng, chịu đòn giỏi.', passive: { hpPct: 0.08, dmgPct: 0.05 }, skills: [
       K('Đả Cẩu Bổng', 'con', '🥢'), K('Thiên Hạ Vô Cẩu', 'con', '🐕', { stun: 1.5 }), K('Túy Quyền Bổng', 'con', '🍶', { poison: { mult: 0.45, t: 6 } }),
       K('Phản Ứng Bổng', 'con', '🪵', { aoe: 2 }), K('Đả Cẩu Bổng Tuyệt', 'con', '🐲', { poison: { mult: 0.6, t: 8 }, bonus: 0.3 })] },
     nga_mi: { name: 'Nga Mi', color: '#e87fb4', element: 'thuy', desc: 'Nội lực dồi dào: hồi máu, tăng công thủ, kiếm trận diện rộng.', passive: { mpPct: 0.2 }, skills: [
       K('Phật Quang Kiếm', 'dao', '🌸'), K('Từ Bi Hộ Thể', 'chung', '💗', { heal: 0.3 }), K('Tụ Linh Quyết', 'chung', '✨', { buffFx: { atk: 0.2, def: 0.2, dur: 40 } }),
       K('Phổ Độ Chúng Sinh', 'chung', '🪷', { heal: 0.6 }), K('Nga Mi Kiếm Trận', 'dao', '🗡️', { aoe: 2 })] },
-    duongmon: { name: 'Đường Môn', color: '#44b86a', element: 'hoa', desc: 'Ám khí tẩm độc: sát thương cao, độc phát từ từ.', passive: { dmgPct: 0.1 }, skills: [
+    duongmon: { name: 'Đường Môn', color: '#44b86a', element: 'moc', desc: 'Ám khí tẩm độc: sát thương cao, độc phát từ từ.', passive: { dmgPct: 0.1 }, skills: [
       K('Mãn Thiên Hoa Vũ', 'dao', '🌺'), K('Độc Sa Chưởng', 'quyen', '☠️', { poison: { mult: 0.4, t: 6 } }), K('Phi Đao Liên Hoàn', 'dao', '🔪', { aoe: 2 }),
       K('Huyết Ảnh Châm', 'dao', '🩸', { poison: { mult: 0.55, t: 8 }, stun: 1 }), K('Đường Môn Tuyệt Kỹ', 'dao', '💣', { bonus: 0.7 })] },
     ngudoc: { name: 'Ngũ Độc', color: '#7ac943', element: 'moc', desc: 'Dùng độc làm vũ khí: đòn nào cũng thấm độc, bào mòn kẻ địch từng giây.', passive: { dmgPct: 0.06, hpPct: 0.06 }, skills: [
@@ -29,10 +29,10 @@
     hoason: { name: 'Hoa Sơn', color: '#c9b037', element: 'kim', desc: 'Kiếm tông thượng thừa: kiếm chiêu sắc bén, bạo phát sát thương cao.', passive: { dmgPct: 0.12 }, skills: [
       K('Hoa Sơn Kiếm Pháp', 'dao', '🗡️'), K('Phá Kiếm Thức', 'dao', '⚡', { bonus: 0.35 }), K('Tử Hà Thần Công', 'chung', '🌅', { buffFx: { atk: 0.3, dur: 40 } }),
       K('Hỗn Nguyên Kiếm', 'dao', '🌪️', { aoe: 2 }), K('Hoa Sơn Luận Kiếm', 'dao', '🏔️', { stun: 1.5, bonus: 0.6 })] },
-    conlon: { name: 'Côn Lôn', color: '#6fc3e8', element: 'thuy', desc: 'Băng tuyết Côn Lôn: đóng băng đối thủ, giữ vững thủ thế.', passive: { mpPct: 0.12, dmgPct: 0.04 }, skills: [
+    conlon: { name: 'Côn Lôn', color: '#6fc3e8', element: 'tho', desc: 'Băng tuyết Côn Lôn: đóng băng đối thủ, giữ vững thủ thế.', passive: { mpPct: 0.12, dmgPct: 0.04 }, skills: [
       K('Côn Lôn Kiếm Pháp', 'dao', '❄️'), K('Băng Phách Kiếm', 'dao', '🧊', { stun: 1.5 }), K('Tuyết Sơn Hộ Thể', 'chung', '⛄', { buffFx: { def: 0.35, dur: 40 } }),
       K('Hàn Băng Tuyệt', 'dao', '🌨️', { aoe: 2, stun: 1 }), K('Thiên Sơn Tuyết Kiếm', 'dao', '🗻', { aoe: 2.5, bonus: 0.4 })] },
-    como: { name: 'Cổ Mộ', color: '#b9a3e3', element: 'tho', desc: 'Võ học ẩn mình trong mộ cổ: nội lực thâm hậu, vừa công vừa tự hồi phục.', passive: { mpPct: 0.15, dmgPct: 0.05 }, skills: [
+    como: { name: 'Cổ Mộ', color: '#b9a3e3', element: 'thuy', desc: 'Võ học ẩn mình trong mộ cổ: nội lực thâm hậu, vừa công vừa tự hồi phục.', passive: { mpPct: 0.15, dmgPct: 0.05 }, skills: [
       K('Ngọc Nữ Kiếm Pháp', 'dao', '🌙'), K('Ngọc Nữ Tâm Kinh', 'chung', '📜', { buffFx: { atk: 0.2, def: 0.2, dur: 40 } }), K('Tiểu Vô Tương Công', 'chung', '🍃', { heal: 0.35 }),
       K('Mỹ Nữ Quyền Pháp', 'quyen', '🌸', { stun: 1.5 }), K('Cổ Mộ Tuyệt Học', 'dao', '⚰️', { aoe: 2, bonus: 0.45 })] },
   };

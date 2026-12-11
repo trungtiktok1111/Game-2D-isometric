@@ -38,6 +38,8 @@
   };
   A.source = entry => {
     if (!entry) return undefined;
+    // All five sect skills have dedicated paintings, keyed by their stable skill ID.
+    if (entry.sect && /^[a-z_]+_(10|20|30|40|50)$/.test(entry.id)) return skillFile(entry.id);
     const gem = /^ngoc_(do|lam|luc|tim|vang)_[123]$/.exec(entry.id);
     if (gem) return gem[1] === 'lam' ? 'top:0,1' : file('ngoc_' + gem[1]);
     return exact[entry.id] ||
