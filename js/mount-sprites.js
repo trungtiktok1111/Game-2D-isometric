@@ -140,6 +140,10 @@
           -FOOT_X * SCALE, -FOOT_Y * SCALE, CELL * SCALE, CELL * SCALE);
         return true;
       }
+      // Keep rendering while the painted atlas is still loading. Entering the
+      // legacy path here can crash the standalone gallery before any rider
+      // finishes loading and leaves it permanently frozen at 0/17.
+      return false;
     }
     // Complete painted horse-and-rider frames. The legs straddle the saddle
     // in the artwork itself; no standing torso, clip, or generated limb joins.
