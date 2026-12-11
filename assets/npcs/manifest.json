@@ -33,12 +33,31 @@
   ],
   "foot_anchor": "bottom center on ground",
   "npc_display_height_px": 65,
-  "world_sprite_status": "needs_camera_angle_redraw_and_in_game_review",
+  "world_sprite_status": "one elevated-camera NPC candidate live; seven legacy sheets need redraw and in-game review",
   "assets": [
     {
       "id": "quan_su",
       "file": "quan_su.webp",
-      "status": "legacy_wrong_view_angle"
+      "status": "elevated_camera_candidate_pending_live_review",
+      "frame_px": [
+        128,
+        256
+      ],
+      "atlas_order": [
+        "E",
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE"
+      ],
+      "display_px": [
+        58,
+        65
+      ],
+      "source": "hand-painted 8-view redraw with clear top planes; no legacy view reused"
     },
     {
       "id": "tho_ren",
