@@ -3,35 +3,27 @@
   const UI = G.CreateUI = {};
   function el(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   UI.show = function (onDone, onCancel) {
-    const C = G.Create, SP = G.Sprites, st = { name: '', look: C.defaults(), faction: 'Tong', dir: 2, family: 'basic', gender: 'nam' };
+    const C = G.Create, SP = G.Sprites, st = { name: '', look: C.defaults(), faction: 'Tong', dir: 2, family: SP.FAMILIES[0].id, gender: 'nam' };
     const wrap = el('div', '', document.body); wrap.id = 'create';
     const box = el('div', 'cbox', wrap); el('h2', '', box, 'Tạo Nhân Vật');
     const row = el('div', 'crow', box), cv = el('canvas', '', row); cv.width = 220; cv.height = 260; cv.id = 'cprev';
     const form = el('div', 'cform', row);
     const nl = el('label', '', form, 'Tên hiệp khách'), inp = el('input', '', nl); inp.maxLength = C.NAME_MAX + 4; inp.placeholder = 'Nhập tên…'; inp.id = 'cname';
     const msg = el('div', 'cmsg', form, '');
-    const proc = el('div', 'cproc', form);   // chỉ dùng cho kiểu 'Hiệp khách tự chỉnh' (nhân vật sprite có sẵn diện mạo)
-    const swatches = (label, list, key) => {
-      el('div', 'clab', proc, label); const r = el('div', 'csw', proc);
-      list.forEach(c => { const b = el('button', 'sw', r); b.style.background = c; b.title = c; b.onclick = () => { st.look[key] = c; sync(); }; b.dataset.v = c; b.dataset.k = key; });
-    };
-    el('div', 'clab', proc, 'Kiểu tóc'); const hs = el('div', 'csw', proc);
-    for (let i = 0; i < C.STYLES; i++) { const b = el('button', 'gbtn', hs, 'Kiểu ' + (i + 1)); b.onclick = () => { st.look.hairStyle = i; sync(); }; b.dataset.k = 'hairStyle'; b.dataset.v = i; }
-    el('div', 'clab', form, 'Môn phái / hình tượng'); const fs0 = el('div', 'csw', form);
-    for (const [k, n] of [['basic', 'Hiệp khách (tự chỉnh)']].concat(SP.FAMILIES.map(f => [f.id, f.name]))) { const b = el('button', 'gbtn', fs0, n); b.onclick = () => { st.family = k; sync(); }; b.dataset.k = 'family'; b.dataset.v = k; }
+    el('div', 'clab', form, 'Môn phái'); const fs0 = el('div', 'csw', form);
+    for (const [k, n] of SP.FAMILIES.map(f => [f.id, f.name])) { const b = el('button', 'gbtn', fs0, n); b.onclick = () => { st.family = k; sync(); }; b.dataset.k = 'family'; b.dataset.v = k; }
     el('div', 'clab', form, 'Giới tính'); const gs = el('div', 'csw', form);
     for (const k of C.GENDERS) { const b = el('button', 'gbtn', gs, SP.GENDER_NAME[k]); b.onclick = () => { st.gender = k; sync(); }; b.dataset.k = 'gender'; b.dataset.v = k; }
-    swatches('Màu tóc', C.HAIR, 'hair'); swatches('Màu áo', C.ROBE, 'robe'); swatches('Màu da', C.SKIN, 'skin');
     el('div', 'clab', form, 'Phe'); const fs = el('div', 'csw', form);
     for (const [k, n] of [['Tong', 'Tống (xanh)'], ['Kim', 'Kim (đỏ)']]) { const b = el('button', 'gbtn', fs, n); b.onclick = () => { st.faction = k; sync(); }; b.dataset.k = 'faction'; b.dataset.v = k; }
     const go = el('button', 'gbtn cbig', box, 'Vào Giang Hồ'); go.id = 'cgo';
     function sync() {
       for (const b of wrap.querySelectorAll('[data-k]')) { const k = b.dataset.k, cur = k === 'faction' ? st.faction : (k === 'family' ? st.family : (k === 'gender' ? st.gender : st.look[k])); b.classList.toggle('on', String(cur) === b.dataset.v); }
-      const fam = SP.FAMILIES.find(f => f.id === st.family); proc.style.display = fam ? 'none' : '';
+      const fam = SP.FAMILIES.find(f => f.id === st.family);
       if (fam && !fam.genders.includes(st.gender)) st.gender = fam.genders.find(Boolean) || st.gender;      // Nga Mi / Cổ Mộ chỉ có nữ
       for (const b of gs.children) b.disabled = !!fam && (fam.genders[0] == null || !fam.genders.includes(b.dataset.v));
-      st.look.outfit = st.family === 'basic' ? 'basic' : SP.skinId(st.family, st.gender); st.look.gender = st.gender;
-      const sk = st.look.outfit !== 'basic' ? st.look.outfit : null; if (sk) SP.preload(sk);
+      st.look.outfit = SP.skinId(st.family, st.gender); st.look.gender = st.gender;
+      SP.preload(st.look.outfit);
       const v = C.validateName(inp.value); msg.textContent = inp.value && !v.ok ? C.NAME_MSG[v.reason] : ''; go.disabled = !v.ok;
     }
     inp.oninput = sync; sync();
