@@ -142,7 +142,7 @@
       for (const s of list) el('div', 'skh', g, TIERLAB[s.tier]);
       for (const s of list) {
         const c = el('div', 'skc', g), rank = p.learnedSkills[s.id] || 0;
-        const cell = P.art(el('button', 'cell' + (s.element ? '' : ''), c, s.icon), s); cell.style.opacity = rank ? 1 : 0.45; if (rank) cell.style.borderColor = '#a98433';
+        const cell = P.art(el('button', 'cell', c, s.icon), s); if (rank) cell.style.borderColor = '#a98433';
         const lv = el('div', 'rk', c, rank ? `Cấp ${rank}/${s.maxRank}` : (p.level >= Math.max(1, s.tier) ? 'Chưa học' : 'Cần Lv' + s.tier));
         const can = G.Skills.canLearn(p, s.id), plus = el('button', 'plus', c, '+'); plus.disabled = !can.ok; plus.title = 'Học / nâng cấp';
         plus.onclick = () => { if (G.Skills.learn(p, s.id)) say(`Đã học ${s.name}`, '#7be07b'); };
