@@ -136,7 +136,7 @@
       const ws = Object.keys(G.Data.SkillWeapons); st.tab = st.tab || 0;
       const sectTab = ws.length, sd = p.sect && G.Data.Sects[p.sect];
       P.tabs(body, ws.map(k => G.Data.SkillWeapons[k]).concat(sd ? 'Môn Phái: ' + sd.name : 'Môn Phái'), st.tab, i => { st.tab = i; P.refresh('skills'); });
-      if (st.tab === sectTab && !sd) { el('div', 'note', body, `Chưa gia nhập môn phái. Gặp Chưởng Môn ở Dương Châu (từ cấp ${G.Sects.MINLV}) để chọn Thiếu Lâm, Võ Đang, Cái Bang, Nga Mi hoặc Đường Môn.`); el('div', 'skfoot', body, `Điểm kỹ năng còn: ${p.skillPoints}`); return; }
+      if (st.tab === sectTab && !sd) { el('div', 'note', body, `Chưa gia nhập môn phái. Gặp Chưởng Môn ở Lạc Hà Thành (từ cấp ${G.Sects.MINLV}) để chọn Thiếu Lâm, Võ Đang, Cái Bang, Nga Mi hoặc Đường Môn.`); el('div', 'skfoot', body, `Điểm kỹ năng còn: ${p.skillPoints}`); return; }
       const g = el('div', 'skgrid', body); g.style.gridTemplateColumns = st.tab === sectTab ? 'repeat(5,92px)' : '';
       const list = Object.values(G.Data.Skills).filter(s => st.tab === sectTab ? s.sect === p.sect : (s.weapon === ws[st.tab] && !s.sect)).sort((a, b) => a.tier - b.tier);
       for (const s of list) el('div', 'skh', g, TIERLAB[s.tier]);

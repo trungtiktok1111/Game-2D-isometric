@@ -7,7 +7,7 @@ let failed = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + 
   pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(URL); await pg.waitForFunction(() => Game.Main && Game.Main.frames > 5); await pg.waitForTimeout(500);
   const st = f => pg.evaluate(f), map = () => st(() => Game.Main.state.mapId), settle = async () => { await pg.waitForFunction(() => !Game.Main.loading, null, { timeout: 8000 }); await pg.waitForTimeout(150); };
-  // Rương: NPC đứng trong Dương Châu, nói chuyện → mở bảng; đi xa thì không lấy ra được
+  // Rương: NPC đứng trong Lạc Hà Thành, nói chuyện → mở bảng; đi xa thì không lấy ra được
   ok('chest NPC exists in town', await st(() => Game.Main.state.npcs.some(n => n.npcId === 'ruong_chua_do')));
   await st(() => { const p = Game.Main.state.player, n = Game.Main.state.npcs.find(n => n.npcId === 'ruong_chua_do'); p.teleport({ x: n.tile.x + 1, y: n.tile.y }); Game.Inventory.add(p, 'hp_potion', 7); });
   await st(() => Game.Events.emit('dialogueAction', { action: 'openChest' })); await pg.waitForTimeout(200);
@@ -25,7 +25,7 @@ let failed = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + 
   await pg.keyboard.press('KeyL'); await pg.waitForTimeout(200); ok('L opens the teleport panel, but without a token nothing can be chosen', await st(() => Game.Panels.isOpen('tele')) && await pg.locator('#panels .panel:has(.ptitle:has-text("Thông Thiên Lệnh")) button:has-text("Đến"):not([disabled])').count() === 0);
   await st(() => { Game.Inventory.add(Game.Main.state.player, 'thong_thien_lenh', 1); Game.Travel.reset(); Game.Panels.refresh('tele'); });
   const dest = await pg.locator('#panels .panel:has(.ptitle:has-text("Thông Thiên Lệnh")) .trow').count(); ok('every non-battleground map is listed', dest >= 8, dest);
-  await pg.locator('#panels .panel:has(.ptitle:has-text("Thông Thiên Lệnh")) .trow:has-text("Hỏa Long Cốc") button').click(); await settle();
+  await pg.locator('#panels .panel:has(.ptitle:has-text("Thông Thiên Lệnh")) .trow:has-text("Xích Viêm Cốc") button').click(); await settle();
   ok('token teleports straight to a far map', (await map()) === 'hoa_dia'); ok('token is not used up', await st(() => Game.Inventory.count(Game.Main.state.player, 'thong_thien_lenh')) === 1);
   await st(() => { Game.Travel.reset(); }); await pg.keyboard.press('KeyL'); await pg.waitForTimeout(150);
   await st(() => Game.Main.state.player.level = 5); await st(() => Game.Panels.refresh('tele'));

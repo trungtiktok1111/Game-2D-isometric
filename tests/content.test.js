@@ -5,7 +5,7 @@ const D = G.Data, F = G.Figure, R = G.Render, E = G.Entities;
 
 test('five more monsters, levels climbing, each drawable (beast species or humanoid look)', () => {
   const ids = Object.keys(D.Monsters); assert.ok(ids.length >= 13, 'monsters: ' + ids.length);
-  for (const id of ids) assert.ok(F.SPECIES[id] || R.HUMAN_MONSTERS[id], id + ' has art');
+  for (const id of ids) assert.ok(F.SPECIES[id] || R.HUMAN_MONSTERS[id] || G.AnimalSprites.has(id), id + ' has art');
   for (const id of ['soi_den', 'gau_den', 'thich_khach', 'ho_tuyet', 'mang_xa', 'bang_nhan']) { assert.ok(D.Monsters[id], id); assert.ok(D.Monsters[id].level >= 40, id + ' level'); assert.ok(D.Monsters[id].drops.every(d => D.Items[d.item]), id + ' drops exist'); }
   assert.ok(new Set(ids.map(i => D.Monsters[i].name)).size === ids.length);
 });

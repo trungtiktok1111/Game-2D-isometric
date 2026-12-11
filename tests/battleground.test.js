@@ -6,7 +6,7 @@ const fake = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null)
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const begin = (faction = 'Tong') => { G.Map.load('chientruong'); const player = new E.Player({ name: 'Me', level: 40, faction, tile: M.spawn }); const bots = G.Guild.spawnBots(22, 'chientruong'); P.reset(); P.start(player, bots); return { player, bots, ctx: { player, bots, monsters: [], drops: [] } }; };
 
-test('battleground: Tống–Kim has its own open map - not a safe town, no monsters or NPCs, with a way back to Dương Châu', () => {
+test('battleground: Tống–Kim has its own open map - not a safe town, no monsters or NPCs, with a way back to Lạc Hà Thành', () => {
   assert.ok(M, 'map chientruong exists'); assert.equal(M.battleground, true); assert.equal(M.safe, false, 'skills must work here (they are disabled in towns)');
   assert.deepEqual(M.monsterSpawns, []); assert.deepEqual(M.npcs, []); assert.ok(M.portals.some(p => p.to === 'duongchau'));
   assert.equal(G.Data.Maps.duongchau.safe, true); assert.ok(!G.Data.Maps.duongchau.battleground);
@@ -43,7 +43,7 @@ test('battleground: leaving mid-match forfeits - the other side wins and the rew
   assert.equal(r.winner, 'Kim', 'forfeit loses even when ahead'); assert.equal(P.state.active, false);
   const { player: q } = begin('Tong'); P.state.score.Tong = 5; assert.equal(P.stop().winner, 'Tong', 'staying to the end still wins on points');
 });
-test('battleground: a save made inside the battleground comes back in Dương Châu, and Auto never picks it as a farm map', () => {
+test('battleground: a save made inside the battleground comes back in Lạc Hà Thành, and Auto never picks it as a farm map', () => {
   const p = new E.Player({ name: 'Me', level: 40 }); p.mapId = 'chientruong'; p.tile = { x: 30, y: 20 }; const st = fake(); G.Save.save(p, st); const q = G.Save.load(st);
   assert.equal(q.mapId, 'duongchau'); assert.deepEqual(q.tile, G.Data.Maps.duongchau.spawn);
   assert.notEqual(G.Auto.sanitize({ farmMap: 'chientruong' }).farmMap, 'chientruong');

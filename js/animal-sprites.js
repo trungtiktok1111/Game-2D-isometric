@@ -54,16 +54,22 @@
     hoa_bien: { scale: .46, fps: 11, format: 'webp' },
     hoa_vien: { scale: .50, fps: 10, format: 'webp' }
   };
+  // Quái mới của bãi săn: dùng tranh của một loài có sẵn, đổi màu một lần khi tải (xoay màu, độ đậm, độ sáng)
+  for (const f of (globalThis.Game.Data.FieldMonsterDefs || [])) if (data[f.art.base]) data[f.id] = Object.assign({}, data[f.art.base], { variant: f.art });
   const images = {};
   A.has = id => !!data[id];
   A.isAnimalBoss = id => !!(data[id] && data[id].boss);
   A.load = function (id) {
     if (!A.has(id) || images[id] !== undefined || typeof Image === 'undefined') return;
-    const img = new Image();
+    const img = new Image(), v = data[id].variant, src = v ? data[v.base] : data[id], name = v ? v.base : (data[id].file || id);
     images[id] = null;
-    img.onload = () => { images[id] = img; };
+    img.onload = () => {
+      if (!v) { images[id] = img; return; }
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d');
+      x.filter = `hue-rotate(${v.hue}deg) saturate(${v.sat}) brightness(${v.bri})`; x.drawImage(img, 0, 0); images[id] = c;
+    };
     img.onerror = () => { images[id] = false; };
-    img.src = `assets/animals/${data[id].file || id}_run.${data[id].format || 'png'}`;
+    img.src = `assets/animals/${name}_run.${src.format || 'png'}`;
   };
   A.drawPose = function (ctx, id, dir, pose, time, phase) {
     if (!A.has(id)) return false;

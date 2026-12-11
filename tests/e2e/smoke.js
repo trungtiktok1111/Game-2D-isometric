@@ -33,7 +33,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const f1 = await page.evaluate(() => Game.Main.frames);
   ok('wall click safe (loop still running)', f1 > f0 + 5, { wall, f0, f1 });
 
-  // auto đánh ở Hương Thủy
+  // auto đánh ở Lục Thủy
   await page.evaluate(() => Game.Debug.teleport('huongthuy')); await page.keyboard.press('KeyH');
   const autoOn = await page.evaluate(() => Game.Combat.state.auto); ok('H toggles auto', autoOn === true);
   let exp = 0; for (let i = 0; i < 30 && !exp; i++) { await sleep(1000); exp = await page.evaluate(() => Game.Main.state.player.exp + Game.Main.state.player.level * 1e6 - 1e6); }

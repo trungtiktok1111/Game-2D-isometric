@@ -20,12 +20,12 @@
     m('bang_bao', 'Băng Báo', 64, 'thuy', [{ item: 'huyen_tinh', rate: 0.3 }, { item: 'ruong_hong_anh', rate: 0.07 }]),
     m('mang_xa', 'Mãng Xà', 62, 'moc', [{ item: 'ngoc_lo_hoan_lau', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.3 }, { item: 'bao_long_van', rate: 0.05 }]),
     m('bang_nhan', 'Băng Nhân', 66, 'thuy', [{ item: 'kiem_thai_cuc', rate: 0.03 }, { item: 'ruong_hong_anh', rate: 0.08 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
-    // Hoang Sa Cổ Đạo (Lv70-80) và Hỏa Long Cốc (Lv80-90)
+    // Kim Sa Cổ Đạo (Lv70-80) và Xích Viêm Cốc (Lv80-90)
     m('bo_cap', 'Bọ Cạp Sa Mạc', 70, 'hoa', [{ item: 'huyen_tinh', rate: 0.3 }, { item: 'ruong_hong_anh', rate: 0.08 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
     m('sa_bao', 'Sa Báo', 76, 'kim', [{ item: 'huyen_tinh', rate: 0.31 }, { item: 'ruong_hong_anh', rate: 0.09 }]),
     m('xac_uop', 'Xác Ướp Cổ Mộ', 73, 'tho', [{ item: 'huyen_tinh', rate: 0.3 }, { item: 'ruong_hong_anh', rate: 0.09 }, { item: 'ngoc_lo_hoan_lau', rate: 0.15 }]),
     m('sa_tac', 'Sa Mạc Đạo Tặc', 75, 'kim', [{ item: 'ruong_hong_anh', rate: 0.1 }, { item: 'huyen_tinh', rate: 0.3 }, { item: 'ngoc_lo_hoan_lau', rate: 0.16 }]),
-    m('sa_xa', 'Hoàng Sa Cự Xà', 78, 'moc', [{ item: 'ruong_hong_anh', rate: 0.1 }, { item: 'huyen_tinh', rate: 0.32 }, { item: 'ngoc_lo_hoan_lau', rate: 0.16 }]),
+    m('sa_xa', 'Kim Sa Cự Xà', 78, 'moc', [{ item: 'ruong_hong_anh', rate: 0.1 }, { item: 'huyen_tinh', rate: 0.32 }, { item: 'ngoc_lo_hoan_lau', rate: 0.16 }]),
     m('hoa_xa', 'Hỏa Xà', 82, 'hoa', [{ item: 'ruong_hong_anh', rate: 0.11 }, { item: 'huyen_tinh', rate: 0.35 }, { item: 'ngoc_lo_hoan_lau', rate: 0.18 }]),
     m('hoa_lang', 'Hỏa Lang', 84, 'hoa', [{ item: 'ruong_hong_anh', rate: 0.11 }, { item: 'huyen_tinh', rate: 0.35 }, { item: 'ngoc_lo_hoan_lau', rate: 0.18 }]),
     m('viem_tich', 'Viêm Tích', 85, 'hoa', [{ item: 'huyen_tinh', rate: 0.35 }, { item: 'ruong_hong_anh', rate: 0.1 }]),
@@ -34,7 +34,7 @@
     m('ma_tuong', 'Ma Tướng Hỏa Ngục', 90, 'hoa', [{ item: 'ruong_hong_anh', rate: 0.12 }, { item: 'huyen_tinh', rate: 0.4 }, { item: 'ngoc_lo_hoan_lau', rate: 0.2 }]),
     m('linh_ho_rung', 'Linh Hồ Lục Diệp', 14, 'moc', [{ item: 'hp_potion', rate: 0.2 }, { item: 'huyen_tinh', rate: 0.1 }]),
     m('nhen_doc', 'Độc Chu Lâm', 22, 'moc', [{ item: 'mp_potion', rate: 0.22 }, { item: 'huyen_tinh', rate: 0.18 }]),
-    m('ngua_hoang', 'Ngựa Hoang Mạc Bắc', 27, 'tho', [{ item: 'hp_potion', rate: 0.24 }, { item: 'huyen_tinh', rate: 0.13 }]),
+    m('ngua_hoang', 'Ngựa Hoang Thương Lãng', 27, 'tho', [{ item: 'hp_potion', rate: 0.24 }, { item: 'huyen_tinh', rate: 0.13 }]),
     m('thao_nguyen_cuu', 'Bàn Giác Cừu', 34, 'tho', [{ item: 'hp_potion', rate: 0.24 }, { item: 'huyen_tinh', rate: 0.18 }]),
     m('son_quy', 'Sơn Quỷ Rêu Phong', 47, 'tho', [{ item: 'ruong_dong_sat', rate: 0.07 }, { item: 'huyen_tinh', rate: 0.24 }]),
     m('kiem_linh', 'Kiếm Linh Cổ Thành', 53, 'kim', [{ item: 'kiem_thai_cuc', rate: 0.02 }, { item: 'huyen_tinh', rate: 0.27 }]),
@@ -45,6 +45,14 @@
     m('hoa_bien', 'Hỏa Biến Tích', 83, 'hoa', [{ item: 'huyen_tinh', rate: 0.35 }, { item: 'ruong_hong_anh', rate: 0.1 }]),
     m('hoa_vien', 'Hỏa Viên', 88, 'hoa', [{ item: 'huyen_tinh', rate: 0.38 }, { item: 'ruong_hong_anh', rate: 0.12 }]),
   ];
+  // quái mới của bãi săn thôn/thành/sơn môn (data/field-monsters.js): phần thưởng tăng theo cấp
+  for (const f of G.Data.FieldMonsterDefs || []) {
+    const lv = f.level, d = [{ item: 'hp_potion', rate: 0.18 }];
+    if (lv >= 4) d.push({ item: 'mp_potion', rate: 0.1 }); if (lv <= 6) d.push({ item: 'giay_co', rate: 0.03 }); if (lv >= 5 && lv < 10) d.push({ item: 'nhan_dong', rate: 0.04 });
+    if (lv >= 10) d.push({ item: 'huyen_tinh', rate: Math.min(0.4, 0.08 + lv * 0.004) }); if (lv >= 10 && lv < 40) d.push({ item: 'manh_sach_ren', rate: 0.12 });
+    if (lv >= 20) d.push(lv >= 50 ? { item: 'ruong_hong_anh', rate: 0.05 + (lv - 50) * 0.002 } : { item: 'ruong_dong_sat', rate: 0.04 }); if (lv >= 40) d.push({ item: 'ngoc_lo_hoan_lau', rate: 0.1 + (lv - 40) * 0.002 });
+    list.push(Object.assign(m(f.id, f.name, lv, f.element, d), { field: f.field, band: f.band, art: f.art }));
+  }
   // ngọc khảm: quái cấp cao rơi ngọc cấp cao hơn
   const GEMK = ['do', 'lam', 'luc', 'tim', 'vang'];
   list.forEach((x, i) => { if (x.level >= 5) x.drops.push({ item: `ngoc_${GEMK[i % 5]}_${x.level >= 55 ? 3 : x.level >= 30 ? 2 : 1}`, rate: x.level >= 55 ? 0.06 : 0.1 }); });
@@ -62,8 +70,8 @@
   G.Data.Bosses = {
     thach_quy_vuong: { id: 'thach_quy_vuong', name: 'Thạch Quy Vương', level: 27, element: 'tho', hp: 30000, dmg: 65, exp: 4000, luong: 2600, drops: [{ item: 'huyen_tinh', rate: 0.7 }, { item: 'ruong_dong_sat', rate: 1 }, { item: 'nhan_dong', rate: 0.5 }] },
     hac_phong: { id: 'hac_phong', name: 'Hắc Phong Trại Chủ', level: 35, element: 'hoa', hp: 60000, dmg: 120, exp: 8000, luong: 5000, drops: [{ item: 'kiem_thuy', rate: 0.5 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_xich_tho', rate: 0.3 }] },
-    thanh_thanh: { id: 'thanh_thanh', name: 'Thanh Thành Kiếm Chủ', level: 55, element: 'kim', hp: 110000, dmg: 210, exp: 20000, luong: 12000, drops: [{ item: 'kiem_thai_cuc', rate: 0.4 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'nhan_bac', rate: 0.5 }] },
-    tuyet_son: { id: 'tuyet_son', name: 'Tuyết Sơn Lão Yêu', level: 70, element: 'thuy', hp: 160000, dmg: 300, exp: 40000, luong: 25000, drops: [{ item: 'kiem_thai_cuc', rate: 0.6 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_bach_long', rate: 0.2 }] },
+    thanh_thanh: { id: 'thanh_thanh', name: 'Thúy Vân Kiếm Chủ', level: 55, element: 'kim', hp: 110000, dmg: 210, exp: 20000, luong: 12000, drops: [{ item: 'kiem_thai_cuc', rate: 0.4 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'nhan_bac', rate: 0.5 }] },
+    tuyet_son: { id: 'tuyet_son', name: 'Hàn Ngọc Lão Yêu', level: 70, element: 'thuy', hp: 160000, dmg: 300, exp: 40000, luong: 25000, drops: [{ item: 'kiem_thai_cuc', rate: 0.6 }, { item: 'ruong_hong_anh', rate: 1 }, { item: 'ngua_bach_long', rate: 0.2 }] },
     sa_vuong: { id: 'sa_vuong', name: 'Sa Mạc Vương', level: 78, element: 'kim', hp: 175000, dmg: 320, exp: 70000, luong: 40000, drops: [{ item: 'ruong_hong_anh', rate: 1 }, { item: 'nhan_long_mach', rate: 0.3 }, { item: 'long_nha_boi', rate: 0.3 }] },
     long_de: { id: 'long_de', name: 'Hỏa Long Đế', level: 90, element: 'hoa', hp: 260000, dmg: 400, exp: 140000, luong: 80000, drops: [{ item: 'ruong_hong_anh', rate: 1 }, { item: 'thien_tinh_boi', rate: 0.3 }, { item: 'ngua_bach_long', rate: 0.4 }] },
   };

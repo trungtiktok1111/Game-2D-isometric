@@ -56,7 +56,7 @@
   }
   function spawnBoss(S) {
     const st = D.state; st.phase = 'boss'; st.boss = spawn(S, D.bossDef(st.level), true); st.alive = [st.boss];
-    say('Phó bản: Trùm Hang Huyết Ma xuất hiện!', '#ff6a5a');
+    say('Phó bản: Trùm U Minh Quật xuất hiện!', '#ff6a5a');
   }
   const drop = (S, item, qty) => {
     if (G.Inventory.add(S.player, item, qty)) return true;

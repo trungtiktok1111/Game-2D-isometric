@@ -1,0 +1,65 @@
+(function () {
+  // Quái mới riêng cho bãi săn quanh thôn (Lv1–9), thành (Lv10–19) và sơn môn (Lv10–90, chia tám khu vực theo khoảng cách). Không dùng lại quái của bản đồ chuỗi nhiệm vụ.
+  // Hình vẽ: lấy tranh gốc của một loài có sẵn rồi đổi màu (xoay màu, độ đậm, độ sáng) nên mỗi loài mang một dáng vẻ riêng; tên, cấp, hệ và phần thưởng là của chính nó.
+  const G = globalThis.Game;
+  // [bãi, id, tên, cấp, hệ, tranh gốc, xoay màu (độ), độ đậm màu, độ sáng, khu vực sơn môn 1..8]
+  const T = [
+    ['village', 'lon_loi_con', 'Lợn Lòi Con', 1, 'tho', 'heo_trang', -20, 1.6, 0.62],
+    ['village', 'cao_dong_hoe', 'Cáo Đồng Hoe', 2, 'hoa', 'linh_ho_rung', -40, 1.3, 1.0],
+    ['village', 'de_rung_xoan', 'Dê Rừng Sừng Xoắn', 3, 'moc', 'linh_duong', 0, 0.6, 0.7],
+    ['village', 'nhen_suong', 'Nhện Sương', 4, 'thuy', 'nhen_doc', 130, 0.5, 1.35],
+    ['village', 'ngua_con_lac_bay', 'Ngựa Con Lạc Bầy', 5, 'tho', 'ngua_hoang', 0, 0.25, 1.25],
+    ['village', 'ran_cap_nong', 'Rắn Cạp Nong', 6, 'kim', 'sa_xa', -10, 1.1, 0.55],
+    ['village', 'cuu_da_xam', 'Cừu Đá Xám', 7, 'tho', 'thao_nguyen_cuu', 0, 0.15, 0.85],
+    ['village', 'vuon_do_nui', 'Vượn Đỏ Núi', 8, 'hoa', 'bach_vien', -15, 2.2, 1.1],
+    ['village', 'nhim_da_xam', 'Nhím Đá Xám', 9, 'tho', 'nhim_gai', 0, 0.15, 0.9],
+    ['city', 'soi_tro', 'Sói Tro', 10, 'kim', 'soi_xam', 200, 0.9, 0.78],
+    ['city', 'meo_rung_dom', 'Mèo Rừng Đốm', 11, 'moc', 'sa_bao', -25, 1.7, 0.8],
+    ['city', 'ho_vang_nui', 'Hổ Vàng Núi', 12, 'kim', 'ho_tuyet', 180, 2.0, 1.15],
+    ['city', 'vuon_xam_nui', 'Vượn Xám Núi', 13, 'tho', 'bach_vien', 0, 0.25, 1.15],
+    ['city', 'rua_ngoc_lam', 'Rùa Ngọc Lam', 14, 'thuy', 'thach_quy', 100, 0.7, 1.2],
+    ['city', 'ran_huyet_mang', 'Rắn Huyết Mãng', 15, 'hoa', 'mang_xa', 95, 1.4, 1.0],
+    ['city', 'bo_cap_tim', 'Bọ Cạp Tím', 16, 'thuy', 'bo_cap', 245, 1.3, 0.85],
+    ['city', 'cuop_duong_lam', 'Cướp Đường Lâm', 17, 'kim', 'son_tac', 100, 1.3, 1.0],
+    ['city', 'soi_lam_han', 'Sói Lam Hàn', 18, 'thuy', 'hoa_lang', 210, 1.1, 1.0],
+    ['city', 'bao_rung_luc', 'Báo Rừng Lục', 19, 'moc', 'bang_bao', -95, 1.3, 1.0],
+    ['sect', 'hau_canh_cong', 'Hầu Canh Cổng', 11, 'tho', 'bach_vien', 15, 1.8, 1.0, 1],
+    ['sect', 'lang_bach_thach', 'Lang Bạch Thạch', 13, 'kim', 'soi_xam', 0, 0.1, 1.45, 1],
+    ['sect', 'ran_ngoc_bich', 'Rắn Ngọc Bích', 16, 'moc', 'ran_doc', 45, 1.5, 1.1, 1],
+    ['sect', 'quy_reu_non', 'Quỷ Rêu Non', 18, 'tho', 'son_quy', 50, 1.0, 1.25, 1],
+    ['sect', 'soi_dem_son_dao', 'Sói Đêm Sơn Đạo', 21, 'thuy', 'soi_den', 200, 2.2, 1.0, 2],
+    ['sect', 'heo_rung_nanh_sat', 'Heo Rừng Nanh Sắt', 23, 'kim', 'heo_trang', 0, 0.0, 0.55, 2],
+    ['sect', 'linh_duong_phong', 'Linh Dương Phong', 26, 'moc', 'linh_duong', 190, 2.5, 1.0, 2],
+    ['sect', 'nhen_doc_luc', 'Nhện Độc Lục', 28, 'moc', 'nhen_doc', -70, 1.2, 1.1, 2],
+    ['sect', 'ho_luc_lam', 'Hổ Lục Lâm', 31, 'moc', 'ho_tuyet', -110, 1.6, 1.0, 3],
+    ['sect', 'cu_mang_lam', 'Cự Mãng Lam', 33, 'thuy', 'mang_xa', 130, 1.2, 1.1, 3],
+    ['sect', 'meo_lua_rung', 'Mèo Lửa Rừng', 36, 'hoa', 'sa_bao', -10, 2.2, 0.95, 3],
+    ['sect', 'son_tac_lam_hai', 'Sơn Tặc Lâm Hải', 38, 'kim', 'son_tac', 200, 1.4, 1.0, 3],
+    ['sect', 'rua_da_co', 'Rùa Đá Cổ', 41, 'tho', 'thach_quy', 60, 0.5, 0.8, 4],
+    ['sect', 'ho_ly_luc_diep', 'Hồ Ly Lục Diệp', 43, 'moc', 'linh_ho_rung', 120, 1.2, 1.0, 4],
+    ['sect', 'thich_khach_da_xam', 'Thích Khách Đá Xám', 46, 'kim', 'thich_khach', 90, 2.2, 1.1, 4],
+    ['sect', 'cuong_thi_son_coc', 'Cương Thi Sơn Cốc', 48, 'tho', 'xac_uop', 100, 1.0, 0.85, 4],
+    ['sect', 'bao_tuyet_xanh', 'Báo Tuyết Xanh', 51, 'thuy', 'bang_bao', 20, 1.3, 1.1, 5],
+    ['sect', 'ho_bang_ngoc', 'Hồ Băng Ngọc', 53, 'thuy', 'bang_ho', 40, 1.8, 1.0, 5],
+    ['sect', 'bang_nhan_vun', 'Băng Nhân Vụn', 56, 'thuy', 'bang_nhan', -30, 1.1, 1.0, 5],
+    ['sect', 'ho_trang_han_coc', 'Hổ Trắng Hàn Cốc', 58, 'thuy', 'gau_den', 200, 3.0, 1.0, 5],
+    ['sect', 'yeu_tuyet_tim', 'Yêu Tuyết Tím', 61, 'thuy', 'tuyet_yeu', 80, 1.1, 0.95, 6],
+    ['sect', 'kiem_linh_tim', 'Kiếm Linh Tím', 63, 'kim', 'kiem_linh', 75, 1.2, 1.0, 6],
+    ['sect', 'nhen_hac_vu', 'Nhện Hắc Vụ', 66, 'moc', 'nhen_doc', 60, 1.6, 0.75, 6],
+    ['sect', 'bo_cap_me_vu', 'Bọ Cạp Mê Vụ', 68, 'tho', 'bo_cap', 280, 1.2, 0.9, 6],
+    ['sect', 'sa_tac_co_dien', 'Sa Tặc Cổ Điện', 71, 'kim', 'sa_tac', 200, 1.3, 1.0, 7],
+    ['sect', 'xac_uop_kim', 'Xác Ướp Vàng Kim', 73, 'tho', 'xac_uop', 0, 2.2, 1.2, 7],
+    ['sect', 'sa_trung_do', 'Sa Trùng Đỏ', 76, 'hoa', 'sa_trung', -30, 1.8, 1.0, 7],
+    ['sect', 'linh_mieu_dien_tho', 'Linh Miêu Điện Thờ', 78, 'kim', 'linh_mieu_sa_mac', 220, 2.0, 1.0, 7],
+    ['sect', 'ma_tuong_tu_diem', 'Ma Tướng Tử Diệm', 81, 'hoa', 'ma_tuong', 270, 1.2, 1.0, 8],
+    ['sect', 'hoa_vien_den', 'Hỏa Viên Đen', 84, 'hoa', 'hoa_vien', 300, 1.0, 0.8, 8],
+    ['sect', 'dung_nham_tuong_xanh', 'Dung Nham Tượng Xanh', 87, 'tho', 'dung_nham', 200, 1.4, 1.0, 8],
+    ['sect', 'hoa_bien_lam', 'Hỏa Biến Lam', 90, 'hoa', 'hoa_bien', 190, 1.3, 1.0, 8],
+  ];
+  G.Data.FieldMonsterDefs = T.map(([field, id, name, level, element, base, hue, sat, bri, band]) => ({ field, id, name, level, element, band: band || 0, art: { base, hue, sat, bri } }));
+  // tám khu vực của bãi sơn môn: từ vành trong ra mép bản đồ, mỗi khu mười cấp
+  G.Data.SectAreas = [
+    { name: 'Ngoại Viên', lo: 10, hi: 19 }, { name: 'Sơn Đạo', lo: 20, hi: 29 }, { name: 'Lâm Hải', lo: 30, hi: 39 }, { name: 'Thạch Lâm', lo: 40, hi: 49 },
+    { name: 'Hàn Cốc', lo: 50, hi: 59 }, { name: 'Mê Vụ Cốc', lo: 60, hi: 69 }, { name: 'Cổ Điện Di Tích', lo: 70, hi: 79 }, { name: 'Tuyệt Đỉnh Cấm Địa', lo: 80, hi: 90 },
+  ];
+})();

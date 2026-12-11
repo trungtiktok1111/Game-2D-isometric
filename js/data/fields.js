@@ -1,13 +1,14 @@
 (function () {
   // Bãi săn quái bao quanh mỗi thôn, thành, sơn môn (dựng bởi data/wild.js, trong CHÍNH bản đồ của nơi đó như Võ Lâm Truyền Kỳ: khu dân cư nằm giữa rừng, bước ra ngoài là bãi quái).
-  // lo..hi: dải cấp quái, tăng dần từ rìa khu dân cư ra tới mép bản đồ; margin: bề rộng vành bãi quái (ô) mỗi phía.
+  // lo..hi: dải cấp quái, tăng dần từ rìa khu dân cư ra tới mép bản đồ (thôn 1–9, thành 10–19, sơn môn 10–90 theo tám khu); margin: bề rộng vành bãi quái (ô) mỗi phía.
   const G = globalThis.Game;
-  const F = (town, lo, hi, seed, margin) => ({ town, lo, hi, seed, margin: margin || 72 });
+  // kind: 'village' (Lv1–9) | 'city' (Lv10–19) | 'sect' (Lv10–90 chia tám khu vực); sơn môn có vành rộng hơn để đủ chỗ cho tám khu
+  const LV = { village: [1, 9], city: [10, 19], sect: [10, 90] }, MARGIN = { village: 72, city: 72, sect: 96 };
+  const F = (town, kind, seed) => ({ town, kind, lo: LV[kind][0], hi: LV[kind][1], seed, margin: MARGIN[kind] });
   const FIELDS = [
-    F('lang_hoa_binh', 1, 14, 501), F('lang_ngu_ben', 26, 38, 502), F('lang_truc_lam', 42, 53, 503), F('lang_tuyet_linh', 58, 67, 504), F('lang_oc_dao', 70, 78, 505),
-    F('thanh_do', 10, 22, 511), F('bien_kinh', 18, 30, 512), F('lam_an', 26, 38, 513), F('phuong_tuong', 44, 56, 514),
-    F('son_mon_thieu_lam', 20, 32, 521), F('son_mon_vo_dang', 24, 36, 522), F('son_mon_cai_bang', 16, 28, 523), F('son_mon_nga_mi', 28, 40, 524), F('son_mon_duong_mon', 32, 44, 525),
-    F('son_mon_minh_giao', 36, 48, 526), F('son_mon_ngu_doc', 40, 52, 527), F('son_mon_hoa_son', 30, 42, 528), F('son_mon_co_mo', 48, 60, 529), F('son_mon_con_lon', 52, 64, 530),
+    F('lang_hoa_binh', 'village', 501), F('lang_ngu_ben', 'village', 502), F('lang_truc_lam', 'village', 503), F('lang_tuyet_linh', 'village', 504), F('lang_oc_dao', 'village', 505),
+    F('thanh_do', 'city', 511), F('bien_kinh', 'city', 512), F('lam_an', 'city', 513), F('phuong_tuong', 'city', 514),
+    ...['thieu_lam', 'vo_dang', 'cai_bang', 'nga_mi', 'duong_mon', 'minh_giao', 'ngu_doc', 'hoa_son', 'co_mo', 'con_lon'].map((s, i) => F('son_mon_' + s, 'sect', 521 + i)),
   ];
   G.Places = G.Places || {};
   G.Places.FIELDS = FIELDS;

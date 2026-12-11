@@ -6,7 +6,7 @@ const mk = () => new E.Player({ name: 'A', level: 10 });
 const near = p => { G.Map.load('duongchau'); const n = G.Data.Maps.duongchau.npcs.find(n => n.id === 'ruong_chua_do'); p.tile = { x: n.x + 1, y: n.y }; p.pos = { x: n.x + 1, y: n.y }; p.mapId = 'duongchau'; };
 const far = p => { G.Map.load('duongchau'); p.tile = { x: 2, y: 2 }; p.pos = { x: 2, y: 2 }; };
 const fillBag = p => { for (let i = 0; i < p.inventory.length; i++) p.inventory[i] = { id: 'huyen_tinh', qty: 99 }; };
-test('chest: Dương Châu has a "Rương Chứa Đồ" NPC on a walkable tile, with its own dialogue', () => {
+test('chest: Lạc Hà Thành has a "Rương Chứa Đồ" NPC on a walkable tile, with its own dialogue', () => {
   const m = G.Data.Maps.duongchau, n = m.npcs.find(n => n.id === 'ruong_chua_do'); assert.ok(n); assert.ok(m.tiles[n.y][n.x] !== 3 && m.tiles[n.y][n.x] !== 4);
   assert.equal(G.Data.Npcs.ruong_chua_do.name, 'Rương Chứa Đồ'); assert.ok(G.Dialogue.open('ruong_chua_do')); assert.equal(G.Nav.NPCNAME.ruong_chua_do, 'Rương Chứa Đồ');
 });

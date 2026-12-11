@@ -19,8 +19,8 @@
     return m;
   };
   C.system = (text, color, opts) => C.post('tonghop', null, text, Object.assign({ system: true, color: color || '#ff4a3a' }, opts || {}));
-  const SALE = ['Rao bán Huyền Tinh giá rẻ, ai cần ib!', 'Tìm party cày Hương Thủy Động lv 10-20', 'Ai đi Mạc Bắc Thảo Nguyên đánh boss không?', 'Thu mua Kim Sang Dược số lượng lớn', 'Bán Thái Cực Kiếm, giá thương lượng', 'Có ai lên Dương Châu chợ không?', 'gấu mèo đông quá mn ơi', 'Đổi Kim Bính lấy Ngân lượng, ib nhé', 'Môn phái nào còn nhận đệ tử vậy?'];
-  const GUILD = ['LÊN MẠC BẮC THẢO NGUYÊN CHỦ', 'Anh em tập hợp ở Dương Châu nhé!', 'Tối nay 8h đánh boss, ai rảnh nhớ vào', 'Bang mình còn chỗ cho người mới', 'Hôm nay công thành, mọi người nhớ mang thuốc'];
+  const SALE = ['Rao bán Huyền Tinh giá rẻ, ai cần ib!', 'Tìm party cày Lục Thủy Cốc lv 10-20', 'Ai đi Thương Lãng Thảo Nguyên đánh boss không?', 'Thu mua Kim Sang Dược số lượng lớn', 'Bán Thái Cực Kiếm, giá thương lượng', 'Có ai lên Lạc Hà Thành chợ không?', 'gấu mèo đông quá mn ơi', 'Đổi Kim Bính lấy Ngân lượng, ib nhé', 'Môn phái nào còn nhận đệ tử vậy?'];
+  const GUILD = ['LÊN MẠC BẮC THẢO NGUYÊN CHỦ', 'Anh em tập hợp ở Lạc Hà Thành nhé!', 'Tối nay 8h đánh boss, ai rảnh nhớ vào', 'Bang mình còn chỗ cho người mới', 'Hôm nay công thành, mọi người nhớ mang thuốc'];
   const SCHOOL = ['Có ai cần luyện công cùng không', 'Sư huynh ơi chỉ em chiêu mới với', 'Môn phái mình vừa lên kỹ năng 40 rồi'];
   const names = () => C.botNames && C.botNames.length ? C.botNames : G.Guild.NAMES;
   // ---- ngữ cảnh: người chơi + bot trong bản đồ hiện tại ----
@@ -88,7 +88,7 @@
       return { ok: true, kind: 'guild' };
     }
     if (channel === 'monphai') {
-      if (!sectName(me)) { sys('Bạn chưa gia nhập môn phái. Gặp Chưởng Môn ở Dương Châu (từ cấp 10).'); return { ok: false, reason: 'nosect' }; }
+      if (!sectName(me)) { sys('Bạn chưa gia nhập môn phái. Gặp Chưởng Môn ở Lạc Hà Thành (từ cấp 10).'); return { ok: false, reason: 'nosect' }; }
       C.post('monphai', me.name, text);
       if (C.bots.length) { const b = U.pick(C.bots); later(1.5 + U.rand() * 2, () => C.post('monphai', b.name, C.replyText(b, text, me, 'monphai'))); }
       return { ok: true, kind: 'sect' };

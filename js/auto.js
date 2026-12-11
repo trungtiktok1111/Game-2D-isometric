@@ -20,7 +20,7 @@
   A.JOBS = [
     ['quests', 'Làm nhiệm vụ', 'Nhận, đi làm và trả nhiệm vụ ở Quan Sư'],
     ['levelMap', 'Tự chọn bản đồ luyện cấp', 'Chuyển sang bản đồ có quái hợp cấp khi mạnh lên'],
-    ['supplies', 'Về thành mua thuốc', 'Khi thuốc sắp hết thì về Dương Châu mua rồi quay lại'],
+    ['supplies', 'Về thành mua thuốc', 'Khi thuốc sắp hết thì về Lạc Hà Thành mua rồi quay lại'],
     ['gear', 'Trang bị', 'Mặc đồ tốt nhất, mua đồ ở tiệm, bán đồ thừa, mở rương'],
     ['skills', 'Học và xếp kỹ năng', 'Dùng điểm kỹ năng, đặt kỹ năng mới lên thanh'],
     ['sect', 'Gia nhập môn phái', 'Vào phái đã chọn khi đủ cấp 10'],
@@ -95,7 +95,7 @@
     while (q.length) { const [m, d] = q.shift(); for (const pt of (D.Maps[m] && D.Maps[m].portals) || []) { if (pt.to === to) return d + 1; if (!seen.has(pt.to) && D.Maps[pt.to] && !D.Maps[pt.to].dungeon) { seen.add(pt.to); q.push([pt.to, d + 1]); } } }
     return 1;
   };
-  const inTown = S => !!(D.Maps[S.mapId] && D.Maps[S.mapId].town && (!D.Maps[S.mapId].safeZone || G.Map.safeAt(S.player.tile)));   // phù đưa về thành gần nhất (không nhất thiết Dương Châu): việc vặt làm được ở bất kỳ thành nào
+  const inTown = S => !!(D.Maps[S.mapId] && D.Maps[S.mapId].town && (!D.Maps[S.mapId].safeZone || G.Map.safeAt(S.player.tile)));   // phù đưa về thành gần nhất (không nhất thiết Lạc Hà Thành): việc vặt làm được ở bất kỳ thành nào
   const free = p => p.inventory.filter(x => !x).length;
   // đi tới bản đồ `id`; true khi đã ở đó
   function goMap(S, id) {
@@ -129,7 +129,8 @@
     for (const m of Object.values(D.Maps)) {
       if (m.safe || m.dungeon || m.battleground || A.st.avoid[m.id] > A.st.clock) continue;
       const lv = (m.monsterSpawns || []).map(s => D.Monsters[s.monster].level); if (!lv.length) continue;
-      const top = Math.max(...lv); if (Math.min(...lv) <= p.level + 3 && Math.min(...lv) >= p.level - 40 && (!best || top > best.top)) best = { id: m.id, top };
+      if (G.Travel && !G.Travel.gate(p, m.id).ok) continue;   // sơn môn khác phái / chưa đủ cấp: không vào được
+      const fit = lv.filter(l => l <= p.level + 3), top = Math.max(0, ...fit); if (fit.length && Math.min(...lv) >= p.level - 40 && (!best || top > best.top)) best = { id: m.id, top };   // bãi quái có loài sát cấp mình nhất
     }
     return best ? best.id : 'huongthuy';
   }
@@ -377,6 +378,10 @@
       setStatus('Đánh ' + def.name); C.state.auto = true; C.state.ignore = Object.fromEntries((D.Maps[a.map].monsterSpawns || []).map(s => [s.monster, true])); C.state.target = b; return;
     }
     setStatus(`${a.kind === 'hunt' ? 'Săn quái nhiệm vụ' : 'Luyện cấp'} tại ${mname(a.map)}`); setIgnore(a.map, a.only); C.state.auto = true;
+    if (D.Maps[S.mapId].safeZone && G.Map.safeAt(p.tile)) { // đang đứng trong khu dân cư của bản đồ có bãi quái bao quanh: trong khu an toàn không đánh được, phải ra tới bãi trước
+      const ign = C.state.ignore || {}, sps = (D.Maps[S.mapId].monsterSpawns || []).filter(sp => !ign[sp.monster]), go = (sps.length ? sps : D.Maps[S.mapId].monsterSpawns || []).slice().sort((u, v) => Math.hypot(u.x - p.tile.x, u.y - p.tile.y) - Math.hypot(v.x - p.tile.x, v.y - p.tile.y))[0];
+      if (go && (!p.path.length || st.repath <= 0)) { st.repath = 1; p.setPath(G.Map.findPath(p.tile, { x: go.x, y: go.y })); }
+    }
   }
   function mount(p) { if (A.cfg.jobs.mount && G.Mount && p.equipment.mount && !p.mounted) G.Mount.toggle(p); }
   const expTotal = p => { let t = p.exp; for (let l = 1; l < p.level; l++) t += G.Entities.expToNext(l); return t; };

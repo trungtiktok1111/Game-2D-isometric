@@ -38,30 +38,30 @@
     return t;
   }
   const maps = {
-    duongchau: { id: 'duongchau', name: 'Dương Châu', w: 50, h: 50, safe: true, town: true, spawn: { x: 25, y: 25 }, tiles: town(50, 50, 11), monsterSpawns: [],
+    duongchau: { id: 'duongchau', name: 'Lạc Hà Thành', w: 50, h: 50, safe: true, town: true, spawn: { x: 25, y: 25 }, tiles: town(50, 50, 11), monsterSpawns: [],
       portals: [{ x: 47, y: 25, to: 'huongthuy', toX: 4, toY: 25 }],
       npcs: [{ id: 'quan_su', x: 23, y: 25 }, { id: 'tho_ren', x: 26, y: 25 }, { id: 'quan_phoban', x: 25, y: 29 }, { id: 'chuong_mon', x: 25, y: 20 }, { id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }, { id: 'ruong_chua_do', x: 21, y: 25 }] },
-    huongthuy: { id: 'huongthuy', name: 'Hương Thủy Động', w: 50, h: 50, safe: false, spawn: { x: 4, y: 25 }, tiles: field(50, 50, 21, 24),
+    huongthuy: { id: 'huongthuy', name: 'Lục Thủy Cốc', w: 50, h: 50, safe: false, spawn: { x: 4, y: 25 }, tiles: field(50, 50, 21, 24),
       monsterSpawns: [{ monster: 'heo_trang', x: 10, y: 20, count: 6 }, { monster: 'nhim_gai', x: 22, y: 11, count: 6 }, { monster: 'soi_xam', x: 12, y: 32, count: 6 }, { monster: 'gau_meo', x: 36, y: 18, count: 6 }, { monster: 'ran_doc', x: 38, y: 34, count: 5 }, { monster: 'hac_ho', x: 40, y: 10, count: 4 }],
       bossSpawn: { x: 40, y: 43 }, boss: 'thach_quy_vuong',
       portals: [{ x: 2, y: 25, to: 'duongchau', toX: 45, toY: 25 }, { x: 47, y: 25, to: 'bacthaonguyen', toX: 4, toY: 30 }], npcs: [] },
-    bacthaonguyen: { id: 'bacthaonguyen', name: 'Mạc Bắc Thảo Nguyên', w: 60, h: 60, safe: false, spawn: { x: 4, y: 30 }, tiles: field(60, 60, 33, 30),
+    bacthaonguyen: { id: 'bacthaonguyen', name: 'Thương Lãng Thảo Nguyên', w: 60, h: 60, safe: false, spawn: { x: 4, y: 30 }, tiles: field(60, 60, 33, 30),
       monsterSpawns: [{ monster: 'hac_ho', x: 14, y: 14, count: 6 }, { monster: 'linh_duong', x: 28, y: 12, count: 6 }, { monster: 'son_tac', x: 16, y: 44, count: 7 }, { monster: 'moc_nhan', x: 44, y: 16, count: 7 }, { monster: 'son_tac', x: 46, y: 46, count: 6 }],
       bossSpawn: { x: 48, y: 30 }, boss: 'hac_phong', portals: [{ x: 2, y: 30, to: 'huongthuy', toX: 45, toY: 25 }, { x: 57, y: 30, to: 'thanhthanh', toX: 4, toY: 30 }], npcs: [] },
-    thanhthanh: { id: 'thanhthanh', name: 'Thanh Thành Sơn', w: 60, h: 60, safe: false, spawn: { x: 4, y: 30 }, tiles: field(60, 60, 45, 28),
+    thanhthanh: { id: 'thanhthanh', name: 'Thúy Vân Sơn', w: 60, h: 60, safe: false, spawn: { x: 4, y: 30 }, tiles: field(60, 60, 45, 28),
       monsterSpawns: [{ monster: 'soi_den', x: 14, y: 16, count: 7 }, { monster: 'gau_den', x: 16, y: 44, count: 6 }, { monster: 'thach_quy', x: 27, y: 12, count: 5 }, { monster: 'thich_khach', x: 40, y: 14, count: 6 }, { monster: 'bach_vien', x: 38, y: 48, count: 5 }, { monster: 'soi_den', x: 44, y: 46, count: 6 }, { monster: 'gau_den', x: 28, y: 52, count: 5 }],
       bossSpawn: { x: 50, y: 30 }, boss: 'thanh_thanh', portals: [{ x: 2, y: 30, to: 'bacthaonguyen', toX: 55, toY: 30 }, { x: 57, y: 30, to: 'tuyetson', toX: 4, toY: 30 }], npcs: [] },
-    tuyetson: { id: 'tuyetson', name: 'Tuyết Sơn Đỉnh', w: 60, h: 60, safe: false, theme: 'snow', spawn: { x: 4, y: 30 }, tiles: field(60, 60, 57, 26),
+    tuyetson: { id: 'tuyetson', name: 'Hàn Ngọc Phong', w: 60, h: 60, safe: false, theme: 'snow', spawn: { x: 4, y: 30 }, tiles: field(60, 60, 57, 26),
       monsterSpawns: [{ monster: 'ho_tuyet', x: 14, y: 14, count: 6 }, { monster: 'mang_xa', x: 16, y: 46, count: 6 }, { monster: 'bang_bao', x: 30, y: 11, count: 5 }, { monster: 'bang_nhan', x: 42, y: 14, count: 6 }, { monster: 'ho_tuyet', x: 44, y: 46, count: 5 }, { monster: 'bang_nhan', x: 28, y: 52, count: 5 }],
       bossSpawn: { x: 50, y: 30 }, boss: 'tuyet_son', portals: [{ x: 2, y: 30, to: 'thanhthanh', toX: 55, toY: 30 }, { x: 57, y: 30, to: 'sa_mac', toX: 4, toY: 30 }], npcs: [] },
-    sa_mac: { id: 'sa_mac', name: 'Hoàng Sa Cổ Đạo', w: 64, h: 64, safe: false, theme: 'sand', spawn: { x: 4, y: 32 }, tiles: field(64, 64, 69, 30),
+    sa_mac: { id: 'sa_mac', name: 'Kim Sa Cổ Đạo', w: 64, h: 64, safe: false, theme: 'sand', spawn: { x: 4, y: 32 }, tiles: field(64, 64, 69, 30),
       monsterSpawns: [{ monster: 'bo_cap', x: 14, y: 14, count: 7 }, { monster: 'xac_uop', x: 16, y: 48, count: 7 }, { monster: 'sa_bao', x: 30, y: 11, count: 6 }, { monster: 'sa_tac', x: 44, y: 14, count: 7 }, { monster: 'sa_xa', x: 46, y: 48, count: 6 }, { monster: 'xac_uop', x: 30, y: 10, count: 5 }],
       bossSpawn: { x: 52, y: 32 }, boss: 'sa_vuong', portals: [{ x: 2, y: 32, to: 'tuyetson', toX: 55, toY: 30 }, { x: 61, y: 32, to: 'hoa_dia', toX: 4, toY: 32 }], npcs: [] },
-    hoa_dia: { id: 'hoa_dia', name: 'Hỏa Long Cốc', w: 64, h: 64, safe: false, theme: 'lava', spawn: { x: 4, y: 32 }, tiles: field(64, 64, 81, 30),
+    hoa_dia: { id: 'hoa_dia', name: 'Xích Viêm Cốc', w: 64, h: 64, safe: false, theme: 'lava', spawn: { x: 4, y: 32 }, tiles: field(64, 64, 81, 30),
       monsterSpawns: [{ monster: 'hoa_xa', x: 14, y: 14, count: 7 }, { monster: 'hoa_lang', x: 16, y: 48, count: 7 }, { monster: 'viem_tich', x: 29, y: 11, count: 5 }, { monster: 'dung_nham', x: 44, y: 14, count: 6 }, { monster: 'ma_tuong', x: 46, y: 48, count: 6 }, { monster: 'viem_long', x: 38, y: 52, count: 4 }, { monster: 'hoa_lang', x: 30, y: 54, count: 5 }],
       bossSpawn: { x: 52, y: 32 }, boss: 'long_de', portals: [{ x: 2, y: 32, to: 'sa_mac', toX: 59, toY: 32 }], npcs: [] },
   };
-  maps.phoban_hang = { id: 'phoban_hang', name: 'Hang Huyết Ma (Phó Bản)', w: 36, h: 36, safe: false, dungeon: true, theme: 'snow', spawn: { x: 4, y: 18 }, tiles: grid(36, 36, (x, y) => border(x, y, 36, 36) ? 3 : (hash(x, y, 91) < 0.08 ? 3 : (hash(x, y, 92) < 0.25 ? 1 : 0))), monsterSpawns: [],
+  maps.phoban_hang = { id: 'phoban_hang', name: 'U Minh Quật (Phó Bản)', w: 36, h: 36, safe: false, dungeon: true, theme: 'snow', spawn: { x: 4, y: 18 }, tiles: grid(36, 36, (x, y) => border(x, y, 36, 36) ? 3 : (hash(x, y, 91) < 0.08 ? 3 : (hash(x, y, 92) < 0.25 ? 1 : 0))), monsterSpawns: [],
       portals: [{ x: 2, y: 18, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
   // Two new species per outdoor region, spaced away from the portal and river.
   const additions = {
@@ -75,7 +75,7 @@
   for (const [id, species] of Object.entries(additions))
     for (const [monster, x, y, count] of species) maps[id].monsterSpawns.push({ monster, x, y, count });
   // Chiến trường Tống - Kim: bản đồ riêng ngoài thành (không phải khu an toàn nên dùng được kỹ năng); hai doanh trại cách nhau 24 ô, cờ đặt ở spawn ± 12
-  maps.chientruong = { id: 'chientruong', name: 'Chiến Trường Tống - Kim', w: 64, h: 40, safe: false, battleground: true, theme: 'sand', spawn: { x: 32, y: 20 }, tiles: grid(64, 40, (x, y) => border(x, y, 64, 40) ? 3 : (hash(x, y, 71) < 0.045 ? 3 : (hash(x, y, 72) < 0.22 ? 1 : 0))), monsterSpawns: [],
+  maps.chientruong = { id: 'chientruong', name: 'Thiên Môn Quan', w: 64, h: 40, safe: false, battleground: true, theme: 'sand', spawn: { x: 32, y: 20 }, tiles: grid(64, 40, (x, y) => border(x, y, 64, 40) ? 3 : (hash(x, y, 71) < 0.045 ? 3 : (hash(x, y, 72) < 0.22 ? 1 : 0))), monsterSpawns: [],
       portals: [{ x: 2, y: 20, to: 'duongchau', toX: 25, toY: 27 }], npcs: [] };
   for (const m of Object.values(maps)) {
     const pts = [m.spawn, ...m.portals, ...m.monsterSpawns, ...m.npcs, ...(m.bossSpawn ? [m.bossSpawn] : [])];
@@ -105,16 +105,18 @@
       ...['non_truc', 'ao_da', 'giay_vai_gai', 'khoi_dong', 'hai_phi_van', 'quan_ngoc', 'hai_dap_tuyet', 'day_ho_phach', 'nhan_vang'].map(item => ({ item, cur: 'luong', tab: 5 })),
     ] },
   };
+  // gợi ý nơi luyện theo cấp: tên bản đồ thật của game, và tên khu vực trong bãi săn môn phái (xem G.Data.SectAreas)
   G.Data.LevelGuide = [
-    { from: 10, to: 20, maps: ['Dược Vương Cốc', 'Hoa Sơn', 'Mê Cung Đáy Giếng', 'Nam Nhạc Trấn'] },
-    { from: 20, to: 30, maps: ['Mãnh Hổ Động', 'Bạch Thủy Động', 'Phục Lưu Động', 'Hỏa Lang Động'] },
-    { from: 30, to: 40, maps: ['Tuyết Báo Động Tầng 1', 'Khoái Hoạt Lâm', 'Dược Vương Động Tầng 1', 'Tần Lăng'] },
-    { from: 40, to: 50, maps: ['Thanh Thành Sơn', 'Phục Ngưu Sơn Tây', 'Hoàng Hà Nguyên Đầu', 'Thần Tiên Động', 'Long Cung Động'] },
-    { from: 50, to: 60, maps: ['Thiên Tầm Tháp', 'Hưởng Thủy Động', 'Tương Vân Động', 'Thiết Tháp Mê Cung'] },
-    { from: 60, to: 70, maps: ['Tuyết Sơn Đỉnh', 'Thiên Tầm Tháp Tầng 3', 'Tường Vân Động Tầng 2', 'Lưu Tiên Động Tầng 2'] },
-    { from: 70, to: 80, maps: ['Hoàng Sa Cổ Đạo', 'Tuyết Sơn Đỉnh (boss Lão Yêu)'] },
-    { from: 80, to: 90, maps: ['Hoàng Sa Cổ Đạo (boss Sa Mạc Vương)', 'Hỏa Long Cốc'] },
-    { from: 90, to: 99, maps: ['Hỏa Long Cốc (boss Hỏa Long Đế)', 'Phó bản Hang Huyết Ma'] },
+    { from: 10, to: 20, maps: ['Cẩm Tú Thành (bãi quanh thành)', 'Long Hưng Thành (bãi quanh thành)', 'Thủy Nguyệt Thành (bãi quanh thành)', 'Phong Lăng Thành (bãi quanh thành)', 'Ngoại Viên (bãi môn phái)'] },
+    { from: 20, to: 30, maps: ['Lục Thủy Cốc', 'Sơn Đạo (bãi môn phái)', 'Thương Lãng Thảo Nguyên'] },
+    { from: 30, to: 40, maps: ['Thương Lãng Thảo Nguyên', 'Lâm Hải (bãi môn phái)'] },
+    { from: 40, to: 50, maps: ['Thúy Vân Sơn', 'Thạch Lâm (bãi môn phái)'] },
+    { from: 50, to: 60, maps: ['Thúy Vân Sơn', 'Hàn Cốc (bãi môn phái)'] },
+    { from: 60, to: 70, maps: ['Hàn Ngọc Phong', 'Mê Vụ Cốc (bãi môn phái)'] },
+    { from: 70, to: 80, maps: ['Kim Sa Cổ Đạo', 'Cổ Điện Di Tích (bãi môn phái)'] },
+    { from: 80, to: 90, maps: ['Xích Viêm Cốc', 'Tuyệt Đỉnh Cấm Địa (bãi môn phái)'] },
+    { from: 90, to: 99, maps: ['Xích Viêm Cốc (boss Long Đế)', 'Phó bản U Minh Quật'] },
   ];
+
 })();
 

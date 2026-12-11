@@ -150,7 +150,7 @@
       if (sl.id !== id) { sl.id = id; sl.ic.textContent = id ? G.Data.Skills[id].icon : ''; sl.ic.className = 'ic'; sl.ic.style.backgroundImage = ''; if (id) G.ArtIcons.apply(sl.ic, G.Data.Skills[id]); sl.s.className = 'slot' + (id ? ' has el-' + (G.Data.Skills[id].element || 'none') : ''); }
       if (id) { const s = G.Data.Skills[id], cd = G.Skills.cooldownOf(id); sl.cd.style.height = (100 * cd / s.cooldown) + '%'; setText(sl.cdt, cd > 0 ? cd.toFixed(1) : ''); setText(sl.n, 'R' + p.learnedSkills[id]); } else { sl.cd.style.height = 0; setText(sl.cdt, ''); setText(sl.n, ''); }
     });
-    setText(R.coord, `${p.tile.x}/${p.tile.y}`); setText(R.mapName, G.Map.current.name); setText(R.mapTime, new Date().toTimeString().slice(0, 5));
+    setText(R.coord, `${p.tile.x}/${p.tile.y}`); setText(R.mapName, G.Map.areaLabel(p.tile)); setText(R.mapTime, new Date().toTimeString().slice(0, 5));
     acc.buffs += dt; acc.party += dt; acc.mini += dt; acc.quest += dt;
     if (acc.buffs > 0.25) { acc.buffs = 0; H.renderBuffs(p); }
     if (acc.party > 0.5 && ctx) { acc.party = 0; H.renderParty(p, ctx.bots || []); const ci = G.Panels && G.Panels.state.charinfo; if (G.Panels && G.Panels.isOpen('charinfo') && ci && ci.live) ci.live(); }
@@ -207,7 +207,7 @@
     if (next) line('Nhiệm Vụ Tân Thủ', p.level >= next ? `Đã đạt Lv${next}, hãy gặp Lễ Quan nhận thưởng.` : `Đạt Lv${next} rồi nói chuyện với Lễ Quan (${p.level}/${next})`, p.level >= next, '_newbie');
     else line('Nhiệm Vụ Tân Thủ', 'Đã hoàn thành mọi mốc.', true);
     const tr = G.Quests.tracked(p);
-    if (!tr.length) line('Nhiệm vụ', 'Gặp Quan Sư ở Dương Châu để nhận nhiệm vụ.', false, '_none');
+    if (!tr.length) line('Nhiệm vụ', 'Gặp Quan Sư ở Lạc Hà Thành để nhận nhiệm vụ.', false, '_none');
     for (const t of tr.concat(G.Party ? G.Party.tracked(p) : []).slice(0, 5)) line(t.name, t.text, t.ready, t.id);
   };
   H.toggleQuest = function () { const q = $('quest'); q.dataset.hidden = q.dataset.hidden === '1' ? '0' : '1'; q.style.display = q.dataset.hidden === '1' ? 'none' : 'block'; };

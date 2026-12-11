@@ -30,7 +30,7 @@
       K('Hoa Sơn Kiếm Pháp', 'dao', '🗡️'), K('Phá Kiếm Thức', 'dao', '⚡', { bonus: 0.35 }), K('Tử Hà Thần Công', 'chung', '🌅', { buffFx: { atk: 0.3, dur: 40 } }),
       K('Hỗn Nguyên Kiếm', 'dao', '🌪️', { aoe: 2 }), K('Hoa Sơn Luận Kiếm', 'dao', '🏔️', { stun: 1.5, bonus: 0.6 })] },
     conlon: { name: 'Côn Lôn', color: '#6fc3e8', element: 'tho', desc: 'Băng tuyết Côn Lôn: đóng băng đối thủ, giữ vững thủ thế.', passive: { mpPct: 0.12, dmgPct: 0.04 }, skills: [
-      K('Côn Lôn Kiếm Pháp', 'dao', '❄️'), K('Băng Phách Kiếm', 'dao', '🧊', { stun: 1.5 }), K('Tuyết Sơn Hộ Thể', 'chung', '⛄', { buffFx: { def: 0.35, dur: 40 } }),
+      K('Côn Lôn Kiếm Pháp', 'dao', '❄️'), K('Băng Phách Kiếm', 'dao', '🧊', { stun: 1.5 }), K('Hàn Ngọc Hộ Thể', 'chung', '⛄', { buffFx: { def: 0.35, dur: 40 } }),
       K('Hàn Băng Tuyệt', 'dao', '🌨️', { aoe: 2, stun: 1 }), K('Thiên Sơn Tuyết Kiếm', 'dao', '🗻', { aoe: 2.5, bonus: 0.4 })] },
     como: { name: 'Cổ Mộ', color: '#b9a3e3', element: 'thuy', desc: 'Võ học ẩn mình trong mộ cổ: nội lực thâm hậu, vừa công vừa tự hồi phục.', passive: { mpPct: 0.15, dmgPct: 0.05 }, skills: [
       K('Ngọc Nữ Kiếm Pháp', 'dao', '🌙'), K('Ngọc Nữ Tâm Kinh', 'chung', '📜', { buffFx: { atk: 0.2, def: 0.2, dur: 40 } }), K('Tiểu Vô Tương Công', 'chung', '🍃', { heal: 0.35 }),

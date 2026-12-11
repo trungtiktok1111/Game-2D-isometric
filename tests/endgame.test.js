@@ -7,13 +7,13 @@ const NEWMON = ['bo_cap', 'xac_uop', 'sa_tac', 'sa_xa', 'hoa_xa', 'hoa_lang', 'd
 test('endgame: 8 new monsters between Lv70 and Lv90, each drawable and animated', () => {
   for (const id of NEWMON) {
     const m = D.Monsters[id]; assert.ok(m, id); assert.ok(m.level >= 70 && m.level <= 90, id + ' level ' + m.level);
-    assert.ok(F.SPECIES[id] || R.HUMAN_MONSTERS[id], id + ' has art');
+    assert.ok(F.SPECIES[id] || R.HUMAN_MONSTERS[id] || G.AnimalSprites.has(id), id + ' has art');
     if (F.SPECIES[id]) assert.ok(A.BEAST[id], id + ' has a beast attack move');
     for (const d of m.drops) assert.ok(D.Items[d.item], id + ' drop ' + d.item);
   }
   assert.equal(new Set(Object.values(D.Monsters).map(m => m.name)).size, Object.keys(D.Monsters).length, 'unique names');
 });
-test('endgame: two new maps chained after Tuyết Sơn, reachable and themed', () => {
+test('endgame: two new maps chained after Hàn Ngọc, reachable and themed', () => {
   const chain = ['tuyetson', 'sa_mac', 'hoa_dia'];
   for (let i = 0; i < chain.length - 1; i++) {
     const a = D.Maps[chain[i]], b = D.Maps[chain[i + 1]]; assert.ok(a && b, chain[i + 1]);

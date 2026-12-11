@@ -11,6 +11,15 @@
   M.sceneDepth = o => o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? .75 : 0);
   M.load = function (id) { M.current = G.Data.Maps[id]; M.minimapCache = null; return M.current; };
   // Khu an toàn: cả bản đồ (m.safe) hoặc một vùng chữ nhật bên trong (m.safeZone: thôn/thành/sơn môn nằm giữa bãi quái); t = ô {x,y}
+  // khu vực (vành) của bãi sơn môn tại ô (x,y): chỉ số 0..7 hoặc -1 nếu ở trong khu dân cư / bản đồ không chia khu
+  M.areaIndex = (m, x, y) => {
+    const z = m && m.safeZone; if (!z || !m.areas) return -1;
+    const d = Math.max(z.x0 - x, x - z.x1, z.y0 - y, y - z.y1, 0); if (d <= 0) return -1;
+    for (let i = 0; i < m.areas.length; i++) if (d >= m.areas[i].d0 && d < m.areas[i].d1) return i; return -1;
+  };
+  // tên hiện trên bản đồ nhỏ: sơn môn kèm tên khu vực săn (và dải cấp) nơi đang đứng; thôn/thành kèm 'Bãi săn' khi đã ra ngoài khu an toàn
+  M.areaLabel = t => { const m = M.current, a = M.areaAt(t); if (a) return m.name + ' · ' + a.name + ' (Lv' + a.lo + '–' + a.hi + ')'; return m.safeZone && t && !M.safeAt(t) ? m.name + ' · Bãi săn' : m.name; };
+  M.areaAt = t => { const m = M.current, i = t ? M.areaIndex(m, t.x, t.y) : -1; return i >= 0 ? m.areas[i] : null; };
   M.safeAt = t => { const m = M.current; if (!m || !t) return false; const z = m.safeZone; return z ? t.x >= z.x0 && t.x <= z.x1 && t.y >= z.y0 && t.y <= z.y1 : !!m.safe; };
   M.isWalkable = (x, y) => { const m = M.current; return !!m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3; };
   M.toScreen = (tx, ty, cam) => ({ x: (tx - ty) * HW - cam.x + cam.w / 2, y: (tx + ty + 1) * HH - cam.y + cam.h / 2 });

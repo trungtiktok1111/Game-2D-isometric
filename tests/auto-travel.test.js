@@ -36,7 +36,7 @@ test('auto travel: in town it buys the token with Kim Bính once, and only stock
   const q = setup('duongchau'); A.town(q.S); assert.equal(I.count(q.p, 'thong_thien_lenh'), 0, 'no Kim Bính, no token'); assert.equal(I.count(q.p, 'hoi_thanh_phu'), 3, 'falls back to a stock of 3 scrolls');
   const r = setup('duongchau'); r.p.wallet.kimBinh = 100; A.cfg.jobs.tele = false; A.cfg.jobs.scroll = false; A.town(r.S); assert.equal(I.count(r.p, 'thong_thien_lenh') + I.count(r.p, 'hoi_thanh_phu'), 0, 'jobs off: buys nothing');
 });
-test('auto travel: arriving in a town other than Dương Châu (scroll) still does the town chores', () => {
+test('auto travel: arriving in a town other than Lạc Hà Thành (scroll) still does the town chores', () => {
   const { p, S } = setup('thanh_do'); p.teleport(G.Data.Maps.thanh_do.spawn); I.remove(p, I.findItem(p, 'hp_potion'), 80); p.wallet.luong = 9000; A.cfg.goal = 'farm'; A.cfg.farmMap = far;
   A.tick(0.1, S); assert.ok(I.count(p, 'hp_potion') >= 20, 'bought potions right where it stood'); assert.equal(S.mapId, 'thanh_do');
 });

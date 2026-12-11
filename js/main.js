@@ -178,7 +178,7 @@
   G.Events.on('skillUsed', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name + '!', ELCOLS[sk.element] || '#ffe9a8', true); });
   G.Events.on('buff', e => { const sk = G.Data.Skills[e.id], p = S.player; if (sk && p) R.floatText(p.pos.x, p.pos.y - 1.6, sk.name, '#9fe8ff', false); });
   G.Events.on('bossKilled', () => { const r = G.Boss.reward(S.player, S); if (r.exp || r.luong) say(`Thưởng đánh boss: +${r.exp} EXP, +${r.luong} lượng`, '#ffd24a'); else say('Bạn đóng góp quá ít sát thương nên không nhận được thưởng.', '#ff6a5a'); });
-  G.Events.on('siegeEnded', r => { bgIdle = 0; say(`Bạn sẽ được đưa về Dương Châu sau ${BG_RETURN} giây.`, '#9ad0ff'); });
+  G.Events.on('siegeEnded', r => { bgIdle = 0; say(`Bạn sẽ được đưa về Lạc Hà Thành sau ${BG_RETURN} giây.`, '#9ad0ff'); });
   G.Events.on('siegeEnded', r => say(r.winner === 'draw' ? 'Chiến trường: hòa!' : (r.winner === S.player.faction ? 'Phe bạn chiến thắng!' : 'Phe bạn thất bại.'), '#ffd24a'));
 
   // ---------- input ----------
@@ -298,7 +298,7 @@
     G.Nav.tick(dt, S); G.Party.tick(dt, S); G.Auto.tick(dt, S); G.Move.tick(p, dt, sprintOn || keysDown.has('ShiftLeft') || keysDown.has('ShiftRight')); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
     G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
-    if (G.Map.current.battleground && !G.PvP.state.active) { bgIdle += dt; if (bgIdle >= BG_RETURN) { bgIdle = 0; loadMap('duongchau'); } } else bgIdle = 0; // hết trận: xem kết quả vài giây rồi tự về Dương Châu
+    if (G.Map.current.battleground && !G.PvP.state.active) { bgIdle += dt; if (bgIdle >= BG_RETURN) { bgIdle = 0; loadMap('duongchau'); } } else bgIdle = 0; // hết trận: xem kết quả vài giây rồi tự về Lạc Hà Thành
     G.Pets.tick(dt, S); G.Dungeon.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); updateAutoChip(dt); G.Skills.tick(dt, p); p.regen(dt);
     if (portalCd <= 0 && G.Map.current.portals && !(G.Map.current.dungeon && C.state.auto)) for (const pt of G.Map.current.portals) if (cheb(p.tile, pt) <= 1) { const g = G.Travel.gate(p, pt.to); if (!g.ok) { portalCd = 4; p.path = []; say(g.reason === 'level' ? `Cổng ${G.Data.Maps[pt.to].name}: cần đạt cấp ${g.need}.` : `${G.Data.Maps[pt.to].name} chỉ dành cho đệ tử ${(G.Data.Sects[g.need] || {}).name || 'môn phái'}.`, '#ffd24a'); break; } travelTo(pt.to, { x: pt.toX, y: pt.toY }); break; }
     if (mark) { mark.age += dt; if (mark.age > 0.8 || !p.path.length) mark = null; }
@@ -354,8 +354,8 @@
   function setupDev() {
     const d = document.createElement('div'); d.id = 'dev'; const b = document.createElement('button'); b.className = 'devb'; b.textContent = 'DEV'; d.appendChild(b);
     const m = document.createElement('div'); m.className = 'devm'; d.appendChild(m);
-    const items = [['Lv 60', () => Dbg.setLevel(60)], ['Lv 99', () => Dbg.setLevel(99)], ['+100k lượng', () => Dbg.addMoney('luong', 100000)], ['+100 Kim Bính', () => Dbg.addMoney('kimBinh', 100)], ['Gọi Boss', () => Dbg.spawnBoss()], ['Công thành', () => Dbg.startSiege()], ['Tới Hoàng Sa Lv76', () => { Dbg.setLevel(76); Dbg.teleport('sa_mac'); }], ['Tới Hỏa Long Cốc Lv88', () => { Dbg.setLevel(88); Dbg.teleport('hoa_dia'); }],
-      ['Bộ đồ + ngựa', () => ['kiem_thai_cuc', 'mu_sat', 'ao_giap', 'giay_van_ly', 'nhan_bac', 'ngua_xich_tho', 'ruong_hong_anh'].forEach(i => Dbg.giveItem(i, 1))], ['Bộ Cửu Thiên Lv80', () => { Dbg.setLevel(80); ['kiem_do_long', 'khoi_cuu_thien', 'giap_cuu_thien', 'hai_cuu_thien', 'thien_tinh_boi', 'nhan_long_mach', 'nhan_long_mach'].forEach(i => Dbg.giveItem(i, 1)); }], ['Đến Bắc Thảo Nguyên', () => Dbg.teleport('bacthaonguyen')], ['Về Dương Châu', () => Dbg.teleport('duongchau')], ['Xóa dữ liệu & chơi lại', () => Dbg.reset()]];
+    const items = [['Lv 60', () => Dbg.setLevel(60)], ['Lv 99', () => Dbg.setLevel(99)], ['+100k lượng', () => Dbg.addMoney('luong', 100000)], ['+100 Kim Bính', () => Dbg.addMoney('kimBinh', 100)], ['Gọi Boss', () => Dbg.spawnBoss()], ['Công thành', () => Dbg.startSiege()], ['Tới Kim Sa Lv76', () => { Dbg.setLevel(76); Dbg.teleport('sa_mac'); }], ['Tới Xích Viêm Cốc Lv88', () => { Dbg.setLevel(88); Dbg.teleport('hoa_dia'); }],
+      ['Bộ đồ + ngựa', () => ['kiem_thai_cuc', 'mu_sat', 'ao_giap', 'giay_van_ly', 'nhan_bac', 'ngua_xich_tho', 'ruong_hong_anh'].forEach(i => Dbg.giveItem(i, 1))], ['Bộ Cửu Thiên Lv80', () => { Dbg.setLevel(80); ['kiem_do_long', 'khoi_cuu_thien', 'giap_cuu_thien', 'hai_cuu_thien', 'thien_tinh_boi', 'nhan_long_mach', 'nhan_long_mach'].forEach(i => Dbg.giveItem(i, 1)); }], ['Đến Bắc Thảo Nguyên', () => Dbg.teleport('bacthaonguyen')], ['Về Lạc Hà Thành', () => Dbg.teleport('duongchau')], ['Xóa dữ liệu & chơi lại', () => Dbg.reset()]];
     for (const [t, f] of items) { const x = document.createElement('button'); x.className = 'gbtn'; x.textContent = t; x.onclick = () => { f(); }; m.appendChild(x); }
     b.onclick = () => { m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; };
     document.body.appendChild(d);

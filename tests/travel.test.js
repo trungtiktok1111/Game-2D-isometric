@@ -21,7 +21,7 @@ test('token cannot be sold to a shop or listed on the market', () => {
   const p = mk(); I.add(p, 'thong_thien_lenh', 1); assert.equal(X.sell(p, 0, 1).ok, false); assert.equal(I.count(p, 'thong_thien_lenh'), 1);
   assert.equal(X.Market.list(p, 0, 100, 'luong', 1).ok, false); assert.equal(I.count(p, 'thong_thien_lenh'), 1);
 });
-test('last town: defaults to Dương Châu, remembers the town where the player last traded or used the chest', () => {
+test('last town: defaults to Lạc Hà Thành, remembers the town where the player last traded or used the chest', () => {
   const p = mk(); assert.equal(T.lastTown(p), 'duongchau'); assert.ok(T.towns().includes('duongchau'));
   withTown2(() => {
     G.Map.load('test_town'); X.buy(p, 'tapHoa', 'hp_potion', 1); assert.equal(T.lastTown(p), 'test_town', 'buying in a town');
@@ -34,7 +34,7 @@ test('last town: defaults to Dương Châu, remembers the town where the player 
 test('Hồi Thành Phù: takes the player to the last town and uses up one scroll', () => {
   reset(); const p = mk(); I.add(p, 'hoi_thanh_phu', 3);
   let r = T.useScroll(p, 'huongthuy'); assert.ok(r.ok && r.to === 'duongchau'); assert.equal(I.count(p, 'hoi_thanh_phu'), 2);
-  reset(); withTown2(() => { p.lastTown = 'test_town'; r = T.useScroll(p, 'huongthuy'); assert.ok(r.ok && r.to === 'test_town', 'goes to the last town, not always Dương Châu'); assert.equal(I.count(p, 'hoi_thanh_phu'), 1); });
+  reset(); withTown2(() => { p.lastTown = 'test_town'; r = T.useScroll(p, 'huongthuy'); assert.ok(r.ok && r.to === 'test_town', 'goes to the last town, not always Lạc Hà Thành'); assert.equal(I.count(p, 'hoi_thanh_phu'), 1); });
 });
 test('Hồi Thành Phù: refused (and not used up) with no scroll, already in that town, inside an instance, or too soon', () => {
   reset(); const p = mk(); assert.equal(T.useScroll(p, 'huongthuy').reason, 'noItem');

@@ -73,7 +73,7 @@
     const m = p.finish(extra); m.npcs = []; return m;
   }
   PL.wild = wild;
-  // Các bản đồ quái cũ (chuỗi Hương Thủy → Hỏa Long Cốc) dựng lại thật rộng, giữ id, tên, boss, loài quái và các cổng sang thôn
+  // Các bản đồ quái cũ (chuỗi Lục Thủy → Xích Viêm Cốc) dựng lại thật rộng, giữ id, tên, boss, loài quái và các cổng sang thôn
   const REGION = [['huongthuy', 160, 'duongchau'], ['bacthaonguyen', 192], ['thanhthanh', 192], ['tuyetson', 208], ['sa_mac', 224], ['hoa_dia', 224]];
   const chain = REGION.map(r => r[0]);
   REGION.forEach(([id, size], i) => {
@@ -87,7 +87,7 @@
       links: old.portals.filter(q => q.to !== prev && q.to !== next).map(q => ({ x: q.x, y: q.y, to: q.to, toX: q.toX, toY: q.toY })) };
     wild(o);
   });
-  // cửa Dương Châu → Hương Thủy: chỗ đứng mới ở đầu bản đồ rộng
+  // cửa Lạc Hà Thành → Lục Thủy: chỗ đứng mới ở đầu bản đồ rộng
   Object.assign(Maps.duongchau.portals.find(q => q.to === 'huongthuy'), { toX: 6, toY: 80 });
   // Khu dân cư (thôn/thành/sơn môn đã dựng ở world.js) được đặt vào GIỮA một bản đồ lớn hơn; vành ngoài là bãi quái. Các cổng sang nơi khác dời ra mép ngoài của bản đồ
   // và nối với cổng của khu dân cư bằng một con đường xuyên bãi quái. Khu dân cư là khu an toàn (safeZone), phần còn lại là bãi săn.
@@ -117,7 +117,7 @@
     // vòng đường đất quanh khu dân cư (cắt các đường cổng), như lối mòn quanh sơn môn/thôn trong ảnh bản đồ cũ
     { const d = 22, x0 = zone.x0 - d, y0 = zone.y0 - d, x1 = zone.x1 + d, y1 = zone.y1 + d; p.road([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], 2, M.dirt); }
     // bãi quái: lưới lệch, tránh khu dân cư và đường chính; cấp tăng theo khoảng cách từ khu dân cư
-    const SP = 20, groups = [], R = 14;
+    const SP = f.kind === 'sect' ? 22 : 20, groups = [], R = 14;
     const dist = (x, y) => Math.max(zone.x0 - x, x - zone.x1, zone.y0 - y, y - zone.y1, 0);
     for (let gy = 20; gy < H - 16; gy += SP) for (let gx = 20; gx < W - 16; gx += SP) {
       const x = gx + Math.floor((p.r() - 0.5) * 14), y = gy + Math.floor((p.r() - 0.5) * 14);
@@ -136,12 +136,16 @@
     p.scatter(pool.trees, Math.round(area * 0.012), 8, 8, W - 8, H - 8); p.scatter(pool.shrubs, Math.round(area * 0.012), 8, 8, W - 8, H - 8); p.scatter(pool.decor, Math.round(area * 0.006), 8, 8, W - 8, H - 8);
     for (const g of gates) p.portal(g.ex, g.ey, g.q.to, g.q.toX, g.q.toY, M.dirt);
     p.spawn = { x: t.spawn.x + ox, y: t.spawn.y + oy };
-    const pop = monstersIn(f.lo - 2, f.hi + 2), spawns = [];
+    // quái của bãi: chỉ loài mới của đúng loại nơi này. Thôn/thành: cấp tăng liên tục theo khoảng cách. Sơn môn: tám vành đồng tâm, mỗi vành một khu vực mười cấp
+    const pop = Object.values(D.Monsters || {}).filter(m => m.field === f.kind), spawns = [], E0 = 30, span = MG - 18 - E0, ring = PL.rings(f, R), omit = f.seed % 4;
     for (const g of groups) {
-      const tt = Math.max(0, Math.min(1, (dist(g.x, g.y) - R) / (MG - R - 12) + (rs() - 0.5) * 0.15)), sp = speciesFor(pop, f.lo + (f.hi - f.lo) * tt, rs);
-      if (sp) spawns.push({ monster: sp, x: g.x, y: g.y, count: 5 + Math.floor(rs() * 3) });
+      const d = dist(g.x, g.y); let sp;
+      if (f.kind === 'sect') { const k = ring.index(d), band = pop.filter(m => m.band === k + 1), skip = band[omit], c = band.filter(m => m !== skip); sp = c.length ? c[Math.floor(rs() * c.length)].id : null; }
+      else { const tt = Math.max(0, Math.min(1, (d - E0) / span + (rs() - 0.5) * 0.12)); sp = speciesFor(pop, f.lo + (f.hi - f.lo) * tt, rs); }
+      if (sp) spawns.push({ monster: sp, x: g.x, y: g.y, count: f.kind === 'sect' ? 4 + Math.floor(rs() * 2) : 5 + Math.floor(rs() * 3) });
     }
     const extra = { safe: false, town: true, safeZone: zone, monsterSpawns: spawns, spawn: p.spawn, wildRing: MG };
+    if (f.kind === 'sect') extra.areas = ring.areas;
     if (t.sectId) extra.sectId = t.sectId; if (t.req) extra.req = t.req;
     const m = p.finish(extra);
     // cổng đến từ nơi khác: đứng ở mép ngoài của cổng tương ứng, rồi đi đường vào khu dân cư
@@ -151,6 +155,11 @@
     }
     return m;
   }
+  // tám vành đồng tâm của bãi sơn môn: vành 0 từ rìa khu dân cư tới R+span, rồi mỗi vành rộng span; vành cuối kéo tới mép bản đồ
+  PL.rings = function (f, R) {
+    const A = D.SectAreas || [], E0 = 28, span = (f.margin - 14 - E0) / Math.max(1, A.length), areas = A.map((a, i) => Object.assign({}, a, { d0: i ? E0 + i * span : 1, d1: i === A.length - 1 ? 1e9 : E0 + (i + 1) * span }));
+    return { areas, index: d => { for (let i = 0; i < areas.length; i++) if (d >= areas[i].d0 && d < areas[i].d1) return i; return -1; } };
+  };
   PL.embed = embed;
   for (const f of PL.FIELDS) embed(f);
 })();
