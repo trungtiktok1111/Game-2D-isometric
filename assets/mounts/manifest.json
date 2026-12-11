@@ -86,7 +86,7 @@
       "N",
       "NE"
     ],
-    "frames_per_direction": 4,
+    "frames_per_direction": 8,
     "cell_px": [
       192,
       192
@@ -99,6 +99,13 @@
     "background": "true alpha",
     "outfit_selection": "rust default; green when entity.look.mountedOutfit is green",
     "scope": "Cái Bang male on Xích Thố only; the other 16 skins and Bạch Long still use the legacy rider path",
-    "limitations": "Whole painted horse-and-rider frames; armor, horse coat and held weapon cannot be independently swapped in these frames."
+    "limitations": "Whole painted horse-and-rider frames; armor, horse coat and held weapon cannot be independently swapped in these frames.",
+    "animation_fps": 14,
+    "atlas_size_px": [
+      1536,
+      1536
+    ],
+    "reference_motion": "User supplied Full_Pack.zip is motion reference only; its side/front pixel art cannot be rotated into an isometric view.",
+    "source_phases": "all original eight independently painted phases; fixed scale and hoof pivot"
   }
 }

@@ -1,7 +1,7 @@
 (function () {
   // Horse and rider share one 8-direction coordinate system and a common hoof pivot.
   const G = globalThis.Game, M = G.MountSprites = {};
-  const CELL = 192, FOOT_X = 96, FOOT_Y = 178, SCALE = .43, FPS = 11;
+  const CELL = 192, FOOT_X = 96, FOOT_Y = 178, SCALE = .43, FPS = 11, SEATED_FPS = 14;
   const coats = ['ngua_xich_tho', 'ngua_bach_long'];
   const images = {};
   const seated = {};
@@ -68,7 +68,8 @@
       M.loadSeated(variant);
       const painted = seated[variant];
       if (painted) {
-        ctx.drawImage(painted, frame * CELL, row * CELL, CELL, CELL,
+        const paintedFrame = moving ? Math.floor(t * SEATED_FPS) % 8 : 0;
+        ctx.drawImage(painted, paintedFrame * CELL, row * CELL, CELL, CELL,
           -FOOT_X * SCALE, -FOOT_Y * SCALE, CELL * SCALE, CELL * SCALE);
         return true;
       }
