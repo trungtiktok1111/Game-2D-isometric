@@ -1,7 +1,7 @@
 (function () {
   // Quái vẽ bằng code (giả 3D): mỗi loài là một "kế hoạch thân" (quad, ape, serpent, worm, spider, scorpion, turtle, human, wisp, sword) + màu + chi tiết.
   // Đây là hình tạm để game chạy đủ 8 hướng x 4 khung; muốn thay bằng tranh vẽ tay thì làm theo README (assets/animals/<id>_run.webp + khai báo G.Data.PaintedAnimals).
-  const G = globalThis.Game, C = G.CreatureArt = { CELL: 160, FRAMES: 4, FOOT_X: 80, FOOT_Y: 144, PLANS: ['quad', 'ape', 'serpent', 'worm', 'spider', 'scorpion', 'turtle', 'human', 'wisp', 'sword'] };
+  const G = globalThis.Game, C = G.CreatureArt = { CELL: 160, FRAMES: 4, FOOT_X: 80, FOOT_Y: 144, PLANS: ['quad', 'ape', 'serpent', 'worm', 'spider', 'scorpion', 'turtle', 'human', 'wisp', 'sword', 'bird', 'bat', 'insect', 'frog', 'crab', 'centipede', 'lizard', 'tree'] };
   const PI4 = Math.PI / 4;
   const mix = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k))), h = c => ('0' + f(c).toString(16)).slice(-2); return '#' + h(n >> 16) + h((n >> 8) & 255) + h(n & 255); };
   // ---- khung nhìn: hướng màn hình d (0=Đ,1=ĐN,2=N,…) -> hướng mặt đất; (u,v,z) -> điểm màn hình ----
@@ -142,6 +142,99 @@
       S.limb([0, 0, hover - 34 * s], [0, 0, hover + 34 * s + tilt * 0.2], 9 * s, c); S.limb([0, 0, hover - 36 * s], [0, 0, hover - 30 * s], 11 * s, L.c2 || '#e8e0f8', { bias: 0.3 });
       S.limb([0, -16 * s, hover - 24 * s], [0, 16 * s, hover - 24 * s], 5 * s, L.c2 || '#c8a8f8', { bias: 0.2 }); S.limb([0, 0, hover - 42 * s], [0, 0, hover - 58 * s], 6 * s, '#5a3a8a', { bias: 0.1 });
       S.dot(5 * s, 0, hover + 6 * s, 3 * s, L.eye || '#ff80ff', { bias: 2 }); for (const v of [-1, 1]) S.dot(0, v * 14 * s, hover - 24 * s, 2 * s, '#fff', { bias: 2 });
+    },
+    // chim: gà, cú, quạ, diều, hạc, phượng… (L.fly = bay lượn; L.owl = đầu tròn mắt to; L.neck, L.beak, L.crest, L.tailLen, L.wing)
+    bird(S, L, ph) {
+      const s = L.size || 1, c = L.c, c2 = L.c2 || mix(c, 0.3), fly = L.fly ? 1 : 0, legH = (L.legs || 1) * 13 * s, bl = 14 * s * (L.len || 1), bh = 10 * s * (L.fat || 1), bob = Math.abs(Math.sin(ph)) * (fly ? 5 : 2) * s;
+      const z0 = fly ? 38 * s + Math.sin(ph) * 5 : legH + bh * 0.8 - bob, flap = Math.sin(ph) * (fly ? 1 : 0.35), ww = (L.wing || 1) * 24 * s;
+      S.shadow(fly ? 24 * s : 14 * s, fly ? 20 * s : 10 * s);
+      if (!fly) for (const [side, dph] of [[-1, 0], [1, Math.PI]]) { const f = [sw(ph, dph) * 5 * s, side * 4 * s, 0]; S.limb([0, side * 4 * s, z0 - bh * 0.4], [f[0], f[1], legH * 0.35], 2.6 * s, L.legCol || '#c89838'); S.limb([f[0], f[1], legH * 0.35], f, 2.4 * s, L.legCol || '#c89838'); S.limb(f, [f[0] + 6 * s, f[1], 0], 2.2 * s, L.legCol || '#c89838'); }
+      const tl = (L.tailLen == null ? 1 : L.tailLen) * 18 * s; if (tl > 0) for (let i = -2; i <= 2; i++) S.limb([-bl * 0.8, i * 1.5 * s, z0], [-bl * 0.8 - tl, i * 4.5 * s, z0 + (L.tailUp || 0) * s + Math.sin(ph * 2 + i) * 1.5], 3.4 * s, i % 2 ? c2 : c, { bias: -0.2 });
+      for (const side of [-1, 1]) { if (fly) { const wy = side * (bh + ww * (0.45 + 0.55 * Math.abs(flap))), wz = z0 + flap * ww * 0.8, rt = [3 * s, side * bh * 0.6, z0 + 2 * s]; S.poly([rt, [8 * s, wy * 0.55, (rt[2] + wz) / 2 + 3 * s], [-2 * s, wy, wz], [-12 * s * (L.wing || 1), wy * 0.7, wz - 3 * s], [-12 * s, side * bh * 0.8, z0 - 2 * s]], c2, { bias: 0.15 }); S.limb(rt, [-2 * s, wy, wz], 2.6 * s, c, { bias: 0.2 }); } else S.blob(-1 * s, side * bh * 0.95, z0 + 1 * s, 10 * s * (L.wing || 1), 2.4 * s, 6 * s, c2, { bias: 0.15 }); }
+      S.blob(0, 0, z0, bl, bh, bh * (L.tall || 1), c); if (L.belly) S.blob(2 * s, 0, z0 - bh * 0.35, bl * 0.8, bh * 0.85, bh * 0.7, L.belly, { bias: 0.1 });
+      const nk = (L.neck == null ? 1 : L.neck) * 12 * s, hx = bl * 0.8 + 4 * s, hz = z0 + bh * 0.5 + nk, hs = (L.owl ? 1.5 : 1) * (L.headSize || 1) * s;
+      if (nk > 4 * s) S.limb([bl * 0.5, 0, z0 + bh * 0.3], [hx, 0, hz - 2 * s], 5.5 * s, L.neckCol || c, { bias: 0.15 }); S.blob(hx, 0, hz, 7 * hs, 6.5 * hs, 6.5 * hs, L.headCol || c, { bias: 0.4 });
+      if (L.bald) S.blob(hx + 1 * s, 0, hz + 2 * s, 5 * s, 5 * s, 4 * s, L.bald, { bias: 0.45, lw: 0 });
+      const bk = (L.beakLen || 1) * (L.owl ? 4 : 9) * s; if (L.owl) { for (const v of [-1, 1]) { S.blob(hx + 3 * hs, v * 4 * hs, hz + 1 * hs, 3 * hs, 3.6 * hs, 3.6 * hs, c2, { bias: 0.6 }); S.dot(hx + 6 * hs, v * 4 * hs, hz + 1 * hs, 2.4 * hs, L.eye || '#ffd820', { bias: 1.4 }); S.dot(hx + 6.5 * hs, v * 4 * hs, hz + 1 * hs, 1 * hs, '#101010', { bias: 1.5 }); } for (const v of [-1, 1]) S.poly([[hx - 2 * hs, v * 5 * hs, hz + 5 * hs], [hx - 3 * hs, v * 8 * hs, hz + 11 * hs], [hx + 1 * hs, v * 3 * hs, hz + 6 * hs]], c, { bias: 0.5 }); }
+      S.poly([[hx + 6 * hs, -2.4 * s, hz - 1 * s], [hx + 6 * hs, 2.4 * s, hz - 1 * s], [hx + 6 * hs + bk, 0, hz - 2.5 * s - (L.hook || 0) * s]], L.beak || '#e8b030', { bias: 0.8 });
+      if (L.crest) for (let i = 0; i < 3; i++) S.limb([hx - i * 2 * s, 0, hz + 5 * hs], [hx - i * 3.5 * s - 3 * s, 0, hz + 11 * hs + i * 2 * s], 2.8 * s, L.crest, { bias: 0.6 });
+      if (!L.owl) eyes(S, hx + 4 * hs, hz + 2 * hs, 4.2 * hs, 1.5 * hs, L.eye || '#101010');
+    },
+    // dơi: thân nhỏ bay lượn, cánh màng lớn
+    bat(S, L, ph) {
+      const s = L.size || 1, c = L.c, c2 = L.c2 || mix(c, 0.25), z = 40 * s + Math.sin(ph) * 5, fl = Math.sin(ph), span = 40 * s; S.shadow(18 * s, 14 * s);
+      for (const side of [-1, 1]) { const tip = [-6 * s, side * span * (0.55 + 0.45 * Math.abs(fl)), z + fl * 24 * s], mid = [2 * s, side * span * 0.55, z + fl * 14 * s + 5 * s]; S.poly([[4 * s, side * 5 * s, z + 4 * s], mid, tip, [-10 * s, side * span * 0.4, z + fl * 6 * s - 3 * s], [-16 * s, side * 6 * s, z - 6 * s]], c2, { bias: 0.1 }); S.limb([2 * s, side * 5 * s, z + 4 * s], mid, 2.4 * s, c, { bias: 0.15 }); S.limb(mid, tip, 2 * s, c, { bias: 0.15 }); }
+      S.blob(-2 * s, 0, z, 11 * s, 7 * s, 8 * s, c); S.blob(10 * s, 0, z + 3 * s, 6.5 * s, 6 * s, 6 * s, c, { bias: 0.4 }); S.blob(14 * s, 0, z + 1 * s, 3 * s, 3.5 * s, 3 * s, L.snout || c2, { bias: 0.5 });
+      for (const v of [-1, 1]) { S.poly([[8 * s, v * 3 * s, z + 7 * s], [6 * s, v * 6 * s, z + 16 * s], [11 * s, v * 5 * s, z + 8 * s]], c, { bias: 0.5 }); if (L.fang) S.limb([15 * s, v * 1.6 * s, z - 1 * s], [15 * s, v * 1.6 * s, z - 5 * s], 1.6 * s, '#fffbe8', { bias: 0.9 }); }
+      eyes(S, 14 * s, z + 5 * s, 3 * s, 1.5 * s, L.eye || '#ff4040');
+    },
+    // côn trùng: kind = hopper | mantis | beetle | ant | dragonfly | butterfly | cicada
+    insect(S, L, ph) {
+      const s = L.size || 1, c = L.c, c2 = L.c2 || mix(c, 0.3), k = L.kind || 'beetle', fly = k === 'dragonfly' || k === 'butterfly', z = fly ? 34 * s + Math.sin(ph) * 4 : 12 * s + Math.abs(Math.sin(ph * 2)) * 1.2, fl = Math.sin(ph * 2);
+      S.shadow(fly ? 16 * s : 20 * s, 14 * s);
+      if (!fly && k !== 'mantis') for (let i = 0; i < 3; i++) for (const side of [-1, 1]) { const bu = (i - 1) * 7 * s, dph = (i % 2 ? 0 : Math.PI) + (side > 0 ? 0 : Math.PI), big = k === 'hopper' && i === 2, kn = [bu + sw(ph, dph) * 3 * s - (big ? 8 * s : 0), side * (14 + (big ? 3 : 0)) * s, z + (big ? 14 : 8) * s], ft = [bu + sw(ph, dph) * 5 * s - (big ? 4 * s : 0), side * 22 * s, 0]; S.limb([bu, side * 4 * s, z], kn, (big ? 4.2 : 2.6) * s, big ? c2 : c); S.limb(kn, ft, (big ? 2.6 : 2.2) * s, c); }
+      if (k === 'mantis') { for (const i of [0, 1]) for (const side of [-1, 1]) { const dph = (i ? 0 : Math.PI) + (side > 0 ? 0 : Math.PI), bu = (i - 1) * 9 * s - 2 * s; S.limb([bu, side * 4 * s, z + 6 * s], [bu + sw(ph, dph) * 4 * s, side * 14 * s, z + 12 * s], 2.6 * s, c); S.limb([bu + sw(ph, dph) * 4 * s, side * 14 * s, z + 12 * s], [bu + sw(ph, dph) * 5 * s, side * 20 * s, 0], 2.2 * s, c); } }
+      if (k === 'dragonfly') for (let i = 0; i < 7; i++) S.blob(-8 * s - i * 8 * s, 0, z + Math.sin(i * 0.4 + ph) * 1.5, 5.4 * s, 3.2 * s, 3.2 * s, i % 2 ? c2 : c, { bias: -0.1 * i });
+      else if (k === 'butterfly') S.blob(-8 * s, 0, z, 9 * s, 2.6 * s, 2.6 * s, c, { bias: -0.1 });
+      else if (k === 'mantis') { S.blob(-14 * s, 0, z + 6 * s, 16 * s, 5 * s, 5 * s, c, { bias: -0.1 }); S.limb([2 * s, 0, z + 8 * s], [10 * s, 0, z + 26 * s], 5 * s, c2, { bias: 0.1 }); }
+      else S.blob(k === 'ant' ? -16 * s : -10 * s, 0, z + 3 * s, (k === 'ant' ? 13 : 12) * s, (k === 'hopper' ? 5 : 8.5) * s, (k === 'hopper' ? 5 : 7.5) * s, c, { bias: -0.05 });
+      const tz = k === 'mantis' ? z + 28 * s : z + 3 * s, tu = k === 'mantis' ? 12 * s : 3 * s; if (k !== 'mantis') S.blob(tu, 0, tz, k === 'ant' ? 5.5 * s : 8 * s, 6 * s, 6 * s, c2, { bias: 0.1 });
+      if (k === 'beetle') { S.blob(-4 * s, 0, z + 6 * s, 16 * s, 11 * s, 9 * s, c, { bias: 0.3, hi: 0.4 }); S.limb([-4 * s, 0, z + 14 * s], [-4 * s, 0, z - 1 * s], 1.2 * s, mix(c, -0.5), { bias: 0.35 }); }
+      if (k === 'cicada') for (const side of [-1, 1]) S.blob(-6 * s, side * 6 * s, z + 8 * s, 15 * s, 4.5 * s, 3 * s, L.wing || '#dff0f0', { bias: 0.3 });
+      if (fly) { const wn = k === 'butterfly' ? 1 : 0.6, wl = (k === 'butterfly' ? 22 : 24) * s; for (const [side, off] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { if (k === 'butterfly' && off) continue; const a = fl * wl * 0.55; S.poly([[1 * s - off * 8 * s, side * 2 * s, z + 2 * s], [10 * s * wn - off * 12 * s, side * wl * (0.8 + 0.2 * Math.abs(fl)), z + a + 6 * s], [-12 * s * wn - off * 10 * s, side * wl * (0.7 + 0.2 * Math.abs(fl)), z + a], [-6 * s, side * 3 * s, z + 1 * s]], off ? c2 : (L.wing || c2), { bias: 0.2 }); if (k === 'butterfly') S.dot(-1 * s, side * wl * 0.62, z + a + 3 * s, 4 * s, L.spot || c, { bias: 0.5 }); } }
+      const hu = k === 'mantis' ? 18 * s : tu + 9 * s * (k === 'ant' ? 0.9 : 1), hz = k === 'mantis' ? tz + 6 * s : tz + 1 * s; S.blob(hu, 0, hz, 6 * s, 6.6 * s, 5.6 * s, c, { bias: 0.4 });
+      if (k === 'mantis') for (const side of [-1, 1]) { const sc = [hu - 4 * s, side * 6 * s, tz - 6 * s]; S.limb([hu - 6 * s, side * 4 * s, tz + 2 * s], [hu + 12 * s, side * 6 * s, tz - 2 * s + Math.sin(ph) * 2 * s], 3 * s, c2, { bias: 0.5 }); S.limb([hu + 12 * s, side * 6 * s, tz - 2 * s], [hu + 20 * s, side * 4 * s, tz + 6 * s], 2.4 * s, L.blade || '#e8f0d8', { bias: 0.55 }); }
+      if (k === 'beetle' && L.horn) S.limb([hu + 3 * s, 0, hz + 3 * s], [hu + 13 * s, 0, hz + 8 * s], 3.4 * s, mix(c, -0.3), { bias: 0.6 });
+      for (const v of [-1, 1]) S.limb([hu + 4 * s, v * 2 * s, hz + 4 * s], [hu + 14 * s, v * 6 * s, hz + 10 * s + Math.sin(ph + v) * 2], 1.3 * s, '#2a2018', { bias: 0.6 });
+      if (k === 'dragonfly' && L.proboscis) S.limb([hu + 5 * s, 0, hz - 1 * s], [hu + 16 * s, 0, hz - 4 * s], 1.6 * s, '#2a2018', { bias: 0.7 });
+      eyes(S, hu + 4 * s, hz + 2 * s, 4.2 * s, k === 'dragonfly' ? 3 * s : 2 * s, L.eye || '#40e0a0');
+    },
+    // ếch/cóc: thân tròn, mắt lồi, chân sau gập (nhảy)
+    frog(S, L, ph) {
+      const s = L.size || 1, c = L.c, c2 = L.c2 || mix(c, 0.35), hop = Math.max(0, Math.sin(ph)) * 10 * s, zb = 8 * s + hop; S.shadow(22 * s, 20 * s);
+      for (const side of [-1, 1]) { const th = [-10 * s, side * 19 * s, zb + 8 * s], ft = [-2 * s - Math.max(0, Math.sin(ph)) * 8 * s, side * 22 * s, hop * 0.4]; S.limb([-12 * s, side * 10 * s, zb], th, 7 * s, c); S.limb(th, ft, 4 * s, c, { bias: 0.1 }); S.limb(ft, [ft[0] + 8 * s, ft[1] + side * 4 * s, hop * 0.3], 2.6 * s, c2); S.limb([12 * s, side * 8 * s, zb + 2 * s], [18 * s, side * 12 * s, 0], 3.6 * s, c); S.limb([18 * s, side * 12 * s, 0], [23 * s, side * 15 * s, 0], 2.4 * s, c2); }
+      S.blob(0, 0, zb + 3 * s, 20 * s, 15 * s, 12 * s, c); if (L.belly) S.blob(2 * s, 0, zb, 16 * s, 12 * s, 8 * s, L.belly, { bias: 0.1 });
+      if (L.warts) for (let i = 0; i < 6; i++) S.dot((-12 + i * 4.5) * s, ((i * 5) % 7 - 3) * 3.2 * s, zb + 13 * s, 2.2 * s, L.warts, { bias: 0.3, ry: 1.5 * s }); if (L.stripe) S.poly([[-14 * s, -2 * s, zb + 13.5 * s], [-14 * s, 2 * s, zb + 13.5 * s], [14 * s, 2 * s, zb + 13.5 * s], [14 * s, -2 * s, zb + 13.5 * s]], L.stripe, { bias: 0.25 });
+      S.blob(15 * s, 0, zb + 4 * s, 11 * s, 14 * s, 8 * s, c, { bias: 0.35 }); const sac = 1 + Math.sin(ph * 2) * 0.25; if (L.sac) S.blob(20 * s, 0, zb - 1 * s, 5 * s * sac, 7 * s * sac, 4 * s * sac, L.sac, { bias: 0.5 });
+      for (const v of [-1, 1]) { S.blob(17 * s, v * 9 * s, zb + 12 * s, 4.4 * s, 4.4 * s, 4.4 * s, c2, { bias: 0.5 }); S.dot(20 * s, v * 9 * s, zb + 13 * s, 2.4 * s, L.eye || '#ffd830', { bias: 1.4 }); S.dot(21 * s, v * 9 * s, zb + 13 * s, 1.1 * s, '#101010', { bias: 1.5 }); }
+    },
+    // cua: thân dẹt, hai càng lớn, ba đôi chân bò ngang
+    crab(S, L, ph) {
+      const s = L.size || 1, c = L.c, c2 = L.c2 || mix(c, 0.3), z = 11 * s + Math.abs(Math.sin(ph * 2)) * 1; S.shadow(34 * s, 30 * s);
+      for (let i = 0; i < 3; i++) for (const side of [-1, 1]) { const bu = (i - 1) * 8 * s, dph = (i % 2 ? 0 : Math.PI) + (side > 0 ? 0 : Math.PI), kn = [bu + sw(ph, dph) * 3 * s, side * 24 * s, z + 8 * s], ft = [bu * 1.2 + sw(ph, dph) * 5 * s, side * 34 * s, 0]; S.limb([bu, side * 12 * s, z], kn, 3.4 * s, c); S.limb(kn, ft, 2.8 * s, c2); }
+      S.blob(0, 0, z + 2 * s, 17 * s, 25 * s, 9 * s, c, { hi: 0.35 }); if (L.mark) for (const v of [-1, 1]) S.dot(4 * s, v * 8 * s, z + 10 * s, 3.2 * s, L.mark, { bias: 0.3, ry: 2.2 * s });
+      for (const side of [-1, 1]) { const w = Math.sin(ph * 2 + side) * 3 * s, el = [16 * s, side * 22 * s + w, z + 6 * s], hd = [28 * s, side * 24 * s + w, z + 8 * s]; S.limb([8 * s, side * 17 * s, z + 3 * s], el, 5.4 * s, c, { bias: 0.3 }); S.limb(el, hd, 5 * s, c, { bias: 0.35 }); S.blob(hd[0] + 4 * s, hd[1], hd[2], 9 * s, 7 * s, 5 * s, c2, { bias: 0.5 }); S.limb([hd[0] + 8 * s, hd[1] - side * 3 * s, hd[2] + 2 * s], [hd[0] + 16 * s, hd[1] - side * 7 * s, hd[2] + 5 * s], 3.4 * s, c2, { bias: 0.55 }); S.limb([hd[0] + 8 * s, hd[1] + side * 3 * s, hd[2] - 1 * s], [hd[0] + 16 * s, hd[1] + side * 7 * s, hd[2] - 2 * s], 3 * s, c2, { bias: 0.55 }); }
+      for (const v of [-1, 1]) { S.limb([14 * s, v * 6 * s, z + 8 * s], [16 * s, v * 6 * s, z + 17 * s], 1.6 * s, '#3a2a20', { bias: 0.6 }); S.dot(16 * s, v * 6 * s, z + 18 * s, 2.4 * s, L.eye || '#101010', { bias: 1.4 }); }
+    },
+    // rết: thân nhiều đốt, mỗi đốt một đôi chân
+    centipede(S, L, ph) {
+      const s = L.size || 1, N = 13, c = L.c, c2 = L.c2 || mix(c, 0.3), len = 100 * s; S.shadow(len * 0.45, 18 * s);
+      for (let i = 0; i < N; i++) { const t = i / (N - 1), u = len * (t - 0.5), v = Math.sin(t * 6 - ph * 1.2) * 8 * s, r = (7.4 - Math.abs(t - 0.4) * 5) * s; for (const side of [-1, 1]) { const dph = i * 0.9 + (side > 0 ? 0 : Math.PI); S.limb([u, v + side * r * 0.8, r + 2 * s], [u + sw(ph, dph) * 4 * s, v + side * (r + 10 * s), 0], 2 * s, L.legCol || '#e0a040', { bias: 0.02 * i }); } S.blob(u, v, r + 2 * s, r * 1.15, r * 1.05, r * 0.95, i % 2 ? c2 : c, { bias: 0.02 * i, lw: 1.3 }); }
+      const hu = len * 0.55, hv = Math.sin(6 * 1.05 - ph * 1.2) * 8 * s; S.blob(hu, hv, 8 * s, 8 * s, 7.4 * s, 6.4 * s, L.head || c2, { bias: 2 });
+      for (const v of [-1, 1]) { S.limb([hu + 6 * s, hv + v * 2 * s, 8 * s], [hu + 15 * s, hv + v * 8 * s, 10 * s + Math.sin(ph + v) * 3 * s], 1.6 * s, '#2a2018', { bias: 2 }); S.limb([hu + 7 * s, hv + v * 3 * s, 4 * s], [hu + 12 * s, hv + v * 1 * s, 3 * s], 2.6 * s, L.fang || '#fff0c0', { bias: 2.1 }); }
+      eyes(S, hu + 6 * s, 11 * s, 3.4 * s, 1.5 * s, L.eye || '#ff4040');
+    },
+    // thằn lằn/cá sấu: thân dài sát đất, chân bò ngang, đuôi dài
+    lizard(S, L, ph) {
+      const s = L.size || 1, c = L.c, c2 = L.c2 || mix(c, 0.3), bl = 32 * s, z = 10 * s + Math.abs(Math.sin(ph * 2)) * 0.8; S.shadow(bl * 1.5, 18 * s);
+      [[0.6, -1], [0.6, 1], [-0.55, -1], [-0.55, 1]].forEach(([k, side], i) => { const dph = (i === 0 || i === 3) ? 0 : Math.PI, kn = [bl * k + sw(ph, dph) * 5 * s, side * 17 * s, z + 3 * s], ft = [bl * k + sw(ph, dph) * 7 * s, side * 20 * s, 0]; S.limb([bl * k, side * 7 * s, z], kn, 4.6 * s, c); S.limb(kn, ft, 3.6 * s, c2); });
+      for (let i = 1; i <= 7; i++) { const t = i / 7; S.blob(-bl - t * 52 * s * (L.tail || 1) * 0.8, Math.sin(ph * 1.6 - t * 3) * 7 * s * t, z - t * 2 * s, 12 * s * (1 - t * 0.8), 7.4 * s * (1 - t * 0.85), 6.4 * s * (1 - t * 0.85), c, { bias: -0.05 * i, lw: 1.3 }); }
+      S.blob(0, 0, z, bl, 10 * s, 8 * s, c); if (L.belly) S.blob(0, 0, z - 3 * s, bl * 0.85, 8 * s, 5 * s, L.belly, { bias: 0.1 }); if (L.stripe) S.poly([[-bl * 0.8, -1.5 * s, z + 8 * s], [-bl * 0.8, 1.5 * s, z + 8 * s], [bl * 0.7, 1.5 * s, z + 8 * s], [bl * 0.7, -1.5 * s, z + 8 * s]], L.stripe, { bias: 0.25 });
+      if (L.spikes) for (let i = -4; i <= 4; i++) S.poly([[i * bl * 0.2 - 3 * s, 0, z + 8 * s], [i * bl * 0.2 + 3 * s, 0, z + 8 * s], [i * bl * 0.2, 0, z + 8 * s + 9 * s]], L.spikes, { bias: 0.3 });
+      const jaw = (L.jaw || 1) * 11 * s, hx = bl + 6 * s; S.blob(hx, 0, z + 1 * s, 9 * s, 8 * s, 6.5 * s, c, { bias: 0.4 }); S.blob(hx + 9 * s + jaw * 0.4, 0, z - 1 * s, 4 * s + jaw * 0.7, 5 * s, 4 * s, c2, { bias: 0.5 });
+      for (const v of [-1, 1]) { S.blob(hx + 3 * s, v * 5 * s, z + 6 * s, 3 * s, 3 * s, 3 * s, c, { bias: 0.55 }); S.dot(hx + 4 * s, v * 5 * s, z + 7 * s, 1.5 * s, L.eye || '#ffd030', { bias: 1.4 }); }
+      if (L.teeth) for (const v of [-1, 1]) for (let i = 0; i < 3; i++) S.poly([[hx + (10 + i * 3.5) * s, v * 3.8 * s, z - 3 * s], [hx + (12 + i * 3.5) * s, v * 3.8 * s, z - 3 * s], [hx + (11 + i * 3.5) * s, v * 3.8 * s, z - 6 * s]], '#fffbe8', { bias: 0.6 });
+    },
+    // cây thành tinh: thân gỗ, rễ làm chân, cành làm tay, tán lá trên đầu
+    tree(S, L, ph) {
+      const s = L.size || 1, c = L.c, bark = L.c2 || mix(c, -0.25), leaf = L.leaf || '#4a9a3a', legH = 16 * s, bob = Math.abs(Math.sin(ph)) * 2 * s, tz = legH + 26 * s - bob; S.shadow(26 * s, 26 * s);
+      for (const [side, dph] of [[-1, 0], [1, Math.PI]]) { S.limb([0, side * 6 * s, legH], [sw(ph, dph) * 7 * s, side * 10 * s, 0], 8 * s, bark); S.limb([sw(ph, dph) * 7 * s, side * 10 * s, 1], [sw(ph, dph) * 7 * s + 7 * s, side * 15 * s, 0], 3.2 * s, bark); }
+      for (const [side, dph] of [[-1, Math.PI], [1, 0]]) { const el = [sw(ph, dph) * 6 * s + 4 * s, side * 24 * s, tz - 2 * s], hd = [sw(ph, dph) * 8 * s + 10 * s, side * 30 * s, tz + 10 * s]; S.limb([0, side * 11 * s, tz + 14 * s], el, 6 * s, c); S.limb(el, hd, 4.6 * s, c); for (const [du, dz] of [[6, 6], [2, 11], [-3, 6]]) S.limb(hd, [hd[0] + du * s, hd[1] + side * 3 * s, hd[2] + dz * s], 2 * s, bark); S.blob(hd[0] + 1 * s, hd[1] + side * 2 * s, hd[2] + 9 * s, 4 * s, 4 * s, 3.4 * s, leaf, { bias: 0.4, lw: 1 }); }
+      S.blob(0, 0, tz, 13 * s, 16 * s, 25 * s, c); for (const dz of [-14, 0, 12]) S.limb([6 * s, -8 * s, tz + dz * s], [6 * s, 8 * s, tz + (dz - 3) * s], 1.4 * s, bark, { bias: 0.3 });
+      if (L.fruit) for (const [u, v, z] of [[8, -9, 12], [9, 8, 2], [8, 0, -10]]) S.dot(u * s, v * s, tz + z * s, 3.4 * s, L.fruit, { bias: 0.4 });
+      const hz = tz + 30 * s; S.blob(2 * s, 0, hz, 12 * s, 11 * s, 11 * s, c, { bias: 0.4 });
+      for (const [u, v, z, r] of [[-2, -8, 10, 10], [-2, 8, 10, 10], [0, 0, 16, 12], [-6, 0, 8, 9], [4, -4, 15, 8], [4, 4, 15, 8]]) S.blob(u * s, v * s, hz + z * s, r * s, r * s, r * 0.85 * s, leaf, { bias: 0.9 + z * 0.01, lw: 1.2 });
+      eyes(S, 13 * s, hz + 2 * s, 4.4 * s, 2.2 * s, L.eye || '#ffe040'); if (S.V.front) S.dot(13 * s, 0, hz - 5 * s, 2.6 * s, '#2a1a10', { bias: 1.4, ry: 1.2 * s });
     },
   };
   // vẽ một ô: hướng d (0..7), khung f (0..3). Gốc toạ độ là chân (đã tịnh tiến sẵn).

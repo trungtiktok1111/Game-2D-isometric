@@ -59,11 +59,18 @@ test('map label shows the hunting area you stand in', () => {
   const sp = m.monsterSpawns.find(s => G.Map.areaIndex(m, s.x, s.y) === 3); assert.ok(/Thạch Lâm \(Lv40–49\)/.test(S.areaLabel({ x: sp.x, y: sp.y })), S.areaLabel({ x: sp.x, y: sp.y }));
 });
 
+test('field monsters: genuinely new species — no name is a kind of beast/humanoid already in the game, and at least 11 different body plans', () => {
+  const old = ['sói', 'hổ', 'báo', 'mèo', 'miêu', 'heo', 'lợn', 'rắn', 'mãng', 'xà', 'nhện', 'bọ cạp', 'rùa', 'quy', 'vượn', 'khỉ', 'hầu', 'ngựa', 'cừu', 'dương', 'dê', 'nhím', 'gấu', 'cáo', 'hồ ly', 'cương thi', 'xác ướp', 'thích khách', 'sơn tặc', 'sa tặc', 'cướp', 'băng nhân', 'ma tướng', 'kiếm linh', 'hỏa viên', 'dung nham', 'sa trùng', 'mộc nhân', 'tuyết yêu', 'yêu', 'quỷ rêu'];
+  const fm = Object.values(Mon).filter(m => m.field);
+  for (const m of fm) { const n = m.name.toLowerCase().replace('bọ ngựa', 'mantis'); for (const w of old) assert.ok(!new RegExp('(^|\\s)' + w + '(\\s|$)').test(n), m.name + ' reuses an old species word: ' + w); }
+  assert.ok(new Set(G.Data.FieldMonsterDefs.map(f => f.look.plan)).size >= 11, 'at least eleven body plans');
+  for (const plan of ['bird', 'bat', 'insect', 'frog', 'crab', 'centipede', 'lizard', 'tree']) assert.ok(G.CreatureArt.PLANS.includes(plan), plan + ' plan exists');
+});
 test('code-drawn creatures: every field monster has a valid look, all looks differ, and every direction x frame draws without error', () => {
   const CA = G.CreatureArt, defs = G.Data.FieldMonsterDefs, seen = new Set(), calls = {};
   const g = { addColorStop() {} }, ctx = new Proxy({}, { get: (t, k) => k === 'createRadialGradient' ? () => g : (...a) => { calls[k] = (calls[k] || 0) + 1; }, set: () => true });
   for (const f of defs) { assert.ok(f.look && CA.PLANS.includes(f.look.plan), f.id + ' plan'); assert.ok(/^#[0-9a-f]{6}$/i.test(f.look.c), f.id + ' colour'); const key = JSON.stringify(f.look); assert.ok(!seen.has(key), f.id + ' duplicates another look'); seen.add(key); for (let d = 0; d < 8; d++) for (let fr = 0; fr < 4; fr++) CA.drawCell(ctx, f.look, d, fr); }
   assert.ok(calls.ellipse > 1000 && calls.stroke > 1000, 'something was actually drawn');
-  assert.ok(new Set(defs.map(f => f.look.plan)).size >= 8, 'at least eight different body plans');
+  assert.ok(new Set(defs.map(f => f.look.plan)).size >= 11, 'at least eleven different body plans');
   assert.ok(Array.isArray(G.Data.PaintedAnimals), 'hand-painted override list exists');
 });
