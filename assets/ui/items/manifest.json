@@ -326,6 +326,424 @@
         "market",
         "world drop"
       ]
+    },
+    "non_truc": {
+      "file": "non_truc.webp",
+      "source": "hand-painted source strip exec-c3a865f7-cb8a-4f0f-ab0f-00d8b696588f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "mu_sat": {
+      "file": "mu_sat.webp",
+      "source": "hand-painted source strip exec-c3a865f7-cb8a-4f0f-ab0f-00d8b696588f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "khoi_dong": {
+      "file": "khoi_dong.webp",
+      "source": "hand-painted source strip exec-c3a865f7-cb8a-4f0f-ab0f-00d8b696588f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "khoi_huyen_thiet": {
+      "file": "khoi_huyen_thiet.webp",
+      "source": "hand-painted source strip exec-c3a865f7-cb8a-4f0f-ab0f-00d8b696588f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "quan_ngoc": {
+      "file": "quan_ngoc.webp",
+      "source": "hand-painted source strip exec-c3a865f7-cb8a-4f0f-ab0f-00d8b696588f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "quan_long_van": {
+      "file": "quan_long_van.webp",
+      "source": "hand-painted source strip exec-c4a455a5-3122-44dd-845c-9cf2d8855b3f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "khoi_hac_thiet": {
+      "file": "khoi_hac_thiet.webp",
+      "source": "hand-painted source strip exec-c4a455a5-3122-44dd-845c-9cf2d8855b3f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "khoi_cuu_thien": {
+      "file": "khoi_cuu_thien.webp",
+      "source": "hand-painted source strip exec-c4a455a5-3122-44dd-845c-9cf2d8855b3f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "phuong_quan": {
+      "file": "phuong_quan.webp",
+      "source": "hand-painted source strip exec-c4a455a5-3122-44dd-845c-9cf2d8855b3f.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "ao_da": {
+      "file": "ao_da.webp",
+      "source": "hand-painted source strip exec-b6a2d0d2-fe09-43db-9453-1c4de240b400.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "ao_tran_phai": {
+      "file": "ao_tran_phai.webp",
+      "source": "hand-painted source strip exec-b6a2d0d2-fe09-43db-9453-1c4de240b400.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "ao_giap": {
+      "file": "ao_giap.webp",
+      "source": "hand-painted source strip exec-b6a2d0d2-fe09-43db-9453-1c4de240b400.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "giap_huyen_thiet": {
+      "file": "giap_huyen_thiet.webp",
+      "source": "hand-painted source strip exec-b6a2d0d2-fe09-43db-9453-1c4de240b400.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "phi_van_bao": {
+      "file": "phi_van_bao.webp",
+      "source": "hand-painted source strip exec-b6a2d0d2-fe09-43db-9453-1c4de240b400.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "bao_long_van": {
+      "file": "bao_long_van.webp",
+      "source": "hand-painted source strip exec-a2722b53-d27d-4a00-949e-8b155865462b.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "giap_hac_long": {
+      "file": "giap_hac_long.webp",
+      "source": "hand-painted source strip exec-a2722b53-d27d-4a00-949e-8b155865462b.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "giap_cuu_thien": {
+      "file": "giap_cuu_thien.webp",
+      "source": "hand-painted source strip exec-a2722b53-d27d-4a00-949e-8b155865462b.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "van_tieu_bao": {
+      "file": "van_tieu_bao.webp",
+      "source": "hand-painted source strip exec-a2722b53-d27d-4a00-949e-8b155865462b.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "giay_vai_gai": {
+      "file": "giay_vai_gai.webp",
+      "source": "hand-painted source strip exec-9e44195d-da24-4bbe-819e-21b4bd466891.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "hai_tran_phai": {
+      "file": "hai_tran_phai.webp",
+      "source": "hand-painted source strip exec-9e44195d-da24-4bbe-819e-21b4bd466891.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "giay_van_ly": {
+      "file": "giay_van_ly.webp",
+      "source": "hand-painted source strip exec-9e44195d-da24-4bbe-819e-21b4bd466891.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "hai_phi_van": {
+      "file": "hai_phi_van.webp",
+      "source": "hand-painted source strip exec-9e44195d-da24-4bbe-819e-21b4bd466891.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "hai_huyen_thiet": {
+      "file": "hai_huyen_thiet.webp",
+      "source": "hand-painted source strip exec-9e44195d-da24-4bbe-819e-21b4bd466891.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "hai_dap_tuyet": {
+      "file": "hai_dap_tuyet.webp",
+      "source": "hand-painted source strip exec-a4e46c8b-6ad3-423e-80c7-88b1ef24340a.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "hai_long_van": {
+      "file": "hai_long_van.webp",
+      "source": "hand-painted source strip exec-a4e46c8b-6ad3-423e-80c7-88b1ef24340a.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "hai_than_hanh": {
+      "file": "hai_than_hanh.webp",
+      "source": "hand-painted source strip exec-a4e46c8b-6ad3-423e-80c7-88b1ef24340a.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "hai_cuu_thien": {
+      "file": "hai_cuu_thien.webp",
+      "source": "hand-painted source strip exec-a4e46c8b-6ad3-423e-80c7-88b1ef24340a.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "hai_dang_van": {
+      "file": "hai_dang_van.webp",
+      "source": "hand-painted source strip exec-a4e46c8b-6ad3-423e-80c7-88b1ef24340a.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "day_chuyen_ngoc": {
+      "file": "day_chuyen_ngoc.webp",
+      "source": "hand-painted source strip exec-755a872a-84ba-4ac8-8952-d6715c2d94a1.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "day_ho_phach": {
+      "file": "day_ho_phach.webp",
+      "source": "hand-painted source strip exec-755a872a-84ba-4ac8-8952-d6715c2d94a1.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "chuoi_chau_ngoc": {
+      "file": "chuoi_chau_ngoc.webp",
+      "source": "hand-painted source strip exec-755a872a-84ba-4ac8-8952-d6715c2d94a1.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "long_nha_boi": {
+      "file": "long_nha_boi.webp",
+      "source": "hand-painted source strip exec-755a872a-84ba-4ac8-8952-d6715c2d94a1.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "thien_tinh_boi": {
+      "file": "thien_tinh_boi.webp",
+      "source": "hand-painted source strip exec-d458c906-4e15-43c6-9570-14ec88f80059.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "nhan_dong": {
+      "file": "nhan_dong.webp",
+      "source": "hand-painted source strip exec-d458c906-4e15-43c6-9570-14ec88f80059.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "nhan_bac": {
+      "file": "nhan_bac.webp",
+      "source": "hand-painted source strip exec-d458c906-4e15-43c6-9570-14ec88f80059.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "nhan_vang": {
+      "file": "nhan_vang.webp",
+      "source": "hand-painted source strip exec-d458c906-4e15-43c6-9570-14ec88f80059.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "nhan_ngoc_bich": {
+      "file": "nhan_ngoc_bich.webp",
+      "source": "hand-painted source strip exec-d458c906-4e15-43c6-9570-14ec88f80059.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "nhan_long_mach": {
+      "file": "nhan_long_mach.webp",
+      "source": "hand-painted source strip exec-12ee7058-47e1-4e58-a049-7e2078df7d25.png",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
     }
   }
 }
