@@ -64,7 +64,7 @@ def main():
             for frame, col in enumerate(PHASES):
                 atlas.alpha_composite(clean_frame(source, col, row), (frame * CELL, row * CELL))
         dest = target / f'caibang_nam_{outfit}_seated.webp'
-        atlas.save(dest, 'WEBP', quality=91, method=6)
+        atlas.save(dest, 'WEBP', quality=80, method=6)
         print(dest, atlas.size)
 
 
