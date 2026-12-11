@@ -5,7 +5,7 @@
   const def = id => D.Quests[id];
   const fresh = () => ({ done: [], active: {}, daily: {} });
   Q.fresh = fresh;
-  const st = p => p.quests || (p.quests = fresh());
+  const st = p => { const s = p.quests || (p.quests = fresh()); if (G.Daily) G.Daily.sync(p, s); return s; };
   const doneToday = (p, id) => st(p).daily[id] === Q.today();
 
   Q.status = function (p, id) {
@@ -36,7 +36,7 @@
     if (cur === 'locked') return { ok: false, reason: 'locked' };
     if (p.level < q.minLevel) return { ok: false, reason: 'level' };
     if (q.needSect && !p.sect) return { ok: false, reason: 'sect' };
-    s.active[id] = { progress: q.objectives.map(() => 0) }; say(`Đã nhận nhiệm vụ: ${q.name}.`, '#ffd24a'); G.Events.emit('questChanged', { id }); return { ok: true };
+    s.active[id] = { progress: q.objectives.map(() => 0) }; if (q.daily && G.Daily) s.active[id].def = G.Daily.snapshot(id); say(`Đã nhận nhiệm vụ: ${q.name}.`, '#ffd24a'); G.Events.emit('questChanged', { id }); return { ok: true };
   };
   Q.abandon = function (p, id) { const s = st(p); if (!s.active[id]) return { ok: false, reason: 'notActive' }; delete s.active[id]; G.Events.emit('questChanged', { id }); return { ok: true }; };
   Q.turnIn = function (p, id) {
@@ -60,7 +60,7 @@
   Q.sanitize = function (raw) {
     const o = fresh(); if (!raw || typeof raw !== 'object') return o;
     if (Array.isArray(raw.done)) o.done = raw.done.filter(id => def(id) && !def(id).daily);
-    if (raw.active && typeof raw.active === 'object') for (const id of Object.keys(raw.active)) { const r = raw.active[id]; if (def(id) && r && Array.isArray(r.progress)) o.active[id] = { progress: def(id).objectives.map((_, i) => (r.progress[i] >= 0 ? Math.floor(r.progress[i]) : 0)) }; }
+    if (raw.active && typeof raw.active === 'object') for (const id of Object.keys(raw.active)) { const r = raw.active[id]; if (!def(id) || !r || !Array.isArray(r.progress)) continue; if (def(id).daily) { if (!G.Daily || !G.Daily.valid(r.def)) continue; o.active[id] = { progress: r.def.objectives.map((_, i) => (r.progress[i] >= 0 ? Math.floor(r.progress[i]) : 0)), def: JSON.parse(JSON.stringify(r.def)) }; } else o.active[id] = { progress: def(id).objectives.map((_, i) => (r.progress[i] >= 0 ? Math.floor(r.progress[i]) : 0)) }; }
     if (raw.daily && typeof raw.daily === 'object') for (const id of Object.keys(raw.daily)) if (def(id) && def(id).daily && typeof raw.daily[id] === 'string') o.daily[id] = raw.daily[id];
     return o;
   };

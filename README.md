@@ -68,6 +68,7 @@ Ngoài ra:
 - **Tạo nhân vật** khi chơi mới: đặt tên (2-12 ký tự), 3 kiểu tóc, màu tóc/áo/da, chọn phe Tống hoặc Kim, xem trước xoay 8 hướng.
 - **Điều khiển**: WASD hoặc mũi tên để đi bộ (8 hướng), cần ảo cảm ứng trên điện thoại/máy tính bảng, và phím tắt tùy chỉnh trong Hệ thống (⚙). Phím mặc định của Trợ Thủ đổi từ A sang J để nhường cho WASD.
 - **Lưu trữ**: file lưu có số phiên bản (v2) và tự nâng cấp từ v1; Hệ thống có Xuất/Nhập mã sao lưu một dòng. Thêm `#quick` vào URL để bỏ qua màn tạo nhân vật.
+- **Nhiệm vụ ngày** (`js/daily.js`): ba ô mỗi ngày — *Việc làng* (d_1), *Việc giang hồ* (d_2), *Việc môn phái* (d_3, ở Chưởng Môn hoặc Quan Sư) — và dạng đổi theo vòng quay từng ngày: săn một loài chỉ định, thu thập vật phẩm, đưa thư (đi qua hai nơi), dẹp hai loài, thảo phạt boss, rèn luyện ở khu vực hợp cấp trong bãi săn môn phái. Cùng ngày + cùng cấp thì ai cũng nhận giống nhau; nhận rồi thì nhiệm vụ được chụp lại nên không đổi giữa chừng (qua ngày, lên cấp, lưu/nạp). Thưởng theo cấp.
 - **Chuỗi nhiệm vụ 19 bước** từ Heo Trắng đến Hỏa Long Đế (nhận ở Quan Sư tại Lạc Hà Thành: diệt quái, thu thập, đến bản đồ, nhập môn, hạ boss) cùng 2 nhiệm vụ ngày; tiến độ hiện ở khung Nhiệm vụ và được lưu.
 - **Nội dung Lv70–99:** Kim Sa Cổ Đạo (Lv70–80, boss Sa Mạc Vương) và Xích Viêm Cốc (Lv80–90, boss Hỏa Long Đế), 8 loại quái mới, chuỗi nhiệm vụ kéo dài đến q19, mốc thưởng Lv99. Bộ Hắc Long/Cửu Thiên/Thiên Mệnh rơi từ 3 boss cuối.
 - **Tự rã trang bị thông minh** (Trợ Thủ): chỉ rã món không dùng được, giữ món mạnh hơn món đang mặc và mọi món thuộc bộ.
@@ -123,7 +124,9 @@ js/input.js         phím tắt tùy chỉnh, WASD, cần cảm ứng (logic)
 js/touch.js         cần ảo trên thiết bị cảm ứng (DOM)
 js/create.js        tạo nhân vật: kiểm tra tên/ngoại hình
 js/createui.js      màn hình tạo nhân vật
-js/quests.js        nhiệm vụ: nhận / tiến độ / trả, nhiệm vụ ngày
+js/quests.js        nhiệm vụ: nhận / tiến độ / trả
+js/daily.js         nhiệm vụ ngày: ba ô, sáu dạng, đổi mỗi ngày
+js/stats.js         điểm tiềm năng: 4 chỉ số, hệ số theo phái
 js/chat.js guild.js dialogue.js bossfight.js pvp.js
 js/anim.js figure.js hoạt ảnh: hướng, máy trạng thái, trang phục, vẽ người / quái
 js/sprites.js data/sprites.js nhân vật hoạt ảnh sprite 8 hướng cho 17 hình tượng (10 phái × nam/nữ): atlas WebP `assets/sprites/<skin>_{idle,attack,death}.webp` + cảnh chạy thật 8 hướng × 10 khung cho cả 17 hình tượng (`<skin>_run.webp`; Thiếu Lâm giữ `thieulam_run.png`). Chọn lúc tạo nhân vật; bot trong thành cũng dùng. Ảnh tải lười theo trạng thái, chưa tải xong thì tạm dùng khung đứng yên / thân vẽ bằng code

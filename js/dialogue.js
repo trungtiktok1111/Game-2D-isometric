@@ -64,7 +64,7 @@
     const sd = G.Data.Sects[p.sect], learned = sd.skills.filter(k => p.learnedSkills && p.learnedSkills[k]).length;
     const nextSk = sd.skills.map(k => G.Data.Skills[k]).find(k => !(p.learnedSkills && p.learnedSkills[k.id]));
     const hint = nextSk ? (p.level >= nextSk.tier ? ` Tuyệt kỹ "${nextSk.name}" ngươi đã đủ sức học, mở bảng Kỹ Năng (K).` : ` Tuyệt kỹ kế tiếp "${nextSk.name}" cần đạt cấp ${nextSk.tier}.`) : ' Ngươi đã thông hết võ học bản môn.';
-    const options = [questOption(p, 'd_sect')];
+    const options = [questOption(p, 'd_3')];
     options.push({ label: `Truyền công: Sư Môn Chân Khí (+${Math.round(BLESS.atk * 100)}% công/thủ ${BLESS.dur / 60} phút) — ${BLESS.perLevel * p.level} Ng.lượng`, action: 'hall:bless' });
     for (const [id, n] of STORE) options.push({ label: `Sư Môn Bảo Khố: ${G.Data.Items[id].name} x${n} — ${hallPrice(id, n)} Ng.lượng (giá môn phái)`, action: `hall:buy:${id}:${n}` });
     options.push(END);

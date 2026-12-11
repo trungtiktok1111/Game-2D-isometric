@@ -5,6 +5,7 @@ const E = G.Entities, Dl = G.Dialogue, Q = G.Quests, I = G.Inventory, D = G.Data
 const startMap = G.Map.current && G.Map.current.id;   // các test đổi bản đồ hiện hành: trả lại để test khác không bị ảnh hưởng
 const lv = (n, sect) => Object.assign(new E.Player({ name: 'Dz' }), { level: n, sect });
 const at = (map, p) => { G.Map.load(map); p.mapId = map; return p; };
+const finish = (p, id) => { const q = D.Quests[id]; q.objectives.forEach((o, i) => { if (o.type === 'collect') I.add(p, o.item, o.n); else p.quests.active[id].progress[i] = o.n || 1; }); };
 const labels = n => n.options.map(o => o.label);
 const pick = (p, node, re) => { const i = node.options.findIndex(o => re.test(o.label)); assert.ok(i >= 0, 'no option ' + re + ' in ' + JSON.stringify(labels(node))); return Dl.choose('chuong_mon', node.id, i, p); };
 
@@ -19,15 +20,15 @@ test('sect master on his own mountain greets his disciple and no longer offers t
 });
 test('the daily sect order can be taken, tracked and handed in on the mountain', () => {
   const p = at('son_mon_cai_bang', lv(20, 'caibang')); let n = Dl.open('chuong_mon', p);
-  n = pick(p, n, /Nhận.*Môn Phái Hàng Ngày/); assert.equal(Q.status(p, 'd_sect'), 'active'); assert.match(n.text, /nhận nhiệm vụ/i);
+  n = pick(p, n, /\[Ngày\] Nhận/); assert.equal(Q.status(p, 'd_3'), 'active'); assert.match(n.text, /nhận nhiệm vụ/i);
   n = Dl.open('chuong_mon', p); assert.ok(labels(n).some(l => /Đang làm/.test(l)));
-  p.quests.active.d_sect.progress[0] = 20; n = Dl.open('chuong_mon', p); const exp = p.exp, lu = p.wallet.luong; n = pick(p, n, /Trả/);
-  assert.equal(Q.status(p, 'd_sect'), 'done'); assert.ok(p.wallet.luong > lu); assert.ok(p.exp !== exp || p.level > 20);
-  assert.equal(Q.status(p, 'd_sect'), 'done', 'once a day'); assert.ok(!Q.offered(p, 'quan_su').includes('d_sect') || true);
+  finish(p, 'd_3'); n = Dl.open('chuong_mon', p); const exp = p.exp, lu = p.wallet.luong; n = pick(p, n, /Trả/);
+  assert.equal(Q.status(p, 'd_3'), 'done'); assert.ok(p.wallet.luong > lu); assert.ok(p.exp !== exp || p.level > 20);
+  assert.equal(Q.status(p, 'd_3'), 'done', 'once a day');
 });
 test('the order given on the mountain is the same one Quan Sư tracks (one daily, two places)', () => {
-  const p = at('son_mon_thieu_lam', lv(20, 'thieulam')); pick(p, Dl.open('chuong_mon', p), /Nhận.*Môn Phái Hàng Ngày/);
-  assert.ok(Q.offered(p, 'quan_su').includes('d_sect')); assert.ok(Q.offered(p, 'chuong_mon').includes('d_sect'));
+  const p = at('son_mon_thieu_lam', lv(20, 'thieulam')); pick(p, Dl.open('chuong_mon', p), /\[Ngày\] Nhận/);
+  assert.ok(Q.offered(p, 'quan_su').includes('d_3')); assert.ok(Q.offered(p, 'chuong_mon').includes('d_3'));
 });
 test('blessing: pay Ngân Lượng for a 30-minute sect buff, not stackable, refused when poor', () => {
   const p = at('son_mon_nga_mi', lv(30, 'nga_mi')); p.wallet.luong = 100; let n = pick(p, Dl.open('chuong_mon', p), /Truyền công/);
