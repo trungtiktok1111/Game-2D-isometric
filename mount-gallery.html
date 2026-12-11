@@ -10,10 +10,11 @@ small{display:block;margin:12px 0 18px;color:#ded6bf}
 </style>
 <main><h1>17 nhân vật · 8 hướng cưỡi ngựa</h1>
 <label>Màu ngựa: <select id="coat"><option value="ngua_xich_tho">Nâu hạt dẻ</option><option value="ngua_bach_long">Trắng bạc</option></select></label>
+<label>Áo nam Cái Bang: <select id="outfit"><option value="rust">Nâu đỏ</option><option value="green">Xanh</option></select></label>
 <button id="motion">Tạm dừng</button>
 <small>Một chuỗi ngựa 8 hướng × 8 tư thế dùng chung. Mỗi nhân vật có 8 tư thế ngồi thật, đặt cùng điểm yên và chân ngựa; màu lông chỉ đổi trên lớp ngựa.</small>
 <canvas id="scene" width="1120" height="2180"></canvas><p id="status">Đang tải...</p></main>
-<script>globalThis.Game={};</script><script src="js/mount-sprites.js?v=modular17a"></script>
+<script>globalThis.Game={};</script><script src="js/mount-sprites.js?v=modular17b"></script>
 <script>
 (() => {
 const names=[['thieulam','Thiếu Lâm nam'],['vodang_nam','Võ Đang nam'],['vodang_nu','Võ Đang nữ'],
@@ -36,7 +37,7 @@ ctx.fillStyle=r%2?'#768d6b':'#8aa078';ctx.fillRect(0,y-62,c.width,120);
 ctx.fillStyle='#fff5db';ctx.font='14px system-ui';ctx.fillText(name,8,y+7);
 for(let d=0;d<8;d++){
   ctx.save();ctx.translate(166+d*120,y+38);ctx.scale(1.16,1.16);
-  M.draw(ctx,{isPlayer:true,equipment:{mount:id},path:[1]},skin,{},d,{name:'walk'},clock,{flip:1});ctx.restore();
+  M.draw(ctx,{isPlayer:true,equipment:{mount:id},path:[1],look:{mountedOutfit:document.querySelector('#outfit').value}},skin,{},d,{name:'walk'},clock,{flip:1});ctx.restore();
 }});
 const ready=names.filter(([skin])=>M.riderReady(skin)).length;
 document.querySelector('#status').textContent=`Đã tải ${ready}/17 tư thế nhân vật · ${id==='ngua_bach_long'?'ngựa trắng':'ngựa nâu'}`;

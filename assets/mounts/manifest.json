@@ -127,7 +127,7 @@
     "status": "integrated_for_runtime_review",
     "shared_horse": "horse_gallop_common.webp",
     "source_directory": "pilot-assets/modular-mount-source",
-    "rider_template": "rider_{skin}.webp",
+    "rider_template": "rider_{skin}.webp; rider_caibang_nam_green.webp for the alternate outfit",
     "skin_count": 17,
     "directions": ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
     "horse_frames_per_direction": 8,
@@ -137,6 +137,6 @@
     "runtime_scale": 0.43,
     "coat_variants": "Chestnut source; white horse derived by palette conversion in memory, not a newly painted motion set",
     "tack": "Painted saddle and reins in the common horse artwork; accessory swapping requires separate tack artwork",
-    "limitations": "Rider pose is one painting per direction with small vertical follow motion; clothes, weapons and saddle accessories do not yet have separate equipment art."
+    "limitations": "Rider pose is one painting per direction with small vertical follow motion; the alternate Cái Bang male outfit is separate, while other outfit swaps, weapons and saddle accessories do not yet have separate equipment art."
   }
 }

@@ -14,7 +14,7 @@ SOURCE = ROOT / "pilot-assets" / "modular-mount-source"
 OUTPUT = ROOT / "assets" / "mounts"
 CELL = 192
 SKINS = (
-    "thieulam", "vodang_nam", "vodang_nu", "caibang_nam", "caibang_nu",
+    "thieulam", "vodang_nam", "vodang_nu", "caibang_nam", "caibang_nam_green", "caibang_nu",
     "duongmon_nam", "duongmon_nu", "ngudoc_nam", "ngudoc_nu",
     "minhgiao_nam", "minhgiao_nu", "conlon_nam", "conlon_nu",
     "hoason_nam", "hoason_nu", "ngamy_nu", "como_nu",
@@ -83,7 +83,7 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     horse()
     riders()
-    print("packed 1 common horse (8×8 phases) and 17 riders (8 directions)")
+    print("packed 1 common horse (8×8 phases) and 18 rider outfits for 17 characters (8 directions)")
 
 
 if __name__ == "__main__":

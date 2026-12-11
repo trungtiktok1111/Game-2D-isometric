@@ -50,7 +50,7 @@
     im.src = 'assets/mounts/horse_gallop_common.webp?v=modular1';
   };
   M.loadRider = function (skin) {
-    if (!riderIds.has(skin) || modularRiders[skin] !== undefined || typeof Image === 'undefined') return;
+    if (!(riderIds.has(skin) || skin === 'caibang_nam_green') || modularRiders[skin] !== undefined || typeof Image === 'undefined') return;
     modularRiders[skin] = null;
     const im = new Image();
     im.onload = () => { modularRiders[skin] = im; };
@@ -118,8 +118,10 @@
     // hand-painted eight-direction horse cycle. A coat palette is applied
     // only to horse pixels, so clothing and equipment retain their colors.
     if (riderIds.has(skin)) {
-      M.loadCommon(); M.loadRider(skin);
-      const horse = coatImage(id), rider = modularRiders[skin];
+      const riderKey = skin === 'caibang_nam' && e.look && e.look.mountedOutfit === 'green'
+        ? 'caibang_nam_green' : skin;
+      M.loadCommon(); M.loadRider(riderKey);
+      const horse = coatImage(id), rider = modularRiders[riderKey];
       if (horse && rider) {
         const phase = moving ? Math.floor(t * SEATED_FPS) % 8 : 0;
         const dx = -FOOT_X * SCALE, dy = -FOOT_Y * SCALE;
