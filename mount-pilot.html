@@ -4,7 +4,7 @@
 <script>
 (() => {
 const c=document.querySelector('#scene'),ctx=c.getContext('2d'),state={mount:true,outfit:'rust',weapon:'sword',dir:2,x:480,y:335,phase:0,keys:new Set()},order=['east','south-east','south','south-west','west','north-west','north','north-east'];
-const files={mounted:{rust:'assets/mounts/caibang_nam_rust_seated.webp',green:'assets/mounts/caibang_nam_green_seated.webp'},onfoot:{rust:'pilot-assets/onfoot-rust.webp',green:'pilot-assets/onfoot-green.png'}};
+const files={mounted:{rust:'assets/mounts/caibang_nam_rust_seated.webp?v=seated8b',green:'assets/mounts/caibang_nam_green_seated.webp?v=seated8b'},onfoot:{rust:'pilot-assets/onfoot-rust.webp',green:'pilot-assets/onfoot-green.png'}};
 const images={};
 function sanitize(src){const cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(src,0,0);const d=cx.getImageData(0,0,cv.width,cv.height);let removed=0;for(let i=0;i<d.data.length;i+=4){let r=d.data[i],g=d.data[i+1],b=d.data[i+2];if(r>185 && r>g*1.7 && r>b*1.5 && g<120 && b<110){d.data[i+3]=0;removed++}}cx.putImageData(d,0,0);return cv}
 for(const [type,variants] of Object.entries(files))for(const [name,path] of Object.entries(variants)){let im=new Image();im.onload=()=>{images[type+name]=sanitize(im);document.querySelector('#status').textContent='Đã tải hình. Chuyển bằng phím mũi tên hoặc WASD.'};im.src=path}
