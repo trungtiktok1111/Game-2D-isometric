@@ -3,6 +3,7 @@
   const CELL = 192, SCALE = .43, FPS = 14;
   const coats = ['ngua_xich_tho', 'ngua_bach_long'];
   const images = Object.create(null);
+  const idleImages = Object.create(null);
   const official = new Set([
     'thieulam', 'vodang_nam', 'vodang_nu', 'caibang_nam', 'caibang_nu',
     'duongmon_nam', 'duongmon_nu', 'ngudoc_nam', 'ngudoc_nu',
@@ -41,6 +42,18 @@
   };
   M.integratedReady = (skin, coat = coats[0]) => !!images[artKey(skin, coat)];
   M._injectIntegrated = (skin, coat, image) => { images[artKey(skin, coat)] = image; };
+  M.loadIdle = function (skin, coat = coats[0]) {
+    const key = artKey(skin, coat);
+    if (!(official.has(skin) || skin === 'caibang_nam_green') ||
+        idleImages[key] !== undefined || typeof Image === 'undefined') return;
+    idleImages[key] = null;
+    const image = new Image();
+    image.onload = () => { idleImages[key] = image; };
+    image.onerror = () => { idleImages[key] = false; };
+    image.src = `assets/mounts/mounted_${skin}_idle${coat === 'ngua_bach_long' ? '_white' : ''}.webp?v=idle17a`;
+  };
+  M.idleReady = (skin, coat = coats[0]) => !!idleImages[artKey(skin, coat)];
+  M._injectIdle = (skin, coat, image) => { idleImages[artKey(skin, coat)] = image; };
 
   // One frame contains the complete painted rider, reins, saddle and horse.
   // Never draw a separate standing figure, procedural leg or horse layer.
@@ -48,9 +61,10 @@
     const coat = mountId(e);
     const key = outfitKey(riderSkin(e, skin), e.look && e.look.mountedOutfit);
     M.loadIntegrated(key, coat);
-    const image = images[artKey(key, coat)];
+    M.loadIdle(key, coat);
+    const moving = st.name === 'walk' && e.path && e.path.length > 0;
+    const image = moving ? images[artKey(key, coat)] : idleImages[artKey(key, coat)];
     if (image) {
-      const moving = st.name === 'walk' && e.path && e.path.length > 0;
       const phase = moving ? Math.floor(t * FPS) % 8 : 0;
       const row = ((dir % 8) + 8) % 8;
       ctx.drawImage(image, phase * CELL, row * CELL, CELL, CELL,
