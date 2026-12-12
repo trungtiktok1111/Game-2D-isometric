@@ -1,0 +1,58 @@
+{
+  "id": "lang_hoa_binh",
+  "name": "An Hòa Thôn",
+  "status": "draft_for_visual_review",
+  "grid": [96, 96],
+  "camera": "isometric_2_to_1",
+  "portal": {"from": "huongthuy", "at": [3, 49], "arrival": [6, 49]},
+  "terrain": {
+    "river": [[75, 6], [75, 24], [77, 41], [76, 60], [79, 76], [79, 89]],
+    "river_width": 6,
+    "bridge": [72, 48, 11, 4],
+    "pond": [52, 70, 10, 7],
+    "plaza": [39, 39, 19, 18],
+    "fields": [[9, 70, 18, 17], [29, 74, 17, 14], [48, 80, 16, 9]],
+    "roads": [
+      {"points": [[3, 49], [39, 49], [57, 49], [72, 49]], "width": 4},
+      {"points": [[48, 41], [48, 27], [31, 27], [20, 29]], "width": 3},
+      {"points": [[42, 55], [37, 64], [28, 68], [20, 74]], "width": 3},
+      {"points": [[57, 52], [65, 61], [65, 69]], "width": 3},
+      {"points": [[30, 36], [64, 36], [64, 48]], "width": 2},
+      {"points": [[25, 61], [48, 61], [48, 56]], "width": 2},
+      {"points": [[83, 50], [86, 42], [88, 31]], "width": 2}
+    ]
+  },
+  "landmarks": [
+    {"key": "gate", "name": "Cổng Tây", "at": [7, 47]},
+    {"key": "homes", "name": "Xóm nhà", "at": [30, 31]},
+    {"key": "plaza", "name": "Sân đình", "at": [49, 49]},
+    {"key": "market", "name": "Chợ nhỏ", "at": [63, 44]},
+    {"key": "bridge", "name": "Cầu tre", "at": [78, 49]},
+    {"key": "grove", "name": "Vườn ven sông", "at": [87, 30]},
+    {"key": "fields", "name": "Đồng lúa", "at": [26, 80]}
+  ],
+  "npcs": [
+    {"id": "ruong_chua_do", "at": [42, 46]},
+    {"id": "chuong_quay", "at": [55, 46]},
+    {"id": "tho_ren", "at": [63, 42]},
+    {"id": "thuong_nhan", "at": [63, 51]}
+  ],
+  "buildings": [
+    ["m20_cong_lang", 7, 49], ["dq_nha_tranh", 23, 22], ["dq_nha_vach_dat", 30, 21],
+    ["dq_nha_tranh", 39, 21], ["dq_kho_lua", 50, 22], ["dq_nha_vach_dat", 58, 22],
+    ["dq_nha_tranh", 23, 32], ["dq_nha_vach_dat", 32, 32], ["dq_nha_tranh", 42, 32],
+    ["dq_nha_vach_dat", 52, 31], ["dq_nha_tranh", 58, 30], ["dq_kho_lua", 65, 32],
+    ["dq_nha_tranh", 20, 55], ["dq_nha_vach_dat", 28, 56], ["dq_nha_tranh", 37, 57],
+    ["dq_chuong_trau", 27, 64], ["dq_nha_tranh", 36, 65], ["dq_coi_xay_lua", 43, 66],
+    ["dq_kho_lua", 53, 64], ["dq_nha_vach_dat", 20, 63], ["dq_nha_tranh", 54, 71],
+    ["m21_dinh_nghi", 48, 39], ["dq_cay_da", 42, 43], ["kt1_gieng_da", 54, 44],
+    ["m20_sap_do_an", 60, 40], ["m20_sap_tra_kho", 66, 41],
+    ["dq_choi_canh_ruong", 62, 54], ["dq_sap_phoi_lua", 58, 59],
+    ["dq_xe_keo_thoc", 35, 72], ["dq_bu_nhin", 21, 83],
+    ["dq_dong_rom", 48, 76], ["dq_bao_thoc", 64, 69],
+    ["dq_coi_gia_gao", 47, 74], ["dq_bui_tre", 61, 64], ["dq_cau_tre", 80, 51]
+  ],
+  "asset_reuse": ["dq_nha_tranh", "dq_nha_vach_dat", "dq_kho_lua", "dq_chuong_trau", "dq_coi_xay_lua", "m21_dinh_nghi", "m20_cong_lang", "m20_sap_do_an", "m20_sap_tra_kho", "dq_choi_canh_ruong", "dq_cau_tre", "kt1_gieng_da", "dq_cay_da", "dq_bui_tre", "dq_khom_lua_chin", "dq_bo_co_hoa_dai"],
+  "asset_needed_after_approval": ["riverbank_transition_tiles", "rice_field_ground_tiles"],
+  "notes": "Bản xem trước được ghép từ từng tài nguyên; chưa thay map đang chạy. Bản xây dựng sau duyệt phải kiểm riêng mặt nước, cầu, chỗ NPC, đường đi và vùng chặn."
+}
