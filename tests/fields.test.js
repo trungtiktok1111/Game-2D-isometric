@@ -3,7 +3,7 @@ const { loadGame } = require('./load');
 const G = loadGame(), Maps = G.Data.Maps, Mon = G.Data.Monsters, PL = G.Places;
 const reach = (m, sx, sy) => { const seen = new Set([sy * m.w + sx]), q = [[sx, sy]]; while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || m.tiles[ny][nx] === 3 || seen.has(ny * m.w + nx)) continue; seen.add(ny * m.w + nx); q.push([nx, ny]); } } return seen; };
 const inZone = (m, x, y) => x >= m.safeZone.x0 && x <= m.safeZone.x1 && y >= m.safeZone.y0 && y <= m.safeZone.y1;
-test('fields: every village, city and sect mountain sits inside one big map ringed by hunting ground (like Võ Lâm Truyền Kỳ), with a safe zone for the settlement only', () => {
+test('fields: every thôn, huyện, city and sect mountain sits inside one big map ringed by hunting ground (like Võ Lâm Truyền Kỳ), with a safe zone for the settlement only', () => {
   assert.equal(PL.FIELDS.length, 19);
   for (const f of PL.FIELDS) {
     const m = Maps[f.town]; assert.ok(m && m.safeZone, f.town + ' has no safe zone'); assert.ok(!m.safe && m.town && m.place, f.town + ' flags');

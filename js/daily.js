@@ -1,5 +1,5 @@
 (function () {
-  // Nhiệm vụ ngày: ba ô (d_1 việc làng, d_2 việc giang hồ, d_3 việc môn phái), mỗi ngày đổi dạng theo vòng quay: săn quái chỉ định, thu thập, đưa thư (đi tới nơi), dẹp hai loài, thảo phạt boss, rèn luyện ở khu vực của môn phái.
+  // Nhiệm vụ ngày: ba ô (d_1 việc dân sinh, d_2 việc giang hồ, d_3 việc môn phái), mỗi ngày đổi dạng theo vòng quay.
   // Cùng ngày + cùng cấp thì mọi người nhận giống nhau. Khi nhận, bản chụp (def) được lưu trong hồ sơ nhiệm vụ nên không đổi giữa chừng dù qua ngày, lên cấp, hay lưu/nạp.
   const G = globalThis.Game, D = G.Data, Dy = G.Daily = { SLOTS: ['d_1', 'd_2', 'd_3'], KINDS: ['hunt', 'gather', 'travel', 'duo', 'boss', 'sect'] };
   const ROT = { d_1: ['hunt', 'gather', 'travel'], d_2: ['boss', 'duo', 'hunt'], d_3: ['sect', 'gather', 'duo'] };
@@ -32,7 +32,7 @@
       return { name: `Thu Thập: ${it.name}`, desc: `Đệ tử cần ${n} ${it.name}. ${o.m.name} (Lv${o.m.level}) quanh ${mapList(o.m.id)} thường mang theo.`, objectives: [{ type: 'collect', item: o.item, n }] };
     },
     travel(p, r) {
-      const place = p.level < 10 ? 'village' : 'city', ms = Object.values(D.Maps).filter(m => m.place === place && !m.req && !m.battleground); if (ms.length < 2) return null;
+      const ms = Object.values(D.Maps).filter(m => (p.level < 10 ? m.place === 'thon' || m.place === 'huyen' : m.place === 'city') && !m.req && !m.battleground); if (ms.length < 2) return null;
       const [a, b] = pickN(ms, r, 2); return { name: 'Đưa Thư Gấp', desc: `Có thư khẩn cần chuyển: tới ${a.name}, rồi ${b.name}. Đường xa, có thể dùng Hồi Thành Phù hoặc Thông Thiên Lệnh mua ở Tạp Hóa.`, objectives: [{ type: 'visit', map: a.id }, { type: 'visit', map: b.id }] };
     },
     boss(p, r) {
