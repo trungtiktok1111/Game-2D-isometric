@@ -43,6 +43,11 @@
   A.cfg = fresh();
   const num = (v, lo, hi, d) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d;
   // đọc cấu hình từ file lưu: giá trị lạ bị thay bằng mặc định; luôn tắt khi mới tải
+  // môn phái của nhân vật = hình tượng chọn lúc tạo nhân vật (Nga Mi: 'ngamy' → 'nga_mi'); nhân vật cũ kiểu tự chỉnh dùng lựa chọn đã lưu
+  A.ownSect = function (p) {
+    const f = G.Sprites && p && p.look && p.look.outfit ? G.Sprites.familyOf(p.look.outfit) : null, id = f && (f.family === 'ngamy' ? 'nga_mi' : f.family);
+    return id && D.Sects[id] ? id : A.cfg.sect;
+  };
   A.sanitize = function (raw) {
     const c = fresh(), r = raw && typeof raw === 'object' ? raw : {};
     if (A.GOALS.some(g => g.id === r.goal)) c.goal = r.goal;
@@ -323,7 +328,7 @@
   // mọi việc vặt ở thành, làm một lượt
   A.town = function (S) {
     const p = S.player, cfg = A.cfg, j = cfg.jobs, Q = G.Quests, notes = [];
-    if (j.sect && p.level >= 10 && !p.sect && G.Sects.join(p, cfg.sect)) notes.push('vào phái ' + D.Sects[cfg.sect].name);
+    if (j.sect && p.level >= 10 && !p.sect) { const sid = A.ownSect(p); if (G.Sects.join(p, sid).ok) notes.push('vào phái ' + D.Sects[sid].name); }
     if (j.gear) { const s0 = declutter(p); if (s0) notes.push('bán ' + s0 + ' món'); }
     if (j.quests || cfg.goal === 'quests') for (let g = 0; g < 6; g++) {
       let moved = false;

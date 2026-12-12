@@ -43,9 +43,11 @@
     const st = P.state[name] = P.state[name] || {}; const sc = pn.body.scrollTop; pn.body.textContent = ''; P.defs[name].render(pn.body, P.player, st); pn.body.scrollTop = sc;
     if (P.defs[name].title2) pn.title.firstChild.nodeValue = P.defs[name].title2(st);
   };
-  P.refreshAll = () => { for (const n of Object.keys(P.openPanels)) P.refresh(n); };
+  // làm mới theo sự kiện nền: bỏ qua bảng đang có ô chọn/ô nhập được focus (dựng lại sẽ làm hộp chọn thả xuống đóng sập), làm bù khi rời ô
+  const editing = pn => { const a = document.activeElement; return !!(a && pn.body.contains(a) && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)); };
+  P.refreshAll = (soft) => { for (const n of Object.keys(P.openPanels)) { const pn = P.openPanels[n]; if (soft && typeof document !== 'undefined' && editing(pn)) { if (!pn.lateRefresh) { pn.lateRefresh = true; pn.body.addEventListener('focusout', () => { pn.lateRefresh = false; setTimeout(() => P.refresh(n), 0); }, { once: true }); } continue; } P.refresh(n); } };
   for (const ev of ['achievement', 'petChanged', 'inventoryChanged', 'walletChanged', 'equipChanged', 'skillLearned', 'marketChanged', 'chestChanged', 'levelup', 'buff'])
-    G.Events.on(ev, () => { if (!dirty) { dirty = true; (globalThis.requestAnimationFrame || setTimeout)(() => { dirty = false; P.refreshAll(); }); } });
+    G.Events.on(ev, () => { if (!dirty) { dirty = true; (globalThis.requestAnimationFrame || setTimeout)(() => { dirty = false; P.refreshAll(true); }); } });
 
   P.tabs = function (parent, names, cur, onPick) {
     const t = el('div', 'tabs2', parent);

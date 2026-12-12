@@ -167,3 +167,4 @@ node tests/sim/run.js 6 70 1   # G.Auto chơi một mình (không giao diện) �
 - Mọi tên kỹ năng, vật phẩm, quái vật đều tự đặt, không dùng asset hay âm thanh có bản quyền.
 
 - **Đánh thường có sàn sát thương**: đòn đánh thường (không kỹ năng) của người chơi vào quái tối thiểu bằng 30% sức đánh của người chơi chuẩn cùng cấp (`Balance.basicFloor`), nên đánh tay / hết nội lực / cộng điểm kém vẫn hạ quái cùng cấp trong ~12 s (Lv88), không còn ~3 phút/con; dùng kỹ năng vẫn nhanh gấp 2–3 lần.
+- **Tự Động Hành Trình chỉ vào đúng môn phái đã chọn lúc tạo nhân vật** (bỏ ô chọn phái khác); bảng Trợ Thủ không bị dựng lại khi đang mở hộp chọn/đang nhập số (sự kiện nền như nhặt đồ, đổi ví không làm đóng hộp chọn).
