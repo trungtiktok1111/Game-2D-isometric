@@ -42,8 +42,8 @@ test('all 17 skins use exactly one complete mounted frame in each of eight direc
 });
 
 test('white horse and green outfit select their own complete paintings', () => {
-  const white = { id: 'whole-white' }, green = { id: 'whole-green' };
-  mount._injectIntegrated('ngamy_nu', 'ngua_bach_long', white);
+  const white = { id: 'whole-white-idle' }, green = { id: 'whole-green' };
+  mount._injectIdle('ngamy_nu', 'ngua_bach_long', white);
   mount._injectIntegrated('caibang_nam_green', 'ngua_xich_tho', green);
   events.length = 0;
   mount.draw(canvas, { isPlayer: true, equipment: { mount: 'ngua_bach_long' }, path: [] },
@@ -57,6 +57,26 @@ test('white horse and green outfit select their own complete paintings', () => {
   {}, 0, { name: 'walk' }, 0, { flip: 1 });
   assert.equal(events.length, 1);
   assert.equal(events[0][0], green);
+});
+
+test('all 17 mounted idle paintings are grounded, individually selected by direction', () => {
+  for (const skin of skins) {
+    const idle = { id: `${skin}-idle` };
+    const gallop = { id: `${skin}-gallop` };
+    mount._injectIdle(skin, 'ngua_xich_tho', idle);
+    mount._injectIntegrated(skin, 'ngua_xich_tho', gallop);
+    for (let d = 0; d < 8; d++) {
+      events.length = 0;
+      mount.draw(canvas, { isPlayer: true, equipment: { mount: 'ngua_xich_tho' },
+        path: [] }, skin, {}, d, { name: 'idle' }, 100, { flip: 1 });
+      assert.equal(events.length, 1);
+      assert.equal(events[0][0], idle);
+      assert.equal(events[0][1], 0);
+      assert.equal(events[0][2], d * 192);
+      assert.equal(events[0][5], -96 * .43);
+      assert.equal(events[0][6], -178 * .43);
+    }
+  }
 });
 
 test('loading does not briefly show a standing figure on a separate horse', () => {

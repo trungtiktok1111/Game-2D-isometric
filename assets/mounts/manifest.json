@@ -1,21 +1,57 @@
 {
-  "version": 2,
-  "status": "whole_painted_mounts_for_all_17_skins",
+  "version": 3,
+  "status": "whole_painted_gallop_and_grounded_idle_for_all_17_skins",
   "camera": "2D isometric; 2:1 ground diamond; eight facing directions",
-  "direction_order": ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
+  "direction_order": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
   "layout": {
     "columns": 8,
     "rows": 8,
     "frames_per_direction": 8,
-    "atlas_px": [1536, 1536],
-    "cell_px": [192, 192],
-    "hoof_anchor_px": [96, 178],
+    "atlas_px": [
+      1536,
+      1536
+    ],
+    "cell_px": [
+      192,
+      192
+    ],
+    "hoof_anchor_px": [
+      96,
+      178
+    ],
     "runtime_scale": 0.43,
     "background": "transparent RGBA",
     "animation_fps": 14
   },
   "art": {
-    "skins": ["thieulam", "vodang_nam", "vodang_nu", "caibang_nam", "caibang_nu", "duongmon_nam", "duongmon_nu", "ngudoc_nam", "ngudoc_nu", "minhgiao_nam", "minhgiao_nu", "conlon_nam", "conlon_nu", "hoason_nam", "hoason_nu", "ngamy_nu", "como_nu"],
+    "skins": [
+      "thieulam",
+      "vodang_nam",
+      "vodang_nu",
+      "caibang_nam",
+      "caibang_nu",
+      "duongmon_nam",
+      "duongmon_nu",
+      "ngudoc_nam",
+      "ngudoc_nu",
+      "minhgiao_nam",
+      "minhgiao_nu",
+      "conlon_nam",
+      "conlon_nu",
+      "hoason_nam",
+      "hoason_nu",
+      "ngamy_nu",
+      "como_nu"
+    ],
     "chestnut": "assets/mounts/mounted_{skin}.webp",
     "white": "assets/mounts/mounted_{skin}_white.webp",
     "extra_outfit": "assets/mounts/mounted_caibang_nam_green.webp and mounted_caibang_nam_green_white.webp",
@@ -24,5 +60,36 @@
     "custom_outfit_fallback": "A player with a custom basic outfit uses a complete mounted Cái Bang male painting until a dedicated whole mounted atlas exists.",
     "limitations": "Changes beyond the provided coat and Cái Bang green outfit require painting a new complete mounted animation."
   },
-  "collision": "existing actor ground position and navigation footprint"
+  "collision": "existing actor ground position and navigation footprint",
+  "idle": {
+    "direction_order": [
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE"
+    ],
+    "frames_per_direction": 1,
+    "atlas_px": [
+      192,
+      1536
+    ],
+    "cell_px": [
+      192,
+      192
+    ],
+    "hoof_anchor_px": [
+      96,
+      178
+    ],
+    "runtime_scale": 0.43,
+    "chestnut": "assets/mounts/mounted_{skin}_idle.webp",
+    "white": "assets/mounts/mounted_{skin}_idle_white.webp",
+    "source": "pilot-assets/mount-idle-source/{skin}.webp",
+    "extra_outfit": "caibang_nam_green uses the same naming pattern",
+    "pose": "Horse stands motionless with four planted hooves. Rider remains seated in a single coherent painting. No gallop frame is reused at rest."
+  }
 }

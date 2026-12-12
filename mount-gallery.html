@@ -11,10 +11,11 @@ small{display:block;margin:12px 0 18px;color:#ded6bf}
 <main><h1>17 nhân vật · 8 hướng cưỡi ngựa</h1>
 <label>Màu ngựa: <select id="coat"><option value="ngua_xich_tho">Nâu hạt dẻ</option><option value="ngua_bach_long">Trắng bạc</option></select></label>
 <label>Áo nam Cái Bang: <select id="outfit"><option value="rust">Nâu đỏ</option><option value="green">Xanh</option></select></label>
+<label>Trạng thái: <select id="state"><option value="idle">Nghỉ đứng yên</option><option value="walk">Phi ngựa</option></select></label>
 <button id="motion">Tạm dừng</button>
-<small>Mỗi nhân vật là 64 tranh người cưỡi ngựa liền khối: 8 hướng × 8 pha phi. Đổi màu ngựa dùng bản màu của cùng tranh hoàn chỉnh.</small>
+<small>Mỗi nhân vật có 8 tranh nghỉ đứng yên riêng và 64 tranh phi ngựa: người và ngựa liền thân, 8 hướng, cùng điểm chân.</small>
 <canvas id="scene" width="1120" height="2180"></canvas><p id="status">Đang tải...</p></main>
-<script>globalThis.Game={};</script><script src="js/mount-sprites.js?v=integrated17b"></script>
+<script>globalThis.Game={};</script><script src="js/mount-sprites.js?v=idle17a"></script>
 <script>
 (() => {
 const names=[['thieulam','Thiếu Lâm nam'],['vodang_nam','Võ Đang nam'],['vodang_nu','Võ Đang nữ'],
@@ -26,21 +27,22 @@ const names=[['thieulam','Thiếu Lâm nam'],['vodang_nam','Võ Đang nam'],['vo
 const labels=['Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc','Bắc','Đông Bắc'];
 const c=document.querySelector('#scene'),ctx=c.getContext('2d'),M=Game.MountSprites;
 let paused=false,clock=0,last=0;
-names.forEach(([skin])=>M.loadIntegrated(skin));
+names.forEach(([skin])=>{M.loadIntegrated(skin);M.loadIdle(skin)});
 document.querySelector('#motion').onclick=()=>{paused=!paused;document.querySelector('#motion').textContent=paused?'Tiếp tục':'Tạm dừng'};
 function frame(now){if(!paused)clock+=Math.min((now-last)/1000,.05)||0;last=now;
 ctx.fillStyle='#829875';ctx.fillRect(0,0,c.width,c.height);
 ctx.fillStyle='#e9d8af';ctx.font='14px system-ui';labels.forEach((label,d)=>ctx.fillText(label,145+d*120,32));
 const id=document.querySelector('#coat').value;
+const walking=document.querySelector('#state').value==='walk';
 names.forEach(([skin,name],r)=>{const y=100+r*120;
 ctx.fillStyle=r%2?'#768d6b':'#8aa078';ctx.fillRect(0,y-62,c.width,120);
 ctx.fillStyle='#fff5db';ctx.font='14px system-ui';ctx.fillText(name,8,y+7);
 for(let d=0;d<8;d++){
   ctx.save();ctx.translate(166+d*120,y+38);ctx.scale(1.16,1.16);
-  M.draw(ctx,{isPlayer:true,equipment:{mount:id},path:[1],look:{mountedOutfit:document.querySelector('#outfit').value}},skin,{},d,{name:'walk'},clock,{flip:1});ctx.restore();
+  M.draw(ctx,{isPlayer:true,equipment:{mount:id},path:walking?[1]:[],look:{mountedOutfit:document.querySelector('#outfit').value}},skin,{},d,{name:walking?'walk':'idle'},clock,{flip:1});ctx.restore();
 }});
-const ready=names.filter(([skin])=>M.integratedReady(skin==='caibang_nam'&&document.querySelector('#outfit').value==='green'?'caibang_nam_green':skin,id)).length;
-document.querySelector('#status').textContent=`Đã tải ${ready}/17 tư thế nhân vật · ${id==='ngua_bach_long'?'ngựa trắng':'ngựa nâu'}`;
+const ready=names.filter(([skin])=>{const key=skin==='caibang_nam'&&document.querySelector('#outfit').value==='green'?'caibang_nam_green':skin;return walking?M.integratedReady(key,id):M.idleReady(key,id)}).length;
+document.querySelector('#status').textContent=`Đã tải ${ready}/17 tư thế ${walking?'phi':'nghỉ'} · ${id==='ngua_bach_long'?'ngựa trắng':'ngựa nâu'}`;
 requestAnimationFrame(frame)}requestAnimationFrame(frame);
 })();
 </script></html>
