@@ -6,7 +6,7 @@ const lv = (n, sect) => { const p = new E.Player({ tile: { x: 10, y: 20 } }); p.
 const onDay = (iso, fn) => { const old = Q.today; Q.today = () => iso; try { return fn(); } finally { Q.today = old; } };
 const KINDS = p => Dy.SLOTS.map(id => (Q.status(p, id), D.Quests[id].kind));
 
-test('three daily slots (d_1 village chore, d_2 hard job, d_3 sect duty) exist and carry a kind each day', () => {
+test('three daily slots (d_1 local chore, d_2 hard job, d_3 sect duty) exist and carry a kind each day', () => {
   assert.deepEqual(Dy.SLOTS, ['d_1', 'd_2', 'd_3']); const p = lv(30, 'thieulam');
   for (const id of Dy.SLOTS) { Q.status(p, id); const q = D.Quests[id]; assert.ok(q.daily && q.kind && q.name && q.desc && q.objectives.length && q.reward.exp > 0, id); }
   assert.ok(D.Quests.d_3.needSect && D.Quests.d_3.alt.includes('chuong_mon'));
@@ -24,7 +24,7 @@ test('same day, same level: same quests for everybody; a new day or a new level 
   assert.deepEqual(a, b);
   const c = onDay('2027-03-06', () => { const p = lv(40, 'vodang'); KINDS(p); return Dy.SLOTS.map(id => D.Quests[id].name + JSON.stringify(D.Quests[id].objectives)); }); assert.notDeepEqual(a, c);
 });
-test('targets fit the player: monsters near the level, villages for beginners, real places only', () => {
+test('targets fit the player: monsters near the level, thôn and huyện for beginners, real places only', () => {
   for (const L of [3, 12, 25, 47, 66, 88]) for (let d = 1; d <= 10; d++) onDay('2027-04-' + String(d).padStart(2, '0'), () => {
     const p = lv(L, L >= 10 ? 'hoason' : null); KINDS(p);
     for (const id of Dy.SLOTS) { const q = D.Quests[id]; if (id === 'd_3' && !p.sect) continue;

@@ -137,7 +137,8 @@
     for (const g of gates) p.portal(g.ex, g.ey, g.q.to, g.q.toX, g.q.toY, M.dirt);
     p.spawn = { x: t.spawn.x + ox, y: t.spawn.y + oy };
     // quái của bãi: chỉ loài mới của đúng loại nơi này. Thôn/thành: cấp tăng liên tục theo khoảng cách. Sơn môn: tám vành đồng tâm, mỗi vành một khu vực mười cấp
-    const pop = Object.values(D.Monsters || {}).filter(m => m.field === f.kind), spawns = [], E0 = 30, span = MG - 18 - E0, ring = PL.rings(f, R), omit = f.seed % 4;
+    const monsterField = f.kind === 'huyen' ? 'thon' : f.kind; // huyện dùng cùng dải quái cấp thấp trong giai đoạn chưa quy hoạch lại
+    const pop = Object.values(D.Monsters || {}).filter(m => m.field === monsterField), spawns = [], E0 = 30, span = MG - 18 - E0, ring = PL.rings(f, R), omit = f.seed % 4;
     for (const g of groups) {
       const d = dist(g.x, g.y); let sp;
       if (f.kind === 'sect') { const k = ring.index(d), band = pop.filter(m => m.band === k + 1), skip = band[omit], c = band.filter(m => m !== skip); sp = c.length ? c[Math.floor(rs() * c.length)].id : null; }

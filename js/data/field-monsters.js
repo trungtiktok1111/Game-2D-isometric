@@ -1,18 +1,18 @@
 (function () {
-  // Quái mới riêng cho bãi săn quanh thôn (Lv1–9), thành (Lv10–19) và sơn môn (Lv10–90, chia tám khu vực theo khoảng cách). Không dùng lại quái của bản đồ chuỗi nhiệm vụ.
+  // Quái mới riêng cho bãi săn quanh thôn và huyện (Lv1–9), thành (Lv10–19) và sơn môn (Lv10–90, chia tám khu vực theo khoảng cách). Không dùng lại quái của bản đồ chuỗi nhiệm vụ.
   // Hình vẽ: do code vẽ (js/creature-art.js) theo bảng LOOKS bên dưới, KHÔNG dùng lại tranh quái cũ. Muốn thay bằng tranh vẽ tay: đặt assets/animals/<id>_run.webp rồi thêm id vào G.Data.PaintedAnimals (xem README).
   const G = globalThis.Game;
   // [bãi, id, tên, cấp, hệ, khu vực sơn môn 1..8]
   const T = [
-    ['village', 'chuot_dong_beo', 'Chuột Đồng Béo', 1, 'tho'],
-    ['village', 'sau_hai_lua', 'Sâu Hại Lúa', 2, 'moc'],
-    ['village', 'cao_cao_xanh', 'Cào Cào Xanh', 3, 'moc'],
-    ['village', 'ech_ao_map', 'Ếch Ao Mập', 4, 'thuy'],
-    ['village', 'ga_rung_cua_sat', 'Gà Rừng Cựa Sắt', 5, 'kim'],
-    ['village', 'cua_dong_cang_do', 'Cua Đồng Càng Đỏ', 6, 'thuy'],
-    ['village', 'chon_hoi_duoi_soc', 'Chồn Hôi Đuôi Sọc', 7, 'moc'],
-    ['village', 'buom_dem_phan_doc', 'Bướm Đêm Phấn Độc', 8, 'moc'],
-    ['village', 'cu_rung_mat_vang', 'Cú Rừng Mắt Vàng', 9, 'tho'],
+    ['thon', 'chuot_dong_beo', 'Chuột Đồng Béo', 1, 'tho'],
+    ['thon', 'sau_hai_lua', 'Sâu Hại Lúa', 2, 'moc'],
+    ['thon', 'cao_cao_xanh', 'Cào Cào Xanh', 3, 'moc'],
+    ['thon', 'ech_ao_map', 'Ếch Ao Mập', 4, 'thuy'],
+    ['thon', 'ga_rung_cua_sat', 'Gà Rừng Cựa Sắt', 5, 'kim'],
+    ['thon', 'cua_dong_cang_do', 'Cua Đồng Càng Đỏ', 6, 'thuy'],
+    ['thon', 'chon_hoi_duoi_soc', 'Chồn Hôi Đuôi Sọc', 7, 'moc'],
+    ['thon', 'buom_dem_phan_doc', 'Bướm Đêm Phấn Độc', 8, 'moc'],
+    ['thon', 'cu_rung_mat_vang', 'Cú Rừng Mắt Vàng', 9, 'tho'],
     ['city', 'doi_an_dem', 'Dơi Ăn Đêm', 10, 'thuy'],
     ['city', 'lung_mat_hung_han', 'Lửng Mật Hung Hăng', 11, 'tho'],
     ['city', 'than_lan_gai', 'Thằn Lằn Gai', 12, 'hoa'],

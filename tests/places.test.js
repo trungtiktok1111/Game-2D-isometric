@@ -4,9 +4,19 @@ const fs = require('fs'), path = require('path');
 const G = loadGame(), Maps = G.Data.Maps, P = G.Data.Props;
 const places = Object.values(Maps).filter(m => m.place);
 const reach = (m, sx, sy) => { const seen = new Set([sy * m.w + sx]), q = [[sx, sy]]; while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || m.tiles[ny][nx] === 3 || seen.has(ny * m.w + nx)) continue; seen.add(ny * m.w + nx); q.push([nx, ny]); } } return seen; };
-test('places: 5 villages, 4 new cities (+ Lạc Hà Thành) and 10 sect mountains exist', () => {
+test('places: 3 thôn and 2 huyện, 4 new cities (+ Lạc Hà Thành) and 10 sect mountains exist', () => {
   const n = k => places.filter(m => m.place === k).length;
-  assert.equal(n('village'), 5); assert.equal(n('sect'), 10); assert.equal(n('city') + (Maps.duongchau.place === 'city' ? 0 : 1), 5);
+  assert.equal(n('thon'), 3); assert.equal(n('huyen'), 2); assert.equal(n('sect'), 10); assert.equal(n('city') + (Maps.duongchau.place === 'city' ? 0 : 1), 5);
+  const names = {
+    lang_hoa_binh: ['An Hòa Thôn', 'thon'], lang_ngu_ben: ['Ngư Giang Thôn', 'thon'],
+    lang_truc_lam: ['Trúc Diêu Thôn', 'thon'], lang_tuyet_linh: ['Tuyết Lĩnh Huyện', 'huyen'],
+    lang_oc_dao: ['Sa Tuyền Huyện', 'huyen'],
+  };
+  for (const [id, [name, kind]] of Object.entries(names)) {
+    assert.equal(Maps[id].name, name); assert.equal(Maps[id].place, kind);
+    assert.equal(G.Places.fieldOf(id).kind, kind);
+  }
+  assert.ok(places.every(m => !/làng|village/i.test(m.name)));
 });
 test('places: every prop uses a packed sprite whose file exists', () => {
   for (const m of places) for (const p of m.props) { assert.ok(P[p.k], m.id + ' ' + p.k); assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets/town', p.k + '.webp')), p.k + ' file'); }
@@ -51,7 +61,7 @@ test('places: buildings are drawn to a human scale (a character is ~65px tall): 
   }
 });
 test('places: houses along a road turn their front to the road (flip chosen from the sprite\'s own facing)', () => {
-  const mk = () => new G.Places.Place({ id: 'x', name: 'x', w: 60, h: 60, kind: 'village', seed: 7 });
+  const mk = () => new G.Places.Place({ id: 'x', name: 'x', w: 60, h: 60, kind: 'thon', seed: 7 });
   const run = (dir, side, k) => { const p = mk(); p.along(dir, 4, 56, 30, 2, side, [k], 1, 0); assert.ok(p.props.length > 3); return p.props.map(q => q.flip); };
   assert.ok(run('h', -1, 'dq_kho_lua').every(f => f === false), 'SW-fronted house north of an east-west road');
   assert.ok(run('h', -1, 'pc_01').every(f => f === true), 'SE-fronted house north of an east-west road gets mirrored');

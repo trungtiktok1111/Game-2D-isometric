@@ -3,8 +3,8 @@ const { loadGame } = require('./load');
 const fs = require('fs'), path = require('path');
 const G = loadGame(), D = G.Data, PL = G.Places, Maps = D.Maps, Mon = D.Monsters;
 const of = k => Object.values(Mon).filter(m => m.field === k);
-test('field monsters: 9 village species (Lv1–9, one per level), 10 city species (Lv10–19), 32 sect species in 8 areas of 4', () => {
-  assert.deepEqual(of('village').map(m => m.level).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+test('field monsters: 9 thôn/huyện species (Lv1–9, one per level), 10 city species (Lv10–19), 32 sect species in 8 areas of 4', () => {
+  assert.deepEqual(of('thon').map(m => m.level).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual(of('city').map(m => m.level).sort((a, b) => a - b), [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
   const s = of('sect'); assert.equal(s.length, 32); assert.equal(D.SectAreas.length, 8);
   D.SectAreas.forEach((a, i) => { const m = s.filter(x => x.band === i + 1); assert.equal(m.length, 4, a.name); for (const x of m) assert.ok(x.level >= a.lo && x.level <= a.hi, x.id + ' in ' + a.name); });
@@ -16,12 +16,12 @@ test('field monsters: every one is new (unique id and name), drawable, drops gea
     assert.ok(m.drops.length > 0 && m.drops.every(d => G.Data.Items[d.item].type !== 'potion'), m.id + ' drops'); assert.ok(m.hp > 0 && m.dmg > 0 && m.exp > 0);
   }
 });
-test('field monsters: no old (quest-chain) monster appears in any village, city or sect hunting ground, and vice versa', () => {
-  for (const f of PL.FIELDS) { const m = Maps[f.town]; assert.ok(m.monsterSpawns.length > 50, f.town + ' packs'); for (const sp of m.monsterSpawns) assert.equal(Mon[sp.monster].field, f.kind, f.town + ' ' + sp.monster); }
+test('field monsters: no old (quest-chain) monster appears in any thôn, huyện, city or sect hunting ground, and vice versa', () => {
+  for (const f of PL.FIELDS) { const m = Maps[f.town]; assert.ok(m.monsterSpawns.length > 50, f.town + ' packs'); for (const sp of m.monsterSpawns) assert.equal(Mon[sp.monster].field, f.kind === 'huyen' ? 'thon' : f.kind, f.town + ' ' + sp.monster); }
   for (const id of ['huongthuy', 'bacthaonguyen', 'thanhthanh', 'tuyetson', 'sa_mac', 'hoa_dia']) for (const sp of Maps[id].monsterSpawns) assert.ok(!Mon[sp.monster].field, id + ' keeps its own monsters');
 });
-test('village hunting grounds: levels 1–9 only, the farther from the village the higher (max 9)', () => {
-  for (const f of PL.FIELDS.filter(f => f.kind === 'village')) {
+test('thôn/huyện hunting grounds: levels 1–9 only, the farther from the settlement the higher (max 9)', () => {
+  for (const f of PL.FIELDS.filter(f => ['thon', 'huyen'].includes(f.kind))) {
     const m = Maps[f.town], z = m.safeZone, d = s => Math.max(z.x0 - s.x, s.x - z.x1, z.y0 - s.y, s.y - z.y1, 0);
     const L = s => Mon[s.monster].level; for (const s of m.monsterSpawns) assert.ok(L(s) >= 1 && L(s) <= 9, f.town + ' Lv' + L(s));
     const near = m.monsterSpawns.filter(s => d(s) < 38), far = m.monsterSpawns.filter(s => d(s) > 50); assert.ok(near.length && far.length);
