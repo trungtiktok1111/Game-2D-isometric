@@ -1,12 +1,14 @@
 # An Hòa Thôn — tiến độ bản đồ
 
+**Kết luận duyệt góc:** ảnh toàn cảnh cũ là tranh ý tưởng nhìn gần từ trên xuống; **không đạt góc gameplay isometric**. Mặt bằng và runtime dưới đây chỉ là bản nháp cấu trúc, không phải cảnh đồ họa đã duyệt. Xem `an-hoa-thon-projection-audit.md`; hình so sánh có thể tạo cục bộ bằng công cụ đi kèm khi có ảnh gốc.
+
 ## Mặt bằng và runtime
 
-- Nguồn tọa độ: `an-hoa-thon-layout.json`, 240×240 ô.
+- Nguồn tọa độ: `an-hoa-thon-layout.json`, 240×240 ô; trạng thái `topology_draft_visual_rejected`.
 - Cảnh game được biên dịch bằng `tools/build_an_hoa_runtime.py` vào `js/data/an-hoa.js` cho cả client và server.
 - Vùng an toàn 96×96, ba cầu, 17 điểm bãi quái (68 cụm sinh quái nhỏ), đường cổng tây → sân đình → cầu giữa → bãi lau.
 - Mặt nước và chân nhà chặn đi; cầu mở lối qua sông. Đường đi dùng A* của game.
-- Tài nguyên môi trường đang hiển thị bằng sprite cũ trong `assets/town`. Chúng **không khớp** tranh toàn cảnh và chưa được nghiệm thu mỹ thuật.
+- Tài nguyên môi trường đang hiển thị bằng sprite cũ trong `assets/town`. Chúng chưa được nghiệm thu mỹ thuật; ảnh toàn cảnh cũ cũng không thể cắt thành sprite/tile để thay thế.
 
 ## Khóa góc vẽ
 
@@ -24,6 +26,6 @@
 
 ## Việc cần tiếp
 
-1. Chốt một sprite đình với bốn góc chân đúng khung 12×5, cùng scale với người và lưới 64×32.
-2. Vẽ riêng cổng, ba cầu, hai mẫu nhà, một cụm trúc và nền/viền đường cho đoạn mẫu; đo alpha, pivot, footprint và va chạm trước khi lắp.
-3. Chụp và kiểm gameplay thật ở cổng, sân đình, cầu giữa và bãi lau, sau đó mới mở rộng toàn bộ bản đồ.
+1. Dựng lại mặt bằng hình thoi ở camera game; giữ ý tưởng thôn bên sông, đường qua ba cầu và các bãi quái, nhưng kiểm lại từng vị trí và bề rộng lối đi sau khi chiếu lên màn hình.
+2. Chốt một đoạn mẫu cổng → sân đình → cầu giữa → bãi lau; dựng nền/đường trước, sau đó đặt chân nhà, cổng, cầu, trúc theo cùng hai trục chéo. Chốt sprite đình với bốn góc chân khớp khung 12×5 ô.
+3. Tách mặt đất, vật chặn, thân công trình và lớp mái/đỉnh cây che khuất; đo alpha, pivot, footprint, va chạm và tỉ lệ nhân vật. Chụp kiểm gameplay thực tế trước khi mở rộng toàn bản đồ.
