@@ -1,0 +1,19 @@
+{
+  "grid": [
+    240,
+    240
+  ],
+  "safe_zone": [
+    72,
+    72,
+    96,
+    96
+  ],
+  "bridges": 3,
+  "road_tiles_connected": 7164,
+  "walkable_tiles_connected": 55548,
+  "destinations_reached_on_roads": 37,
+  "monster_packs_reached": 17,
+  "water_crossings_outside_bridges": 0,
+  "building_overlap_with_roads": 0
+}
