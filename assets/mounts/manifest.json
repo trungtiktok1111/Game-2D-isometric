@@ -1,143 +1,28 @@
 {
-  "version": 1,
-  "status": "integrated_pending_art_review",
-  "camera": "2D isometric; 2:1 ground diamond; eight actor facing directions",
-  "atlas": {
-    "columns": 4,
+  "version": 2,
+  "status": "whole_painted_mounts_for_all_17_skins",
+  "camera": "2D isometric; 2:1 ground diamond; eight facing directions",
+  "direction_order": ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
+  "layout": {
+    "columns": 8,
     "rows": 8,
-    "direction_order": [
-      "E",
-      "SE",
-      "S",
-      "SW",
-      "W",
-      "NW",
-      "N",
-      "NE"
-    ],
-    "animation": "four individually painted gallop phases; stationary frame 2",
-    "size_px": [
-      768,
-      1536
-    ],
-    "cell_px": [
-      192,
-      192
-    ],
-    "hoof_anchor_px": [
-      96,
-      178
-    ],
-    "runtime_scale": 0.43,
-    "seat_offset_x_px_by_direction": [
-      -7,
-      -4,
-      0,
-      4,
-      7,
-      4,
-      0,
-      -4
-    ],
-    "seat_y_px_from_ground": -37,
-    "background": "true alpha; transparent borders around each cell",
-    "collision": "uses the actor's existing foot position and navigation footprint"
-  },
-  "mounts": [
-    {
-      "id": "ngua_xich_tho",
-      "file": "ngua_xich_tho_run.webp",
-      "coat": "red chestnut",
-      "tack": "red leather and bronze"
-    },
-    {
-      "id": "ngua_bach_long",
-      "file": "ngua_bach_long_run.webp",
-      "coat": "pearl white",
-      "tack": "blue and silver"
-    }
-  ],
-  "rider_layering": "far bent leg, horse body and saddle, rider torso clipped above waist, near bent leg",
-  "checks": {
-    "dimensions": "pass",
-    "alpha_and_cell_borders": "pass",
-    "frame_count_and_distinctness": "pass",
-    "runtime_visual_review": "pending",
-    "seated_pilot_alpha_and_cell_borders": "pending technical verification",
-    "seated_pilot_runtime_visual_review": "pending"
-  },
-  "painted_seated_pilot": {
-    "status": "integrated_for_caibang_nam_on_ngua_xich_tho",
-    "source": [
-      "pilot-assets/mounted-rust.png",
-      "pilot-assets/mounted-green.png"
-    ],
-    "exports": [
-      "caibang_nam_rust_seated.webp",
-      "caibang_nam_green_seated.webp"
-    ],
-    "directions": [
-      "E",
-      "SE",
-      "S",
-      "SW",
-      "W",
-      "NW",
-      "N",
-      "NE"
-    ],
     "frames_per_direction": 8,
-    "cell_px": [
-      192,
-      192
-    ],
-    "hoof_anchor_px": [
-      96,
-      178
-    ],
-    "scale": 0.43,
-    "background": "true alpha",
-    "outfit_selection": "rust default; green when entity.look.mountedOutfit is green",
-    "scope": "Cái Bang male on Xích Thố only; the other 16 skins and Bạch Long still use the legacy rider path",
-    "limitations": "Whole painted horse-and-rider frames; armor, horse coat and held weapon cannot be independently swapped in these frames.",
-    "animation_fps": 14,
-    "atlas_size_px": [
-      1536,
-      1536
-    ],
-    "reference_motion": "User supplied Full_Pack.zip is motion reference only; its side/front pixel art cannot be rotated into an isometric view.",
-    "source_phases": "all original eight independently painted phases; fixed scale and hoof pivot"
-  },
-  "repainted_gallop_pilot": {
-    "status": "integrated_for_visual_review",
-    "skin": "caibang_nam",
-    "mount": "ngua_xich_tho",
-    "outfit": "rust",
-    "source_directory": "pilot-assets/mounted-gait-source",
-    "export": "caibang_nam_rust_gallop_v2.webp",
-    "direction_order": ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
-    "painted_gallop_poses_per_direction": 8,
-    "atlas_size_px": [1536, 1536],
-    "cell_px": [192, 192],
-    "background": "RGBA export with red generation matte removed",
-    "motion_reference": "User's boar and spider sheets informed gait timing, not horse pixels or projection",
-    "remaining_limitations": "The original flattened pilot remains for comparison. Runtime uses modular_mount_v1 for all 17 official skins."
-  },
-  "modular_mount_v1": {
-    "status": "integrated_for_runtime_review",
-    "shared_horse": "horse_gallop_common.webp",
-    "source_directory": "pilot-assets/modular-mount-source",
-    "rider_template": "rider_{skin}.webp; rider_caibang_nam_green.webp for the alternate outfit",
-    "skin_count": 17,
-    "directions": ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
-    "horse_frames_per_direction": 8,
-    "rider_poses_per_direction": 1,
+    "atlas_px": [1536, 1536],
     "cell_px": [192, 192],
     "hoof_anchor_px": [96, 178],
     "runtime_scale": 0.43,
-    "coat_variants": "Chestnut source; restrained silver-gray horse derived by palette conversion in memory, with painted shadows retained",
-    "normalized_rider_visible_height_px": 82,
-    "tack": "Painted saddle and reins in the common horse artwork; accessory swapping requires separate tack artwork",
-    "limitations": "Rider pose is one painting per direction with small vertical follow motion; the alternate Cái Bang male outfit is separate, while other outfit swaps, weapons and saddle accessories do not yet have separate equipment art."
-  }
+    "background": "transparent RGBA",
+    "animation_fps": 14
+  },
+  "art": {
+    "skins": ["thieulam", "vodang_nam", "vodang_nu", "caibang_nam", "caibang_nu", "duongmon_nam", "duongmon_nu", "ngudoc_nam", "ngudoc_nu", "minhgiao_nam", "minhgiao_nu", "conlon_nam", "conlon_nu", "hoason_nam", "hoason_nu", "ngamy_nu", "como_nu"],
+    "chestnut": "assets/mounts/mounted_{skin}.webp",
+    "white": "assets/mounts/mounted_{skin}_white.webp",
+    "extra_outfit": "assets/mounts/mounted_caibang_nam_green.webp and mounted_caibang_nam_green_white.webp",
+    "rendering": "Every frame is a single complete rider, saddle, reins and horse painting. No separate rider or horse sprites are composited at runtime.",
+    "white_coat": "Recolored copy of each complete mounted painting, with identical gait and silhouette.",
+    "custom_outfit_fallback": "A player with a custom basic outfit uses a complete mounted Cái Bang male painting until a dedicated whole mounted atlas exists.",
+    "limitations": "Changes beyond the provided coat and Cái Bang green outfit require painting a new complete mounted animation."
+  },
+  "collision": "existing actor ground position and navigation footprint"
 }
