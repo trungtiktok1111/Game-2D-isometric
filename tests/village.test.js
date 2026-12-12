@@ -1,7 +1,8 @@
 const { test, assert } = require('./harness');
 const { loadGame } = require('./load');
 const G = loadGame(), Maps = G.Data.Maps, P = G.Data.Props, PL = G.Places;
-const VIL = PL.VOPT.map(v => Maps[v.id]);
+// An Hòa has its own authored 240×240 plan and is covered by an-hoa.test.js.
+const VIL = PL.VOPT.filter(v => v.id !== 'lang_hoa_binh').map(v => Maps[v.id]);
 const isHouse = (m, p) => p.fp > 0 && PL.VOPT.find(v => v.id === m.id).houses.includes(p.k);
 const roadAt = (m, x, y) => m.tiles[y] && m.tiles[y][x] !== 3 && m.ground[y][x] === 1;   // đất nện/đường
 test('settlement: a communal hall (đình) with a well and a big tree stands in a plaza at the middle, hall at the north side facing south', () => {

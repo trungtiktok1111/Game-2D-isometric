@@ -41,7 +41,7 @@
     const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, s = i; if (l < open.length && open[l][0] < open[s][0]) s = l; if (r < open.length && open[r][0] < open[s][0]) s = r; if (s === i) break; [open[s], open[i]] = [open[i], open[s]]; i = s; } } return top; };
     g.set(k(from.x, from.y), 0); push([oct(from, goal), from.x, from.y]);
     let best = { x: from.x, y: from.y, h: oct(from, goal) }, found = false, exp = 0;
-    while (open.length && exp++ < 8000) {
+    while (open.length && exp++ < Math.max(8000, m.w * m.h)) {
       const [, x, y] = pop(); const ck = k(x, y);
       if (closed.has(ck)) continue; closed.add(ck);
       const h = oct({ x, y }, goal);
