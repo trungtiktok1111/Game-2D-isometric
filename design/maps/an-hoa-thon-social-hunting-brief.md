@@ -15,9 +15,18 @@ Trạng thái: **bản yêu cầu bố cục để duyệt**, chưa phải bố 
 - Có đường vòng ngoài nối các phân khu; từ thôn đi ra phía tây, bắc và nam. Ba cầu nối bờ tây và bờ đông; mỗi đầu cầu nối vào đường và có vùng thoát rộng. Các nhánh không kết thúc tại một bãi cô lập.
 - Khi đưa vào layout, đo thực tế bề rộng đường, diện tích liên thông của từng bãi, số vị trí sinh quái và lối ra vào bằng lưới 64×32 của game; thử va chạm, A*, mật độ người chơi và ngựa trong cảnh chạy thật. Hình minh họa tự nó không chứng minh các điều kiện đó.
 
+## Kết nối với Sơn Hà Xã Tắc
+
+- Bản đồ thế giới là **mạng các địa điểm và tuyến đi**; thôn, huyện, thành, sơn môn và vùng hoang dã đều là nút. Đường ra khỏi một map phải trùng một tuyến trên bản đồ thế giới, có map đích xác định và có đường đi tiếp ở map đích. Những đường mòn kết thúc ngay tại rìa tranh mà không có đích là lỗi thiết kế.
+- Từng điểm chuyển vùng có cặp dữ liệu hai chiều: `map nguồn / ô ra / map đích / ô đến`, cửa hoặc lối nhận biết bằng hình, tiếp cận được bằng A*, ô đến thông thoáng và nằm trên đường phù hợp cảnh quan. Nếu chỉ cho đi một chiều hoặc cần mở khóa, ghi rõ bằng luật nhiệm vụ thay vì bỏ quên chiều về.
+- Trục giao thông phải đi từ sân thôn → cổng → đường qua vành đai quái → rìa map → map kế bên. Đường vòng săn quái nhánh vào trục này nhưng không thay thế tuyến liên vùng. Bờ sông, dãy núi, vách đá và cầu giới hạn chỗ băng qua; không đặt cổng dịch chuyển lên nước hoặc vách không đi được.
+- Hiện runtime An Hòa Thôn chỉ có **một** lối ra ở mép tây dẫn đến `huongthuy` (Lục Thủy Cốc), từ đó mới tới Lạc Hà Thành và các vùng tiếp theo. Đây là kết nối hiện có, **chưa phải** mạng Sơn Hà Xã Tắc đầy đủ. Các lối bắc/nam/đông trong bản vẽ hiện chỉ là đề xuất; tên đích và tọa độ hai đầu phải được duyệt trong sơ đồ thế giới trước khi tạo portal thật.
+- Kiểm toàn hệ thống: mọi map có thể đến từ ít nhất một tuyến đã định, đường qua biên có cặp chuyển vùng, người chơi đến nơi không mắc trong vật cản, có lối quay về, các tuyến đến thôn/huyện/thành và vùng luyện cấp đúng theo địa lý chung.
+
 ## Việc kiểm trước khi thay runtime
 
 1. Phóng to lại toàn cảnh theo camera 2:1 và đánh dấu ranh an toàn, sân, cổng, ba cầu, tám vùng săn cùng các tuyến vòng.
 2. Kiểm các footprint nhà/quầy và các ô tiếp cận NPC; giữ khoảng trống sân, tách khu chờ ngựa khỏi dòng người.
 3. Rải nhiều cụm quái trong từng vùng rộng; đo vùng đi được liên tục và kiểm tuyến đến/từ từng cụm.
 4. Cho người chơi thử tập trung ở sân và nhiều tổ đội đánh quái đồng thời; sửa điểm nghẽn trước khi tạo đủ tài nguyên mỹ thuật.
+5. Vẽ và duyệt đồ thị Sơn Hà Xã Tắc cho các map hiện có; chỉ sau đó gắn thêm cổng An Hòa và kiểm chuyển vùng hai chiều trên cả client/server.
