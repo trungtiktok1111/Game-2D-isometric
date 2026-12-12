@@ -153,10 +153,7 @@
       else if (e.isMonster) drawMonster(c, e, st, V, dir, t);
       else if (e.mounted && st.name !== 'die' && G.MountSprites) {
         c.scale(V.flip, 1); // Atlas có đủ 8 hướng, không lật ảnh ngựa/người.
-        if (!G.MountSprites.draw(c, e, sprite, look, dir, st, t, V)) {
-          if (sprite) G.Sprites.draw(c, sprite, dir, G.Sprites.pose({ name: 'idle', p: 0 }, dir, t, sprite));
-          else { c.scale(V.flip, 1); Figure.human(c, look, V, { name: 'idle', p: 0 }, t); }
-        }
+        G.MountSprites.draw(c, e, skin, look, dir, st, t, V);
       }
       else if (e.isNpc && G.NpcSprites && G.NpcSprites.has(e.npcId)) {
         c.scale(V.flip, 1); // ảnh đã có tám hướng thật, không lật ngang
