@@ -9,8 +9,9 @@
   S.IDS = Object.keys(S.DEF);
   const CC = { stun: 1, freeze: 1, slow: 1, root: 1 }, DOT = { poison: 1, burn: 1, bleed: 1 };
   const STUN_IMMUNE = 3, BOSS_CC = 0.4, MAX_STACK = 3, FREEZE_BONUS = 0.15;
-  S.has = (e, id) => !!e && ((!!e.st && !!e.st[id] && e.st[id].t > 0) || (id === 'stun' && e.stunned > 0) || (id === 'poison' && !!e.poison && e.poison.t > 0));
-  S.any = e => !!e && ((!!e.st && Object.keys(e.st).length > 0) || e.stunned > 0 || !!e.poison);
+  const IDX = {}; S.IDS.forEach((k, i) => { IDX[k] = i; });
+  S.has = (e, id) => !!e && (e.remote ? ((e.stMask | 0) >> IDX[id]) & 1 : 0) || !!e && !e.remote && ((!!e.st && !!e.st[id] && e.st[id].t > 0) || (id === 'stun' && e.stunned > 0) || (id === 'poison' && !!e.poison && e.poison.t > 0));
+  S.any = e => !!e && (e.remote ? (e.stMask | 0) > 0 : false) || !!e && !e.remote && ((!!e.st && Object.keys(e.st).length > 0) || e.stunned > 0 || !!e.poison);
   S.cantAct = e => S.has(e, 'stun') || S.has(e, 'freeze');
   S.cantMove = e => S.cantAct(e) || S.has(e, 'root');
   S.silenced = e => S.has(e, 'silence');
@@ -43,10 +44,14 @@
       if (dead) break;
     }
   };
+  // đồng bộ online: mỗi hiệu ứng một bit (theo thứ tự S.IDS); người chơi khác chỉ cần biết đang dính hiệu ứng nào để vẽ biểu tượng
+  S.MASK_MAX = (1 << S.IDS.length) - 1;
+  S.mask = e => { let m = 0; for (const id of S.IDS) if (S.has(e, id)) m |= 1 << IDX[id]; return m; };
+  S.setMask = (e, n) => { e.stMask = Number.isInteger(n) && n >= 0 && n <= S.MASK_MAX ? n : 0; };
   S.cleanse = function (e) { if (!e) return; e.st = {}; if (e.isMonster) { e.stunned = 0; e.poison = null; } };
   S.cleanseBad = e => S.cleanse(e);
   S.list = function (e) {
-    const out = []; for (const id of S.IDS) { if (S.has(e, id)) { const x = (e.st && e.st[id]) || (id === 'stun' ? { t: e.stunned } : e.poison); out.push({ id, icon: S.DEF[id].icon, name: S.DEF[id].name, t: Math.max(0, x.t) }); } }
+    const out = []; for (const id of S.IDS) { if (S.has(e, id)) { const x = (e.st && e.st[id]) || (id === 'stun' && e.stunned > 0 ? { t: e.stunned } : e.poison && id === 'poison' ? e.poison : { t: 1 }); out.push({ id, icon: S.DEF[id].icon, name: S.DEF[id].name, t: Math.max(0, x.t) }); } }
     return out;
   };
   // ---- đẩy lùi / kéo: dịch quái dọc đường thẳng, dừng khi gặp ô không đi được ----

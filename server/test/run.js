@@ -32,6 +32,10 @@ let n = 0, fails = 0; const t = async (name, f) => { try { await f(); n++; conso
     assert.equal((await a.wait(m => m.type === 'join')).p.name, 'Bobby');
     await new Promise(r => setTimeout(r, 650)); assert.ok((await b.req('pos', { x: eb.me.x + 1, y: eb.me.y, f: 1 })).ok);
     const snap = await a.wait(m => m.type === 'snap' && m.p.some(q => q[0] === cb.id && q[1] === eb.me.x + 1)); assert.equal(snap.p.find(q => q[0] === cb.id)[1], eb.me.x + 1);
+    assert.ok((await b.req('pos', { x: eb.me.x + 1, y: eb.me.y, f: 1, s: 5 })).ok);   // hiệu ứng trạng thái (mặt nạ bit) đi kèm vị trí
+    const snap2 = await a.wait(m => m.type === 'snap' && m.p.some(q => q[0] === cb.id && q[4] === 5)); assert.equal(snap2.p.find(q => q[0] === cb.id)[4], 5);
+    assert.ok((await b.req('pos', { x: eb.me.x + 1, y: eb.me.y, f: 1, s: 'xx' })).ok);   // giá trị rác bị bỏ về 0
+    const snap3 = await a.wait(m => m.type === 'snap' && m.p.some(q => q[0] === cb.id && q[4] === 0)); assert.equal(snap3.p.find(q => q[0] === cb.id)[4], 0);
     assert.ok((await a.req('chat', { channel: 'tonghop', text: 'xin chào' })).ok); assert.equal((await b.wait(m => m.type === 'chat')).sender, 'Alice');
     b.s.close(); assert.equal((await a.wait(m => m.type === 'leave')).id, cb.id);
     a.s.close();

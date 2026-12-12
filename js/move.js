@@ -23,6 +23,7 @@
   M.leap = function (p, dx, dy) {
     if (p.dead) return { ok: false, reason: 'dead' };
     if (p.leap) return { ok: false, reason: 'busy' };
+    if (G.Status && G.Status.cantMove(p)) return { ok: false, reason: 'status' };   // choáng / băng / trói chân: không phi thân được
     if ((p.leapCd || 0) > 0) return { ok: false, reason: 'cooldown' };
     if (p.stamina < M.LEAP_COST) return { ok: false, reason: 'stamina' };
     if (!dx && !dy) return { ok: false, reason: 'dir' };
@@ -34,5 +35,5 @@
     }
     return { ok: false, reason: 'blocked' };
   };
-  M.REASON = { stamina: 'Thể lực không đủ để phi thân.', cooldown: 'Khinh công chưa hồi.', blocked: 'Phía trước không có chỗ đáp xuống.', dir: 'Hãy chọn hướng (giữ phím di chuyển) rồi phi thân.', busy: '', dead: '' };
+  M.REASON = { status: 'Đang bị khống chế, chưa thể phi thân.', stamina: 'Thể lực không đủ để phi thân.', cooldown: 'Khinh công chưa hồi.', blocked: 'Phía trước không có chỗ đáp xuống.', dir: 'Hãy chọn hướng (giữ phím di chuyển) rồi phi thân.', busy: '', dead: '' };
 })();

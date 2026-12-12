@@ -24,13 +24,13 @@
   O.remove = function (id) { const r = byId.get(id); if (!r) return; byId.delete(id); const i = O.remotes.indexOf(r); if (i >= 0) O.remotes.splice(i, 1); };
   O.setPlayers = function (list) { byId = new Map(); O.remotes.length = 0; if (Array.isArray(list)) for (const p of list) O.add(p); };
   O.setSelf = function (me) { O.selfId = me && me.id; O.remove(O.selfId); last = null; posT = 0; };
-  O.snap = function (arr) { if (!Array.isArray(arr)) return; for (const q of arr) { if (!Array.isArray(q) || q.length < 3 || !num(q[1]) || !num(q[2])) continue; const r = byId.get(q[0]); if (r) r.target = { x: q[1], y: q[2], f: num(q[3]) ? q[3] : r.target.f }; } };
+  O.snap = function (arr) { if (!Array.isArray(arr)) return; for (const q of arr) { if (!Array.isArray(q) || q.length < 3 || !num(q[1]) || !num(q[2])) continue; const r = byId.get(q[0]); if (r && G.Status) G.Status.setMask(r, q[4]); if (r) r.target = { x: q[1], y: q[2], f: num(q[3]) ? q[3] : r.target.f }; } };
   O.tickPos = function (dt, p) {
     posT += dt; if (O.busy || !N.open() || posT < POS_EVERY) return;
-    if (last && last.x === p.pos.x && last.y === p.pos.y && last.f === p.facing) return;
+    const sm = G.Status ? G.Status.mask(p) : 0; if (last && last.x === p.pos.x && last.y === p.pos.y && last.f === p.facing && last.s === sm) return;
     O.flushPos(p);
   };
-  O.flushPos = function (p) { if (!N.open()) return; last = { x: p.pos.x, y: p.pos.y, f: p.facing }; posT = 0; N.send('pos', { x: Math.round(p.pos.x * 100) / 100, y: Math.round(p.pos.y * 100) / 100, f: Math.round(p.facing * 100) / 100 }); };
+  O.flushPos = function (p) { if (!N.open()) return; const sm = G.Status ? G.Status.mask(p) : 0; last = { x: p.pos.x, y: p.pos.y, f: p.facing, s: sm }; posT = 0; N.send('pos', { s: sm, x: Math.round(p.pos.x * 100) / 100, y: Math.round(p.pos.y * 100) / 100, f: Math.round(p.facing * 100) / 100 }); };
   O.resetPos = function () { last = null; posT = POS_EVERY; };
 
   // ---- chat thật ----

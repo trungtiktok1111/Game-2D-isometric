@@ -126,7 +126,7 @@ function createHub(opts) {
         out(conn, { type: 'correct', x: p.x, y: p.y, why: bad }); fail(conn, m, bad, { x: p.x, y: p.y });
         if (p.viol.length >= LIM.CHEAT_N) kick(conn, 'cheating'); return;
       }
-      p.x = m.x; p.y = m.y; if (isNum(m.f)) p.f = m.f; p.lastPosT = now(); p.ver++; res(conn, m, {});
+      p.x = m.x; p.y = m.y; if (isNum(m.f)) p.f = m.f; p.s = Number.isInteger(m.s) && m.s >= 0 && m.s < 1024 ? m.s : 0; p.lastPosT = now(); p.ver++; res(conn, m, {});
     },
     travel(conn, m) {
       const p = conn.player; if (!p) return fail(conn, m, 'not_in_world'); if (typeof m.to !== 'string' || !Maps[m.to] || isInstanceMap(m.to)) return fail(conn, m, 'invalid');
@@ -203,7 +203,7 @@ function createHub(opts) {
       for (const o of list) {
         if (o === v) continue; const near = cheb(o, v) <= LIM.AOI;
         if (!near) { v.seen.delete(o.id); continue; }
-        if (v.seen.get(o.id) !== o.ver) { v.seen.set(o.id, o.ver); arr.push([o.id, o.x, o.y, o.f]); }
+        if (v.seen.get(o.id) !== o.ver) { v.seen.set(o.id, o.ver); arr.push([o.id, o.x, o.y, o.f, o.s | 0]); }
       }
       if (arr.length) out(v.conn, { type: 'snap', t, p: arr });
     }
