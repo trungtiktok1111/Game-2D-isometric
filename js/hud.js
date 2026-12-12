@@ -162,9 +162,9 @@
   };
   H.renderBuffs = function (p) {
     const box = $('buffs'); box.textContent = '';
-    const list = p.buffs.map(b => ({ icon: b.icon, t: Math.ceil(b.remaining) + 's' })).concat(p.mounted ? [{ icon: '🐎', t: '∞' }] : []);
+    const list = p.buffs.map(b => ({ icon: b.icon, t: Math.ceil(b.remaining) + 's' })).concat(p.mounted ? [{ icon: '🐎', t: '∞' }] : []).concat(G.Status ? G.Status.list(p).map(x => ({ icon: x.icon, t: Math.ceil(x.t) + 's', bad: x.name })) : []);
     if (!list.length) { const b = el('div', 'buff frame', box, 'N/A'); b.style.fontSize = '9px'; return; }
-    for (const x of list) { const b = el('div', 'buff frame', box, x.icon); el('small', '', b, x.t); }
+    for (const x of list) { const b = el('div', 'buff frame' + (x.bad ? ' bad' : ''), box, x.icon); if (x.bad) b.title = x.bad; el('small', '', b, x.t); }
   };
   H.renderParty = function (p, bots) {
     const box = $('party'); box.textContent = ''; const col = { Tong: '#3b6fd4', Kim: '#b3382c' }, ms = G.Party ? G.Party.members(p) : [];

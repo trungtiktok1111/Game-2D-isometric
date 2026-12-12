@@ -41,7 +41,8 @@
     maxMp() { return Math.round((50 + 10 * (this.level - 1) + (this.bonus().mp || 0) + (G.Stats ? G.Stats.bonus(this).mp : 0)) * (1 + this.sectPassive().mpPct)); }
     petBonus() { return G.Pets ? G.Pets.bonus(this) : { dmgPct: 0, hpPct: 0 }; }
     sectPassive() { return G.Sects ? G.Sects.passive(this) : { hpPct: 0, mpPct: 0, dmgPct: 0 }; }
-    speedMul() { return ((G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1) * (this.sprint ? G.Move.SPRINT_MUL : 1); }
+    step(dt) { if (G.Status && G.Status.cantMove(this)) { this.path = []; return false; } return super.step(dt); }
+    speedMul() { return (G.Status ? G.Status.speedMul(this) : 1) * ((G.Mount && G.Mount.speedMultiplier) ? G.Mount.speedMultiplier(this) : 1) * (this.sprint ? G.Move.SPRINT_MUL : 1); }
     gainExp(n) {
       if (this.level >= G.Const.MAXLV) { this.exp = 0; return 0; }
       n = Math.round(n * (G.Guild && G.Guild.expMult ? G.Guild.expMult(this) : 1)); this.exp += n; let gained = 0;
@@ -63,6 +64,7 @@
       super({ x, y }); this.def = def; this.name = def.name; this.level = def.level; this.element = def.element; this.maxHp = def.hp; this.hp = def.hp;
       this.spawn = { x, y }; this.state = 'idle'; this.speed = def.speed; this.timer = U.rand() * 2; this.atkCd = 0; this.respawnIn = 0; this.provoked = false; this.repath = 0; this.isMonster = true;
     }
+    speedMul() { return (G.Status ? G.Status.speedMul(this) : 1) * (this.enraged ? 1.2 : 1); }
     takeDamage(n) {
       if (this.state === 'dead') return false;
       this.hp -= n; this.provoked = true;
@@ -71,7 +73,7 @@
     }
     update(dt, playerTile) {
       this.atkCd -= dt;
-      if (this.state === 'dead') { if (this.noRespawn) return null; this.respawnIn -= dt; if (this.respawnIn <= 0) { this.hp = this.maxHp; this.state = 'idle'; this.provoked = false; this.poison = null; this.stunned = 0; this.teleport(this.spawn); } return null; }
+      if (this.state === 'dead') { if (this.noRespawn) return null; this.respawnIn -= dt; if (this.respawnIn <= 0) { this.hp = this.maxHp; this.state = 'idle'; this.provoked = false; this.poison = null; this.stunned = 0; this.st = {}; this.teleport(this.spawn); } return null; }
       if (this.stunned > 0) { this.stunned -= dt; this.path = []; return null; } // bị choáng: đứng yên, không đánh
       const d = playerTile ? dist(this.tile, playerTile) : Infinity;
       const far = dist(this.tile, this.spawn) > 14;
@@ -80,15 +82,17 @@
       if (wantsFight) {
         if (Math.max(Math.abs(this.tile.x - playerTile.x), Math.abs(this.tile.y - playerTile.y)) <= 1) {
           this.state = 'attack'; this.path = []; this.facing = Math.atan2(playerTile.y - this.tile.y, playerTile.x - this.tile.x);
-          if (this.atkCd <= 0) { this.atkCd = 1.2; return { attack: this.def.dmg }; }
+          if (this.atkCd <= 0) { this.atkCd = 1.2 / (G.Status ? G.Status.speedMul(this) : 1); return { attack: this.def.dmg * (this.enraged ? 1.25 : 1) }; }
           return null;
         }
+        if (G.Status && G.Status.has(this, 'root')) { this.path = []; this.state = 'chase'; return null; }   // bị trói chân: đứng yên, chưa tới tầm thì không đánh được
         this.state = 'chase'; this.repath -= dt;
         if (this.repath <= 0 || !this.path.length) { this.repath = 0.5; const p = G.Map.findPath(this.tile, playerTile); this.setPath(p.slice(0, p.length > 1 ? p.length - 1 : 1)); }
         this.step(dt); return null;
       }
       if (this.state === 'chase' || this.state === 'attack') this.state = 'idle';
       if (this.state === 'idle' || this.state === 'wander') {
+        if (this.path.length && G.Status && G.Status.has(this, 'root')) this.path = [];
         if (this.path.length) { this.state = 'wander'; this.step(dt); if (!this.path.length) this.state = 'idle'; }
         else { this.state = 'idle'; this.timer -= dt; if (this.timer <= 0) { this.timer = 0.6 + U.rand() * 2.4; const tx = this.spawn.x + U.randInt(-7, 7), ty = this.spawn.y + U.randInt(-7, 7); if (G.Map.isWalkable(tx, ty)) this.setPath(G.Map.findPath(this.tile, { x: tx, y: ty })); } }
       }

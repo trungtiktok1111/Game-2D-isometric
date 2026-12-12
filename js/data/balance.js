@@ -15,7 +15,7 @@
   B.SECT = { thieulam: 1.81, vodang: 0.97, caibang: 1.69, nga_mi: 1.18, duongmon: 0.9, ngudoc: 0.93, minhgiao: 1, hoason: 1, conlon: 1.13, como: 0.99 };
   B.sectMul = sect => (sect && B.SECT[sect]) || 1;
   B.ATTACK_CD = 1.2;     // quái đánh mỗi 1,2 giây (entities.js)
-  B.SOLO_LOSS = 0.06;    // một con quái cùng cấp lấy đi ~6% máu tối đa của người chơi chuẩn (bãi quái đông, hay xúm 3–5 con nên một con phải nhẹ)
+  B.SOLO_LOSS = 0.055;    // (đã trừ phần hiệu ứng độc/đốt/chảy máu của quái) một con quái cùng cấp lấy đi ~6% máu tối đa của người chơi chuẩn (bãi quái đông, hay xúm 3–5 con nên một con phải nhẹ)
   B.K_HP = 1;            // hệ số hiệu chỉnh sau khi đo thực tế (hụt đòn, thời gian áp sát...)
   B.K_DMG = 1;
   B.ttk = L => 3 + 0.03 * L;                                    // giây hạ một con cùng cấp (người chơi chuẩn): 3 s (Lv1) → 5,7 s (Lv90); người cộng điểm/trang bị kém chậm gấp ~2

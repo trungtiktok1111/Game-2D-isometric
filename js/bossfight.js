@@ -52,7 +52,7 @@
   // hồi sinh: máu đầy, ở một chỗ ngẫu nhiên khác
   function revive() {
     const e = B.entity, m = G.Data.Maps[e.mapId], at = B.pickSpot(m);
-    e.hp = e.maxHp; e.state = 'idle'; e.provoked = false; e.poison = null; e.stunned = 0; e.path = []; e.spawn = { x: at.x, y: at.y }; e.teleport(at);
+    e.hp = e.maxHp; e.state = 'idle'; e.provoked = false; e.poison = null; e.stunned = 0; e.st = {}; e.enraged = false; e.healed = false; e.summons = 0; e.path = []; e.spawn = { x: at.x, y: at.y }; e.teleport(at);
     B.state.contributions = {}; B.state.killed = false; aoeTimer = 6; sync(); say(`${e.name} đã hồi sinh ở ${compass(m, at)} ${m.name}!`, '#ff4a3a');
   }
   function handleKill() {
@@ -81,6 +81,7 @@
     B.clock += dt; const e = B.entity; if (!e) return;
     const s = B.state;
     if (e.state === 'dead') {
+      if (ctx.monsters) for (let i = ctx.monsters.length - 1; i >= 0; i--) if (ctx.monsters[i].minion) ctx.monsters.splice(i, 1);   // trùm chết thì tay sai tan biến
       if (!s.killed) handleKill();
       e.respawnIn -= dt; if (e.respawnIn <= 0) revive();
       sync(); return;
@@ -97,12 +98,33 @@
       b.hitTimer = (b.hitTimer || 0) - dt;
       if (b.hitTimer <= 0) { b.hitTimer = 1; b.state = 'fight'; b.fx = 0.5; b.facing = Math.atan2(e.tile.y - b.tile.y, e.tile.x - b.tile.x); B.hit(b.name, B.botDamage(b)); }
     }
+    specials(e, ctx, dt);
+  };
+  // ---- chiêu đặc biệt của trùm (bị Câm Lặng thì không dùng được) ----
+  const SUMMON_AT = [0.7, 0.35], SLAM_FX = { kim: ['bleed'], moc: ['poison', 'silence'], thuy: ['freeze'], hoa: ['burn'], tho: ['stun'] };
+  function summon(e, ctx) {
+    const D = G.Data, near = Object.values(D.Monsters).filter(m => m.field).sort((a, b) => Math.abs(a.level - (e.level - 8)) - Math.abs(b.level - (e.level - 8)))[0]; if (!near || !ctx.monsters) return;
+    const def = Object.assign({}, near, { drops: [], exp: Math.round(near.exp * 0.3), luong: 0, aggroRange: 14 });
+    for (let k = 0, made = 0; k < 40 && made < 2; k++) {
+      const x = e.tile.x + U.randInt(-3, 3), y = e.tile.y + U.randInt(-3, 3); if (!G.Map.isWalkable(x, y)) continue;
+      const m = new G.Entities.Monster(def, x, y); m.minion = true; m.noRespawn = true; m.provoked = true; ctx.monsters.push(m); made++;
+    }
+    say(`${e.name} gọi đàn tay sai!`, '#ff9a5a');
+  }
+  function specials(e, ctx, dt) {
+    const ST = G.Status, p = ctx.player, r = e.hp / e.maxHp, mute = ST && ST.silenced(e);
+    if (!e.enraged && r < 0.3) { e.enraged = true; say(`${e.name} nổi cuồng nộ! Đánh mạnh và nhanh hơn.`, '#ff4a3a'); }
+    if (!mute) {
+      e.summons = e.summons || 0; SUMMON_AT.forEach((th, i) => { if (r <= th && !(e.summons & (1 << i))) { e.summons |= 1 << i; summon(e, ctx); } });
+      if ((e.element === 'thuy' || e.element === 'moc') && !e.healed && r < 0.5) { e.healed = true; e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.1); say(`${e.name} vận công hồi phục!`, '#7be0c8'); }
+    }
     aoeTimer -= dt;
     if (aoeTimer <= 0) {
-      aoeTimer = 6; G.Events.emit('bossAoe', { tile: e.tile });
-      if (ctx.player && cheb(ctx.player.tile, e.tile) <= 4) G.Combat.damagePlayer(ctx, e.def.dmg, e.element, e.level);
+      aoeTimer = 6; if (mute) return;   // chiêu đập đất theo hệ: gây sát thương và chắc chắn kèm hiệu ứng của hệ
+      G.Events.emit('bossAoe', { tile: e.tile });
+      if (p && cheb(p.tile, e.tile) <= 4) { G.Combat.damagePlayer(ctx, e.def.dmg * (e.enraged ? 1.25 : 1) * (ST ? ST.dmgDealtMul(e) : 1), e.element, e.level, e); if (ST) for (const id of SLAM_FX[e.element] || []) ST.inflict(p, id, e.def.dmg * 0.3, true); }
     }
-  };
+  }
   G.Events.on('damage', ev => {
     if (B.entity && ev.target === B.entity && ev.hit && ev.source && ev.source.name) { const c = B.state.contributions; c[ev.source.name] = (c[ev.source.name] || 0) + ev.amount; }
   });

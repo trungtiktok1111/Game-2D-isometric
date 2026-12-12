@@ -27,7 +27,7 @@
     const crit = U.rand() < 0.1 + (att.isPlayer && G.Stats ? G.Stats.bonus(att).crit : 0) + ((skill && skill.crit) || 0);
     const el = (skill && skill.element) || s.element || null;
     const basic = !skill && att.isPlayer && def && !def.isPlayer && def.level;   // đánh thường của người chơi vào quái
-    const amount = Math.max(1, Math.round((basic ? Math.max(U.randInt(s.dmgMin, s.dmgMax), G.Balance.basicFloor(att.level)) : U.randInt(s.dmgMin, s.dmgMax)) * ((skill && skill.dmgMult) || 1) * C.elementMultiplier(el, def.element) * (crit ? 1.5 : 1) * (att.isPlayer && def.level ? G.Balance.dmgOutMult(att.level - def.level) : 1)));
+    const amount = Math.max(1, Math.round((basic ? Math.max(U.randInt(s.dmgMin, s.dmgMax), G.Balance.basicFloor(att.level)) : U.randInt(s.dmgMin, s.dmgMax)) * ((skill && skill.dmgMult) || 1) * C.elementMultiplier(el, def.element) * (crit ? 1.5 : 1) * (att.isPlayer && def.level ? G.Balance.dmgOutMult(att.level - def.level) : 1) * (G.Status && att.isPlayer ? G.Status.dmgTakenMul(def) : 1)));
     return { hit, crit, amount };
   };
   const rangeTiles = () => C.state.range / G.Const.TILE_W;
@@ -59,18 +59,24 @@
   // Phòng thủ giảm sát thương theo hiệu suất giảm dần: bằng 6 lần đòn đánh thì giảm một nửa, tối đa 80% (không bao giờ miễn nhiễm)
   C.MIT_K = 6;
   C.mitigation = (def, raw) => Math.min(0.8, Math.max(0, def) / (Math.max(0, def) + C.MIT_K * Math.max(1, raw)));
-  C.damagePlayer = function (ctx, raw, element, mlevel) {   // mlevel: cấp quái đánh (quái cao cấp hơn đánh đau hơn, thấp cấp hơn đánh nhẹ hơn)
+  C.damagePlayer = function (ctx, raw, element, mlevel, m) {   // mlevel: cấp quái đánh (quái cao cấp hơn đánh đau hơn, thấp cấp hơn đánh nhẹ hơn)
     const p = ctx.player, b = G.Inventory && G.Inventory.bonus ? G.Inventory.bonus(p) : {};
+    const dodge = Math.min(0.5, (p.buffs || []).reduce((a, x) => a + (x.dodge || 0), 0)); if (dodge > 0 && U.rand() < dodge) { G.Events.emit('damage', { target: p, amount: 0, crit: false, hit: false }); return; }   // né tránh
     const hit = raw * C.elementMultiplier(element, null) * (mlevel ? G.Balance.dmgInMult(p.level - mlevel) : 1);
     const guard = Math.min(0.6, (p.buffs || []).reduce((a, x) => a + (x.def || 0), 0)), dmg = Math.max(1, Math.round(hit * (1 - C.mitigation(b.def || 0, hit)) * (1 - guard)));
     let left = dmg; if (p.shield > 0) { const soak = Math.min(p.shield, left); p.shield -= soak; left -= soak; }
     p.hp -= left; G.Events.emit('damage', { target: p, amount: dmg, crit: false, hit: true });
-    if (p.hp <= 0) C.onPlayerDeath(ctx);
+    if (p.hp <= 0) { C.onPlayerDeath(ctx); return; }
+    if (m && G.Status) {
+      const rf = Math.min(0.8, (p.buffs || []).reduce((a, x) => a + (x.reflect || 0), 0));   // phản sát thương
+      if (rf > 0 && m.state !== 'dead') { const back = Math.max(1, Math.round(dmg * rf)); G.Events.emit('damage', { target: m, amount: back, crit: false, hit: true, skill: null, source: p }); if (m.takeDamage(back)) C.killMonster(ctx, m); }
+      if (m.state !== 'dead') G.Status.onMonsterHit(p, m, dmg);   // đặc tính theo hệ của quái
+    }
   };
   C.onPlayerDeath = function (ctx) {
     const p = ctx.player, s = C.state;
     p.exp = Math.max(0, p.exp - Math.floor(p.exp * 0.1));
-    p.path = []; s.target = null; s.deadWait = 2;
+    p.path = []; s.target = null; s.deadWait = 2; if (G.Status) G.Status.cleanse(p);
     const home = G.Travel ? G.Travel.lastTown(p) : 'duongchau';   // hồi sinh ở thành bạn đã gửi rương/giao dịch gần nhất
     if (ctx.changeMap) ctx.changeMap(home); else { G.Map.load(home); if (ctx.monsters) ctx.monsters.length = 0; }
     p.mapId = home; p.teleport(G.Data.Maps[home].spawn);
@@ -83,13 +89,15 @@
     if (G.Map.current && G.Map.current.safe) return;
     const pt = ctx.player.tile, calm = G.Map.safeAt(pt);   // người chơi đứng trong khu an toàn: quái ngoài bãi không đánh, không đuổi
     for (const m of ctx.monsters.slice()) {
-      if (m.state !== 'dead' && !m.poison && !m.isBoss && Math.max(Math.abs(m.tile.x - pt.x), Math.abs(m.tile.y - pt.y)) > 44) continue;   // bãi quái rộng hàng trăm con: quái ở xa đứng yên cho nhẹ máy
+      if (m.state !== 'dead' && !m.poison && !m.isBoss && !(G.Status && G.Status.any(m)) && Math.max(Math.abs(m.tile.x - pt.x), Math.abs(m.tile.y - pt.y)) > 44) continue;   // bãi quái rộng hàng trăm con: quái ở xa đứng yên cho nhẹ máy
       if (m.poison && m.state !== 'dead') {
         const step = Math.min(dt, m.poison.t); m.poison.t -= step; m.poison.acc = (m.poison.acc || 0) + step; let dead = false;
         while (m.poison.acc >= 1 - 1e-6 && !dead) { m.poison.acc -= 1; G.Events.emit('damage', { target: m, amount: Math.round(m.poison.dps), hit: true, crit: false, skill: null }); if (m.takeDamage(Math.round(m.poison.dps))) { C.killMonster(ctx, m); dead = true; } }
         if (dead || m.poison.t <= 1e-9) m.poison = null;
       }
-      const r = m.update(dt, calm ? null : pt); if (r && r.attack) C.damagePlayer(ctx, r.attack, m.element, m.level); }
+      if (G.Status && m.state !== 'dead' && m.st) G.Status.tick(m, dt, (e, n) => { G.Events.emit('damage', { target: e, amount: n, hit: true, crit: false, skill: null, source: ctx.player }); if (e.takeDamage(n)) { C.killMonster(ctx, e); return true; } return false; });
+      const r = m.update(dt, calm ? null : pt); if (r && r.attack) C.damagePlayer(ctx, r.attack * (G.Status ? G.Status.dmgDealtMul(m) : 1), m.element, m.level, m);
+      if (m.minion && m.state === 'dead') { const i = ctx.monsters.indexOf(m); if (i >= 0) ctx.monsters.splice(i, 1); } }
   };
   const GEAR = { weapon: 1, helmet: 1, armor: 1, boots: 1, necklace: 1, ring: 1 };
   const isJunk = d => { const it = G.Data.Items[d.item]; return !!it && it.price * d.qty < 40; };
@@ -133,6 +141,7 @@
     s.atkCd -= dt; s.repath -= dt; s.lootWarn -= dt; s.retargetTimer -= dt; s.potCd = (s.potCd || 0) - dt;
     for (let i = ctx.drops.length - 1; i >= 0; i--) { ctx.drops[i].ttl -= dt; if (ctx.drops[i].ttl <= 0) ctx.drops.splice(i, 1); }
     if (s.deadWait > 0) { s.deadWait -= dt; return; }
+    if (G.Status) G.Status.tick(p, dt, (e, n, id) => { const d = Math.min(n, e.hp - 1); if (d > 0) { e.hp -= d; G.Events.emit('damage', { target: e, amount: d, crit: false, hit: true }); } return false; });   // độc/đốt/chảy máu không giết người chơi
     if (G.Map.current && (G.Map.current.safe || G.Map.safeAt(p.tile))) { s.target = null; return; }
     // uống thuốc khi đang tự đánh hoặc đang chạy Hành Trình: máu dưới hpPct (mặc định 35%), nội lực dưới mpPct (mặc định tắt)
     if ((s.auto || (G.Auto && G.Auto.cfg.on)) && s.potCd <= 0 && G.Inventory && G.Inventory.findItem) {
@@ -140,6 +149,7 @@
       const id = p.hp < p.maxHp() * hpPct ? 'hp_potion' : (mpPct && p.mp < p.maxMp() * mpPct ? 'mp_potion' : null);
       const i = id ? G.Inventory.findItem(p, id) : -1; if (i >= 0) { G.Inventory.useItem(p, i); s.potCd = 3; }
     }
+    if (G.Status && G.Status.cantAct(p)) { p.path = []; return; }   // choáng / đóng băng: không đánh, không đi, không tung chiêu
     if (s.target && (s.target.state === 'dead' || dist(s.target.tile, p.tile) > rangeTiles() + 3)) s.target = null;
     if (s.auto && !s.target) s.target = C.pickTarget(p, ctx.monsters);
     if (s.auto && s.target && s.randomTarget && s.retargetTimer <= 0) { s.retargetTimer = s.retargetSec; s.target = C.pickTarget(p, ctx.monsters) || s.target; }

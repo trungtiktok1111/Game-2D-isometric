@@ -190,6 +190,7 @@
     else if (e.isBot && G.PvP.state && G.PvP.state.active) { ctx.fillStyle = FAC[e.faction][0]; ctx.fillRect(-1, -22, 1.5, 14); ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(10, -19); ctx.lineTo(0, -15); ctx.fill(); }
     ctx.strokeText(np.sub, 0, -4); ctx.fillStyle = np.color; ctx.fillText(np.sub, 0, -4);
     if (!e.isNpc) { ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(-22, 0, 44, 4); ctx.fillStyle = np.color === '#ff5a4a' || e.isBoss ? '#e04a3a' : '#3fd04a'; ctx.fillRect(-21, 1, 42 * np.hpRatio, 2); }
+    if (G.Status && (e.isMonster || e.isPlayer) && G.Status.any(e)) { const L = G.Status.list(e); ctx.font = '12px sans-serif'; L.forEach((x, i) => ctx.fillText(x.icon, (i - (L.length - 1) / 2) * 14, -19)); ctx.font = '11px Tahoma, "Segoe UI", sans-serif'; }   // biểu tượng hiệu ứng trên đầu
     ctx.fillStyle = e.isPlayer ? '#ffb347' : (e.isNpc ? '#ffd24a' : '#f0a860'); ctx.strokeText(np.text, 0, 16); ctx.fillText(np.text, 0, 16);
     ctx.restore();
   };

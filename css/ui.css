@@ -31,6 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #badge span{transform:rotate(-45deg);font-weight:bold;font-size:12px;color:#fff}
 #buffs{position:fixed;top:46px;left:6px;display:flex;gap:4px;z-index:5}
 .buff{width:28px;height:28px;position:relative;text-align:center;font-size:16px;line-height:28px}
+.buff.bad{outline:1px solid #e0503a;box-shadow:0 0 6px #e0503a99}
 .buff small{position:absolute;left:0;right:0;bottom:-11px;font-size:9px;line-height:10px;color:#d8c9a0;text-shadow:0 1px 1px #000}
 #party{position:fixed;top:84px;left:6px;width:150px;z-index:5;display:flex;flex-direction:column;gap:3px}
 #party .m{display:flex;align-items:center;gap:5px;padding:2px;background:rgba(10,8,6,.55);border:1px solid rgba(201,162,74,.4);border-radius:3px}

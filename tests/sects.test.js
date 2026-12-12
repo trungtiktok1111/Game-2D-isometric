@@ -77,9 +77,9 @@ test('every sect has its own skill effects, a character look to match, and a mou
     assert.equal(G.Travel.entryCheck(lv(20, { sect: id }), mt[0].id).ok, true);
   }
 });
-test('the five newer sects play differently: distinct elements spread, poison for Ngũ Độc, heals for Cổ Mộ, stuns for Côn Lôn', () => {
+test('the five newer sects play differently: distinct elements spread, poison for Ngũ Độc, heals for Cổ Mộ, freezes for Côn Lôn', () => {
   const has = (id, f) => D.Sects[id].skills.some(k => D.Skills[k][f]);
-  assert.ok(has('ngudoc', 'poison')); assert.ok(has('como', 'heal')); assert.ok(has('conlon', 'stun')); assert.ok(has('minhgiao', 'aoe')); assert.ok(has('hoason', 'buffFx'));
+  assert.ok(has('ngudoc', 'poison')); assert.ok(has('como', 'heal')); assert.ok(D.Sects.conlon.skills.some(k => D.Skills[k].fx && D.Skills[k].fx.freeze)); assert.ok(has('minhgiao', 'aoe')); assert.ok(has('hoason', 'buffFx'));
   assert.equal(new Set(Object.values(D.Sects).map(s => s.element)).size, 5, 'all five elements are used');
 });
 test('every skill of every sect can be learned and cast in a fight, and does what its description says', () => {

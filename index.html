@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Võ Lâm Demo — Isometric Kiếm Hiệp</title>
 <meta name="claude:search" content="Một game nhập vai kiếm hiệp 2D góc nhìn isometric chạy ngay trong trình duyệt. Người chơi click để di chuyển, đánh quái tự động, lên cấp, mặc trang bị, học kỹ năng, mua bán ở chợ, đánh boss thế giới và tham gia chiến trường Tống - Kim cùng các bot. Giao diện MMORPG phương Đông với thanh HP/MP, minimap, khung chat nhiều tab; giống các game võ lâm truyền kỳ cổ điển.">
-<link rel="stylesheet" href="css/ui.css?v=17c93b43"></head>
+<link rel="stylesheet" href="css/ui.css?v=ff644448"></head>
 <body>
 <canvas id="game"></canvas>
 <div id="vignette"></div>
@@ -17,8 +17,9 @@
 <script src="js/data/skills.js?v=d22f2f86"></script>
 <script src="js/art-icons.js?v=c9676fec"></script>
 <script src="js/data/sects.js?v=eaf2adb5"></script>
+<script src="js/data/skillfx.js?v=72cb9dec"></script>
 <script src="js/data/field-monsters.js?v=ac94279f"></script>
-<script src="js/data/balance.js?v=962115bf"></script>
+<script src="js/data/balance.js?v=bc7afe98"></script>
 <script src="js/data/monsters.js?v=06a924bb"></script>
 <script src="js/data/maps.js?v=ff09e6d7"></script>
 <script src="js/data/props.js?v=4d31d5bf"></script>
@@ -29,11 +30,12 @@
 <script src="js/data/quests.js?v=28cd37e1"></script>
 <script src="js/map.js?v=3f06e6d8"></script>
 <script src="js/environment.js?v=bb652a81"></script>
-<script src="js/entities.js?v=b942dd12"></script>
+<script src="js/entities.js?v=c4fce7b9"></script>
 <script src="js/move.js?v=9b146199"></script>
 <script src="js/stats.js?v=32e90c96"></script>
-<script src="js/combat.js?v=3cadf952"></script>
-<script src="js/skills.js?v=3089146e"></script>
+<script src="js/combat.js?v=c6ebe5d9"></script>
+<script src="js/status.js?v=05655834"></script>
+<script src="js/skills.js?v=eb2b8926"></script>
 <script src="js/sects.js?v=f6b366c5"></script>
 <script src="js/inventory.js?v=e0d35ad3"></script>
 <script src="js/forge.js?v=9ba8ab46"></script>
@@ -52,7 +54,7 @@
 <script src="js/chat.js?v=4f16fcad"></script>
 <script src="js/guild.js?v=12980467"></script>
 <script src="js/dialogue.js?v=82e179c0"></script>
-<script src="js/bossfight.js?v=82bd97f3"></script>
+<script src="js/bossfight.js?v=cb3c693e"></script>
 <script src="js/pvp.js?v=8ec41abd"></script>
 <script src="js/auto.js?v=54954ca6"></script>
 <script src="js/nav.js?v=0bcc28ea"></script>
@@ -69,13 +71,13 @@
 <script src="js/animal-sprites.js?v=957162d6"></script>
 <script src="js/spriteequip.js?v=7b43a1af"></script>
 <script src="js/figure.js?v=92538756"></script>
-<script src="js/mount-sprites.js?v=integrated17b"></script>
+<script src="js/mount-sprites.js?v=1dfd80ed"></script>
 <script src="js/npc-sprites.js?v=6b382de7"></script>
-<script src="js/render.js?v=integrated17b"></script>
+<script src="js/render.js?v=300f4a46"></script>
 <script src="js/fx.js?v=acf640a2"></script>
 <script src="js/audio.js?v=fab09784"></script>
-<script src="js/hud.js?v=bdae6104"></script>
-<script src="js/panels.js?v=436b2583"></script>
+<script src="js/hud.js?v=8654f865"></script>
+<script src="js/panels.js?v=ee8405c3"></script>
 <script src="js/panels-travel.js?v=9dc94c0a"></script>
 <script src="js/panels-world.js?v=4edb3789"></script>
 <script src="js/main.js?v=ed1e29a3"></script>

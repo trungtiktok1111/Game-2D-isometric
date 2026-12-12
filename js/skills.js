@@ -33,6 +33,7 @@
     S._bar = p.skillBar;
     const id = p.skillBar[slot]; if (!id) return { ok: false, reason: 'empty' };
     const s = def(id), rank = p.learnedSkills[id] || 1;
+    if (G.Status) { if (G.Status.cantAct(p)) return { ok: false, reason: 'stunned' }; if (G.Status.silenced(p)) return { ok: false, reason: 'silenced' }; }
     if ((cd[id] || 0) > 0) return { ok: false, reason: 'cooldown' };
     if (p.mp < s.mpCost) return { ok: false, reason: 'mp' };
     const buff = s.weapon === 'chung';
@@ -46,7 +47,8 @@
       if (s.heal) G.Sects.applyHeal(p, s.heal * up);
       if (s.shield) { p.shield = p.maxHp() * s.shield * up; p.shieldT = (s.buffFx && s.buffFx.dur) || 20; }
       if (s.mpGain) p.mp = Math.min(p.maxMp(), p.mp + p.maxMp() * s.mpGain * up);
-      if ((!s.heal && !s.mpGain) || s.buffFx || (s.shield && !s.heal && !s.mpGain)) { const fx = s.buffFx || {}; p.buffs = p.buffs.filter(b => b.id !== id); p.buffs.push({ id, icon: s.icon, name: s.name, remaining: fx.dur || 30, atk: fx.atk || 0, def: fx.def || 0 }); }
+      if ((!s.heal && !s.mpGain) || s.buffFx || (s.shield && !s.heal && !s.mpGain)) { const fx = s.buffFx || {}; p.buffs = p.buffs.filter(b => b.id !== id); p.buffs.push({ id, icon: s.icon, name: s.name, remaining: fx.dur || 30, atk: fx.atk || 0, def: fx.def || 0, reflect: (s.fx && s.fx.reflect) || 0, dodge: (s.fx && s.fx.dodge) || 0 }); }
+      if (s.fx && s.fx.cleanse && G.Status) G.Status.cleanse(p);
       G.Events.emit('buff', { id }); return { ok: true, buff: true, heal: !!s.heal };
     }
     const c = ctx || (G.Combat.ctx && G.Combat.ctx.player === p ? G.Combat.ctx : null);
@@ -60,7 +62,16 @@
     }
     r = r || { hit: false, amount: 0 };
     if (s.lifesteal && dealt) p.hp = Math.min(p.maxHp(), p.hp + dealt * s.lifesteal);
-    const afflict = (m, hit) => { if (!hit || m.state === 'dead') return; if (s.stun) m.stunned = Math.max(m.stunned || 0, s.stun); if (s.poison) m.poison = { dps: (st.dmgMin + st.dmgMax) / 2 * s.poison.mult, t: s.poison.t, acc: 0 }; };
+    const avg = (st.dmgMin + st.dmgMax) / 2;
+    const afflict = (m, hit) => {
+      if (!hit || m.state === 'dead') return; const ST = G.Status;
+      if (s.stun) { if (ST) ST.apply(m, 'stun', { t: s.stun }); else m.stunned = Math.max(m.stunned || 0, s.stun); }
+      if (s.poison) m.poison = { dps: avg * s.poison.mult, t: s.poison.t, acc: 0 };
+      const f = s.fx; if (!f || !ST) return;
+      for (const k of ['freeze', 'slow', 'root', 'silence', 'defDown', 'atkDown']) if (f[k]) ST.apply(m, k, f[k]);
+      for (const k of ['burn', 'bleed']) if (f[k]) ST.apply(m, k, { dps: avg * f[k].mult, t: f[k].t });
+      if (f.knock) ST.knock(m, p.tile, f.knock); if (f.pull) ST.pull(m, p.tile);
+    };
     afflict(target, r.hit);
     const aoeFoes = G.PvP && G.PvP.state.active ? (c && c.bots || []).filter(b => b.faction !== p.faction && b.hp > 0) : []; // trong chiến trường, diện rộng trúng cả bot địch
     if (s.aoe && c) for (const m of c.monsters.concat(aoeFoes)) {
