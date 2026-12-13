@@ -87,7 +87,7 @@
       links: old.portals.filter(q => q.to !== prev && q.to !== next).map(q => ({ x: q.x, y: q.y, to: q.to, toX: q.toX, toY: q.toY })) };
     wild(o);
   });
-  // cửa Lạc Hà Thành → Lục Thủy: chỗ đứng mới ở đầu bản đồ rộng
+  // cửa Sơn Hà Đế Đô → Lục Thủy: chỗ đứng mới ở đầu bản đồ rộng
   Object.assign(Maps.duongchau.portals.find(q => q.to === 'huongthuy'), { toX: 6, toY: 80 });
   // Khu dân cư (thôn/thành/sơn môn đã dựng ở world.js) được đặt vào GIỮA một bản đồ lớn hơn; vành ngoài là bãi quái. Các cổng sang nơi khác dời ra mép ngoài của bản đồ
   // và nối với cổng của khu dân cư bằng một con đường xuyên bãi quái. Khu dân cư là khu an toàn (safeZone), phần còn lại là bãi săn.
@@ -137,7 +137,7 @@
     for (const g of gates) p.portal(g.ex, g.ey, g.q.to, g.q.toX, g.q.toY, M.dirt);
     p.spawn = { x: t.spawn.x + ox, y: t.spawn.y + oy };
     // quái của bãi: chỉ loài mới của đúng loại nơi này. Thôn/thành: cấp tăng liên tục theo khoảng cách. Sơn môn: tám vành đồng tâm, mỗi vành một khu vực mười cấp
-    const monsterField = f.kind === 'huyen' ? 'thon' : f.kind; // huyện dùng cùng dải quái cấp thấp trong giai đoạn chưa quy hoạch lại
+    const monsterField = f.kind === 'huyen' || f.kind === 'tran' ? 'thon' : f.kind; // trấn/huyện dùng cùng dải quái cấp thấp trong giai đoạn chưa quy hoạch lại
     const pop = Object.values(D.Monsters || {}).filter(m => m.field === monsterField), spawns = [], E0 = 30, span = MG - 18 - E0, ring = PL.rings(f, R), omit = f.seed % 4;
     for (const g of groups) {
       const d = dist(g.x, g.y); let sp;

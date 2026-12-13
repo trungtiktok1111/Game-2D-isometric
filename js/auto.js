@@ -20,7 +20,7 @@
   A.JOBS = [
     ['quests', 'Làm nhiệm vụ', 'Nhận, đi làm và trả nhiệm vụ ở Quan Sư'],
     ['levelMap', 'Tự chọn bản đồ luyện cấp', 'Chuyển sang bản đồ có quái hợp cấp khi mạnh lên'],
-    ['supplies', 'Về thành mua thuốc', 'Khi thuốc sắp hết thì về Lạc Hà Thành mua rồi quay lại'],
+    ['supplies', 'Về thành mua thuốc', 'Khi thuốc sắp hết thì về Sơn Hà Đế Đô mua rồi quay lại'],
     ['gear', 'Trang bị', 'Mặc đồ tốt nhất, mua đồ ở tiệm, bán đồ thừa, mở rương'],
     ['skills', 'Học và xếp kỹ năng', 'Dùng điểm kỹ năng, đặt kỹ năng mới lên thanh'],
     ['sect', 'Gia nhập môn phái', 'Vào phái đã chọn khi đủ cấp 10'],
@@ -100,7 +100,7 @@
     while (q.length) { const [m, d] = q.shift(); for (const pt of (D.Maps[m] && D.Maps[m].portals) || []) { if (pt.to === to) return d + 1; if (!seen.has(pt.to) && D.Maps[pt.to] && !D.Maps[pt.to].dungeon) { seen.add(pt.to); q.push([pt.to, d + 1]); } } }
     return 1;
   };
-  const inTown = S => !!(D.Maps[S.mapId] && D.Maps[S.mapId].town && (!D.Maps[S.mapId].safeZone || G.Map.safeAt(S.player.tile)));   // phù đưa về thành gần nhất (không nhất thiết Lạc Hà Thành): việc vặt làm được ở bất kỳ thành nào
+  const inTown = S => !!(D.Maps[S.mapId] && D.Maps[S.mapId].town && (!D.Maps[S.mapId].safeZone || G.Map.safeAt(S.player.tile)));   // phù đưa về thành gần nhất (không nhất thiết Sơn Hà Đế Đô): việc vặt làm được ở bất kỳ thành nào
   const free = p => p.inventory.filter(x => !x).length;
   // đi tới bản đồ `id`; true khi đã ở đó
   function goMap(S, id) {

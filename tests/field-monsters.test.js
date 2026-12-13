@@ -17,11 +17,11 @@ test('field monsters: every one is new (unique id and name), drawable, drops gea
   }
 });
 test('field monsters: no old (quest-chain) monster appears in any thôn, huyện, city or sect hunting ground, and vice versa', () => {
-  for (const f of PL.FIELDS) { const m = Maps[f.town]; assert.ok(m.monsterSpawns.length > 50, f.town + ' packs'); for (const sp of m.monsterSpawns) assert.equal(Mon[sp.monster].field, f.kind === 'huyen' ? 'thon' : f.kind, f.town + ' ' + sp.monster); }
+  for (const f of PL.FIELDS) { const m = Maps[f.town]; assert.ok(m.monsterSpawns.length > 50, f.town + ' packs'); for (const sp of m.monsterSpawns) assert.equal(Mon[sp.monster].field, ['huyen', 'tran'].includes(f.kind) ? 'thon' : f.kind, f.town + ' ' + sp.monster); }
   for (const id of ['huongthuy', 'bacthaonguyen', 'thanhthanh', 'tuyetson', 'sa_mac', 'hoa_dia']) for (const sp of Maps[id].monsterSpawns) assert.ok(!Mon[sp.monster].field, id + ' keeps its own monsters');
 });
-test('thôn/huyện hunting grounds: levels 1–9 only, the farther from the settlement the higher (max 9)', () => {
-  for (const f of PL.FIELDS.filter(f => ['thon', 'huyen'].includes(f.kind))) {
+test('thôn/trấn/huyện hunting grounds: levels 1–9 only, the farther from the settlement the higher (max 9)', () => {
+  for (const f of PL.FIELDS.filter(f => ['thon', 'tran', 'huyen'].includes(f.kind))) {
     const m = Maps[f.town], z = m.safeZone, d = s => Math.max(z.x0 - s.x, s.x - z.x1, z.y0 - s.y, s.y - z.y1, 0);
     const L = s => Mon[s.monster].level; for (const s of m.monsterSpawns) assert.ok(L(s) >= 1 && L(s) <= 9, f.town + ' Lv' + L(s));
     const near = m.monsterSpawns.filter(s => d(s) < 38), far = m.monsterSpawns.filter(s => d(s) > 50); assert.ok(near.length && far.length);

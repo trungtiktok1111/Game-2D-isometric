@@ -149,7 +149,7 @@
       st.tab = st.tab || 0; if (st.tab > 1) st.tab = 0;
       const sectTab = 1, sd = p.sect && G.Data.Sects[p.sect];
       P.tabs(body, ['Võ Công Cơ Bản', sd ? 'Môn Phái: ' + sd.name : 'Môn Phái'], st.tab, i => { st.tab = i; P.refresh('skills'); });
-      if (st.tab === sectTab && !sd) { el('div', 'note', body, `Chưa gia nhập môn phái. Gặp Chưởng Môn ở Lạc Hà Thành (từ cấp ${G.Sects.MINLV}) để chọn Thiếu Lâm, Võ Đang, Cái Bang, Nga Mi hoặc Đường Môn.`); el('div', 'skfoot', body, `Điểm kỹ năng còn: ${p.skillPoints}`); return; }
+      if (st.tab === sectTab && !sd) { el('div', 'note', body, `Chưa gia nhập môn phái. Gặp Chưởng Môn ở Sơn Hà Đế Đô (từ cấp ${G.Sects.MINLV}) để chọn Thiếu Lâm, Võ Đang, Cái Bang, Nga Mi hoặc Đường Môn.`); el('div', 'skfoot', body, `Điểm kỹ năng còn: ${p.skillPoints}`); return; }
       const g = el('div', 'skgrid', body); g.style.gridTemplateColumns = st.tab === sectTab ? 'repeat(4,118px)' : '';
       const list = Object.values(G.Data.Skills).filter(s => st.tab === sectTab ? s.sect === p.sect : (!s.sect && s.tier === 0)).sort((a, b) => a.tier - b.tier);
       if (st.tab !== sectTab) el('div', 'note', body, 'Võ công cơ bản: học sẵn, không tốn điểm. Điểm kỹ năng chỉ cộng vào võ công môn phái.');

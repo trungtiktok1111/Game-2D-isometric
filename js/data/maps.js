@@ -38,7 +38,7 @@
     return t;
   }
   const maps = {
-    duongchau: { id: 'duongchau', name: 'Lạc Hà Thành', w: 50, h: 50, safe: true, town: true, spawn: { x: 25, y: 25 }, tiles: town(50, 50, 11), monsterSpawns: [],
+    duongchau: { id: 'duongchau', name: 'Sơn Hà Đế Đô', w: 50, h: 50, safe: true, town: true, capital: true, spawn: { x: 25, y: 25 }, tiles: town(50, 50, 11), monsterSpawns: [],
       portals: [{ x: 47, y: 25, to: 'huongthuy', toX: 4, toY: 25 }],
       npcs: [{ id: 'quan_su', x: 23, y: 25 }, { id: 'tho_ren', x: 26, y: 25 }, { id: 'quan_phoban', x: 25, y: 29 }, { id: 'chuong_mon', x: 25, y: 20 }, { id: 'chuong_quay', x: 22, y: 22 }, { id: 'le_quan', x: 28, y: 22 }, { id: 'su_gia', x: 22, y: 28 }, { id: 'thuong_nhan', x: 28, y: 28 }, { id: 'ruong_chua_do', x: 21, y: 25 }] },
     huongthuy: { id: 'huongthuy', name: 'Lục Thủy Cốc', w: 50, h: 50, safe: false, spawn: { x: 4, y: 25 }, tiles: field(50, 50, 21, 24),
@@ -113,7 +113,7 @@
     } }
   // gợi ý nơi luyện theo cấp: tên bản đồ thật của game, và tên khu vực trong bãi săn môn phái (xem G.Data.SectAreas)
   G.Data.LevelGuide = [
-    { from: 10, to: 20, maps: ['Cẩm Tú Thành (bãi quanh thành)', 'Long Hưng Thành (bãi quanh thành)', 'Thủy Nguyệt Thành (bãi quanh thành)', 'Phong Lăng Thành (bãi quanh thành)', 'Ngoại Viên (bãi môn phái)'] },
+    { from: 10, to: 20, maps: ['Chu Tước Thành (bãi quanh thành)', 'Thanh Long Thành (bãi quanh thành)', 'Huyền Vũ Thành (bãi quanh thành)', 'Bạch Hổ Thành (bãi quanh thành)', 'Ngoại Viên (bãi môn phái)'] },
     { from: 20, to: 30, maps: ['Lục Thủy Cốc', 'Sơn Đạo (bãi môn phái)', 'Thương Lãng Thảo Nguyên'] },
     { from: 30, to: 40, maps: ['Thương Lãng Thảo Nguyên', 'Lâm Hải (bãi môn phái)'] },
     { from: 40, to: 50, maps: ['Thúy Vân Sơn', 'Thạch Lâm (bãi môn phái)'] },

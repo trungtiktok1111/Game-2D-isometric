@@ -1,10 +1,10 @@
 (function () {
-  // Công thức dựng 3 thôn, 2 huyện, 5 thành, 10 sơn môn từ G.Places. Chỉ chọn sprite nhìn chéo isometric, mỗi nơi một bộ riêng.
+  // Công thức dựng 2 thôn, 1 trấn, 2 huyện, 4 thành, 10 sơn môn từ G.Places. Đế đô ở maps.js.
   const G = globalThis.Game, PL = G.Places, M = PL.MAT, Maps = G.Data.Maps;
   const ok = a => (a || []).filter(k => G.Data.Props[k]);   // bỏ id chưa đóng gói, tránh vỡ khi bộ sprite thay đổi
   const FR = PL.FOREST;
 
-  // ---------- THÔN / HUYỆN (96×96): mặt bằng hiện hành, sẽ quy hoạch lại từng map ----------
+  // ---------- THÔN / TRẤN / HUYỆN (96×96): mặt bằng hiện hành, sẽ quy hoạch lại từng map ----------
   // Cổng ở rìa tây → đường chính chạy thẳng vào sân đình ở giữa (đình ở phía bắc sân, quay mặt về nam, trước đình là thềm đá, giếng, cây đa, ao ở phía nam).
   // Quanh sân là vòng ngõ; nhà xếp thành hàng thẳng, mỗi hàng chân nhà chạm một ngõ, tất cả cùng quay mặt về nam (tọa bắc hướng nam); sau nhà là vườn, ngoài cùng là ruộng và lũy cây.
   function settlement(o) {
@@ -40,25 +40,25 @@
     return p.finish();
   }
   const VOPT = [
-    { id: 'lang_hoa_binh', name: 'An Hòa Thôn', kind: 'thon', seed: 101, hall: 'm21_dinh_nghi', from: 'huongthuy', fx: 6, fy: 6,
+    { id: 'lang_hoa_binh', name: 'Thanh Thạch Thôn', kind: 'thon', seed: 101, hall: 'm21_dinh_nghi', from: 'huongthuy', fx: 6, fy: 6,
       houses: ['dq_nha_tranh', 'dq_nha_vach_dat', 'dq_nha_tranh', 'dq_kho_lua', 'dq_chuong_trau', 'dq_coi_xay_lua'],
       stalls: ['m20_sap_do_an', 'm20_sap_tra_kho', 'dq_choi_canh_ruong'], forest: FR.plain, trees: ['dq_cay_da', 'dq_bui_tre', 'dq_bui_tre', 'kt2_cay_lieu'],
       decor: ['dq_bu_nhin', 'dq_dong_rom', 'dq_xe_keo_thoc', 'dq_sap_phoi_lua', 'dq_bao_thoc', 'dq_gia_do_guong', 'dq_bo_co_hoa_dai', 'dq_cum_lau_say', 'dq_coi_gia_gao'],
       field: [60, 60, 26, 22, 'dq_khom_lua_chin'], river: [20, 2, 4, 92] },
-    { id: 'lang_ngu_ben', name: 'Ngư Giang Thôn', kind: 'thon', seed: 102, hall: 'm23_tong_da', from: 'bacthaonguyen', fx: 6, fy: 6,
+    { id: 'lang_ngu_ben', name: 'Lâm Giang Huyện', kind: 'huyen', seed: 102, hall: 'm23_tong_da', from: 'bacthaonguyen', fx: 6, fy: 6,
       houses: ['m23_nha_nghi', 'm23_nha_luoi', 'm23_nha_cuu_te', 'm23_kho_chung'],
       stalls: ['m23_sap_ca', 'm23_quay_chao', 'm23_sap_dan', 'm23_quan_tra'], forest: FR.plain, trees: ['m23_lieu_bo_song', 'm17_cum_co', 'dq_bui_tre'],
       decor: ['m23_gia_luoi', 'm23_ke_ro', 'm23_vuon_rau', 'm23_vo_san', 'm23_coc_neo', 'm23_da_ben_bo', 'm23_ban_ghe_thap', 'm23_gia_gay_tap', 'm17_thung_troi', 'm17_hang_hoa', 'm17_rao_day'],
       river: [16, 2, 6, 92] },
-    { id: 'lang_truc_lam', name: 'Trúc Diêu Thôn', kind: 'thon', seed: 103, hall: 'rt_mieu_rung', from: 'thanhthanh', fx: 6, fy: 6,
+    { id: 'lang_truc_lam', name: 'Thanh Khê Trấn', kind: 'tran', seed: 103, hall: 'rt_mieu_rung', from: 'thanhthanh', fx: 6, fy: 6,
       houses: ['m20_nha_phoi_gom', 'm20_nha_tho_gom', 'm20_lo_gom', 'm20_xuong_det', 'rt_choi_tre'],
       stalls: ['m20_sap_bat_dia', 'm20_sap_do_an', 'm20_sap_tra_kho', 'm20_sap_vai_cham'], forest: ['dq_bui_tre', 'rt_bui_truc', 'm20_khom_truc', 'rt_da_co_thu', 'dq_bui_tre'], trees: ['m20_cay_dau', 'm20_moc_huong', 'm20_khom_truc', 'rt_bui_truc'],
       decor: ['m20_xe_bo', 'm20_khung_cui', 'm20_ban_xoay_gom', 'm20_ke_phoi_gom', 'm20_gia_phoi_vai', 'm20_hang_che', 'm20_cay_canh_chau'], field: [60, 60, 26, 22, 'm20_hang_che'] },
-    { id: 'lang_tuyet_linh', name: 'Tuyết Lĩnh Huyện', kind: 'huyen', seed: 104, theme: 'snow', hall: 'm19_nha_tam_khoang', from: 'tuyetson', fx: 6, fy: 6,
+    { id: 'lang_tuyet_linh', name: 'Thanh Vân Huyện', kind: 'huyen', seed: 104, theme: 'snow', hall: 'm19_nha_tam_khoang', from: 'tuyetson', fx: 6, fy: 6,
       houses: ['m19_nha_dan', 'm19_kho_cui', 'm19_chuong_thu', 'm19_quan_mi'],
       stalls: ['m19_sap_duoc_thao', 'm19_sap_rau_cu', 'm19_sap_tra_am', 'm19_sap_vai'], forest: FR.snow, trees: ['m19_cum_tung_tuyet', 'm19_mai_trang', 'm19_tre_moc_tuyet'],
       decor: ['m19_xe_keo_hang', 'm19_khom_cu_cai', 'm19_luong_sam', 'm19_khung_phoi_thao_duoc', 'm19_bon_ngam_go', 'm19_den_va_bien_go'] },
-    { id: 'lang_oc_dao', name: 'Sa Tuyền Huyện', kind: 'huyen', seed: 105, theme: 'sand', hall: 'm21_dinh_nghi', big: 'm17_cum_hoa_duong', from: 'sa_mac', fx: 6, fy: 6,
+    { id: 'lang_oc_dao', name: 'Lạc Nhật Thôn', kind: 'thon', seed: 105, theme: 'sand', hall: 'm21_dinh_nghi', big: 'm17_cum_hoa_duong', from: 'sa_mac', fx: 6, fy: 6,
       houses: ['m17_choi_mai_la', 'dq_nha_tranh', 'dq_kho_lua', 'm17_choi_mai_la'],
       stalls: ['m23_sap_dan', 'm23_quay_chao', 'm23_sap_do_kho'], forest: ['m17_cum_co', 'm17_cum_da_ngam', 'm17_vach_da', 'm17_cum_co'], trees: ['m17_cum_co', 'm17_cum_hoa_duong', 'm17_da_ven_bo'],
       decor: ['m17_thung_troi', 'm17_hang_hoa', 'm17_cot_neo', 'm17_co_hieu', 'm17_den_cam_tay', 'm17_rao_day'], river: [20, 2, 4, 92] },
@@ -84,19 +84,19 @@
     return p.finish();
   }
   const CITY = [
-    { id: 'thanh_do', name: 'Cẩm Tú Thành', seed: 201, canal: 43,
+    { id: 'thanh_do', name: 'Chu Tước Thành', seed: 201, canal: 43,
       houses: ['m20_nha_phoi_gom', 'm20_nha_tho_gom', 'm20_quan_com', 'm20_tra_quan', 'm21_khach_diem', 'm21_nha_dan', 'm21_quan_mi', 'm20_xuong_det', 'm21_xuong_den', 'm21_dinh_nghi'],
       stalls: ['m20_sap_bat_dia', 'm20_sap_do_an', 'm21_sap_dau', 'm21_sap_long_den', 'm21_sap_do_ngot'], forest: FR.plain, trees: ['m21_cay_lieu', 'kt2_cay_lieu', 'kt2_cay_moc_lan', 'm20_moc_huong', 'm21_cay_dau_qua'],
       decor: ['m21_gia_treo_den', 'm21_den_tru_do', 'm21_den_xanh_ngoc', 'kt1_den_long_pho', 'kt2_chau_mau_don', 'm20_cay_canh_chau', 'kt1_gieng_da'] },
-    { id: 'bien_kinh', name: 'Long Hưng Thành', seed: 202, landmark: 'ht_dien_chau',
+    { id: 'bien_kinh', name: 'Thanh Long Thành', seed: 202, landmark: 'ht_dien_chau',
       houses: ['ht_phu_de', 'ht_nha_pho', 'pc_01', 'pc_02', 'ht_nha_pho', 'pc_01', 'ht_phu_de'],
       stalls: ['pc_05', 'kt1_sap_rau', 'kt1_sap_gom'], forest: FR.plain, trees: ['kt2_cay_lieu', 'kt2_cay_moc_lan', 'kt2_bui_truc', 'dq_cay_da'],
       decor: ['kt1_den_long_pho', 'kt2_chau_mau_don', 'kt2_bon_sen', 'kt1_gieng_da', 'kt1_thung_va_bao_hang', 'kt1_bien_hieu_go'] },
-    { id: 'lam_an', name: 'Thủy Nguyệt Thành', seed: 203, canal: 92,
+    { id: 'lam_an', name: 'Huyền Vũ Thành', seed: 203, canal: 92,
       houses: ['m23_nha_nghi', 'm23_tong_da', 'pc_01', 'pc_02', 'm21_khach_diem', 'm21_nha_dan', 'm23_kho_chung', 'pc_01', 'm21_xuong_ep'],
       stalls: ['m23_sap_ca', 'm23_quay_chao', 'pc_05', 'm21_sap_tra'], forest: FR.plain, trees: ['m21_cay_lieu', 'm23_lieu_bo_song', 'm17_cum_co', 'kt2_cay_lieu'],
       decor: ['m23_ke_ro', 'm23_gia_luoi', 'm21_gia_treo_den', 'm17_hang_hoa', 'kt1_den_long_pho', 'm23_coc_neo'] },
-    { id: 'phuong_tuong', name: 'Phong Lăng Thành', seed: 204, theme: 'snow',
+    { id: 'phuong_tuong', name: 'Bạch Hổ Thành', seed: 204, theme: 'snow',
       houses: ['m19_khach_diem', 'm19_nha_dan', 'm19_nha_tam_khoang', 'm19_quan_mi', 'm19_chuong_thu', 'm19_kho_cui', 'm19_nha_dan'],
       stalls: ['m19_sap_duoc_thao', 'm19_sap_rau_cu', 'm19_sap_tra_am', 'm19_sap_vai'], forest: FR.snow, trees: ['m19_cum_tung_tuyet', 'm19_mai_trang', 'm19_tre_moc_tuyet', 'tl_thong_tuyet'],
       decor: ['m19_xe_keo_hang', 'm19_den_va_bien_go', 'm19_bon_ngam_go', 'm19_khung_phoi_thao_duoc', 'm19_luong_sam'] },
@@ -166,12 +166,12 @@
     m.tiles[y][x] = m.safe ? 2 : 1; m.portals.push({ x, y, to, toX, toY });
   }
   G.Places.link = link;
-  // cổng của Lạc Hà Thành (bản đồ cũ 50×50): hướng -> [vị trí cổng, chỗ đứng khi quay về]
+  // cổng của Sơn Hà Đế Đô (bản đồ cũ 50×50): hướng -> [vị trí cổng, chỗ đứng khi quay về]
   const DC = { w: [[2, 25], [5, 25]], n: [[25, 2], [25, 5]], s: [[25, 47], [25, 44]], e1: [[47, 12], [44, 12]], e2: [[47, 38], [44, 38]] };
   const cityOf = id => CITY.find(c => c.id === id);
   // phía thành nối sang: thành -> {cổng: [đích, toX, toY]}
   const gates = { thanh_do: {}, bien_kinh: {}, lam_an: {}, phuong_tuong: {} };
-  const dcGate = { thanh_do: ['w', 'e'], bien_kinh: ['n', 's'], lam_an: ['s', 'n'] };   // [cổng bên Lạc Hà Thành, cổng bên thành]
+  const dcGate = { thanh_do: ['w', 'e'], bien_kinh: ['n', 's'], lam_an: ['s', 'n'] };   // [cổng bên Sơn Hà Đế Đô, cổng bên thành]
   for (const [cid, [dside, cside]] of Object.entries(dcGate)) {
     gates[cid][cside] = ['duongchau', ...DC[dside][1]];
     link('duongchau', ...DC[dside][0], cid, ...GATE[cside].in);

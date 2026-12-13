@@ -7,7 +7,7 @@ let failed = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + 
   pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(URL); await pg.waitForFunction(() => Game.Main && Game.Main.frames > 5); await pg.waitForTimeout(500);
   const st = f => pg.evaluate(f), map = () => st(() => Game.Main.state.mapId), settle = async () => { await pg.waitForFunction(() => !Game.Main.loading, null, { timeout: 8000 }); await pg.waitForTimeout(150); };
-  // Rương: NPC đứng trong Lạc Hà Thành, nói chuyện → mở bảng; đi xa thì không lấy ra được
+  // Rương: NPC đứng trong Sơn Hà Đế Đô, nói chuyện → mở bảng; đi xa thì không lấy ra được
   ok('chest NPC exists in town', await st(() => Game.Main.state.npcs.some(n => n.npcId === 'ruong_chua_do')));
   await st(() => { const p = Game.Main.state.player, n = Game.Main.state.npcs.find(n => n.npcId === 'ruong_chua_do'); p.teleport({ x: n.tile.x + 1, y: n.tile.y }); Game.Inventory.add(p, 'hp_potion', 7); });
   await st(() => Game.Events.emit('dialogueAction', { action: 'openChest' })); await pg.waitForTimeout(200);

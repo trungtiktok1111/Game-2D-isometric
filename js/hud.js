@@ -209,7 +209,7 @@
     if (next) line('Nhiệm Vụ Tân Thủ', p.level >= next ? `Đã đạt Lv${next}, hãy gặp Lễ Quan nhận thưởng.` : `Đạt Lv${next} rồi nói chuyện với Lễ Quan (${p.level}/${next})`, p.level >= next, '_newbie');
     else line('Nhiệm Vụ Tân Thủ', 'Đã hoàn thành mọi mốc.', true);
     const tr = G.Quests.tracked(p);
-    if (!tr.length) line('Nhiệm vụ', 'Gặp Quan Sư ở Lạc Hà Thành để nhận nhiệm vụ.', false, '_none');
+    if (!tr.length) line('Nhiệm vụ', 'Gặp Quan Sư ở Sơn Hà Đế Đô để nhận nhiệm vụ.', false, '_none');
     for (const t of tr.concat(G.Party ? G.Party.tracked(p) : []).slice(0, 5)) line(t.name, t.text, t.ready, t.id);
   };
   H.toggleQuest = function () { const q = $('quest'); q.dataset.hidden = q.dataset.hidden === '1' ? '0' : '1'; q.style.display = q.dataset.hidden === '1' ? 'none' : 'block'; };
