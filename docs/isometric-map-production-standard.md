@@ -24,15 +24,16 @@
 4. Tên hiển thị dùng tên Sơn Hà Xã Tắc. Giữ ID map hiện có để bảo toàn vị trí lưu, nhiệm vụ, cổng và logic client/server; nếu buộc đổi ID phải có di chuyển dữ liệu. Mọi map do cả client và server dùng phải đồng bộ mặt bằng, vùng chặn, spawn và portal.
 5. Mỗi địa điểm có hồ sơ địa hình, khí hậu, chức năng, điểm nhấn và bố cục riêng. Không sao một mặt bằng vuông, đổi màu hoặc đổi tên để tạo mọi thôn, thành, sơn môn. Thành có thể có tường/cung; thôn có thể mở; cảng cần bến và bờ; sơn môn có núi, sân và lối tiếp cận phù hợp.
 
-## 4. Hai bản thiết kế phải khớp trước khi thay runtime
+## 4. Vẽ quy hoạch trước; mặt bằng và cảnh chạy phải khớp hình đã duyệt
 
 Cho **từng map**, tạo:
 
-1. **Mặt bằng có lưới và tọa độ**: kích thước/rìa map; địa hình và cao độ; khu an toàn, khu quái; cổng/spawn; mạng đường và bề rộng từng đoạn; cầu/bậc/dốc; nền sân; footprint nhà/tường/cây; cửa và ô đứng tương tác; NPC; vùng đi được, vùng chặn và điểm sinh quái. Đây là nguồn để dựng và kiểm, không chỉ là tranh mỹ thuật.
-2. **Bản xem toàn cảnh isometric** dựng từ cùng mặt bằng để người dùng duyệt hình dáng, tỷ lệ, mật độ, phối cảnh và bản sắc. Không dùng ảnh concept để thay thế dữ liệu tile/va chạm, cũng không đưa ảnh concept sai góc vào runtime.
-3. Danh sách **tuyến và vùng kiểm thử**: từ mọi cổng đến sân, NPC, cửa hiệu, bãi quái, cầu, các lối ra và chiều quay về. Khi sửa bố cục, cập nhật cả mặt bằng lẫn bản xem, tránh cảnh chơi khác bản vẽ đã duyệt.
+1. **Hình quy hoạch toàn cảnh isometric trước khi dựng map**: vẽ rõ khu sinh hoạt, tỷ lệ sân/quảng trường so với nhà và nhân vật, mạng đường, nước, cầu, cổng, ranh an toàn, các bãi quái bao quanh. Hình phải cho thấy map phục vụ nhiều người chơi cùng lúc; không dùng một tranh phong cảnh đẹp nhưng thiếu chỗ đứng, chỗ đi và chỗ đánh. Chủ game duyệt bố cục này trước khi đặt hàng loạt tile/sprite hoặc thay runtime. Đây là concept quy hoạch, chưa phải mặt bằng chính xác hay ảnh nền game.
+2. **Mặt bằng có lưới và tọa độ từ hình đã duyệt**: kích thước/rìa map; địa hình và cao độ; khu an toàn, khu quái; cổng/spawn; mạng đường và bề rộng từng đoạn; cầu/bậc/dốc; nền sân; footprint nhà/tường/cây; cửa và ô đứng tương tác; NPC; vùng đi được, vùng chặn và điểm sinh quái. Ghi diện tích thực đi được sau khi trừ vật chặn, sức chứa dự kiến theo từng khu, đường thoát và các điểm nghẽn. Đây là nguồn để dựng và kiểm, không chỉ là tranh mỹ thuật.
+3. **Bản xem toàn cảnh isometric sinh từ mặt bằng** để đối chiếu với hình quy hoạch đã duyệt về hình dáng, tỷ lệ, mật độ, phân khu và đường đi. Nếu hai bản khác nhau, sửa mặt bằng hoặc trình lại thay đổi để duyệt; không tự coi bản xem dữ liệu là concept được duyệt. Không dùng ảnh concept để thay thế dữ liệu tile/va chạm hoặc làm một ảnh nền lớn.
+4. Danh sách **tuyến và vùng kiểm thử**: từ mọi cổng đến sân, NPC, cửa hiệu, bãi quái, cầu, các lối ra và chiều quay về; thêm tuyến cho người đi bộ, người cưỡi ngựa và dòng người đông. Khi sửa bố cục, cập nhật cả hình quy hoạch, mặt bằng và bản xem.
 
-Thiết kế theo thứ tự: **địa hình → trục đường/cổng/cầu → phân khu → footprint và cửa → kiểm kê/tạo đủ tài nguyên đúng bối cảnh → dựng cảnh → trang trí**. Đường quyết định chỗ đặt nhà; nhà và đồ trang trí không được tự cắt đường. Bề rộng đường chốt bằng số ô và thử với kích thước nhân vật, ngựa, tổ đội; không gán một bề rộng cố định cho mọi loại đường trước khi thử gameplay.
+Thiết kế theo thứ tự: **mục tiêu sức chứa và hoạt động → hình quy hoạch toàn cảnh để duyệt → mặt bằng lưới → kiểm kê/tạo đủ tài nguyên đúng bối cảnh → dựng khu mẫu → dựng cảnh → trang trí**. Trong hình và mặt bằng, chốt địa hình rồi đường/cổng/cầu, phân khu, footprint và cửa trước đồ nhỏ. Đường quyết định chỗ đặt nhà; nhà và đồ trang trí không được tự cắt đường. Bề rộng đường chốt bằng số ô và thử với kích thước nhân vật, ngựa, tổ đội và đám đông; không gán một bề rộng cố định cho mọi loại đường trước khi thử gameplay.
 
 ## 5. Kiểm kê và sản xuất đủ bộ tài nguyên cho đúng bối cảnh
 
@@ -59,8 +60,11 @@ Thiết kế theo thứ tự: **địa hình → trục đường/cổng/cầu �
 
 ## 8. Sinh vật, NPC và tương tác
 
-- NPC đặt ở vị trí hợp lý, tiếp cận được từ đường hoặc sân; không đứng trong vật chặn. Các điểm trao đổi, nhiệm vụ, dược, vật tư, rèn, sứ giả và chỗ ngựa phải tìm thấy được mà vẫn giữ sân sinh hoạt trống.
-- Bãi săn nằm ngoài vùng an toàn, có không gian giao chiến và nhiều cụm sinh phân tán cho nhiều tổ đội. Quái không sinh trong nhà, trên cổng, nước hoặc khu buôn bán. Đường từ sân/khu dân cư đến mỗi bãi, đường vòng giữa bãi và đường trở về đều thông.
+**Quy tắc 1 — khu sinh hoạt cho map đông người.** Thôn/trấn/huyện là nơi nhiều người chơi cùng xuất hiện, gặp nhau và hoạt động, không phải một cụm nhà để ngắm. Thiết kế sân hoặc quảng trường trung tâm **rộng và thật sự đi/đứng được** sau khi trừ công trình, tán cây, đạo cụ và hàng quán. Chừa vùng thông thoáng cho giao dịch, tập trung tổ đội, nhận/trả nhiệm vụ và sự kiện theo mùa; vị trí sân khấu, trang trí lễ hội và NPC sự kiện phải có chỗ dự phòng để bật/tắt mà không chặn giao thông thường ngày. Đặt NPC nhiệm vụ, dược phẩm, vật tư, rèn đúc, mua bán và sứ giả tông môn theo các mép hoặc cụm chức năng quanh sân, có chỗ đứng tương tác, hàng chờ và nhiều đường tiếp cận; không nhồi NPC/quầy vào giữa sân hoặc ngay điểm xuất hiện. Cổng, cầu, đường vào/ra và khu dịch vụ phải có đường thay thế hoặc đủ bề rộng để dòng người, ngựa và tổ đội không nghẽn. Ghi mục tiêu số người đồng thời của **toàn map và từng vùng tụ tập**, diện tích đi được và các điểm nghẽn; thử bằng mật độ người thực tế trước khi chốt, không lấy kích thước sân theo cảm giác từ tranh.
+
+**Quy tắc 2 — bãi quái rộng bao quanh vùng an toàn.** Bố trí khu sinh hoạt an toàn ở giữa hoặc ở lõi có các lối ra phù hợp địa hình; nhiều khu săn **phân bố xung quanh bên ngoài**, chia thành các phân khu đủ rộng cho nhiều người và tổ đội đánh cùng lúc. Mỗi phân khu có nhiều cụm quái và khoảng trống để di chuyển, né đòn, hồi sinh; khoảng cách sinh quái, mật độ và sức chứa được kiểm theo số người đồng thời dự kiến. Có nhiều lối nối từ lõi và đường vòng giữa các bãi, tránh một cổng/cầu duy nhất gây tắc; mép nước, núi và rừng vẫn chặn đúng, chỉ mở lối ở vị trí được thiết kế. Quái không sinh trong vùng an toàn, sân, nhà, cổng, nước, điểm dịch chuyển hoặc sát NPC buôn bán. Kiểm đường từ sân đến từng phân khu, đường trở về và tình huống nhiều nhóm cùng đánh; không coi một vành đất ngẫu nhiên rải vài đám quái là bãi săn hoàn thành.
+
+- NPC đặt ở vị trí hợp lý, tiếp cận được từ đường hoặc sân; không đứng trong vật chặn. Các dịch vụ và sứ giả cần có vị trí hiển thị rõ trên bản đồ/minimap nhưng vẫn giữ sân trống.
 - Nhãn NPC, icon, chấm bản đồ và tên khu là UI gắn với dữ liệu vị trí; không coi sự hiện diện của nhãn trên ảnh toàn cảnh là bằng chứng rằng cảnh chơi đã có NPC/lối đi hợp lệ.
 
 ## 9. Điều khiển, liên thông và kiểm thử
@@ -69,12 +73,13 @@ Thiết kế theo thứ tự: **địa hình → trục đường/cổng/cầu �
 - Vật cản động/cửa đóng cần cập nhật đường đi và tìm lại lộ trình; có cách thoát kẹt. Kiểm điểm đến, điểm đứng gần NPC, qua cầu, bậc, cổng và đường về. Camera theo nhân vật; minimap phản ánh đúng nền, chướng ngại, lối đi và cổng.
 - Kiểm tự động: mọi portal tham chiếu map có thật, cặp hai chiều theo luật, spawn đi được, NPC/bãi quái/cổng có đường từ điểm vào; không đường xuyên nước ngoài cầu, không footprint đè đường. Kiểm cả dữ liệu client/server và bản lưu cũ.
 - Kiểm **trong game bằng mắt** ở camera gameplay: tỷ lệ nhân vật với nhà/cây/đường; góc nhìn so hai ảnh tham khảo; lớp che; độ nét ở zoom thực; cảm giác đông người/ngựa và hiệu năng. Bài kiểm A* đạt hoặc tranh toàn cảnh đẹp không thay cho bước này.
+- Kiểm tải theo **mục tiêu người đồng thời đã ghi cho từng map/khu**: mô phỏng dòng người tại spawn, sân, NPC, cổng/cầu, khi mở sự kiện và nhiều tổ đội săn ở các phân khu ngoài rìa. Đo khả năng tiếp cận dịch vụ, lối đi/đường thoát, mật độ quái, số người bị dồn tại điểm nghẽn, FPS và tải đồng bộ máy chủ; điều chỉnh diện tích, đường và số cụm quái nếu chưa đạt. Không tuyên bố chịu được hàng nghìn người từ ảnh toàn cảnh hoặc kiểm thử một nhân vật.
 
 ## 10. Cổng nghiệm thu và thứ tự triển khai
 
-1. Duyệt mạng địa lý và hai bản thiết kế của **một map mẫu**.
+1. Duyệt mạng địa lý, **hình quy hoạch toàn cảnh** có không gian sinh hoạt và vành bãi săn, sau đó duyệt mặt bằng lưới và bản xem sinh từ mặt bằng của **một map mẫu**.
 2. Dựng **một khu mẫu** có cổng → đường → sân → nhà/NPC → cầu hoặc lối ra bãi; đưa nhân vật vào và so ảnh gameplay. Chốt phép chiếu cảm nhận, tỷ lệ, art, va chạm và che khuất tại đây.
 3. Chỉ khi khu mẫu đạt mới hoàn thành map đó; sau đó áp **cùng quy trình và chuẩn hình học** cho các map khác, với bố cục riêng của từng nơi.
-4. Mỗi map đạt bốn cổng: **mặt bằng được duyệt; bộ tài nguyên đúng bối cảnh đủ và đồng bộ; cảnh đang chơi được duyệt; tuyến liên vùng được kiểm**. Toàn thế giới chỉ hoàn thành khi mọi nút/tuyến dự kiến có thể đi và quay về đúng luật.
+4. Mỗi map đạt năm cổng: **hình quy hoạch và mặt bằng được duyệt; bộ tài nguyên đúng bối cảnh đủ và đồng bộ; cảnh đang chơi được duyệt; tuyến liên vùng được kiểm; sức chứa khu sinh hoạt và bãi quái đạt mục tiêu đồng thời qua kiểm tải**. Toàn thế giới chỉ hoàn thành khi mọi nút/tuyến dự kiến có thể đi và quay về đúng luật.
 
 **Định nghĩa hoàn thành:** bản vẽ khớp cảnh chạy; góc gameplay giống mục tiêu người dùng duyệt; map có địa hình/bản sắc riêng và bộ tài nguyên đúng bối cảnh, đủ mọi mảnh cần dùng; nền và sprite rõ nét; mọi nơi cần đến đều đi được; va chạm, che khuất, camera, minimap và cổng hai chiều hoạt động đúng. Không mô tả một bản nháp topology, hình concept hoặc map chỉ mới có tên trên địa đồ là map hoàn thiện.
