@@ -167,6 +167,10 @@
   });
   G.Events.on('inspect', e => { if (!e || !e.name) return; H.pingPlayer(e.name); P.open('charinfo', e.name); });
   G.Events.on('navQuest', e => { if (S.player && !M.loading) G.Nav.goQuest(S, e.id); });
+  G.Events.on('navMap', e => {
+    const m = G.Data.Maps[e.id];
+    if (m && S.player && !M.loading) G.Nav.goTo(S, { mapId: e.id, tile: m.spawn, label: m.name });
+  });
   G.Events.on('navStart', () => { pendingNpc = null; });
   G.Events.on('chatSend', e => { G.Chat.bind(S.player, S.bots, S.mapId); G.Chat.send(S.player, e.channel, e.text); });
   G.Events.on('damage', e => {

@@ -117,7 +117,7 @@
     // vòng đường đất quanh khu dân cư (cắt các đường cổng), như lối mòn quanh sơn môn/thôn trong ảnh bản đồ cũ
     { const d = 22, x0 = zone.x0 - d, y0 = zone.y0 - d, x1 = zone.x1 + d, y1 = zone.y1 + d; p.road([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], 2, M.dirt); }
     // bãi quái: lưới lệch, tránh khu dân cư và đường chính; cấp tăng theo khoảng cách từ khu dân cư
-    const SP = f.kind === 'sect' ? 22 : 20, groups = [], R = 14;
+    const SP = f.kind === 'sect' ? 22 : f.kind === 'city' ? 20 : 18, groups = [], R = 14;
     const dist = (x, y) => Math.max(zone.x0 - x, x - zone.x1, zone.y0 - y, y - zone.y1, 0);
     for (let gy = 20; gy < H - 16; gy += SP) for (let gx = 20; gx < W - 16; gx += SP) {
       const x = gx + Math.floor((p.r() - 0.5) * 14), y = gy + Math.floor((p.r() - 0.5) * 14);

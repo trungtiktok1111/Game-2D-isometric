@@ -361,16 +361,47 @@
       if (pr.kind !== 'player') el('div', 'note', body, 'Trang bị của người khác được suy ra từ cấp độ của họ.');
     } });
 
-  // ---- Bản đồ đề xuất ----
-  P.define('guide', { title: 'Bản đồ đề xuất', w: 400, pos: (w, h) => [Math.max(10, w / 2 - 200), 100],
-    render(body, p) {
-      const cur = G.Dialogue.guideFor(p.level);
-      el('div', 'note', body, `Cấp hiện tại: Lv${p.level}. Gợi ý nơi luyện cấp theo mốc 10 cấp:`);
-      const t = el('div', 'gtable', body);
-      for (const g of G.Data.LevelGuide) {
-        const r = el('div', 'grow' + (g === cur ? ' on' : ''), t); el('span', 'glv', r, `Lv${g.from}-${g.to - 1}`);
-        const m = el('span', 'gmaps', r); for (const n of g.maps) el('span', 'gmap', m, n);
+  // ---- Sơn Hà Xã Tắc: ảnh quy hoạch + các đường cổng thật ----
+  P.define('guide', { title: 'Sơn Hà Xã Tắc', w: 950, pos: (w, h) => [Math.max(5, (w - Math.min(w - 10, 950)) / 2), 36],
+    render(body, p, st) {
+      st.tab = st.tab || 0;
+      P.tabs(body, ['Địa đồ thế giới', 'Gợi ý luyện cấp'], st.tab, i => { st.tab = i; P.refresh('guide'); });
+      if (st.tab === 1) {
+        const cur = G.Dialogue.guideFor(p.level);
+        el('div', 'note', body, `Cấp hiện tại: Lv${p.level}. Gợi ý nơi luyện cấp theo mốc 10 cấp:`);
+        const t = el('div', 'gtable', body);
+        for (const g of G.Data.LevelGuide) {
+          const r = el('div', 'grow' + (g === cur ? ' on' : ''), t); el('span', 'glv', r, `Lv${g.from}-${g.to - 1}`);
+          const m = el('span', 'gmaps', r); for (const n of g.maps) el('span', 'gmap', m, n);
+        }
+        return;
       }
+      const A = G.Data.Atlas, current = G.Map.current && G.Map.current.id;
+      el('div', 'note atlas-note', body, 'Đường sáng: cổng đi lại hai chiều đã mở. Đường đứt: địa danh quy hoạch, chưa vào được. Chạm dấu tròn để xem tên và trạng thái.');
+      const scroll = el('div', 'atlas-scroll', body), sheet = el('div', 'atlas-sheet', scroll);
+      const img = el('img', 'atlas-art', sheet); img.src = 'assets/world/son-ha-xa-tac.webp'; img.alt = 'Địa đồ Sơn Hà Xã Tắc với 11 đường từ Sơn Hà Đế Đô';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'atlas-lines'); svg.setAttribute('viewBox', `0 0 ${A.width} ${A.height}`); svg.setAttribute('aria-hidden', 'true');
+      for (const edge of A.edges) {
+        const from = A.node[edge.a], to = A.node[edge.b], line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        for (const [k, v] of Object.entries({ x1: from.x, y1: from.y, x2: to.x, y2: to.y })) line.setAttribute(k, v);
+        line.setAttribute('class', 'atlas-line ' + edge.type + (A.linked(edge.a, edge.b) ? ' open' : ' planned'));
+        svg.appendChild(line);
+      }
+      sheet.appendChild(svg);
+      for (const n of A.nodes) {
+        const live = A.active(n), b = el('button', 'atlas-pin' + (live ? ' live' : ' planned') + (n.id === current ? ' current' : ''), sheet, live ? '●' : '○');
+        b.style.left = (n.x / A.width * 100) + '%'; b.style.top = (n.y / A.height * 100) + '%';
+        b.title = (n.road ? n.road + ' · ' : '') + A.name(n) + (live ? ' · Đã mở' : ' · Quy hoạch');
+        b.setAttribute('aria-label', b.title);
+        b.onclick = () => { st.selected = n.id; P.refresh('guide'); };
+      }
+      const selected = A.node[st.selected] || A.node[current] || A.node.duongchau;
+      const detail = el('div', 'atlas-detail', body);
+      el('b', '', detail, (selected.road ? selected.road + ' · ' : '') + A.name(selected));
+      el('span', '', detail, A.active(selected) ? (selected.id === current ? 'Đang ở đây' : 'Đã mở · có thể đi qua cổng trong game') : 'Quy hoạch · chưa có map chơi hoặc cổng');
+      if (A.active(selected) && selected.id !== current) el('button', 'gbtn sm', detail, 'Tìm đường').onclick = () => G.Events.emit('navMap', { id: selected.id });
+      el('div', 'note', body, 'Ảnh địa đồ có 52 bãi quái dự kiến. Hiện game có 6 vùng quái riêng và vành săn quanh khu dân cư; các điểm chưa có cảnh chơi chỉ hiển thị quy hoạch.');
     } });
 
   // ---- Bang hội ----

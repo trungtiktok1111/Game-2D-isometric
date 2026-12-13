@@ -131,6 +131,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel .pclose{position:absolute;right:5px;top:3px;width:20px;height:20px;border-radius:50%;border:1px solid #888;background:radial-gradient(circle,#777,#333);color:#eee;padding:0;line-height:17px;font-size:12px}
 .panel .pclose:hover{background:#a33}
 .panel .pbody{padding:8px;overflow:auto;scrollbar-width:thin}
+.atlas-note{margin:6px 0 9px;color:#e8d4a2}
+.atlas-scroll{width:100%;overflow:auto;max-height:min(70vh,760px);border:1px solid #927041;background:#28251a}
+.atlas-sheet{position:relative;width:100%;min-width:800px;line-height:0}
+.atlas-art{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.atlas-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.atlas-line{stroke-linecap:round;vector-effect:non-scaling-stroke}
+.atlas-line.capital.open{stroke:#ffe6a5;stroke-width:2.5;opacity:.9}
+.atlas-line.local.open{stroke:#a7dfc1;stroke-width:1.8;opacity:.8}
+.atlas-line.planned{stroke:#b8aca1;stroke-width:1.5;stroke-dasharray:5 5;opacity:.7}
+.atlas-pin{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;padding:0;line-height:13px;text-align:center;font-size:15px;background:#24190b;box-shadow:0 0 3px #14100c;border:2px solid #9b8c78;z-index:1}
+.atlas-pin.live{color:#ffeab0;border-color:#f7ca68}
+.atlas-pin.planned{color:#c6b9ac}
+.atlas-pin.current{background:#ffe19b;color:#4e2606;box-shadow:0 0 0 3px #6d321b,0 0 10px #ffe19b}
+.atlas-pin:hover,.atlas-pin:focus-visible{transform:translate(-50%,-50%) scale(1.35);outline:2px solid white;z-index:2}
+.atlas-detail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 2px 3px}
+.atlas-detail b{color:#ffe4a0;font-size:13px}.atlas-detail span{color:#c8b99a}
 .tabs2{display:flex;gap:2px;margin-bottom:6px;flex-wrap:wrap}
 .tab2{padding:2px 9px;background:#201a10;border:1px solid #5a4522;color:#bba;border-radius:2px 2px 0 0}.tab2.on{background:#4a3a1c;color:#ffe9a8;border-color:#a98433}
 .grid{display:grid;gap:2px}

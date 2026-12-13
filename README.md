@@ -77,7 +77,9 @@ Ngoài ra:
 - **17 chiêu thức** với tư thế riêng: chém, chém ngược, đâm, bổ, liên hoàn, xoay, nhảy chém (đao); đấm, đấm kép, chưởng hai tay, móc, liên quyền (quyền); quét, bổ, xoay côn (côn); phát khí, vận công, tụ khí (nội công). Mỗi kỹ năng dùng chiêu theo loại và cấp; đánh thường là chuỗi 3 đòn theo vũ khí đang cầm. Quái có đòn riêng: húc, cắn, vồ, quặp, mổ rắn, boss bổ / xoay / nhảy đập đất. Tên kỹ năng hiện trên đầu khi tung chiêu.
 - **Hiệu ứng kỹ năng** theo loại vũ khí và hệ ngũ hành (kiếm khí, chưởng ấn, côn quét, hào quang), hạt, rung màn hình khi bạo kích / boss, hiệu ứng lên cấp.
 - **Âm thanh và nhạc nền** tạo bằng Web Audio (không dùng tệp âm thanh): tiếng đánh, kỹ năng theo hệ, nhặt đồ, lên cấp, cổng dịch chuyển… và nhạc ngũ cung riêng cho thành / dã ngoại / boss. Chỉnh âm lượng ở bảng Hệ thống hoặc nút 🔊 trên HUD.
-- **Sơn Hà Xã Tắc dựng từ tài nguyên (không dùng tranh toàn cảnh)**: 2 thôn, 1 trấn, 2 huyện 96×96 (Thanh Thạch Thôn, Lạc Nhật Thôn, Thanh Khê Trấn, Thanh Vân Huyện, Lâm Giang Huyện), 4 thành lớn 144×144 (Chu Tước Thành, Bạch Hổ Thành, Huyền Vũ Thành, Thanh Long Thành), Sơn Hà Đế Đô 50×50 và 10 sơn môn 120×100, nối với nhau bằng cổng dịch chuyển. Mỗi nơi được **sinh bằng mã** (`js/data/places.js` + `world.js`): đường, nước, cầu, quảng trường, nhà, cây… đặt theo vật cản thật; nền vẽ bằng tile của game. Mỗi khu dân cư và sơn môn đều có Rương Chứa Đồ, Chưởng Quầy, Thợ Rèn, Thương Nhân. **Cửu Long Trấn và Phượng Hoàng Thành** thuộc quy hoạch, chưa có map chơi hay cổng dịch chuyển trong phiên bản này.
+- **Sơn Hà Xã Tắc**: phím M mở địa đồ người chơi đã duyệt, hiển thị D01–D11 từ Sơn Hà Đế Đô, 10 tông môn và trạng thái cổng thực tế. Chín nhánh có map chơi và cổng hai chiều trực tiếp; **D03 Cửu Long Trấn và D09 Thanh Long Thành** chỉ là quy hoạch, chưa có map hoặc cổng. 52 bãi quái ghi trên ảnh cũng là quy hoạch; sáu vùng quái cũ và các vành săn đã có cảnh chơi riêng. Đường sáng chỉ vẽ khi cổng đi lại có ở cả hai đầu; đường đứt là kế hoạch.
+
+- **Bản đồ chơi dựng từ tài nguyên (không dùng tranh toàn cảnh làm cảnh chơi)**: 2 thôn, 1 trấn, 2 huyện 96×96 (Thanh Thạch Thôn, Lạc Nhật Thôn, Thanh Khê Trấn, Thanh Vân Huyện, Lâm Giang Huyện), 4 thành lớn 144×144 (Phượng Hoàng Thành, Bạch Hổ Thành, Huyền Vũ Thành, Chu Tước Thành), Sơn Hà Đế Đô 50×50 và 10 sơn môn 120×100. Mỗi nơi được **sinh bằng mã** (`js/data/places.js` + `world.js`): đường, nước, cầu, quảng trường, nhà, cây… đặt theo vật cản thật; nền vẽ bằng tile của game. Mỗi khu dân cư và sơn môn đều có Rương Chứa Đồ, Chưởng Quầy, Thợ Rèn, Thương Nhân.
 
 | Map hiện có trước khi đổi tên | Tên Sơn Hà Xã Tắc | Mã map giữ nguyên |
 | --- | --- | --- |
@@ -86,13 +88,13 @@ Ngoài ra:
 | Trúc Diêu Thôn | Thanh Khê Trấn | `lang_truc_lam` |
 | Tuyết Lĩnh Huyện | Thanh Vân Huyện | `lang_tuyet_linh` |
 | Sa Tuyền Huyện | Lạc Nhật Thôn | `lang_oc_dao` |
-| Cẩm Tú Thành | Chu Tước Thành | `thanh_do` |
-| Long Hưng Thành | Thanh Long Thành | `bien_kinh` |
-| Thủy Nguyệt Thành | Huyền Vũ Thành | `lam_an` |
+| Cẩm Tú Thành | Phượng Hoàng Thành | `thanh_do` |
+| Long Hưng Thành | Huyền Vũ Thành | `bien_kinh` |
+| Thủy Nguyệt Thành | Chu Tước Thành | `lam_an` |
 | Phong Lăng Thành | Bạch Hổ Thành | `phuong_tuong` |
 | Lạc Hà Thành | Sơn Hà Đế Đô | `duongchau` |
 
-Sáu map quái Lục Thủy Cốc, Thương Lãng Thảo Nguyên, Thúy Vân Sơn, Hàn Ngọc Phong, Kim Sa Cổ Đạo và Xích Viêm Cốc giữ tên hiện có. Cửu Long Trấn và Phượng Hoàng Thành mới có tên trong quy hoạch, chưa có map chạy.
+Sáu map quái Lục Thủy Cốc, Thương Lãng Thảo Nguyên, Thúy Vân Sơn, Hàn Ngọc Phong, Kim Sa Cổ Đạo và Xích Viêm Cốc giữ tên hiện có. Cửu Long Trấn và Thanh Long Thành mới có tên trong quy hoạch, chưa có map chạy.
 
 - **Mặt bằng thôn, trấn và huyện hiện tại**: cổng phía tây → đường chính thẳng vào sân đình giữa khu dân cư (đình ở phía bắc sân, quay mặt nam; thềm đá, giếng, cây đa, ao, quầy hàng quanh sân); vòng ngõ ôm sân, nhà xếp thành hàng thẳng, chân nhà chạm ngõ, tất cả cùng quay mặt về nam (`Place.row`); sau nhà là vườn, phía nam là ruộng, ngoài cùng là lũy cây. Thành và sơn môn sẽ theo quy tắc riêng ở bước sau.
 - 22 bot đi lại, chat và chiến đấu để tạo cảm giác đông người, **đúng cấp theo từng bản đồ** (khoảng cấp quái ±3), cùng quà đăng nhập 7 ngày.

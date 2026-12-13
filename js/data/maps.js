@@ -113,7 +113,7 @@
     } }
   // gợi ý nơi luyện theo cấp: tên bản đồ thật của game, và tên khu vực trong bãi săn môn phái (xem G.Data.SectAreas)
   G.Data.LevelGuide = [
-    { from: 10, to: 20, maps: ['Chu Tước Thành (bãi quanh thành)', 'Thanh Long Thành (bãi quanh thành)', 'Huyền Vũ Thành (bãi quanh thành)', 'Bạch Hổ Thành (bãi quanh thành)', 'Ngoại Viên (bãi môn phái)'] },
+    { from: 10, to: 20, maps: ['Phượng Hoàng Thành (bãi quanh thành)', 'Huyền Vũ Thành (bãi quanh thành)', 'Chu Tước Thành (bãi quanh thành)', 'Bạch Hổ Thành (bãi quanh thành)', 'Ngoại Viên (bãi môn phái)'] },
     { from: 20, to: 30, maps: ['Lục Thủy Cốc', 'Sơn Đạo (bãi môn phái)', 'Thương Lãng Thảo Nguyên'] },
     { from: 30, to: 40, maps: ['Thương Lãng Thảo Nguyên', 'Lâm Hải (bãi môn phái)'] },
     { from: 40, to: 50, maps: ['Thúy Vân Sơn', 'Thạch Lâm (bãi môn phái)'] },

@@ -36,6 +36,9 @@
     if (o.field) { const k = o.field[4]; for (let y = 73; y < 84; y++) for (let x = 48; x < 86; x++) if ((x + y) % 2 === 0 && p.r() < .85) p.put(k, x, y); }
     p.npc('ruong_chua_do', X0 + 2, C - 2); p.npc('chuong_quay', X1 - 2, C - 2); p.npc('tho_ren', C - 4, C + 3); p.npc('thuong_nhan', C + 4, C + 3);
     p.portal(3, C, o.from, o.toX, o.toY);
+    // Đường xuyên khu dân cư sang cổng Đế Đô. Điểm trở về được đặt theo nhánh D01–D06.
+    p.portal(N - 4, C, 'duongchau', o.capitalX, o.capitalY);
+    if (o.sectGate) p.portal(o.sectGate.x, o.sectGate.y, o.sectGate.to, 114, 49);
     p.spawn = { x: 6, y: C };
     return p.finish();
   }
@@ -65,7 +68,7 @@
   ];
 
   // ---------- THÀNH (144×144): lưới đại lộ lát đá, quảng trường giữa, kênh đào và công viên ----------
-  const GATE = { w: { at: [3, 71], in: [6, 71] }, e: { at: [140, 71], in: [137, 71] }, n: { at: [71, 3], in: [71, 6] }, s: { at: [71, 140], in: [71, 137] } };
+  const GATE = { w: { at: [3, 71], in: [6, 71] }, e: { at: [140, 71], in: [137, 71] }, n: { at: [71, 3], in: [71, 6] }, n2: { at: [30, 3], in: [30, 6] }, s: { at: [71, 140], in: [71, 137] } };
   function city(o) {
     const N = 144, p = new PL.Place({ id: o.id, name: o.name, w: N, h: N, kind: 'city', theme: o.theme, seed: o.seed, base: M.grass });
     const houses = ok(o.houses), stalls = ok(o.stalls), R = [[16, 2], [34, 2], [52, 2], [70, 3], [88, 2], [106, 2], [124, 2]];   // [vị trí, bề rộng] cả ngang lẫn dọc
@@ -80,19 +83,20 @@
     p.scatter(ok(o.trees), 200, 6, 6, N - 8, N - 8); p.scatter(ok(o.decor), 160, 6, 6, N - 8, N - 8);
     p.npc('ruong_chua_do', 62, 62); p.npc('chuong_quay', 80, 62); p.npc('tho_ren', 62, 80); p.npc('thuong_nhan', 80, 80);
     for (const [side, g] of Object.entries(o.gates || {})) { const gt = GATE[side]; p.portal(gt.at[0], gt.at[1], g[0], g[1], g[2], M.stone); }
+    if (o.capitalGate) p.portal(48, N - 4, 'duongchau', o.capitalGate[0], o.capitalGate[1], M.stone);
     p.spawn = { x: 71, y: 76 };
     return p.finish();
   }
   const CITY = [
-    { id: 'thanh_do', name: 'Chu Tước Thành', seed: 201, canal: 43,
+    { id: 'thanh_do', name: 'Phượng Hoàng Thành', seed: 201, canal: 43,
       houses: ['m20_nha_phoi_gom', 'm20_nha_tho_gom', 'm20_quan_com', 'm20_tra_quan', 'm21_khach_diem', 'm21_nha_dan', 'm21_quan_mi', 'm20_xuong_det', 'm21_xuong_den', 'm21_dinh_nghi'],
       stalls: ['m20_sap_bat_dia', 'm20_sap_do_an', 'm21_sap_dau', 'm21_sap_long_den', 'm21_sap_do_ngot'], forest: FR.plain, trees: ['m21_cay_lieu', 'kt2_cay_lieu', 'kt2_cay_moc_lan', 'm20_moc_huong', 'm21_cay_dau_qua'],
       decor: ['m21_gia_treo_den', 'm21_den_tru_do', 'm21_den_xanh_ngoc', 'kt1_den_long_pho', 'kt2_chau_mau_don', 'm20_cay_canh_chau', 'kt1_gieng_da'] },
-    { id: 'bien_kinh', name: 'Thanh Long Thành', seed: 202, landmark: 'ht_dien_chau',
+    { id: 'bien_kinh', name: 'Huyền Vũ Thành', seed: 202, landmark: 'ht_dien_chau',
       houses: ['ht_phu_de', 'ht_nha_pho', 'pc_01', 'pc_02', 'ht_nha_pho', 'pc_01', 'ht_phu_de'],
       stalls: ['pc_05', 'kt1_sap_rau', 'kt1_sap_gom'], forest: FR.plain, trees: ['kt2_cay_lieu', 'kt2_cay_moc_lan', 'kt2_bui_truc', 'dq_cay_da'],
       decor: ['kt1_den_long_pho', 'kt2_chau_mau_don', 'kt2_bon_sen', 'kt1_gieng_da', 'kt1_thung_va_bao_hang', 'kt1_bien_hieu_go'] },
-    { id: 'lam_an', name: 'Huyền Vũ Thành', seed: 203, canal: 92,
+    { id: 'lam_an', name: 'Chu Tước Thành', seed: 203, canal: 92,
       houses: ['m23_nha_nghi', 'm23_tong_da', 'pc_01', 'pc_02', 'm21_khach_diem', 'm21_nha_dan', 'm23_kho_chung', 'pc_01', 'm21_xuong_ep'],
       stalls: ['m23_sap_ca', 'm23_quay_chao', 'pc_05', 'm21_sap_tra'], forest: FR.plain, trees: ['m21_cay_lieu', 'm23_lieu_bo_song', 'm17_cum_co', 'kt2_cay_lieu'],
       decor: ['m23_ke_ro', 'm23_gia_luoi', 'm21_gia_treo_den', 'm17_hang_hoa', 'kt1_den_long_pho', 'm23_coc_neo'] },
@@ -126,29 +130,29 @@
     return p.finish({ sectId: o.sectId, req: o.sectReq ? { sect: o.sectReq } : undefined });
   }
   const SECT = [
-    { id: 'son_mon_thieu_lam', name: 'Bồ Đề Thiền Viện', seed: 301, sectId: 'thieulam', sectReq: 'thieulam', city: 'bien_kinh', gate: 'e',
+    { id: 'son_mon_thieu_lam', name: 'Bồ Đề Thiền Viện', seed: 301, sectId: 'thieulam', sectReq: 'thieulam', city: 'lam_an', gate: 's',
       hall: 'm22_chinh_dien', tower: 'm22_thap_chuong', gate_: 'm22_son_mon', halls: ['m22_tang_kinh_cac', 'm22_vo_duong', 'm22_trai_duong', 'm22_nha_khach', 'm22_nha_kho'],
       yard: ['m22_gia_con_tap', 'm22_tru_go_tap', 'm22_trong_chua'], deco: ['m22_den_da', 'm22_dinh_huong', 'm22_tram_huong', 'm22_su_tu_da', 'm22_chuong_dong', 'm22_hoa_cuc'],
       stalls: ['m22_quan_chay', 'm22_sap_thao_duoc', 'm22_sap_tra', 'm22_sap_vat_tu'], forest: FR.mount, trees: ['m22_bach_qua', 'm22_tung_nui', 'm22_khom_truc', 'm22_da_reu'], pond: true },
-    { id: 'son_mon_vo_dang', name: 'Thanh Hư Đạo Quán', seed: 302, sectId: 'vodang', sectReq: 'vodang', city: 'duongchau', gate: 'e1',
+    { id: 'son_mon_vo_dang', name: 'Thanh Hư Đạo Quán', seed: 302, sectId: 'vodang', sectReq: 'vodang', city: 'bien_kinh', gate: 'n',
       hall: 'vs_chinh_dien', gate_: 'vs_son_mon', halls: ['vs_dinh_thien', 'vs_gac_chuong', 'vs_thap_da'], yard: ['vs_lu_huong', 'm22_gia_con_tap'], deco: ['vs_den_da', 'vs_lu_huong', 'vs_duoc_thao'],
       stalls: ['m22_sap_thao_duoc', 'm22_sap_tra'], forest: ['vs_thong_nui', 'vs_mom_da', 'vs_thong_nui', 'm22_tung_nui'], trees: ['vs_thong_nui', 'vs_mom_da', 'vs_duoc_thao'], pond: true },
-    { id: 'son_mon_cai_bang', name: 'Trúc Hải Tổng Đà', seed: 303, sectId: 'caibang', sectReq: 'caibang', city: 'duongchau', gate: 'e2',
+    { id: 'son_mon_cai_bang', name: 'Trúc Hải Tổng Đà', seed: 303, sectId: 'caibang', sectReq: 'caibang', city: 'lam_an', gate: 'e',
       hall: 'm23_tong_da', gate_: 'm23_cong_ben', halls: ['m23_nha_nghi', 'm23_kho_chung', 'm23_nha_luoi', 'm23_nha_cuu_te'], yard: ['m23_vo_san', 'm23_gia_gay_tap'], deco: ['m23_gia_luoi', 'm23_ke_ro', 'm23_ban_ghe_thap', 'm23_cot_co_vai', 'm23_vuon_rau'],
       stalls: ['m23_quay_chao', 'm23_sap_ca', 'm23_sap_dan', 'm23_quan_tra'], forest: FR.plain, trees: ['m23_lieu_bo_song', 'dq_bui_tre', 'dq_cay_da'], pond: true },
-    { id: 'son_mon_nga_mi', name: 'Tịnh Liên Am', seed: 304, sectId: 'nga_mi', sectReq: 'nga_mi', city: 'thanh_do', gate: 'n',
+    { id: 'son_mon_nga_mi', name: 'Tịnh Liên Am', seed: 304, sectId: 'nga_mi', sectReq: 'nga_mi', city: 'lang_truc_lam', gate: 'n',
       hall: 'm22_tang_kinh_cac', gate_: 'm22_son_mon', halls: ['rt_choi_tre', 'rt_mieu_rung', 'm22_nha_khach'], yard: ['m22_gia_con_tap', 'm22_trong_chua'], deco: ['m22_hoa_cuc', 'm22_den_da', 'rt_duong_xi_va_hoa', 'm22_dinh_huong'],
       stalls: ['m22_sap_tra', 'm22_sap_thao_duoc'], forest: ['rt_bui_truc', 'rt_da_co_thu', 'dq_bui_tre', 'm22_tung_nui'], trees: ['m22_bach_qua', 'rt_bui_truc', 'dq_bui_tre'], pond: true },
-    { id: 'son_mon_duong_mon', name: 'Ám Khí Bảo', seed: 305, sectId: 'duongmon', sectReq: 'duongmon', city: 'thanh_do', gate: 's',
+    { id: 'son_mon_duong_mon', name: 'Ám Khí Bảo', seed: 305, sectId: 'duongmon', sectReq: 'duongmon', city: 'lang_ngu_ben', gate: 's',
       hall: 'rt_mieu_rung', gate_: 'm22_son_mon', halls: ['rt_choi_tre', 'm20_xuong_det', 'm22_nha_kho', 'm20_lo_gom'], yard: ['m22_gia_con_tap', 'm22_tru_go_tap'], deco: ['rt_duong_xi_va_hoa', 'm22_den_da', 'm20_khom_truc'],
       stalls: ['m20_sap_tra_kho', 'm20_sap_do_an'], forest: ['rt_bui_truc', 'dq_bui_tre', 'm20_khom_truc', 'rt_da_co_thu'], trees: ['rt_bui_truc', 'dq_bui_tre', 'm20_khom_truc'] },
-    { id: 'son_mon_minh_giao', name: 'Quang Minh Hỏa Đỉnh', seed: 306, sectId: 'minhgiao', sectReq: 'minhgiao', city: 'bien_kinh', gate: 'w',
+    { id: 'son_mon_minh_giao', name: 'Quang Minh Hỏa Đỉnh', seed: 306, sectId: 'minhgiao', sectReq: 'minhgiao', city: 'thanh_do', gate: 's',
       hall: 'm22_vo_duong', tower: 'm22_thap_chuong', gate_: 'm22_son_mon', halls: ['m22_trai_duong', 'm22_nha_kho', 'm22_nha_khach'], yard: ['tl_gia_binh_khi', 'm22_gia_con_tap', 'm22_tru_go_tap', 'm22_trong_chua'], deco: ['m22_den_da', 'm22_su_tu_da', 'm22_chuong_dong'],
       stalls: ['m22_sap_vat_tu', 'm22_quan_chay'], forest: FR.mount, trees: ['m22_tung_nui', 'm22_bach_qua', 'm22_da_reu'] },
-    { id: 'son_mon_ngu_doc', name: 'Thất Độc Giáo Cốc', seed: 307, sectId: 'ngudoc', sectReq: 'ngudoc', city: 'lam_an', gate: 'w',
+    { id: 'son_mon_ngu_doc', name: 'Thất Độc Giáo Cốc', seed: 307, sectId: 'ngudoc', sectReq: 'ngudoc', city: 'thanh_do', gate: 'n',
       hall: 'kn_dien_do', gate_: 'kn_cong_do', halls: ['kn_dien_do', 'm22_nha_kho', 'rt_choi_tre'], yard: ['kn_ruong_da', 'kn_gieng_can', 'kn_tru_da_nut'], deco: ['kn_den_da_co', 'kn_da_khac_vo', 'kn_duong_xi', 'kn_co_thu'],
       stalls: ['m22_sap_thao_duoc'], forest: ['kn_co_thu', 'kn_duong_xi', 'rt_da_co_thu', 'm22_tung_nui'], trees: ['kn_co_thu', 'rt_da_co_thu', 'kn_duong_xi'], pond: true },
-    { id: 'son_mon_hoa_son', name: 'Tử Hà Kiếm Phong', seed: 308, sectId: 'hoason', sectReq: 'hoason', city: 'lam_an', gate: 'e',
+    { id: 'son_mon_hoa_son', name: 'Tử Hà Kiếm Phong', seed: 308, sectId: 'hoason', sectReq: 'hoason', city: 'thanh_do', gate: 'n2',
       hall: 'm22_tang_kinh_cac', gate_: 'm22_son_mon', halls: ['m22_nha_khach', 'rt_choi_tre', 'm22_vo_duong'], yard: ['m22_trong_chua', 'm22_gia_con_tap'], deco: ['m22_hoa_cuc', 'rt_duong_xi_va_hoa', 'm22_den_da', 'kt2_bon_sen'],
       stalls: ['m22_sap_tra', 'm23_quay_chao'], forest: ['kt2_cay_lieu', 'kt2_cay_moc_lan', 'rt_bui_truc', 'dq_bui_tre'], trees: ['kt2_cay_moc_lan', 'kt2_cay_lieu', 'm22_bach_qua'], pond: true },
     { id: 'son_mon_co_mo', name: 'U Lan Cổ Mộ', seed: 309, sectId: 'como', sectReq: 'como', city: 'phuong_tuong', gate: 'n', theme: 'lava',
@@ -166,27 +170,40 @@
     m.tiles[y][x] = m.safe ? 2 : 1; m.portals.push({ x, y, to, toX, toY });
   }
   G.Places.link = link;
-  // cổng của Sơn Hà Đế Đô (bản đồ cũ 50×50): hướng -> [vị trí cổng, chỗ đứng khi quay về]
-  const DC = { w: [[2, 25], [5, 25]], n: [[25, 2], [25, 5]], s: [[25, 47], [25, 44]], e1: [[47, 12], [44, 12]], e2: [[47, 38], [44, 38]] };
   const cityOf = id => CITY.find(c => c.id === id);
   // phía thành nối sang: thành -> {cổng: [đích, toX, toY]}
   const gates = { thanh_do: {}, bien_kinh: {}, lam_an: {}, phuong_tuong: {} };
-  const dcGate = { thanh_do: ['w', 'e'], bien_kinh: ['n', 's'], lam_an: ['s', 'n'] };   // [cổng bên Sơn Hà Đế Đô, cổng bên thành]
-  for (const [cid, [dside, cside]] of Object.entries(dcGate)) {
-    gates[cid][cside] = ['duongchau', ...DC[dside][1]];
-    link('duongchau', ...DC[dside][0], cid, ...GATE[cside].in);
+  // Các nhánh thành theo vị trí thực trên địa đồ: D08 Bắc, D10 Đông Nam, D11 Tây Nam.
+  const dcGate = { thanh_do: [[11, 46], 'e'], bien_kinh: [[17, 3], 's'], lam_an: [[33, 46], 'n'] };
+  for (const [cid, [at, cside]] of Object.entries(dcGate)) {
+    const [x, y] = at, back = [x <= 3 ? 6 : x >= 46 ? 43 : x, y <= 3 ? 6 : y >= 46 ? 43 : y];
+    gates[cid][cside] = ['duongchau', ...back];
+    link('duongchau', x, y, cid, ...GATE[cside].in);
   }
   gates.thanh_do.w = ['phuong_tuong', ...GATE.e.in]; gates.phuong_tuong.e = ['thanh_do', ...GATE.w.in];
   gates.phuong_tuong.w = ['bacthaonguyen', 56, 6];
   for (const s of SECT) {
-    if (s.city === 'duongchau') { s.to = ['duongchau', ...DC[s.gate][1]]; link('duongchau', ...DC[s.gate][0], s.id, 114, 49); }
-    else { s.to = [s.city, ...GATE[s.gate].in]; gates[s.city][s.gate] = [s.id, 114, 49]; }
+    if (gates[s.city]) { s.to = [s.city, ...GATE[s.gate].in]; gates[s.city][s.gate] = [s.id, 114, 49]; }
+    else s.to = [s.city, 46, s.gate === 'n' ? 6 : 89];
   }
+  cityOf('phuong_tuong').capitalGate = [6, 28]; // D07: Bạch Hổ Thành; cổng phụ tránh các cổng sơn môn
   for (const c of CITY) { c.gates = gates[c.id]; city(c); }
+  link('duongchau', 3, 28, 'phuong_tuong', 48, 137);
   for (const s of SECT) { s.gate = s.gate_ || s.gate; }
   // (cổng đã dùng ở trên; tên sprite cổng nằm ở gate_)
   for (const s of SECT) { const o = Object.assign({}, s, { gate: s.gate_ }); sect(o); }
-  for (const v of VOPT) { settlement(Object.assign({ toX: v.fx + 2, toY: v.fy }, v)); link(v.from, v.fx, v.fy, v.id, 6, 46); }
+  const ruralRoads = {
+    lang_hoa_binh: [3, 11], lang_oc_dao: [3, 39], lang_truc_lam: [39, 3],
+    lang_tuyet_linh: [25, 3], lang_ngu_ben: [39, 46],
+  };
+  for (const v of VOPT) {
+    const [x, y] = ruralRoads[v.id], back = [x <= 3 ? 6 : x >= 46 ? 43 : x, y <= 3 ? 6 : y >= 46 ? 43 : y];
+    const sect = SECT.find(s => s.city === v.id);
+    const sectGate = sect && { x: 46, y: sect.gate === 'n' ? 3 : 92, to: sect.id };
+    settlement(Object.assign({ toX: v.fx + 2, toY: v.fy, capitalX: back[0], capitalY: back[1], sectGate }, v));
+    link(v.from, v.fx, v.fy, v.id, 6, 46);
+    link('duongchau', x, y, v.id, 89, 46);
+  }
   link('bacthaonguyen', 56, 6, 'phuong_tuong', 6, 35);
   Maps.phuong_tuong.portals.find(p => p.to === 'bacthaonguyen').toX = 53;
   Object.assign(G.Places, { VOPT, CITY, SECT });

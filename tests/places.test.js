@@ -12,15 +12,15 @@ test('places: Sơn Hà Xã Tắc names and settlement kinds match the live world
     lang_hoa_binh: ['Thanh Thạch Thôn', 'thon'], lang_ngu_ben: ['Lâm Giang Huyện', 'huyen'],
     lang_truc_lam: ['Thanh Khê Trấn', 'tran'], lang_tuyet_linh: ['Thanh Vân Huyện', 'huyen'],
     lang_oc_dao: ['Lạc Nhật Thôn', 'thon'],
-    thanh_do: ['Chu Tước Thành', 'city'], bien_kinh: ['Thanh Long Thành', 'city'],
-    lam_an: ['Huyền Vũ Thành', 'city'], phuong_tuong: ['Bạch Hổ Thành', 'city'],
+    thanh_do: ['Phượng Hoàng Thành', 'city'], bien_kinh: ['Huyền Vũ Thành', 'city'],
+    lam_an: ['Chu Tước Thành', 'city'], phuong_tuong: ['Bạch Hổ Thành', 'city'],
   };
   for (const [id, [name, kind]] of Object.entries(names)) {
     assert.equal(Maps[id].name, name); assert.equal(Maps[id].place, kind);
     assert.equal(G.Places.fieldOf(id).kind, kind);
   }
   assert.ok(places.every(m => !/làng|village/i.test(m.name)));
-  assert.ok(!Object.values(Maps).some(m => ['Cửu Long Trấn', 'Phượng Hoàng Thành'].includes(m.name)), 'planned places have no playable map yet');
+  assert.ok(!Object.values(Maps).some(m => ['Cửu Long Trấn', 'Thanh Long Thành'].includes(m.name)), 'planned places have no playable map yet');
 });
 test('places: every prop uses a packed sprite whose file exists', () => {
   for (const m of places) for (const p of m.props) { assert.ok(P[p.k], m.id + ' ' + p.k); assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets/town', p.k + '.webp')), p.k + ' file'); }
