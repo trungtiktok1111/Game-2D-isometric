@@ -22,8 +22,10 @@
       if (!im || !im.complete || im.naturalWidth !== 1024 || im.naturalHeight !== 256) return false;
       const cell = im.naturalWidth / 8, top = crop[0], height = crop[1] - top;
       const facing = (dir + 8) % 8;
+      // Giữ nguyên tỉ lệ ô ảnh (cao 65px, rộng 65·cell/height); trước đây ép vào 58×65 nên người bị kéo ngang gần gấp đôi.
+      const dh = 65, dw = dh * cell / height;
       ctx.drawImage(im, facing * cell, top, cell, height,
-        -29, -65, 58, 65);
+        -dw / 2, -dh, dw, dh);
       return true;
     }
   };
