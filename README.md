@@ -2,6 +2,10 @@
 
 Bản demo **single-player** chạy ngay trong trình duyệt, lấy cảm hứng từ bố cục và hệ thống của các MMORPG kiếm hiệp isometric (Võ Lâm Truyền Kỳ 2.0). Toàn bộ đồ họa là **hình khối/emoji tự vẽ bằng canvas**, không dùng asset của game gốc. Không cần server, không cần build.
 
+## Quy chuẩn thiết kế và dựng map
+
+Mọi map chơi mới hoặc map dựng lại phải theo [quy chuẩn dựng map 2.5D isometric đã được chủ game duyệt](docs/isometric-map-production-standard.md) và [chuẩn camera hiện tại](docs/isometric-camera-standard.md). Quy trình: duyệt mặt bằng lưới và bản xem isometric → dựng một khu mẫu tại camera gameplay → kiểm tỷ lệ, va chạm, che khuất và tuyến hai chiều → mở rộng từng map. Hai ảnh gameplay do chủ game cung cấp là chuẩn góc nhìn; ảnh toàn cảnh là tham chiếu bố cục. Chỉ báo map hoàn thành sau khi cảnh chạy trong game đạt tiêu chí trong tài liệu.
+
 ## Chơi thử
 
 - **Mở trực tiếp:** double-click `index.html` (chạy được cả qua `file://`).
