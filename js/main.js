@@ -44,7 +44,9 @@
     const md = G.Data.Maps[id], p = S.player; if (!md) { if (done) done(); return; }
     if (M.online && !granted) return changeOnline(id, tile, done);
     if (G.PvP.state.active) G.PvP.stop(true); // rời chiến trường giữa chừng = bỏ cuộc
-    G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
+    G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id;
+    const desired = tile || md.spawn, near = G.Map.isWalkable(desired.x, desired.y) ? desired : walkableNear(desired.x, desired.y);
+    p.teleport(G.Map.isWalkable(near.x, near.y) ? near : md.spawn); p.path = [];
     if (G.AnimalSprites) G.AnimalSprites.preloadMap(md);
     S.drops = []; S.monsters = spawnMonsters(md); S.npcs = (md.npcs || []).map(mkNpc);
     G.Boss.spawn(id, true); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);

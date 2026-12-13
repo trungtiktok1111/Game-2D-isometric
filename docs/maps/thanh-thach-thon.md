@@ -1,6 +1,6 @@
 # Thanh Thạch Thôn — bản dựng thử để duyệt mặt bằng
 
-**Map ID:** `lang_hoa_binh` (giữ ID cũ để bảo toàn bản lưu, nhiệm vụ và cổng). **Trạng thái:** khu mẫu kỹ thuật đang chơi được; **chưa duyệt mỹ thuật, chưa hoàn thành map**. Đây là thôn đầu tiên trong thứ tự làm lại thôn → trấn → huyện. Nhân vật tạo mới bắt đầu ở thôn; nhân vật đã lưu giữ map và tọa độ cũ.
+**Map ID:** `lang_hoa_binh` (giữ ID cũ để bảo toàn bản lưu, nhiệm vụ và cổng). **Trạng thái:** khu mẫu kỹ thuật đang chơi được; **chưa duyệt mỹ thuật, chưa hoàn thành map**. Đây là thôn đầu tiên trong thứ tự làm lại thôn → trấn → huyện. Nhân vật tạo mới bắt đầu ở thôn; nhân vật đã lưu giữ map và tọa độ cũ nếu ô vẫn đi được, hoặc chuyển sang ô đi được gần đó khi bản vẽ mới chặn ô cũ.
 
 ## Hai bản xem sinh từ cùng dữ liệu chạy
 
