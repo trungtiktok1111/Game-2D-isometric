@@ -116,6 +116,14 @@
     }
     // vòng đường đất quanh khu dân cư (cắt các đường cổng), như lối mòn quanh sơn môn/thôn trong ảnh bản đồ cũ
     { const d = 22, x0 = zone.x0 - d, y0 = zone.y0 - d, x1 = zone.x1 + d, y1 = zone.y1 + d; p.road([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], 2, M.dirt); }
+    if (t.id === 'lang_hoa_binh') {
+      // Nối đúng con suối của mặt bằng lõi ra cả vành bãi; hai lối vòng có cầu thật.
+      const rx = ox + 23;
+      p.water(rx, 3, 4, oy - 1);
+      p.water(rx, oy + 94, 4, H - oy - 97);
+      p.bridge(rx, zone.y0 - 22, 4, 2);
+      p.bridge(rx, zone.y1 + 22, 4, 2);
+    }
     // bãi quái: lưới lệch, tránh khu dân cư và đường chính; cấp tăng theo khoảng cách từ khu dân cư
     const SP = f.kind === 'sect' ? 22 : f.kind === 'city' ? 20 : 18, groups = [], R = 14;
     const dist = (x, y) => Math.max(zone.x0 - x, x - zone.x1, zone.y0 - y, y - zone.y1, 0);
@@ -146,6 +154,7 @@
       if (sp) spawns.push({ monster: sp, x: g.x, y: g.y, count: f.kind === 'sect' ? 4 + Math.floor(rs() * 2) : 5 + Math.floor(rs() * 3) });
     }
     const extra = { safe: false, town: true, safeZone: zone, monsterSpawns: spawns, spawn: p.spawn, wildRing: MG };
+    if (t.layout) extra.layout = t.layout;
     if (f.kind === 'sect') extra.areas = ring.areas;
     if (t.sectId) extra.sectId = t.sectId; if (t.req) extra.req = t.req;
     const m = p.finish(extra);

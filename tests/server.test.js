@@ -55,7 +55,7 @@ test('server: createChar enforces the shared name/look rules, valid faction, uni
   assert.equal(c.req('createChar', { name: 'a', look: look(), faction: 'Tong' }).err, 'invalid_name');
   assert.equal(c.req('createChar', { name: 'Tên Hợp Lệ', look: { outfit: '../../x' }, faction: 'Tong' }).err, 'invalid_look');
   assert.equal(c.req('createChar', { name: 'Tên Hợp Lệ', look: look(), faction: 'Liêu' }).err, 'invalid_faction');
-  const r = c.req('createChar', { name: 'Kiếm Khách', look: look(), faction: 'Kim' }); assert.ok(r.ok && r.char.level === 1 && r.char.mapId === 'duongchau' && r.char.faction === 'Kim');
+  const r = c.req('createChar', { name: 'Kiếm Khách', look: look(), faction: 'Kim' }); assert.ok(r.ok && r.char.level === 1 && r.char.mapId === 'lang_hoa_binh' && r.char.faction === 'Kim');
   assert.equal(account(hub).req('createChar', { name: 'kiếm khách', look: look(), faction: 'Tong' }).err, 'name_taken', 'names are unique server-wide, case-insensitive');
   assert.ok(c.req('createChar', { name: 'Hai Hai', look: look(), faction: 'Tong' }).ok); assert.ok(c.req('createChar', { name: 'Ba Ba', look: look(), faction: 'Tong' }).ok);
   assert.equal(c.req('createChar', { name: 'Bon Bon', look: look(), faction: 'Tong' }).err, 'slots_full');
@@ -70,7 +70,7 @@ test('server: deleteChar needs the exact name typed as confirmation, only works 
 });
 test('server: enter puts the character in the world; players on the same map see each other, other maps do not', () => {
   const { hub } = mk(); const a = inWorld(hub, 'Alpha'), b = withChar(hub, 'Bravo'); a.clear();
-  const r = b.req('enter', { char: b.charId }); assert.ok(r.ok); assert.deepEqual(r.players.map(p => p.name), ['Alpha']); assert.equal(r.me.mapId, 'duongchau');
+  const r = b.req('enter', { char: b.charId }); assert.ok(r.ok); assert.deepEqual(r.players.map(p => p.name), ['Alpha']); assert.equal(r.me.mapId, 'lang_hoa_binh');
   const j = a.last('join'); assert.ok(j && j.p.name === 'Bravo' && j.p.look.outfit === 'vodang_nam' && j.p.faction === 'Tong' && typeof j.p.x === 'number');
   assert.equal(b.req('enter', { char: b.charId }).err, 'already_in_world'); assert.equal(account(hub).req('enter', { char: b.charId }).err, 'not_found', 'cannot enter someone else\'s character');
 });
@@ -78,7 +78,7 @@ test('server: pos accepts a plausible step and rejects teleports, walls, out-of-
   const { hub } = mk(); const a = inWorld(hub, 'Alpha'), b = inWorld(hub, 'Bravo'); const s = a.me; a.clear();
   clock += 500; assert.ok(a.req('pos', { x: s.x + 1, y: s.y, f: 0.5 }).ok); clock += 500;
   const far = a.req('pos', { x: s.x + 30, y: s.y }); assert.equal(far.err, 'speed'); assert.deepEqual([far.x, far.y], [s.x + 1, s.y], 'told where it really is');
-  const M = GD.Data.Maps.duongchau; let wall = null; for (let y = 0; y < M.h && !wall; y++) for (let x = 0; x < M.w; x++) if (M.tiles[y][x] === 3) { wall = { x, y }; break; }
+  const M = GD.Data.Maps.lang_hoa_binh; let wall = null; for (let y = 0; y < M.h && !wall; y++) for (let x = 0; x < M.w; x++) if (M.tiles[y][x] === 3) { wall = { x, y }; break; }
   const w = hub.__world.teleportForTest(a.me.id, wall.x - 1, wall.y); clock += 500; assert.equal(a.req('pos', { x: wall.x, y: wall.y }).err, 'blocked');
   for (const bad of [{ x: NaN, y: 1 }, { x: 'a', y: 1 }, { x: -5, y: 3 }, { x: 1e9, y: 1e9 }, { x: null, y: null }, {}]) assert.ok(!a.req('pos', bad).ok, JSON.stringify(bad));
 });
@@ -98,7 +98,7 @@ test('server: area of interest - far players are not in the snapshot', () => {
   hub.__world.teleportForTest(b.me.id, a.me.x + 46, a.me.y); hub.tick(0.25); assert.ok(!(a.last('snap') || { p: [] }).p.some(p => p[0] === b.me.id));
 });
 test('server: travel only works next to a portal that leads there, then players on both maps see the leave and the join', () => {
-  const { hub } = mk(); const a = inWorld(hub, 'Alpha'), b = inWorld(hub, 'Bravo'); const M = GD.Data.Maps.duongchau, pt = M.portals[0];
+  const { hub } = mk(); const a = inWorld(hub, 'Alpha'), b = inWorld(hub, 'Bravo'); const M = GD.Data.Maps.lang_hoa_binh, pt = M.portals[0];
   assert.equal(a.req('travel', { to: pt.to }).err, 'not_near_portal'); assert.equal(a.req('travel', { to: 'khong_co' }).err, 'invalid');
   hub.__world.teleportForTest(a.me.id, pt.x, pt.y); b.clear(); const r = a.req('travel', { to: pt.to }); assert.ok(r.ok && r.me.mapId === pt.to && r.me.x === pt.toX && r.me.y === pt.toY);
   assert.equal(b.last('leave').id, a.me.id); assert.equal(r.players.length, 0); const c = inWorld(hub, 'Charlie'); hub.__world.teleportForTest(c.me.id, M.portals[0].x, M.portals[0].y); a.clear(); assert.ok(c.req('travel', { to: pt.to }).ok); assert.equal(a.last('join').p.name, 'Charlie');
@@ -110,7 +110,7 @@ test('server: dungeons and battlegrounds are private instances - nobody shares t
   assert.equal(hub.__world.visibleTo(a.me.id).length, 0);
 });
 test('server: returning to town works from any map (death, recall) but not constantly, and not when already there', () => {
-  const { hub } = mk(); const a = inWorld(hub, 'Alpha'); assert.equal(a.req('travel', { to: 'duongchau' }).err, 'invalid', 'already in town');
+  const { hub } = mk(); const a = inWorld(hub, 'Alpha'); hub.__world.setMapForTest(a.me.id, 'duongchau'); assert.equal(a.req('travel', { to: 'duongchau' }).err, 'invalid', 'already in town');
   hub.__world.setMapForTest(a.me.id, 'huongthuy'); const r = a.req('travel', { to: 'duongchau' }); assert.ok(r.ok && r.me.mapId === 'duongchau' && r.me.x === GD.Data.Maps.duongchau.spawn.x);
   hub.__world.setMapForTest(a.me.id, 'huongthuy'); assert.equal(a.req('travel', { to: 'duongchau' }).err, 'too_often'); clock += 11000; assert.ok(a.req('travel', { to: 'duongchau' }).ok);
 });

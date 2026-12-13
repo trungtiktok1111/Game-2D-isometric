@@ -22,7 +22,8 @@
   C.NAME_MSG = { short: `Tên cần ít nhất ${C.NAME_MIN} ký tự.`, long: `Tên tối đa ${C.NAME_MAX} ký tự.`, chars: 'Tên chỉ gồm chữ, số và khoảng trắng.', taken: 'Tên này đã có người dùng, hãy chọn tên khác.' };
   C.make = function (o) {
     const v = C.validateName(o && o.name); if (!v.ok) return null;
-    const p = new G.Entities.Player({ name: v.name, look: C.validateLook(o.look) ? Object.assign({}, o.look) : C.defaults(), faction: o.faction === 'Kim' ? 'Kim' : 'Tong', created: true });
+    const p = new G.Entities.Player({ name: v.name, look: C.validateLook(o.look) ? Object.assign({}, o.look) : C.defaults(), faction: o.faction === 'Kim' ? 'Kim' : 'Tong', created: true,
+      mapId: 'lang_hoa_binh', lastTown: 'lang_hoa_binh', tile: Object.assign({}, G.Data.Maps.lang_hoa_binh.spawn) });
     G.Inventory.add(p, 'kiem_go', 1); G.Inventory.add(p, 'hp_potion', 5);
     const i = G.Inventory.findItem(p, 'kiem_go'); if (i >= 0) G.Inventory.equip(p, i);
     return p;

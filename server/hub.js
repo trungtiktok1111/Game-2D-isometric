@@ -98,8 +98,8 @@ function createHub(opts) {
       if (!GD.Create.validateLook(m.look)) return fail(conn, m, 'invalid_look'); if (!FACTIONS.includes(m.faction)) return fail(conn, m, 'invalid_faction');
       if (myChars(conn).length >= LIM.SLOTS) return fail(conn, m, 'slots_full');
       const key = nm.name.toLowerCase(); if (Object.values(db.chars).some(c => c.name.toLowerCase() === key)) return fail(conn, m, 'name_taken');
-      const id = db.nextId++, sp = spawnOf('duongchau');
-      const c = { id, owner: conn.user, name: nm.name, look: m.look, faction: m.faction, level: 1, mapId: 'duongchau', tile: { x: sp.x, y: sp.y }, state: null, created: now() };
+      const id = db.nextId++, sp = spawnOf('lang_hoa_binh');
+      const c = { id, owner: conn.user, name: nm.name, look: m.look, faction: m.faction, level: 1, mapId: 'lang_hoa_binh', tile: { x: sp.x, y: sp.y }, state: null, created: now() };
       db.chars[id] = c; acc.chars.push(id); store.dirty(); res(conn, m, { char: charView(c) });
     },
     deleteChar(conn, m) {

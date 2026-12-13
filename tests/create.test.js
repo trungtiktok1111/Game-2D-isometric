@@ -18,6 +18,7 @@ test('create: validateLook rejects out-of-range or non-colour values', () => {
 test('create: make builds a starter player with name, look, faction and starter kit', () => {
   const p = C.make({ name: ' Tiểu Long ', look: Object.assign(C.defaults(), { hairStyle: 2 }), faction: 'Kim' });
   assert.equal(p.name, 'Tiểu Long'); assert.equal(p.look.hairStyle, 2); assert.equal(p.faction, 'Kim'); assert.equal(p.level, 1); assert.ok(p.equipment.weapon); assert.ok(G.Inventory.count(p, 'hp_potion') > 0); assert.equal(p.created, true);
+  assert.equal(p.mapId, 'lang_hoa_binh'); assert.deepEqual(p.tile, G.Data.Maps.lang_hoa_binh.spawn);
   assert.equal(C.make({ name: '?', look: null }), null, 'invalid name gives no player'); assert.equal(C.make({ name: 'Ổn Định', look: { bad: 1 } }).look.hairStyle, C.defaults().hairStyle, 'bad look falls back');
   assert.equal(C.make({ name: 'Ổn Định', faction: 'Hack' }).faction, 'Tong');
 });
