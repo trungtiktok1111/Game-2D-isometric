@@ -5,6 +5,7 @@ Trước khi thiết kế, sinh tài nguyên, sửa bố cục hoặc logic củ
 - Hai ảnh gameplay do chủ game cung cấp là chuẩn cảm giác góc nhìn khi chơi; ảnh toàn cảnh là tham chiếu quy hoạch. Tài liệu quy chuẩn ghi rõ cách sử dụng hai nhóm ảnh.
 - Dùng mặt bằng lưới có tọa độ làm nguồn dựng cảnh; thiết kế địa hình, đường, cổng, cầu, phân khu và footprint trước khi đặt công trình/trang trí. Không dùng tranh panorama làm nền map chơi.
 - Giữ phép chiếu runtime 64×32 (2:1) làm chuẩn hiện tại; 30° là quy ước minh họa cho họa sĩ, không phải pitch của camera 3D. Chỉ thay phép chiếu sau khi kiểm cảnh mẫu và cập nhật đồng bộ.
+- Sau khi chốt mặt bằng, kiểm kê asset theo khí hậu, địa hình và kiến trúc của map. Thiếu tài nguyên thì tạo đủ bộ nền, chuyển tiếp, công trình, tường/cổng, cây/đá và các mảnh cần thiết theo đúng bối cảnh trước khi nghiệm thu; không lấy asset của vùng khác chắp vào, không coi placeholder là art cuối. Chỉ tái sử dụng vật thể trung tính khi thực sự phù hợp và đồng bộ. Xem mục 5 của quy chuẩn.
 - Mỗi map có bố cục riêng, kết nối đúng Sơn Hà Xã Tắc, cổng hai đầu hợp lệ và dữ liệu client/server nhất quán. Giữ ID map cũ hoặc có chuyển dữ liệu tương thích.
 - Kiểm bằng nhân vật trong game: đi bộ/ngựa, click-to-move, va chạm chân, che khuất, đường qua cầu/cổng, spawn và đường về. Không báo hoàn thành khi mới có concept, topology hoặc test logic.
 
