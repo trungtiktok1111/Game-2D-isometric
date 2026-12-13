@@ -1,0 +1,11 @@
+# Hướng dẫn làm việc với map — Game 2D isometric
+
+Trước khi thiết kế, sinh tài nguyên, sửa bố cục hoặc logic của bất kỳ map chơi nào, đọc `docs/isometric-map-production-standard.md` và `docs/isometric-camera-standard.md`.
+
+- Hai ảnh gameplay do chủ game cung cấp là chuẩn cảm giác góc nhìn khi chơi; ảnh toàn cảnh là tham chiếu quy hoạch. Tài liệu quy chuẩn ghi rõ cách sử dụng hai nhóm ảnh.
+- Dùng mặt bằng lưới có tọa độ làm nguồn dựng cảnh; thiết kế địa hình, đường, cổng, cầu, phân khu và footprint trước khi đặt công trình/trang trí. Không dùng tranh panorama làm nền map chơi.
+- Giữ phép chiếu runtime 64×32 (2:1) làm chuẩn hiện tại; 30° là quy ước minh họa cho họa sĩ, không phải pitch của camera 3D. Chỉ thay phép chiếu sau khi kiểm cảnh mẫu và cập nhật đồng bộ.
+- Mỗi map có bố cục riêng, kết nối đúng Sơn Hà Xã Tắc, cổng hai đầu hợp lệ và dữ liệu client/server nhất quán. Giữ ID map cũ hoặc có chuyển dữ liệu tương thích.
+- Kiểm bằng nhân vật trong game: đi bộ/ngựa, click-to-move, va chạm chân, che khuất, đường qua cầu/cổng, spawn và đường về. Không báo hoàn thành khi mới có concept, topology hoặc test logic.
+
+Quy chuẩn đã được chủ game duyệt ngày 13/12/2026; áp dụng cho công việc tiếp theo cho đến khi chủ game thay đổi yêu cầu.
