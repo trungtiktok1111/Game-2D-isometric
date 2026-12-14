@@ -46,7 +46,7 @@
   const ROLE = {   // chỉ số khối trong PLAN.blocks; mỗi dãy là chuỗi nhà, phần còn lại của dãy lặp nhà cuối
     1: { name: 'khách điếm', face: 'L', rows: [ok(['m21_khach_diem']), ok(['m20_quan_com'])] },
     4: { name: 'Tạp hóa', rows: [ok(['pc_01', 'm21_nha_dan']), ok(['m21_xuong_den'])], stalls: ok(['m21_sap_tra', 'm20_sap_bat_dia', 'kt1_thung_va_bao_hang']) },
-    7: { name: 'Quầy thuốc', rows: [ok(['m20_nha_tho_gom'])], stalls: ok(['m20_sap_tra_kho', 'm19_khung_phoi_thao_duoc', 'm19_luong_sam', 'm20_sap_tra_kho']) },
+    7: { name: 'Quầy thuốc', rows: [ok(['m20_nha_tho_gom'])], stalls: ok(['m20_sap_tra_kho', 'm19_luong_sam', 'm20_sap_tra_kho']) },
     8: { name: 'Lò rèn', rows: [ok(['m20_lo_gom', 'm21_nha_dan']), ok(['m21_nha_dan'])], stalls: ok(['tl_de_ren', 'm18_dung_cu_ren', 'm18_thung_quang', 'kt1_thung_va_bao_hang']) },
   };
   PLAN.blocks.forEach(([x0, y0, x1, y1], bi) => {

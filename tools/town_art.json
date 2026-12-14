@@ -5,12 +5,6 @@
 130,
 "b"
 ],
-"dq_nha_vach_dat": [
-"dq",
-"nha-vach-dat",
-130,
-"b"
-],
 "dq_kho_lua": [
 "dq",
 "kho-lua",
@@ -71,12 +65,6 @@
 56,
 "t"
 ],
-"dq_bu_nhin": [
-"dq",
-"bu-nhin",
-34,
-"p"
-],
 "dq_sap_phoi_lua": [
 "dq",
 "sap-phoi-lua",
@@ -107,40 +95,10 @@
 36,
 "p"
 ],
-"dq_guong_nuoc": [
-"dq",
-"guong-nuoc",
-90,
-"f"
-],
-"dq_banh_guong_roi": [
-"dq",
-"banh-guong-roi",
-80,
-"f"
-],
-"dq_hang_rao_tre_thang": [
-"dq",
-"hang-rao-tre-thang",
-64,
-"w"
-],
-"dq_goc_hang_rao_tre": [
-"dq",
-"goc-hang-rao-tre",
-64,
-"w"
-],
 "dq_den_da_loi_di": [
 "dq",
 "den-da-loi-di",
 40,
-"p"
-],
-"dq_gia_do_guong": [
-"dq",
-"gia-do-guong",
-60,
 "p"
 ],
 "dq_bo_lua_vang": [
@@ -148,18 +106,6 @@
 "bo-lua-vang",
 30,
 "p"
-],
-"dq_cau_da_doc": [
-"dq",
-"cau-da-doc",
-64,
-"f"
-],
-"dq_cau_tre": [
-"dq",
-"cau-tre",
-64,
-"f"
 ],
 "rt_choi_tre": [
 "rt",
@@ -293,24 +239,6 @@
 120,
 "w"
 ],
-"m23_gia_luoi": [
-"m23",
-"gia-luoi",
-70,
-"p"
-],
-"m23_gia_gay_tap": [
-"m23",
-"gia-gay-tap",
-50,
-"p"
-],
-"m23_hang_rao_tre": [
-"m23",
-"hang-rao-tre",
-60,
-"w"
-],
 "m23_ke_ro": [
 "m23",
 "ke-ro",
@@ -334,12 +262,6 @@
 "lau-say",
 60,
 "t"
-],
-"m23_cot_co_vai": [
-"m23",
-"cot-co-vai",
-50,
-"p"
 ],
 "m23_vuon_rau": [
 "m23",
@@ -443,12 +365,6 @@
 110,
 "b"
 ],
-"m19_den_va_bien_go": [
-"m19",
-"den-va-bien-go",
-40,
-"p"
-],
 "m19_cum_tung_tuyet": [
 "m19",
 "cum-tung-tuyet",
@@ -495,12 +411,6 @@
 "m19",
 "luong-sam",
 60,
-"p"
-],
-"m19_khung_phoi_thao_duoc": [
-"m19",
-"khung-phoi-thao-duoc",
-70,
 "p"
 ],
 "m20_nha_phoi_gom": [
@@ -617,12 +527,6 @@
 56,
 "p"
 ],
-"m20_gia_phoi_vai": [
-"m20",
-"gia-phoi-vai",
-70,
-"p"
-],
 "m20_hang_che": [
 "m20",
 "hang-che",
@@ -701,12 +605,6 @@
 120,
 "b"
 ],
-"m21_gia_treo_den": [
-"m21",
-"gia-treo-den",
-60,
-"p"
-],
 "m21_cay_lieu": [
 "m21",
 "cay-lieu",
@@ -719,29 +617,11 @@
 100,
 "t"
 ],
-"m21_den_tru_do": [
-"m21",
-"den-tru-do",
-40,
-"p"
-],
-"m21_den_xanh_ngoc": [
-"m21",
-"den-xanh-ngoc",
-40,
-"p"
-],
 "kt1_gieng_da": [
 "kt1",
 "gieng-da",
 70,
 "f"
-],
-"kt1_den_long_pho": [
-"kt1",
-"den-long-pho",
-40,
-"p"
 ],
 "kt1_thung_va_bao_hang": [
 "kt1",
@@ -905,24 +785,6 @@
 44,
 "p"
 ],
-"m22_trong_chua": [
-"m22",
-"trong-chua",
-56,
-"p"
-],
-"m22_tru_go_tap": [
-"m22",
-"tru-go-tap",
-40,
-"p"
-],
-"m22_gia_con_tap": [
-"m22",
-"gia-con-tap",
-60,
-"p"
-],
 "m22_den_da": [
 "m22",
 "den-da",
@@ -983,12 +845,6 @@
 140,
 "f"
 ],
-"m22_xe_day": [
-"m22",
-"xe-day",
-70,
-"p"
-],
 "m22_ban_ghe_trai": [
 "m22",
 "ban-ghe-trai",
@@ -1019,22 +875,10 @@
 220,
 "b"
 ],
-"tl_coc_tap_vo": [
-"tl",
-"Coc-tap-vo",
-40,
-"p"
-],
 "tl_de_ren": [
 "tl",
 "De-ren",
 50,
-"p"
-],
-"tl_gia_binh_khi": [
-"tl",
-"Gia-binh-khi",
-70,
 "p"
 ],
 "tl_san_hac_bat_giac": [
@@ -1047,12 +891,6 @@
 "tl",
 "Den-da",
 40,
-"p"
-],
-"tl_co_hac": [
-"tl",
-"Co-hac",
-50,
 "p"
 ],
 "tl_san_da_tuyet": [
@@ -1077,12 +915,6 @@
 "tl",
 "Ho-bang",
 150,
-"f"
-],
-"tl_bang_trang_khuyet": [
-"tl",
-"Bang-trang-khuyet",
-110,
 "f"
 ],
 "tl_co_kho_va_da_tuyet": [
@@ -1217,12 +1049,6 @@
 70,
 "t"
 ],
-"kn_tru_da_nut": [
-"kn",
-"tru-da-nut",
-50,
-"p"
-],
 "pc_01": [
 "pc",
 "01",
@@ -1319,12 +1145,6 @@
 150,
 "w"
 ],
-"m18_long_den_sat": [
-"m18",
-"long-den-sat",
-44,
-"p"
-],
 "m18_dai_co": [
 "m18",
 "dai-co",
@@ -1341,12 +1161,6 @@
 "m18",
 "thung-quang",
 60,
-"p"
-],
-"m18_co_rach": [
-"m18",
-"co-rach",
-50,
 "p"
 ],
 "m18_cum_tinh_the": [
@@ -1427,12 +1241,6 @@
 64,
 "w"
 ],
-"m17_thung_troi": [
-"m17",
-"thung-troi",
-50,
-"p"
-],
 "m17_thuyen_nho": [
 "m17",
 "thuyen-nho",
@@ -1444,24 +1252,6 @@
 "den-bao-dao",
 110,
 "f"
-],
-"m17_co_hieu": [
-"m17",
-"co-hieu",
-50,
-"p"
-],
-"m17_cot_neo": [
-"m17",
-"cot-neo",
-36,
-"p"
-],
-"m17_den_cam_tay": [
-"m17",
-"den-cam-tay",
-36,
-"p"
 ],
 "m17_cum_da_ngam": [
 "m17",

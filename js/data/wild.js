@@ -6,8 +6,8 @@
   const POOL = {
     grass: { trees: ok(['dq_cay_da', 'dq_bui_tre', 'kt2_cay_lieu', 'kt2_cay_moc_lan', 'm23_lieu_bo_song', 'm20_cay_dau', 'm20_moc_huong', 'dq_cay_da', 'm22_bach_qua']), shrubs: ok(['rt_da_co_thu', 'm17_cum_co', 'dq_bui_ma_non', 'rt_bui_truc', 'm22_da_reu', 'dq_bo_co_hoa_dai', 'm20_khom_truc', 'kt2_bui_truc']), decor: ok(['m23_coc_neo', 'dq_dong_rom', 'dq_bao_thoc', 'm22_hoa_cuc', 'm17_hang_hoa', 'm23_da_ben_bo']) },
     snow: { trees: ok(['m19_cum_tung_tuyet', 'tl_thong_tuyet', 'm19_mai_trang', 'm19_tre_moc_tuyet']), shrubs: ok(['tl_co_kho_va_da_tuyet', 'm19_tre_moc_tuyet', 'm19_mai_trang']), decor: ok(['m19_bon_ngam_go', 'm19_khom_cu_cai', 'm19_luong_sam']) },
-    sand: { trees: ok(['m17_cum_co', 'm17_cum_hoa_duong', 'm17_da_ven_bo', 'm17_cum_da_ngam', 'm17_vach_da']), shrubs: ok(['m17_cum_co', 'm17_cum_da_ngam', 'm17_cum_hoa_duong']), decor: ok(['m17_thung_troi', 'm17_cot_neo', 'm17_hang_hoa']) },
-    lava: { trees: ok(['m18_cum_hac_diem', 'm18_tung_kho', 'm18_vach_bazan', 'm18_cum_tinh_the', 'm18_bia_da']), shrubs: ok(['m18_cum_tinh_the', 'm18_cum_hac_diem', 'm18_tung_kho']), decor: ok(['m18_thung_quang', 'm18_co_rach', 'm18_dung_cu_ren']) },
+    sand: { trees: ok(['m17_cum_co', 'm17_cum_hoa_duong', 'm17_da_ven_bo', 'm17_cum_da_ngam', 'm17_vach_da']), shrubs: ok(['m17_cum_co', 'm17_cum_da_ngam', 'm17_cum_hoa_duong']), decor: ok(['m17_hang_hoa']) },
+    lava: { trees: ok(['m18_cum_hac_diem', 'm18_tung_kho', 'm18_vach_bazan', 'm18_cum_tinh_the', 'm18_bia_da']), shrubs: ok(['m18_cum_tinh_the', 'm18_cum_hac_diem', 'm18_tung_kho']), decor: ok(['m18_thung_quang', 'm18_dung_cu_ren']) },
   };
   const monstersIn = (lo, hi) => Object.values(D.Monsters || {}).filter(m => m.level >= lo && m.level <= hi && !m.boss);
   // Chọn quái cho một đám theo cấp L: loài có cấp gần L nhất (cho phép hai loài gần nhất để bãi không đơn điệu)

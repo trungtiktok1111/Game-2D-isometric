@@ -7,7 +7,7 @@
     'kn_tru_da_nut', 'kt1_den_long_pho', 'm17_den_cam_tay', 'm17_co_hieu', 'm17_cot_neo', 'm17_thung_troi', 'm18_co_rach', 'm18_long_den_sat', 'm19_den_va_bien_go', 'm19_khung_phoi_thao_duoc',
     'm20_gia_phoi_vai', 'm21_den_tru_do', 'm21_den_xanh_ngoc', 'm21_gia_treo_den', 'm22_gia_con_tap', 'm22_trong_chua', 'm22_tru_go_tap', 'm22_xe_day', 'm23_cot_co_vai', 'm23_gia_luoi',
     'm23_hang_rao_tre', 'm23_gia_gay_tap', 'tl_co_hac', 'tl_coc_tap_vo', 'tl_gia_binh_khi', 'tl_bang_trang_khuyet'];
-  for (const k of NON_ISO) delete P[k];
+  for (const k of NON_ISO) delete P[k];   // ảnh và khai báo của các hình này đã xóa khỏi kho; danh sách giữ lại làm hàng rào kiểm thử
   const grid = (w, h, v) => Array.from({ length: h }, () => Array(w).fill(v));
   const rngf = seed => { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223) >>> 0; return s / 4294967296; }; };
   // Nhân vật cao ~65px trên màn hình, ô rộng 64px: ảnh gốc của gói vẽ nhà chỉ cao hơn người ~1,6 lần nên phóng lên theo loại để nhà cao ~3 người, cây to hơn người, đồ nhỏ vẫn vừa tay

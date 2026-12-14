@@ -71,3 +71,9 @@ test('Thanh Thạch places no gate sprite that is not drawn in true 2:1 isometri
   const GATES = new Set(['m20_cong_lang', 'm19_cong_thi_tran', 'm21_cong_pho', 'm23_cong_ben', 'm22_son_mon', 'tl_cong_son_mon', 'vs_son_mon', 'kn_cong_do', 'm18_ngoai_mon_song', 'm18_noi_mon_song']);
   assert.deepStrictEqual(M.props.filter(p => GATES.has(p.k)).map(p => p.k + '@' + p.x + ',' + p.y), []);
 });
+test('front-view sprites are gone from the repo: no image file, no Props entry, no packer spec, no scenery list', () => {
+  const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), spec = JSON.parse(fs.readFileSync(path.join(R, 'tools/town_art.json'), 'utf8'));
+  const src = ['js/data/props.js', 'js/data/world.js', 'js/data/wild.js', 'js/data/thanh-thach.js'].map(f => fs.readFileSync(path.join(R, f), 'utf8')).join('\n');
+  const left = G.Places.NON_ISO.filter(k => fs.existsSync(path.join(R, 'assets/town', k + '.webp')) || spec[k] || src.includes("'" + k + "'") || src.includes('"' + k + '"'));
+  assert.deepStrictEqual(left, []);
+});
