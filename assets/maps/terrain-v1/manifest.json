@@ -1,0 +1,2236 @@
+{
+  "version": "terrain-surface-v1-draft",
+  "projection": {
+    "display": [
+      64,
+      32
+    ],
+    "master": [
+      384,
+      192
+    ],
+    "axes": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ]
+  },
+  "state": "draft: ground surfaces only, not approved, not complete environment kits",
+  "families": {
+    "desert_sand": {
+      "material": "desert sand",
+      "role": "walkable",
+      "painted_source": "source/desert_sand.png",
+      "variants": [
+        {
+          "id": "desert_sand_00",
+          "master": "desert_sand/desert_sand_00_master.png",
+          "runtime": "desert_sand/desert_sand_00_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "desert_sand_01",
+          "master": "desert_sand/desert_sand_01_master.png",
+          "runtime": "desert_sand/desert_sand_01_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "desert_sand_02",
+          "master": "desert_sand/desert_sand_02_master.png",
+          "runtime": "desert_sand/desert_sand_02_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "desert_sand_03",
+          "master": "desert_sand/desert_sand_03_master.png",
+          "runtime": "desert_sand/desert_sand_03_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "snowfield": {
+      "material": "snowfield",
+      "role": "walkable",
+      "painted_source": "source/snowfield.png",
+      "variants": [
+        {
+          "id": "snowfield_00",
+          "master": "snowfield/snowfield_00_master.png",
+          "runtime": "snowfield/snowfield_00_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "snowfield_01",
+          "master": "snowfield/snowfield_01_master.png",
+          "runtime": "snowfield/snowfield_01_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "snowfield_02",
+          "master": "snowfield/snowfield_02_master.png",
+          "runtime": "snowfield/snowfield_02_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "snowfield_03",
+          "master": "snowfield/snowfield_03_master.png",
+          "runtime": "snowfield/snowfield_03_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "coastal_sand": {
+      "material": "coastal sand",
+      "role": "walkable",
+      "painted_source": "source/coastal_sand.png",
+      "variants": [
+        {
+          "id": "coastal_sand_00",
+          "master": "coastal_sand/coastal_sand_00_master.png",
+          "runtime": "coastal_sand/coastal_sand_00_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "coastal_sand_01",
+          "master": "coastal_sand/coastal_sand_01_master.png",
+          "runtime": "coastal_sand/coastal_sand_01_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "coastal_sand_02",
+          "master": "coastal_sand/coastal_sand_02_master.png",
+          "runtime": "coastal_sand/coastal_sand_02_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "coastal_sand_03",
+          "master": "coastal_sand/coastal_sand_03_master.png",
+          "runtime": "coastal_sand/coastal_sand_03_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "marsh_soil": {
+      "material": "marsh soil",
+      "role": "walkable",
+      "painted_source": "source/marsh_soil.png",
+      "variants": [
+        {
+          "id": "marsh_soil_00",
+          "master": "marsh_soil/marsh_soil_00_master.png",
+          "runtime": "marsh_soil/marsh_soil_00_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "marsh_soil_01",
+          "master": "marsh_soil/marsh_soil_01_master.png",
+          "runtime": "marsh_soil/marsh_soil_01_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "marsh_soil_02",
+          "master": "marsh_soil/marsh_soil_02_master.png",
+          "runtime": "marsh_soil/marsh_soil_02_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "marsh_soil_03",
+          "master": "marsh_soil/marsh_soil_03_master.png",
+          "runtime": "marsh_soil/marsh_soil_03_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "ruin_stone": {
+      "material": "ruin stone",
+      "role": "walkable",
+      "painted_source": "source/ruin_stone.png",
+      "variants": [
+        {
+          "id": "ruin_stone_00",
+          "master": "ruin_stone/ruin_stone_00_master.png",
+          "runtime": "ruin_stone/ruin_stone_00_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "ruin_stone_01",
+          "master": "ruin_stone/ruin_stone_01_master.png",
+          "runtime": "ruin_stone/ruin_stone_01_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "ruin_stone_02",
+          "master": "ruin_stone/ruin_stone_02_master.png",
+          "runtime": "ruin_stone/ruin_stone_02_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "ruin_stone_03",
+          "master": "ruin_stone/ruin_stone_03_master.png",
+          "runtime": "ruin_stone/ruin_stone_03_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "meadow_grass": {
+      "material": "meadow grass",
+      "role": "walkable",
+      "painted_source": "source/meadow_grass.png",
+      "variants": [
+        {
+          "id": "meadow_grass_00",
+          "master": "meadow_grass/meadow_grass_00_master.png",
+          "runtime": "meadow_grass/meadow_grass_00_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "meadow_grass_01",
+          "master": "meadow_grass/meadow_grass_01_master.png",
+          "runtime": "meadow_grass/meadow_grass_01_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "meadow_grass_02",
+          "master": "meadow_grass/meadow_grass_02_master.png",
+          "runtime": "meadow_grass/meadow_grass_02_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "meadow_grass_03",
+          "master": "meadow_grass/meadow_grass_03_master.png",
+          "runtime": "meadow_grass/meadow_grass_03_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "city_paving": {
+      "material": "city paving",
+      "role": "walkable",
+      "painted_source": "source/city_paving.png",
+      "variants": [
+        {
+          "id": "city_paving_00",
+          "master": "city_paving/city_paving_00_master.png",
+          "runtime": "city_paving/city_paving_00_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "city_paving_01",
+          "master": "city_paving/city_paving_01_master.png",
+          "runtime": "city_paving/city_paving_01_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "city_paving_02",
+          "master": "city_paving/city_paving_02_master.png",
+          "runtime": "city_paving/city_paving_02_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "city_paving_03",
+          "master": "city_paving/city_paving_03_master.png",
+          "runtime": "city_paving/city_paving_03_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "alpine_granite": {
+      "material": "alpine granite",
+      "role": "walkable",
+      "painted_source": "source/alpine_granite.png",
+      "variants": [
+        {
+          "id": "alpine_granite_00",
+          "master": "alpine_granite/alpine_granite_00_master.png",
+          "runtime": "alpine_granite/alpine_granite_00_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "alpine_granite_01",
+          "master": "alpine_granite/alpine_granite_01_master.png",
+          "runtime": "alpine_granite/alpine_granite_01_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "alpine_granite_02",
+          "master": "alpine_granite/alpine_granite_02_master.png",
+          "runtime": "alpine_granite/alpine_granite_02_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "alpine_granite_03",
+          "master": "alpine_granite/alpine_granite_03_master.png",
+          "runtime": "alpine_granite/alpine_granite_03_64x32.png",
+          "layer": "ground",
+          "walkable": true,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "frozen_lake": {
+      "material": "frozen lake",
+      "role": "blocked",
+      "painted_source": "source/frozen_lake.png",
+      "variants": [
+        {
+          "id": "frozen_lake_00",
+          "master": "frozen_lake/frozen_lake_00_master.png",
+          "runtime": "frozen_lake/frozen_lake_00_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "frozen_lake_01",
+          "master": "frozen_lake/frozen_lake_01_master.png",
+          "runtime": "frozen_lake/frozen_lake_01_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "frozen_lake_02",
+          "master": "frozen_lake/frozen_lake_02_master.png",
+          "runtime": "frozen_lake/frozen_lake_02_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "frozen_lake_03",
+          "master": "frozen_lake/frozen_lake_03_master.png",
+          "runtime": "frozen_lake/frozen_lake_03_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "deep_sea": {
+      "material": "deep sea",
+      "role": "blocked",
+      "painted_source": "source/deep_sea.png",
+      "variants": [
+        {
+          "id": "deep_sea_00",
+          "master": "deep_sea/deep_sea_00_master.png",
+          "runtime": "deep_sea/deep_sea_00_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "deep_sea_01",
+          "master": "deep_sea/deep_sea_01_master.png",
+          "runtime": "deep_sea/deep_sea_01_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "deep_sea_02",
+          "master": "deep_sea/deep_sea_02_master.png",
+          "runtime": "deep_sea/deep_sea_02_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "deep_sea_03",
+          "master": "deep_sea/deep_sea_03_master.png",
+          "runtime": "deep_sea/deep_sea_03_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "marsh_water": {
+      "material": "marsh water",
+      "role": "blocked",
+      "painted_source": "source/marsh_water.png",
+      "variants": [
+        {
+          "id": "marsh_water_00",
+          "master": "marsh_water/marsh_water_00_master.png",
+          "runtime": "marsh_water/marsh_water_00_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "marsh_water_01",
+          "master": "marsh_water/marsh_water_01_master.png",
+          "runtime": "marsh_water/marsh_water_01_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "marsh_water_02",
+          "master": "marsh_water/marsh_water_02_master.png",
+          "runtime": "marsh_water/marsh_water_02_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "marsh_water_03",
+          "master": "marsh_water/marsh_water_03_master.png",
+          "runtime": "marsh_water/marsh_water_03_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "river_water": {
+      "material": "river water",
+      "role": "blocked",
+      "painted_source": "source/river_water.png",
+      "variants": [
+        {
+          "id": "river_water_00",
+          "master": "river_water/river_water_00_master.png",
+          "runtime": "river_water/river_water_00_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "river_water_01",
+          "master": "river_water/river_water_01_master.png",
+          "runtime": "river_water/river_water_01_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "river_water_02",
+          "master": "river_water/river_water_02_master.png",
+          "runtime": "river_water/river_water_02_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "river_water_03",
+          "master": "river_water/river_water_03_master.png",
+          "runtime": "river_water/river_water_03_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "desert_rubble": {
+      "material": "desert rubble",
+      "role": "blocked",
+      "painted_source": "source/desert_rubble.png",
+      "variants": [
+        {
+          "id": "desert_rubble_00",
+          "master": "desert_rubble/desert_rubble_00_master.png",
+          "runtime": "desert_rubble/desert_rubble_00_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "desert_rubble_01",
+          "master": "desert_rubble/desert_rubble_01_master.png",
+          "runtime": "desert_rubble/desert_rubble_01_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "desert_rubble_02",
+          "master": "desert_rubble/desert_rubble_02_master.png",
+          "runtime": "desert_rubble/desert_rubble_02_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "desert_rubble_03",
+          "master": "desert_rubble/desert_rubble_03_master.png",
+          "runtime": "desert_rubble/desert_rubble_03_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    },
+    "ravine_rock": {
+      "material": "ravine rock",
+      "role": "blocked",
+      "painted_source": "source/ravine_rock.png",
+      "variants": [
+        {
+          "id": "ravine_rock_00",
+          "master": "ravine_rock/ravine_rock_00_master.png",
+          "runtime": "ravine_rock/ravine_rock_00_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "ravine_rock_01",
+          "master": "ravine_rock/ravine_rock_01_master.png",
+          "runtime": "ravine_rock/ravine_rock_01_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "ravine_rock_02",
+          "master": "ravine_rock/ravine_rock_02_master.png",
+          "runtime": "ravine_rock/ravine_rock_02_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "ravine_rock_03",
+          "master": "ravine_rock/ravine_rock_03_master.png",
+          "runtime": "ravine_rock/ravine_rock_03_64x32.png",
+          "layer": "ground",
+          "walkable": false,
+          "anchor": [
+            32,
+            16
+          ],
+          "footprint": [
+            1,
+            1
+          ]
+        }
+      ],
+      "transition_status": "missing",
+      "blocked_props_status": "missing"
+    }
+  },
+  "locations": [
+    {
+      "id": "capital_01",
+      "name": "Sơn Hà Đế Đô",
+      "group": "capital",
+      "ground_family": "city_paving",
+      "ground_tile_ids": [
+        "city_paving_00",
+        "city_paving_01",
+        "city_paving_02",
+        "city_paving_03"
+      ],
+      "blocked_family": "river_water",
+      "additional_assets_required": [
+        "lát quảng trường",
+        "đường phố",
+        "tường/cổng",
+        "bậc thềm",
+        "kênh nước"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "city_02",
+      "name": "Chu Tước Thành",
+      "group": "city",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "đường và lát sân riêng",
+        "tường/cổng thành",
+        "bờ nước hoặc núi theo vị trí"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "city_03",
+      "name": "Bạch Hổ Thành",
+      "group": "city",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "đường và lát sân riêng",
+        "tường/cổng thành",
+        "bờ nước hoặc núi theo vị trí"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "city_04",
+      "name": "Huyền Vũ Thành",
+      "group": "city",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "đường và lát sân riêng",
+        "tường/cổng thành",
+        "bờ nước hoặc núi theo vị trí"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "city_05",
+      "name": "Phượng Hoàng Thành",
+      "group": "city",
+      "ground_family": "city_paving",
+      "ground_tile_ids": [
+        "city_paving_00",
+        "city_paving_01",
+        "city_paving_02",
+        "city_paving_03"
+      ],
+      "blocked_family": "river_water",
+      "additional_assets_required": [
+        "đường và lát sân riêng",
+        "tường/cổng thành",
+        "bờ nước hoặc núi theo vị trí"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "city_06",
+      "name": "Thanh Long Thành",
+      "group": "city",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "đường và lát sân riêng",
+        "tường/cổng thành",
+        "bờ nước hoặc núi theo vị trí"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "settlement_07",
+      "name": "Thanh Thạch Thôn",
+      "group": "settlement",
+      "ground_family": "meadow_grass",
+      "ground_tile_ids": [
+        "meadow_grass_00",
+        "meadow_grass_01",
+        "meadow_grass_02",
+        "meadow_grass_03"
+      ],
+      "blocked_family": "river_water",
+      "additional_assets_required": [
+        "đường đất",
+        "mép cỏ/đất",
+        "bờ suối và cầu",
+        "ruộng/vườn",
+        "rừng ngoài làng"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "settlement_08",
+      "name": "Lạc Nhật Thôn",
+      "group": "settlement",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đường đất",
+        "mép cỏ/đất",
+        "bờ suối và cầu",
+        "ruộng/vườn",
+        "rừng ngoài làng"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "settlement_09",
+      "name": "Cửu Long Trấn",
+      "group": "settlement",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "đường đất",
+        "mép cỏ/đất",
+        "bờ suối và cầu",
+        "ruộng/vườn",
+        "rừng ngoài làng"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "settlement_10",
+      "name": "Thanh Khê Trấn",
+      "group": "settlement",
+      "ground_family": "meadow_grass",
+      "ground_tile_ids": [
+        "meadow_grass_00",
+        "meadow_grass_01",
+        "meadow_grass_02",
+        "meadow_grass_03"
+      ],
+      "blocked_family": "river_water",
+      "additional_assets_required": [
+        "đường đất",
+        "mép cỏ/đất",
+        "bờ suối và cầu",
+        "ruộng/vườn",
+        "rừng ngoài làng"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "settlement_11",
+      "name": "Thanh Vân Huyện",
+      "group": "settlement",
+      "ground_family": "meadow_grass",
+      "ground_tile_ids": [
+        "meadow_grass_00",
+        "meadow_grass_01",
+        "meadow_grass_02",
+        "meadow_grass_03"
+      ],
+      "blocked_family": "river_water",
+      "additional_assets_required": [
+        "đường đất",
+        "mép cỏ/đất",
+        "bờ suối và cầu",
+        "ruộng/vườn",
+        "rừng ngoài làng"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "settlement_12",
+      "name": "Lâm Giang Huyện",
+      "group": "settlement",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "đường đất",
+        "mép cỏ/đất",
+        "bờ suối và cầu",
+        "ruộng/vườn",
+        "rừng ngoài làng"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_13",
+      "name": "Thiếu Lâm",
+      "group": "sect",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_14",
+      "name": "Võ Đang",
+      "group": "sect",
+      "ground_family": "alpine_granite",
+      "ground_tile_ids": [
+        "alpine_granite_00",
+        "alpine_granite_01",
+        "alpine_granite_02",
+        "alpine_granite_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_15",
+      "name": "Cái Bang",
+      "group": "sect",
+      "ground_family": "city_paving",
+      "ground_tile_ids": [
+        "city_paving_00",
+        "city_paving_01",
+        "city_paving_02",
+        "city_paving_03"
+      ],
+      "blocked_family": "river_water",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_16",
+      "name": "Nga My",
+      "group": "sect",
+      "ground_family": "alpine_granite",
+      "ground_tile_ids": [
+        "alpine_granite_00",
+        "alpine_granite_01",
+        "alpine_granite_02",
+        "alpine_granite_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_17",
+      "name": "Đường Môn",
+      "group": "sect",
+      "ground_family": "meadow_grass",
+      "ground_tile_ids": [
+        "meadow_grass_00",
+        "meadow_grass_01",
+        "meadow_grass_02",
+        "meadow_grass_03"
+      ],
+      "blocked_family": "river_water",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_18",
+      "name": "Minh Giáo",
+      "group": "sect",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_19",
+      "name": "Ngũ Độc",
+      "group": "sect",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_20",
+      "name": "Hoa Sơn",
+      "group": "sect",
+      "ground_family": "alpine_granite",
+      "ground_tile_ids": [
+        "alpine_granite_00",
+        "alpine_granite_01",
+        "alpine_granite_02",
+        "alpine_granite_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_21",
+      "name": "Cổ Mộ",
+      "group": "sect",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "sect_22",
+      "name": "Côn Lôn",
+      "group": "sect",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "bậc thang",
+        "vách núi",
+        "sân tông môn",
+        "cây theo khí hậu"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "desert_23",
+      "name": "Hoàng Thổ Pha",
+      "group": "desert",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đá cát",
+        "cồn cát",
+        "mép đường hoang",
+        "vách và tàn tích"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "desert_24",
+      "name": "Huyền Sa Cốc",
+      "group": "desert",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đá cát",
+        "cồn cát",
+        "mép đường hoang",
+        "vách và tàn tích"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "desert_25",
+      "name": "Lưu Sa Nhai",
+      "group": "desert",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đá cát",
+        "cồn cát",
+        "mép đường hoang",
+        "vách và tàn tích"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "desert_26",
+      "name": "Xích Thạch Quan",
+      "group": "desert",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đá cát",
+        "cồn cát",
+        "mép đường hoang",
+        "vách và tàn tích"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "desert_27",
+      "name": "Vô Ảnh Sa Hải",
+      "group": "desert",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đá cát",
+        "cồn cát",
+        "mép đường hoang",
+        "vách và tàn tích"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "desert_28",
+      "name": "Tàn Nhật Cổ Đạo",
+      "group": "desert",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đá cát",
+        "cồn cát",
+        "mép đường hoang",
+        "vách và tàn tích"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "desert_29",
+      "name": "Hắc Phong Liệt Cốc",
+      "group": "desert",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đá cát",
+        "cồn cát",
+        "mép đường hoang",
+        "vách và tàn tích"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "desert_30",
+      "name": "Thiên Hoang Tuyệt Vực",
+      "group": "desert",
+      "ground_family": "desert_sand",
+      "ground_tile_ids": [
+        "desert_sand_00",
+        "desert_sand_01",
+        "desert_sand_02",
+        "desert_sand_03"
+      ],
+      "blocked_family": "desert_rubble",
+      "additional_assets_required": [
+        "đá cát",
+        "cồn cát",
+        "mép đường hoang",
+        "vách và tàn tích"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "north_31",
+      "name": "Tùng Vân Pha",
+      "group": "north",
+      "ground_family": "alpine_granite",
+      "ground_tile_ids": [
+        "alpine_granite_00",
+        "alpine_granite_01",
+        "alpine_granite_02",
+        "alpine_granite_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "băng/nước lạnh",
+        "mép tuyết/đá",
+        "vách tuyết",
+        "rừng thông"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "north_32",
+      "name": "Bạch Vân Sơn",
+      "group": "north",
+      "ground_family": "alpine_granite",
+      "ground_tile_ids": [
+        "alpine_granite_00",
+        "alpine_granite_01",
+        "alpine_granite_02",
+        "alpine_granite_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "băng/nước lạnh",
+        "mép tuyết/đá",
+        "vách tuyết",
+        "rừng thông"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "north_33",
+      "name": "Hàn Tuyền Cốc",
+      "group": "north",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "băng/nước lạnh",
+        "mép tuyết/đá",
+        "vách tuyết",
+        "rừng thông"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "north_34",
+      "name": "Sương Phong Đài",
+      "group": "north",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "băng/nước lạnh",
+        "mép tuyết/đá",
+        "vách tuyết",
+        "rừng thông"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "north_35",
+      "name": "Tuyết Ẩn Sơn",
+      "group": "north",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "băng/nước lạnh",
+        "mép tuyết/đá",
+        "vách tuyết",
+        "rừng thông"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "north_36",
+      "name": "Băng Hà Tuyệt Lộ",
+      "group": "north",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "băng/nước lạnh",
+        "mép tuyết/đá",
+        "vách tuyết",
+        "rừng thông"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "north_37",
+      "name": "Huyền Băng Nhai",
+      "group": "north",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "băng/nước lạnh",
+        "mép tuyết/đá",
+        "vách tuyết",
+        "rừng thông"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "north_38",
+      "name": "Cửu Hàn Thiên Quan",
+      "group": "north",
+      "ground_family": "snowfield",
+      "ground_tile_ids": [
+        "snowfield_00",
+        "snowfield_01",
+        "snowfield_02",
+        "snowfield_03"
+      ],
+      "blocked_family": "frozen_lake",
+      "additional_assets_required": [
+        "băng/nước lạnh",
+        "mép tuyết/đá",
+        "vách tuyết",
+        "rừng thông"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "coast_39",
+      "name": "Thanh Triều Châu",
+      "group": "coast",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "nước biển",
+        "bờ sóng",
+        "vách biển",
+        "cầu/bến"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "coast_40",
+      "name": "Bích Hải Nhai",
+      "group": "coast",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "nước biển",
+        "bờ sóng",
+        "vách biển",
+        "cầu/bến"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "coast_41",
+      "name": "Hải Vân Đảo",
+      "group": "coast",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "nước biển",
+        "bờ sóng",
+        "vách biển",
+        "cầu/bến"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "coast_42",
+      "name": "Long Triều Than",
+      "group": "coast",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "nước biển",
+        "bờ sóng",
+        "vách biển",
+        "cầu/bến"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "coast_43",
+      "name": "Thương Lãng Hải Vực",
+      "group": "coast",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "nước biển",
+        "bờ sóng",
+        "vách biển",
+        "cầu/bến"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "coast_44",
+      "name": "Vọng Hải Cổ Thành",
+      "group": "coast",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "nước biển",
+        "bờ sóng",
+        "vách biển",
+        "cầu/bến"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "coast_45",
+      "name": "U Hải Thâm Uyên",
+      "group": "coast",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "nước biển",
+        "bờ sóng",
+        "vách biển",
+        "cầu/bến"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "coast_46",
+      "name": "Vô Tận Hải Uyên",
+      "group": "coast",
+      "ground_family": "coastal_sand",
+      "ground_tile_ids": [
+        "coastal_sand_00",
+        "coastal_sand_01",
+        "coastal_sand_02",
+        "coastal_sand_03"
+      ],
+      "blocked_family": "deep_sea",
+      "additional_assets_required": [
+        "nước biển",
+        "bờ sóng",
+        "vách biển",
+        "cầu/bến"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "swamp_47",
+      "name": "Nam Trúc Lâm",
+      "group": "swamp",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "nước đầm",
+        "bờ bùn",
+        "lau/sậy",
+        "cây đầm và vùng chặn"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "swamp_48",
+      "name": "Tử Đằng Cốc",
+      "group": "swamp",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "nước đầm",
+        "bờ bùn",
+        "lau/sậy",
+        "cây đầm và vùng chặn"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "swamp_49",
+      "name": "Mê Vụ Đầm",
+      "group": "swamp",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "nước đầm",
+        "bờ bùn",
+        "lau/sậy",
+        "cây đầm và vùng chặn"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "swamp_50",
+      "name": "Cổ Mộc U Lâm",
+      "group": "swamp",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "nước đầm",
+        "bờ bùn",
+        "lau/sậy",
+        "cây đầm và vùng chặn"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "swamp_51",
+      "name": "Vạn Độc Trạch",
+      "group": "swamp",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "nước đầm",
+        "bờ bùn",
+        "lau/sậy",
+        "cây đầm và vùng chặn"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "swamp_52",
+      "name": "Huyết Liên Đàm",
+      "group": "swamp",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "nước đầm",
+        "bờ bùn",
+        "lau/sậy",
+        "cây đầm và vùng chặn"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "swamp_53",
+      "name": "Minh Âm U Cốc",
+      "group": "swamp",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "nước đầm",
+        "bờ bùn",
+        "lau/sậy",
+        "cây đầm và vùng chặn"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "swamp_54",
+      "name": "Vô Sinh Mật Lâm",
+      "group": "swamp",
+      "ground_family": "marsh_soil",
+      "ground_tile_ids": [
+        "marsh_soil_00",
+        "marsh_soil_01",
+        "marsh_soil_02",
+        "marsh_soil_03"
+      ],
+      "blocked_family": "marsh_water",
+      "additional_assets_required": [
+        "nước đầm",
+        "bờ bùn",
+        "lau/sậy",
+        "cây đầm và vùng chặn"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "ruins_55",
+      "name": "Phi Vân Pha",
+      "group": "ruins",
+      "ground_family": "alpine_granite",
+      "ground_tile_ids": [
+        "alpine_granite_00",
+        "alpine_granite_01",
+        "alpine_granite_02",
+        "alpine_granite_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "vách đá",
+        "bậc đá",
+        "nền di tích",
+        "tường đổ"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "ruins_56",
+      "name": "Lạc Anh Sơn",
+      "group": "ruins",
+      "ground_family": "meadow_grass",
+      "ground_tile_ids": [
+        "meadow_grass_00",
+        "meadow_grass_01",
+        "meadow_grass_02",
+        "meadow_grass_03"
+      ],
+      "blocked_family": "river_water",
+      "additional_assets_required": [
+        "vách đá",
+        "bậc đá",
+        "nền di tích",
+        "tường đổ"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "ruins_57",
+      "name": "Cổ Kiếm Nhai",
+      "group": "ruins",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "vách đá",
+        "bậc đá",
+        "nền di tích",
+        "tường đổ"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "ruins_58",
+      "name": "Thiên Trụ Thạch Lâm",
+      "group": "ruins",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "vách đá",
+        "bậc đá",
+        "nền di tích",
+        "tường đổ"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "ruins_59",
+      "name": "Đoạn Hồn Quan",
+      "group": "ruins",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "vách đá",
+        "bậc đá",
+        "nền di tích",
+        "tường đổ"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "ruins_60",
+      "name": "Tàn Bia Cổ Địa",
+      "group": "ruins",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "vách đá",
+        "bậc đá",
+        "nền di tích",
+        "tường đổ"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "ruins_61",
+      "name": "U Minh Cổ Tự",
+      "group": "ruins",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "vách đá",
+        "bậc đá",
+        "nền di tích",
+        "tường đổ"
+      ],
+      "coverage": "ground prototype only"
+    },
+    {
+      "id": "ruins_62",
+      "name": "Thiên Khuyết Cấm Địa",
+      "group": "ruins",
+      "ground_family": "ruin_stone",
+      "ground_tile_ids": [
+        "ruin_stone_00",
+        "ruin_stone_01",
+        "ruin_stone_02",
+        "ruin_stone_03"
+      ],
+      "blocked_family": "ravine_rock",
+      "additional_assets_required": [
+        "vách đá",
+        "bậc đá",
+        "nền di tích",
+        "tường đổ"
+      ],
+      "coverage": "ground prototype only"
+    }
+  ]
+}
