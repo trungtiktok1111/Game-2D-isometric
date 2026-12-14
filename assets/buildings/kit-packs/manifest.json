@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "kind": "modular-isometric-building-source-art",
+  "projection": "2:1 visual isometric",
+  "runtimeIntegrated": false,
+  "assetCount": 208,
+  "families": [
+    {
+      "id": "bach_ho_fortress",
+      "theme": "Bạch Hổ thành — biên ải núi",
+      "manifest": "bach_ho_fortress/manifest.json",
+      "assetCount": 16,
+      "archive": "bach_ho_fortress.zip",
+      "archiveBytes": 2041897,
+      "archiveSha256": "6a51326ee583bc31e912975bab644ca6457da65d6933d5ba973bee32e6287a55"
+    },
+    {
+      "id": "cuu_long_river",
+      "theme": "Cửu Long trấn — thị trấn ven sông",
+      "manifest": "cuu_long_river/manifest.json",
+      "assetCount": 16,
+      "archive": "cuu_long_river.zip",
+      "archiveBytes": 1924119,
+      "archiveSha256": "acab04554184842710a6ecb0e6d7dfb2b328b8bbe9dc623ba0d84ec531f2e617"
+    },
+    {
+      "id": "de_do_imperial",
+      "theme": "Sơn Hà Đế Đô — cung thành",
+      "manifest": "de_do_imperial/manifest.json",
+      "assetCount": 16,
+      "archive": "de_do_imperial.zip",
+      "archiveBytes": 2069475,
+      "archiveSha256": "73f7b732e381c205692a1d7e0eb1118c4794f29f052699d50dc8c85b3a53c4da"
+    },
+    {
+      "id": "huyen_vu_basalt",
+      "theme": "Huyền Vũ thành — thành kênh đá đen",
+      "manifest": "huyen_vu_basalt/manifest.json",
+      "assetCount": 16,
+      "archive": "huyen_vu_basalt.zip",
+      "archiveBytes": 2064671,
+      "archiveSha256": "5e93e8b04ed368b787a4a87422316ddbf34ec59fe410b53d250f850992a68fb1"
+    },
+    {
+      "id": "lac_nhat_desert",
+      "theme": "Lạc Nhật thôn — thôn khô phía tây",
+      "manifest": "lac_nhat_desert/manifest.json",
+      "assetCount": 16,
+      "archive": "lac_nhat_desert.zip",
+      "archiveBytes": 1875291,
+      "archiveSha256": "b8484cdc7f32f5310ff28252a58216c38b5d4338544662afcba6734eca2676a4"
+    },
+    {
+      "id": "minh_giao_umber",
+      "theme": "Minh Giáo — cứ điểm núi khô",
+      "manifest": "minh_giao_umber/manifest.json",
+      "assetCount": 16,
+      "archive": "minh_giao_umber.zip",
+      "archiveBytes": 2043981,
+      "archiveSha256": "158e1231981c72dd3f7447a8bf9d549ce05b762aea830e9ac2abbe570bed503a"
+    },
+    {
+      "id": "nga_my_lotus",
+      "theme": "Nga My — sơn môn hoa sen",
+      "manifest": "nga_my_lotus/manifest.json",
+      "assetCount": 16,
+      "archive": "nga_my_lotus.zip",
+      "archiveBytes": 1902852,
+      "archiveSha256": "660e17c22d941d1981cfa2d3c58008c0cdb70a69e56bde18a76425f6bd55ab9f"
+    },
+    {
+      "id": "phuong_hoang_city",
+      "theme": "Phượng Hoàng thành — thành phía nam",
+      "manifest": "phuong_hoang_city/manifest.json",
+      "assetCount": 16,
+      "archive": "phuong_hoang_city.zip",
+      "archiveBytes": 2215167,
+      "archiveSha256": "820e2053fbe7157e0c9ee35a64295c8f3f42b9e4c963512b589ba3755fc17cea"
+    },
+    {
+      "id": "south_swamp",
+      "theme": "Nam Trúc Lâm / Tử Đằng Cốc / Mê Vụ Đầm — kiến trúc gỗ đầm",
+      "manifest": "south_swamp/manifest.json",
+      "assetCount": 16,
+      "archive": "south_swamp.zip",
+      "archiveBytes": 2120505,
+      "archiveSha256": "37e60a57d5bbaffe00302e2c399d4a33f0beb73f49646a4d086abc2c3625b1af"
+    },
+    {
+      "id": "southwest_ruins",
+      "theme": "Vùng tây nam di tích — kiến trúc đá cổ",
+      "manifest": "southwest_ruins/manifest.json",
+      "assetCount": 16,
+      "archive": "southwest_ruins.zip",
+      "archiveBytes": 2241294,
+      "archiveSha256": "b974ff27c0561d9b3766a93a80c709965e0a078e6f8de9d9ee12203863246c59"
+    },
+    {
+      "id": "thanh_khe_river",
+      "theme": "Thanh Khê trấn — phố suối",
+      "manifest": "thanh_khe_river/manifest.json",
+      "assetCount": 16,
+      "archive": "thanh_khe_river.zip",
+      "archiveBytes": 2254845,
+      "archiveSha256": "569c88bfde9546842e605d34b8d3c791e61de5b53d191f148932f1112cb28315"
+    },
+    {
+      "id": "thanh_long_coastal",
+      "theme": "Thanh Long thành — đô thị duyên hải",
+      "manifest": "thanh_long_coastal/manifest.json",
+      "assetCount": 16,
+      "archive": "thanh_long_coastal.zip",
+      "archiveBytes": 2426133,
+      "archiveSha256": "a0dfc641d0909b678f1c0b36f3cc963631672c4a0dc5d9ca6f13426c2c61c874"
+    },
+    {
+      "id": "thanh_thach_stone",
+      "theme": "Thanh Thạch thôn — nhà đá dân cư",
+      "manifest": "thanh_thach_stone/manifest.json",
+      "assetCount": 16,
+      "archive": "thanh_thach_stone.zip",
+      "archiveBytes": 2038913,
+      "archiveSha256": "37a1fb58a06694679246d1b9c4c07d228edf6c494a5eee95776ed98de74f5126"
+    }
+  ],
+  "packaging": "13 ZIP archives; each contains 16 separate PNG files and a per-family manifest"
+}
