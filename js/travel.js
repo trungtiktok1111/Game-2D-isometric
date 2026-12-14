@@ -30,7 +30,7 @@
   const cool = () => T.now() - T.last < T.COOLDOWN;
   const fail = (reason, extra) => Object.assign({ ok: false, reason }, extra);
   // đang đứng ngoài khu an toàn của chính bản đồ có thôn/thành/sơn môn giữa bãi quái: về thành là về lại giữa khu an toàn, không phải 'đang ở đó rồi'
-  const outsideZone = (p, id) => { const z = maps()[id] && maps()[id].safeZone, t = p && p.tile; return !!(z && t && (t.x < z.x0 || t.x > z.x1 || t.y < z.y0 || t.y > z.y1)); };
+  const outsideZone = (p, id) => { const z = maps()[id] && maps()[id].safeZone, t = p && p.tile; return !!(z && t && !G.Places.inSafe(z, t.x, t.y)); };
   T.useScroll = function (p, here) {
     if (G.Inventory.count(p, 'hoi_thanh_phu') < 1) return fail('noItem');
     if (isInstance(here)) return fail('busy');

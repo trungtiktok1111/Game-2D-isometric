@@ -96,8 +96,8 @@
   const vn = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, U = u * u * (3 - 2 * u), V = v * v * (3 - 2 * v), a = hsh(i, j, s), b = hsh(i + 1, j, s), c = hsh(i, j + 1, s), d = hsh(i + 1, j + 1, s); return a + (b - a) * U + (c - a) * V + (a - b - c + d) * U * V; };
   const fbm = (x, y, s, o = 3) => { let t = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < o; i++) { t += a * vn(x * f, y * f, s + i * 31); n += a; a /= 2; f *= 2; } return t / n; };
   // khoảng cách 8 hướng (ô) tới các ô thỏa pred(x,y), chặn trên ở cap
-  function distXY(N, pred, cap = 60) { const d = new Int16Array(N * N).fill(cap), q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (pred(x, y)) { d[y * N + x] = 0; q.push(y * N + x); }
-    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % N, y = (i - x) / N, v = d[i] + 1; if (v >= cap) continue; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const X = x + k, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const n = Y * N + X; if (d[n] > v) { d[n] = v; q.push(n); } } }
+  function distXY(N, pred, cap = 60) { const d = new Int16Array(N * N).fill(cap), q = new Int32Array(N * N); let t = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (pred(x, y)) { d[y * N + x] = 0; q[t++] = y * N + x; }
+    for (let h = 0; h < t; h++) { const i = q[h], x = i % N, y = (i - x) / N, v = d[i] + 1; if (v >= cap) continue; for (let j = -1; j <= 1; j++) { const Y = y + j; if (Y < 0 || Y >= N) continue; for (let k = -1; k <= 1; k++) { const X = x + k; if (X < 0 || X >= N) continue; const n = Y * N + X; if (d[n] > v) { d[n] = v; q[t++] = n; } } } }
     return (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : d[y * N + x]); }
   const dist = (P, f, cap) => distXY(P.N, (x, y) => f(P.C[y][x]), cap);
   // dáng bản đồ: hợp các elip {e:[cx,cy,rx,ry]} và ống {c:[x0,y0,x1,y1,r]} (tọa độ ô), mép gợn theo nhiễu (amp ô), cắt theo khối q×q ô cho mép bậc thang; ngoài dáng là '.'
@@ -131,11 +131,11 @@
   // bít các ô đi được không tới được từ điểm xuất phát (trong khu an toàn: 'X', ngoài: rừng 'T'); trả về hàm tới-được
   function prune(p, P, from, safe) { const N = P.N, seen = new Uint8Array(N * N), q = [from.y * N + from.x]; seen[q[0]] = 1;
     for (let h = 0; h < q.length; h++) { const i = q[h], x = i % N, y = (i - x) / N; for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const n = Y * N + X; if (!seen[n] && p.tiles[Y][X] !== 3) { seen[n] = 1; q.push(n); } } }
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!seen[y * N + x] && p.tiles[y][x] !== 3) { const inS = x >= safe.x0 && x <= safe.x1 && y >= safe.y0 && y <= safe.y1; p.tiles[y][x] = 3; p.occ[y][x] = 1; P.C[y][x] = inS ? 'X' : 'T'; if (!inS) p.ground[y][x] = M.grass; }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!seen[y * N + x] && p.tiles[y][x] !== 3) { const inS = PL.inSafe(safe, x, y); p.tiles[y][x] = 3; p.occ[y][x] = 1; P.C[y][x] = inS ? 'X' : 'T'; if (!inS) p.ground[y][x] = M.grass; }
     return (x, y) => x >= 0 && y >= 0 && x < N && y < N && !!seen[y * N + x]; }
   // bãi quái: ô trống tới được, quanh bán kính clear không vật chặn, cách khu an toàn ≥ gap, cách nhau ≥ sp, cách cổng ≥ 10; cấp tăng theo khoảng cách tới khu an toàn (lv [lo,hi])
   function packs(p, P, o) { const { safe, reach, chars, sp = 12, clear = 3, gap = 12, lv = [1, 9], rs, field = 'thon', count = [5, 7] } = o, N = P.N, open = distXY(N, (x, y) => p.tiles[y][x] === 3, clear + 1);
-    const out = (x, y) => Math.max(safe.x0 - x, x - safe.x1, safe.y0 - y, y - safe.y1, 0), cand = [];
+    const out = (x, y) => PL.safeGap(safe, x, y), cand = [];
     for (let y = 4; y < N - 4; y += 2) for (let x = 4; x < N - 4; x += 2) if (reach(x, y) && open(x, y) > clear && chars.includes(P.C[y][x]) && out(x, y) >= gap && !p.portals.some(q => Math.hypot(q.x - x, q.y - y) < 10)) cand.push([x, y, hsh(x, y, 77)]);
     cand.sort((a, b) => a[2] - b[2]); const got = [], dmax = Math.max(gap + 1, ...cand.map(([x, y]) => out(x, y)));
     for (const [x, y] of cand) if (!got.some(g => Math.abs(g.x - x) < sp && Math.abs(g.y - y) < sp)) got.push({ x, y });

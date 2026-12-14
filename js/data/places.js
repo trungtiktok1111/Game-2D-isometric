@@ -106,7 +106,18 @@
       Maps[m.id] = m; return m;
     }
   }
-  G.Places = { Place, fpOf, scaleOf, FACE, MAT, rngf, NON_ISO };
+  // Khu an toàn: hình chữ nhật {x0,y0,x1,y1}, hoặc thêm vùng lưới (g: cỡ ô lưới, n: số ô mỗi hàng, cells: chuỗi '0'/'1' theo hàng) cho thành có tường đi theo dáng thân thần thú
+  const inSafe = (z, x, y) => !!z && x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1 && (!z.cells || z.cells.charCodeAt(Math.floor(y / z.g) * z.n + Math.floor(x / z.g)) === 49);
+  const rectsOf = z => z._rects || Object.defineProperty(z, '_rects', { value: [...z.cells].flatMap((c, i) => c === '1' ? [[(i % z.n) * z.g, Math.floor(i / z.n) * z.g, (i % z.n) * z.g + z.g - 1, Math.floor(i / z.n) * z.g + z.g - 1]] : []) })._rects;
+  const gapRect = (x0, y0, x1, y1, x, y) => Math.max(x0 - x, x - x1, y0 - y, y - y1, 0);
+  // khoảng cách Chebyshev tới ô an toàn gần nhất, tính sẵn một lần cho cả lưới vùng (n·g ô mỗi cạnh) bằng loang 8 hướng; ngoài lưới thì dò từng ô lưới
+  const gapGrid = z => z._d || Object.defineProperty(z, '_d', { value: (() => { const S = z.n * z.g, d = new Int16Array(S * S).fill(-1), q = new Int32Array(S * S); let t = 0;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (z.cells.charCodeAt(Math.floor(y / z.g) * z.n + Math.floor(x / z.g)) === 49) { d[y * S + x] = 0; q[t++] = y * S + x; }
+    for (let h = 0; h < t; h++) { const i = q[h], x = i % S, y = (i - x) / S; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const X = x + k, Y = y + j; if (X < 0 || Y < 0 || X >= S || Y >= S) continue; const m = Y * S + X; if (d[m] < 0) { d[m] = d[i] + 1; q[t++] = m; } } }
+    return d; })() })._d;
+  const safeGap = (z, x, y) => { if (!z) return Infinity; if (!z.cells) return gapRect(z.x0, z.y0, z.x1, z.y1, x, y); const S = z.n * z.g;
+    if (x >= 0 && y >= 0 && x < S && y < S) { const v = gapGrid(z)[y * S + x]; if (v >= 0) return v; } return Math.min(...rectsOf(z).map(r => gapRect(...r, x, y))); };   // số ô (Chebyshev) ra tới khu an toàn
+  G.Places = { Place, fpOf, scaleOf, FACE, MAT, rngf, NON_ISO, inSafe, safeGap };
   // dải cây theo bối cảnh
   const FOREST = {
     plain: ['dq_cay_da', 'dq_bui_tre', 'rt_da_co_thu', 'kt2_cay_lieu', 'dq_cay_da', 'dq_bui_tre'],

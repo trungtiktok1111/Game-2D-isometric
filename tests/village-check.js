@@ -3,8 +3,10 @@
 const DOOR = { m21_nha_dan: 'R', m20_nha_tho_gom: 'R', pc_01: 'R', m22_nha_khach: 'R', m21_xuong_den: 'R', m20_xuong_det: 'R', m21_xuong_ep: 'R', m20_lo_gom: 'R', m20_kho_dat_soi: 'R', m17_choi_mai_la: 'R',
   m19_nha_dan: 'R', m19_khach_diem: 'R', m19_kho_cui: 'R', m19_chuong_thu: 'R', m21_khach_diem: 'L', m20_quan_com: 'L', m20_nha_phoi_gom: 'L', m19_nha_tam_khoang: 'L',
   m21_sap_tra: 'R', m20_sap_bat_dia: 'R', m20_sap_tra_kho: 'R', m21_sap_dau: 'R', m21_sap_do_ngot: 'R', m21_sap_long_den: 'R', m21_quan_mi: 'R', m20_sap_do_an: 'R',
-  m19_sap_duoc_thao: 'R', m19_sap_rau_cu: 'R', m19_sap_tra_am: 'R', m19_sap_vai: 'R', m19_quan_mi: 'R' };
-const OPEN = new Set(['m21_dinh_nghi', 'rt_choi_tre', 'm19_gian_tam_ngoai_troi']);   // đình/chòi mở bốn phía, không có cửa riêng
+  m19_sap_duoc_thao: 'R', m19_sap_rau_cu: 'R', m19_sap_tra_am: 'R', m19_sap_vai: 'R', m19_quan_mi: 'R',
+  ht_nha_pho: 'R', m20_sap_vai_cham: 'R', m23_nha_nghi: 'L', m23_tong_da: 'L', m22_tang_kinh_cac: 'L', m22_vo_duong: 'L',
+  m23_quay_chao: 'R', m23_sap_do_kho: 'R', m23_sap_ca: 'R', m23_sap_dan: 'R' };   // nhà phố/nhà sàn dùng trong thành (mặt tiền theo FACE của places.js)
+const OPEN = new Set(['m21_dinh_nghi', 'rt_choi_tre', 'm19_gian_tam_ngoai_troi', 'm23_nha_luoi', 'ht_dien_chau', 'm22_chinh_dien', 'ht_hanh_lang']);   // lán phơi lưới mở; điện/miếu là công trình mốc quay ra sân   // đình/chòi mở bốn phía, không có cửa riêng
 const FRONT = new Set(['tl_de_ren', 'm18_dung_cu_ren', 'vs_lu_huong', 'tl_den_da', 'tl_gac_chuong', 'tl_vo_duong', 'rt_mieu_rung', 'dq_kho_lua', 'm20_ke_phoi_gom', 'm19_quay_le_tan', 'pc_05',
   'm20_cong_lang', 'm19_cong_thi_tran', 'm21_cong_pho', 'm23_cong_ben', 'm18_lo_ren', 'tl_lo_ren', 'm22_nha_kho', 'm22_quan_chay', 'dq_nha_tranh', 'm22_trai_duong', 'm22_sap_vat_tu', 'dq_xe_keo_thoc']);
 function reachOf(M) {
@@ -20,10 +22,10 @@ function exits(assert, Maps, M, side) {
 }
 function services(assert, M, kinds) {
   const reach = reachOf(M); for (const k of kinds) assert.ok(M.props.some(p => p.k === k), k);
-  for (const id of ['tho_ren', 'chuong_quay', 'thuong_nhan', 'ruong_chua_do']) { const n = M.npcs.find(n => n.id === id); assert.ok(n, id); assert.ok(reach(n.x, n.y), id + ' unreachable'); const z = M.safeZone; assert.ok(n.x >= z.x0 && n.x <= z.x1 && n.y >= z.y0 && n.y <= z.y1, id + ' outside the safe zone'); }
+  for (const id of ['tho_ren', 'chuong_quay', 'thuong_nhan', 'ruong_chua_do']) { const n = M.npcs.find(n => n.id === id); assert.ok(n, id); assert.ok(reach(n.x, n.y), id + ' unreachable'); assert.ok(globalThis.Game.Places.inSafe(M.safeZone, n.x, n.y), id + ' outside the safe zone'); }
 }
 function iso(assert, G, M, minHouses) {
-  const z = M.safeZone, inZ = p => p.x >= z.x0 && p.x <= z.x1 && p.y >= z.y0 && p.y <= z.y1;
+  const z = M.safeZone, inZ = p => G.Places.inSafe(z, p.x, p.y);
   const bad = M.props.filter(p => { const t = (G.Data.Props[p.k] || {}).tag; return FRONT.has(p.k) || G.Places.NON_ISO.includes(p.k) || ((t === 'b' || t === 's') && inZ(p) && ((!DOOR[p.k] && !OPEN.has(p.k)) || p.flip)); });
   assert.deepStrictEqual(bad.map(p => p.k + (p.flip ? '(lật)' : '') + '@' + p.x + ',' + p.y).slice(0, 6), []);
   const hs = M.props.filter(p => DOOR[p.k] && inZ(p)); assert.ok(hs.length >= minHouses, 'houses ' + hs.length);
@@ -32,7 +34,7 @@ function iso(assert, G, M, minHouses) {
   return hs;
 }
 function hunting(assert, M, Mon, minPacks) {
-  const reach = reachOf(M), z = M.safeZone, d = s => Math.max(z.x0 - s.x, s.x - z.x1, z.y0 - s.y, s.y - z.y1, 0), L = s => Mon[s.monster].level;
+  const reach = reachOf(M), z = M.safeZone, d = s => globalThis.Game.Places.safeGap(z, s.x, s.y), L = s => Mon[s.monster].level;
   assert.ok(M.monsterSpawns.length >= minPacks, 'packs ' + M.monsterSpawns.length);
   for (const s of M.monsterSpawns) { assert.ok(L(s) >= 1 && L(s) <= 9); assert.ok(d(s) >= 10, 'pack too close ' + s.x + ',' + s.y); assert.ok(reach(s.x, s.y), 'pack unreachable ' + s.x + ',' + s.y); }
   const avg = a => a.reduce((x, s) => x + L(s), 0) / a.length, near = M.monsterSpawns.filter(s => d(s) < 36), far = M.monsterSpawns.filter(s => d(s) > 46);

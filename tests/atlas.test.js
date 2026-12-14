@@ -14,14 +14,14 @@ const reachable = (m, sx, sy) => {
   }
   return seen;
 };
-test('atlas: D01–D11 match the approved geographic labels; two absent places remain planned', () => {
+test('atlas: D01–D11 match the approved geographic labels; only Cửu Long remains planned', () => {
   assert.deepEqual(roads.map(n => [n.road, A.name(n)]), [
     ['D01', 'Thanh Thạch Thôn'], ['D02', 'Lạc Nhật Thôn'], ['D03', 'Cửu Long Trấn'],
     ['D04', 'Thanh Khê Trấn'], ['D05', 'Thanh Vân Huyện'], ['D06', 'Lâm Giang Huyện'],
     ['D07', 'Bạch Hổ Thành'], ['D08', 'Huyền Vũ Thành'], ['D09', 'Thanh Long Thành'],
     ['D10', 'Chu Tước Thành'], ['D11', 'Phượng Hoàng Thành'],
   ]);
-  assert.deepEqual(roads.filter(n => !A.active(n)).map(n => n.road), ['D03', 'D09']);
+  assert.deepEqual(roads.filter(n => !A.active(n)).map(n => n.road), ['D03']);
   assert.equal(A.node.bien_kinh.y < A.node.duongchau.y, true, 'Huyền Vũ north of capital');
   assert.equal(A.node.lam_an.y > A.node.duongchau.y, true, 'Chu Tước south of capital');
   assert.equal(A.node.phuong_tuong.x < A.node.duongchau.x, true, 'Bạch Hổ west of capital');

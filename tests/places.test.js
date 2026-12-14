@@ -6,21 +6,21 @@ const places = Object.values(Maps).filter(m => m.place);
 const reach = (m, sx, sy) => { const seen = new Set([sy * m.w + sx]), q = [[sx, sy]]; while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || m.tiles[ny][nx] === 3 || seen.has(ny * m.w + nx)) continue; seen.add(ny * m.w + nx); q.push([nx, ny]); } } return seen; };
 test('places: Sơn Hà Xã Tắc names and settlement kinds match the live world', () => {
   const n = k => places.filter(m => m.place === k).length;
-  assert.equal(n('thon'), 2); assert.equal(n('tran'), 1); assert.equal(n('huyen'), 2); assert.equal(n('sect'), 10); assert.equal(n('city'), 4);
+  assert.equal(n('thon'), 2); assert.equal(n('tran'), 1); assert.equal(n('huyen'), 2); assert.equal(n('sect'), 10); assert.equal(n('city'), 5);
   assert.equal(Maps.duongchau.name, 'Sơn Hà Đế Đô'); assert.equal(Maps.duongchau.capital, true);
   const names = {
     lang_hoa_binh: ['Thanh Thạch Thôn', 'thon'], lang_ngu_ben: ['Lâm Giang Huyện', 'huyen'],
     lang_truc_lam: ['Thanh Khê Trấn', 'tran'], lang_tuyet_linh: ['Thanh Vân Huyện', 'huyen'],
     lang_oc_dao: ['Lạc Nhật Thôn', 'thon'],
     thanh_do: ['Phượng Hoàng Thành', 'city'], bien_kinh: ['Huyền Vũ Thành', 'city'],
-    lam_an: ['Chu Tước Thành', 'city'], phuong_tuong: ['Bạch Hổ Thành', 'city'],
+    lam_an: ['Chu Tước Thành', 'city'], phuong_tuong: ['Bạch Hổ Thành', 'city'], thanh_long: ['Thanh Long Thành', 'city'],
   };
   for (const [id, [name, kind]] of Object.entries(names)) {
     assert.equal(Maps[id].name, name); assert.equal(Maps[id].place, kind);
     assert.equal(G.Places.fieldOf(id).kind, kind);
   }
   assert.ok(places.every(m => !/làng|village/i.test(m.name)));
-  assert.ok(!Object.values(Maps).some(m => ['Cửu Long Trấn', 'Thanh Long Thành'].includes(m.name)), 'planned places have no playable map yet');
+  assert.ok(!Object.values(Maps).some(m => ['Cửu Long Trấn'].includes(m.name)), 'planned Cửu Long has no playable map yet');
 });
 test('places: every prop uses a packed sprite whose file exists', () => {
   for (const m of places) for (const p of m.props) { assert.ok(P[p.k], m.id + ' ' + p.k); assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets/town', p.k + '.webp')), p.k + ' file'); }

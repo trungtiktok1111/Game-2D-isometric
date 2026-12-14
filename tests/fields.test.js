@@ -2,9 +2,9 @@ const { test, assert } = require('./harness');
 const { loadGame } = require('./load');
 const G = loadGame(), Maps = G.Data.Maps, Mon = G.Data.Monsters, PL = G.Places;
 const reach = (m, sx, sy) => { const seen = new Set([sy * m.w + sx]), q = [[sx, sy]]; while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || m.tiles[ny][nx] === 3 || seen.has(ny * m.w + nx)) continue; seen.add(ny * m.w + nx); q.push([nx, ny]); } } return seen; };
-const inZone = (m, x, y) => x >= m.safeZone.x0 && x <= m.safeZone.x1 && y >= m.safeZone.y0 && y <= m.safeZone.y1;
+const inZone = (m, x, y) => PL.inSafe(m.safeZone, x, y);
 test('fields: every thôn, trấn, huyện, city and sect mountain sits inside one big map ringed by hunting ground (like Võ Lâm Truyền Kỳ), with a safe zone for the settlement only', () => {
-  assert.equal(PL.FIELDS.length, 19);
+  assert.equal(PL.FIELDS.length, 20);
   for (const f of PL.FIELDS) {
     const m = Maps[f.town]; assert.ok(m && m.safeZone, f.town + ' has no safe zone'); assert.ok(!m.safe && m.town && m.place, f.town + ' flags');
     const z = m.safeZone;
@@ -18,14 +18,14 @@ test('fields: every thôn, trấn, huyện, city and sect mountain sits inside o
 test('fields: safeAt follows the safe zone, and monsters never spawn inside it', () => {
   G.Map.load('thanh_do'); const m = Maps.thanh_do;
   assert.equal(G.Map.safeAt(m.spawn), true); assert.equal(G.Map.safeAt({ x: 5, y: 5 }), false); G.Map.load('huongthuy'); assert.equal(G.Map.safeAt({ x: 5, y: 5 }), false); G.Map.load('duongchau'); assert.equal(G.Map.safeAt({ x: 5, y: 5 }), true, 'whole-map safe towns still work');
-  for (const f of PL.FIELDS) for (const s of Maps[f.town].monsterSpawns) { const m2 = Maps[f.town]; assert.ok(!inZone(m2, s.x, s.y) && Math.hypot(Math.max(0, m2.safeZone.x0 - s.x, s.x - m2.safeZone.x1), Math.max(0, m2.safeZone.y0 - s.y, s.y - m2.safeZone.y1)) >= 10, f.town + ' pack too close to town'); }
+  for (const f of PL.FIELDS) for (const s of Maps[f.town].monsterSpawns) { const m2 = Maps[f.town]; assert.ok(!inZone(m2, s.x, s.y) && PL.safeGap(m2.safeZone, s.x, s.y) >= 10, f.town + ' pack too close to town'); }
 });
 test('fields: monsters match the level band, grow stronger further from town, and there are plenty for a crowd', () => {
   for (const f of PL.FIELDS) {
     const m = Maps[f.town], lv = s => Mon[s.monster].level, n = m.monsterSpawns.reduce((a, s) => a + s.count, 0), z = m.safeZone;
     assert.ok(n / (m.w * m.h) >= 0.003, f.town + ' too thin: ' + n); assert.ok(new Set(m.monsterSpawns.map(s => s.monster)).size >= 2, f.town + ' one species only');
     for (const s of m.monsterSpawns) assert.ok(lv(s) >= f.lo - 2 && lv(s) <= f.hi + 2, `${f.town}: ${s.monster} lv${lv(s)} outside ${f.lo}-${f.hi}`);
-    const d = s => Math.max(z.x0 - s.x, s.x - z.x1, z.y0 - s.y, s.y - z.y1), mid = (Math.max(...m.monsterSpawns.map(d)) + 14) / 2, avg = a => a.reduce((x, s) => x + lv(s), 0) / (a.length || 1);
+    const d = s => PL.safeGap(z, s.x, s.y), mid = (Math.max(...m.monsterSpawns.map(d)) + 14) / 2, avg = a => a.reduce((x, s) => x + lv(s), 0) / (a.length || 1);
     assert.ok(avg(m.monsterSpawns.filter(s => d(s) >= mid)) > avg(m.monsterSpawns.filter(s => d(s) < mid)), f.town + ' not harder further out');
   }
 });

@@ -2,7 +2,8 @@
   // Thanh Thạch Thôn 300×300 — làng đồng bằng Bắc bộ: làng gọn ở phía đông, lũy tre bao quanh, cổng làng là các khe hở lũy tre nơi đường đi qua.
   // Giữa làng: đình làng trên sân đá, ao làng; nhà tranh xếp dãy. Nam làng là cánh đồng lúa có chòi canh ruộng.
   // Tây làng là đường rừng uốn khúc nối các trảng (càng đi xa càng mạnh), cuối đường rẽ hai nhánh ra Bạch Hổ Thành (tây bắc) và Lục Thủy Cốc (tây nam).
-  // Chỉ dùng hình đúng isometric 2:1, không lật nhà, không đá núi (đồng bằng), không hình cổng (kho chưa có cổng đúng góc).
+  // Chỉ dùng hình đúng isometric 2:1, không lật nhà, không đá núi (đồng bằng). Cổng làng: cổng ngói tường đá ráp từ bộ mảnh thanh_thach_stone
+  // (kit_tt_cong_x đứng ngang đường chạy theo trục x, kit_tt_cong_y theo trục y), dựng ở mỗi khe lũy tre nơi đường đi qua.
   const G = globalThis.Game, PL = G.Places, K = PL && PL.Kit, D = G.Data, Maps = D.Maps;
   if (!K || !Maps.lang_hoa_binh) return;
   const M = PL.MAT, ok = K.ok, N = 300, ID = 'lang_hoa_binh', old = Maps[ID];
@@ -28,9 +29,20 @@
   K.path(P, [[CX, SAFE.y1], [196, 214], [210, 250], [182, 270]], 3, { wob: 4, seed: 45 }); K.path(P, [[CX, SAFE.y0], [212, 88], [230, 62]], 3, { wob: 4, seed: 46 });
   // lũy tre: dải 3–5 ô quanh làng, chỉ hở nơi đường đi qua (cổng làng)
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = out(x, y); if (d >= 2 && d <= 5 && 'ABD'.includes(P.C[y][x])) P.C[y][x] = 'T'; }
+  // cổng làng: ở mỗi khe (đoạn đường cắt dải lũy gần trục nhất) lấp lũy tre, chừa lối thẳng 3 ô xuyên dải; cổng đứng giữa dải (cách khu an toàn 4 ô)
+  const GATES = [];
+  for (const [side, alongX] of [['W', true], ['E', true], ['N', false], ['S', false]]) {
+    const sg = side === 'W' || side === 'N' ? -1 : 1, base = alongX ? (sg < 0 ? SAFE.x0 : SAFE.x1) : (sg < 0 ? SAFE.y0 : SAFE.y1), xy = (d, t) => (alongX ? [base + sg * d, t] : [t, base + sg * d]);
+    const T0 = (alongX ? SAFE.y0 : SAFE.x0) - 1, T1 = (alongX ? SAFE.y1 : SAFE.x1) + 1, runs = []; let s0 = null;
+    for (let t = T0; t <= T1 + 1; t++) { const [x, y] = xy(4, t), r = t <= T1 && P.C[y][x] === 'r'; if (r && s0 === null) s0 = t; if (!r && s0 !== null) { runs.push([s0, t - 1]); s0 = null; } }
+    if (!runs.length) continue; const ax = alongX ? CY : CX, [a, b] = runs.sort((u, v) => Math.abs((u[0] + u[1]) / 2 - ax) - Math.abs((v[0] + v[1]) / 2 - ax))[0], mid = Math.round((a + b) / 2);
+    for (let d = 2; d <= 5; d++) for (let t = mid - 8; t <= mid + 8; t++) { const [x, y] = xy(d, t); if (out(x, y) === d) P.C[y][x] = Math.abs(t - mid) <= 1 ? 'r' : 'T'; }
+    for (let d = 6; d <= 9; d++) for (let t = mid - 1; t <= mid + 1; t++) { const [x, y] = xy(d, t); P.C[y][x] = 'r'; }
+    const [gx, gy] = xy(4, mid); GATES.push([alongX ? 'kit_tt_cong_x' : 'kit_tt_cong_y', gx, gy]); }
   K.wild(P, { chars: 'AD', th: (x, y, c) => (c === 'D' ? 0.62 : x < SAFE.x0 - 10 ? 0.53 : 0.6), sc: 9, seed: 7301, trail: 0.03, tsc: 14, clear: 3 });
   K.rim(P, 3);
   K.paint(p, P); K.paintWild(p, P);
+  for (const [k, x, y] of GATES) K.raw(p, k, x, y, { fp: 0 });
   // --- làng: nhà tranh xếp dãy, khách điếm quay ra trục làng, lò rèn cạnh ao, chợ một hàng sạp dọc ngõ nam
   const NT = ok(['m20_nha_tho_gom']);
   K.block(p, [SAFE.x0 + 3, SAFE.y0 + 3, PQ.x0 - 3, AH[0] - 1], 'R', { rows: [NT] });

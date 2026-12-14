@@ -15,7 +15,7 @@
   }
   // chỗ ngẫu nhiên cho trùm: ô đi được, ngoài khu an toàn, cách cổng và điểm đến, và có đường tới từ điểm đến
   B.pickSpot = function (m) {
-    const w = m.w, h = m.h, away = Math.min(20, Math.floor(Math.min(w, h) * 0.25)), cur = G.Map.current === m, inSafe = (x, y) => { const z = m.safeZone; return z ? x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1 : !!m.safe; };
+    const w = m.w, h = m.h, away = Math.min(20, Math.floor(Math.min(w, h) * 0.25)), cur = G.Map.current === m, inSafe = (x, y) => { const z = m.safeZone; return z ? G.Places.inSafe(z, x, y) : !!m.safe; };
     for (let i = 0; i < 120; i++) {
       const x = U.randInt(4, w - 5), y = U.randInt(4, h - 5);
       if (m.tiles[y][x] === 3 || inSafe(x, y) || m.spawn && Math.hypot(x - m.spawn.x, y - m.spawn.y) < away || (m.portals || []).some(q => Math.hypot(x - q.x, y - q.y) < 8)) continue;

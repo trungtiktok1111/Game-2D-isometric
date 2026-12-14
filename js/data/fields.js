@@ -7,7 +7,7 @@
   const F = (town, kind, seed) => ({ town, kind, lo: LV[kind][0], hi: LV[kind][1], seed, margin: MARGIN[kind] });
   const FIELDS = [
     F('lang_hoa_binh', 'thon', 501), F('lang_ngu_ben', 'huyen', 502), F('lang_truc_lam', 'tran', 503), F('lang_tuyet_linh', 'huyen', 504), F('lang_oc_dao', 'thon', 505),
-    F('thanh_do', 'city', 511), F('bien_kinh', 'city', 512), F('lam_an', 'city', 513), F('phuong_tuong', 'city', 514),
+    F('thanh_do', 'city', 511), F('bien_kinh', 'city', 512), F('lam_an', 'city', 513), F('phuong_tuong', 'city', 514), F('thanh_long', 'city', 515),
     ...['thieu_lam', 'vo_dang', 'cai_bang', 'nga_mi', 'duong_mon', 'minh_giao', 'ngu_doc', 'hoa_son', 'co_mo', 'con_lon'].map((s, i) => F('son_mon_' + s, 'sect', 521 + i)),
   ];
   G.Places = G.Places || {};

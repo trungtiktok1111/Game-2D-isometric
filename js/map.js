@@ -20,9 +20,17 @@
   // tên hiện trên bản đồ nhỏ: sơn môn kèm tên khu vực săn (và dải cấp) nơi đang đứng; thôn/thành kèm 'Bãi săn' khi đã ra ngoài khu an toàn
   M.areaLabel = t => { const m = M.current, a = M.areaAt(t); if (a) return m.name + ' · ' + a.name + ' (Lv' + a.lo + '–' + a.hi + ')'; return m.safeZone && t && !M.safeAt(t) ? m.name + ' · Bãi săn' : m.name; };
   M.areaAt = t => { const m = M.current, i = t ? M.areaIndex(m, t.x, t.y) : -1; return i >= 0 ? m.areas[i] : null; };
-  M.safeAt = t => { const m = M.current; if (!m || !t) return false; const z = m.safeZone; return z ? t.x >= z.x0 && t.x <= z.x1 && t.y >= z.y0 && t.y <= z.y1 : !!m.safe; };
+  M.safeAt = t => { const m = M.current; if (!m || !t) return false; const z = m.safeZone; return z ? G.Places.inSafe(z, t.x, t.y) : !!m.safe; };
   M.isWalkable = (x, y) => { const m = M.current; return !!m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3; };
   M.toScreen = (tx, ty, cam) => ({ x: (tx - ty) * HW - cam.x + cam.w / 2, y: (tx + ty + 1) * HH - cam.y + cam.h / 2 });
+  // khung vẽ của hình: mặc định giữa cạnh dưới đặt trước góc nền; hình có anchor [u, v] (cổng ráp từ mảnh) đặt điểm đó vào tâm ô
+  M.propBox = function (o, cam) {
+    const a = G.Data.Props[o.kind]; if (!a) return null;
+    const sc = (G.Places ? G.Places.scaleOf(o.kind) : 1) * (o.s || 1), w = a.w * sc, h = a.h * sc, c = M.toScreen(o.x, o.y, cam);
+    if (a.anchor) return { x: c.x - a.anchor[0] * w, y: c.y - a.anchor[1] * h, w, h, cx: c.x, by: c.y, anchored: true };
+    const n = Math.max(1, o.fp), cy = c.y + (n - 1) * HH, by = cy + (o.fp ? w * 0.2 : 4);
+    return { x: c.x - w / 2, y: by - h, w, h, cx: c.x, by };
+  };
   M.toTile = (sx, sy, cam) => {
     const wx = sx + cam.x - cam.w / 2, wy = sy + cam.y - cam.h / 2;
     return { x: Math.floor((wx / HW + wy / HH) / 2), y: Math.floor((wy / HH - wx / HW) / 2) };
@@ -30,7 +38,19 @@
 
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   const oct = (a, b) => { const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+  // thành có tường theo dáng thần thú: đường giữa trong và ngoài khu an toàn đi qua cổng gần nhất (trong → cổng → ngoài), mỗi chặng một lần tìm đường
   M.findPath = function (from, to) {
+    const m = M.current, z = m && m.safeZone, gs = m && Array.isArray(m.gates) && m.gates.filter(g => g.in && g.out), PL = G.Places;
+    if (z && z.cells && gs && gs.length && PL) { const a = PL.inSafe(z, from.x, from.y), b = PL.inSafe(z, Math.floor(to.x), Math.floor(to.y));
+      if (a !== b) { const d = (p, q) => Math.hypot(p.x - q[0], p.y - q[1]), cost = u => d(from, a ? u.in : u.out) + d(to, a ? u.out : u.in);
+        let first = null; for (const gt of gs.slice().sort((u, v) => cost(u) - cost(v))) {   // thử lần lượt từ cổng gần nhất: thành lớn có thể chia thân thú thành nhiều mảng
+          const pts = (a ? [gt.in, gt.out] : [gt.out, gt.in]).map(([x, y]) => ({ x, y })); let cur = from, out = [], ok = true;
+          for (const q of pts.concat([to])) { const seg = raw(cur, q), e = seg[seg.length - 1]; out = out.concat(seg); if (!e || e.x !== Math.floor(q.x) || e.y !== Math.floor(q.y)) { ok = false; break; } cur = e; }
+          if (ok) return out; first = first || out; }
+        return first; } }
+    return raw(from, to);
+  };
+  function raw(from, to) {
     const m = M.current; if (!m) return [];
     const goal = { x: G.Util.clamp(Math.floor(to.x), 0, m.w - 1), y: G.Util.clamp(Math.floor(to.y), 0, m.h - 1) };
     if (from.x === goal.x && from.y === goal.y) return [];
@@ -41,7 +61,7 @@
     const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, s = i; if (l < open.length && open[l][0] < open[s][0]) s = l; if (r < open.length && open[r][0] < open[s][0]) s = r; if (s === i) break; [open[s], open[i]] = [open[i], open[s]]; i = s; } } return top; };
     g.set(k(from.x, from.y), 0); push([oct(from, goal), from.x, from.y]);
     let best = { x: from.x, y: from.y, h: oct(from, goal) }, found = false, exp = 0;
-    while (open.length && exp++ < 8000) {
+    while (open.length && exp++ < 30000) {
       const [, x, y] = pop(); const ck = k(x, y);
       if (closed.has(ck)) continue; closed.add(ck);
       const h = oct({ x, y }, goal);
@@ -60,7 +80,7 @@
     const path = []; let c = k(end.x, end.y); const start = k(from.x, from.y);
     while (c !== start && c !== undefined) { path.push({ x: c % m.w, y: Math.floor(c / m.w) }); c = parent.get(c); }
     return path.reverse();
-  };
+  }
 
   const COL = { 0: ['#4f7a35', '#5a8a3c'], 1: ['#8a6c45', '#7d6140'], 2: ['#6c6c70', '#78787c'], 3: ['#2f5f8f', '#386d9e'], 4: ['#7a5a35', '#6b4d2c'] };
   const SAND = { 0: ['#d8bf82', '#e0c78c'], 1: ['#b8955a', '#ad8a52'], 2: ['#6c6c70', '#78787c'], 3: ['#3f9aa8', '#4aa8b6'], 4: ['#7a5a35', '#6b4d2c'] };
@@ -121,7 +141,7 @@
   M.sceneStale = (sc, ready) => !sc || (!sc.ready && !!ready);   // cảnh vẽ lúc ảnh chưa tải xong (hình dự phòng) thì vẽ lại khi ảnh đã sẵn sàng
   const artReady = () => !M.assetsReady || M.assetsReady();
   function buildScene(m) {
-    const S = M.MM_S, minX = -m.h * HW, maxX = m.w * HW, maxY = (m.w + m.h) * HH;
+    const S = Math.min(M.MM_S, 4800 / ((m.w + m.h) * HW)), minX = -m.h * HW, maxX = m.w * HW, maxY = (m.w + m.h) * HH;
     const cv = document.createElement('canvas'); cv.width = Math.ceil((maxX - minX) * S); cv.height = Math.ceil(maxY * S); const c = cv.getContext('2d');
     c.scale(S, S); c.beginPath(); c.moveTo(0 - minX, 0); c.lineTo(m.w * HW - minX, m.w * HH); c.lineTo((m.w - m.h) * HW - minX, (m.w + m.h) * HH); c.lineTo(-m.h * HW - minX, m.h * HH); c.closePath(); c.clip();
     const cam = { x: (minX + maxX) / 2, y: maxY / 2, w: maxX - minX, h: maxY };
