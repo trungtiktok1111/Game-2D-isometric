@@ -1,0 +1,65 @@
+{
+  "mapId": "lang_ngu_ben",
+  "mapName": "Lâm Giang Huyện",
+  "projection": "orthographic 2:1 isometric source art",
+  "runtimeIntegrated": false,
+  "reviewStatus": "source-art-only",
+  "buildings": [
+    {
+      "id": "lam_giang_huyen_blacksmith",
+      "file": "lo_ren.png",
+      "role": "blacksmith",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "lam_giang_huyen_general_store",
+      "file": "tiem_tap_hoa.png",
+      "role": "general-store",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "lam_giang_huyen_pharmacy",
+      "file": "quay_thuoc.png",
+      "role": "pharmacy",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "lam_giang_huyen_residence_01",
+      "file": "nha_dan_01.png",
+      "role": "residence",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    }
+  ]
+}

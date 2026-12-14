@@ -46,6 +46,20 @@
       "doorTile": null,
       "collisionPolygon": null,
       "occlusionLayers": null
+    },
+    {
+      "id": "thanh_khe_tran_residence_01",
+      "file": "nha_dan_01.png",
+      "role": "residence",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
     }
   ]
 }

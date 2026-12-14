@@ -5,8 +5,49 @@
   "runtimeIntegrated": false,
   "reviewStatus": "source-art-only",
   "buildings": [
-    {"id": "tt_lo_ren", "file": "lo_ren.png", "role": "blacksmith", "footprintTiles": null, "anchorPx": null, "doorTile": null, "collisionPolygon": null, "occlusionLayers": null},
-    {"id": "tt_tiem_tap_hoa", "file": "tiem_tap_hoa.png", "role": "general-store", "footprintTiles": null, "anchorPx": null, "doorTile": null, "collisionPolygon": null, "occlusionLayers": null},
-    {"id": "tt_quay_thuoc", "file": "quay_thuoc.png", "role": "pharmacy", "footprintTiles": null, "anchorPx": null, "doorTile": null, "collisionPolygon": null, "occlusionLayers": null}
+    {
+      "id": "tt_lo_ren",
+      "file": "lo_ren.png",
+      "role": "blacksmith",
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "tt_tiem_tap_hoa",
+      "file": "tiem_tap_hoa.png",
+      "role": "general-store",
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "tt_quay_thuoc",
+      "file": "quay_thuoc.png",
+      "role": "pharmacy",
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "thanh_thach_thon_residence_01",
+      "file": "nha_dan_01.png",
+      "role": "residence",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    }
   ]
 }
