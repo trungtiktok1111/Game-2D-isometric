@@ -47,7 +47,7 @@
     1: { name: 'khách điếm', face: 'L', rows: [ok(['m21_khach_diem']), ok(['m20_quan_com'])] },
     4: { name: 'Tạp hóa', rows: [ok(['pc_01', 'm21_nha_dan']), ok(['m21_xuong_den'])], stalls: ok(['m21_sap_tra', 'm20_sap_bat_dia', 'kt1_thung_va_bao_hang']) },
     7: { name: 'Quầy thuốc', rows: [ok(['m20_nha_tho_gom'])], stalls: ok(['m20_sap_tra_kho', 'm19_luong_sam', 'm20_sap_tra_kho']) },
-    8: { name: 'Lò rèn', rows: [ok(['m20_lo_gom', 'm21_nha_dan']), ok(['m21_nha_dan'])], stalls: ok(['tl_de_ren', 'm18_dung_cu_ren', 'm18_thung_quang', 'kt1_thung_va_bao_hang']) },
+    8: { name: 'Lò rèn', rows: [ok(['m20_lo_gom', 'm21_nha_dan']), ok(['m21_nha_dan'])], stalls: ok(['m18_thung_quang', 'kt1_thung_va_bao_hang']) },
   };
   PLAN.blocks.forEach(([x0, y0, x1, y1], bi) => {
     const role = ROLE[bi], want = (role && role.face) || 'R', alongX = want === 'L';
@@ -74,7 +74,7 @@
   // --- quảng trường: giếng đá giữa sân, sư tử đá và đèn đá ở các góc (đều là hình isometric); không trồng cây trên nền đá
   const QX0 = 136, QY0 = 139, QX1 = 184, QY1 = 187;
   const free = (x, y, n) => { for (let j = y; j < y + n; j++) for (let i = x; i < x + n; i++) p.occ[j][i] = 0; };
-  for (const [k, x, y] of [['kt1_gieng_da', PX + 4, PY - 6], ['m22_su_tu_da', PX - 3, QY0 + 1], ['m22_su_tu_da', PX + 3, QY0 + 1], ['m22_den_da', QX0 + 1, QY0 + 1], ['m22_den_da', QX1 - 1, QY0 + 1], ['m22_den_da', QX0 + 1, QY1 - 1], ['m22_den_da', QX1 - 1, QY1 - 1], ['vs_lu_huong', PX, PY - 2]]) {
+  for (const [k, x, y] of [['kt1_gieng_da', PX + 4, PY - 6], ['m22_su_tu_da', PX - 3, QY0 + 1], ['m22_su_tu_da', PX + 3, QY0 + 1], ['m22_den_da', QX0 + 1, QY0 + 1], ['m22_den_da', QX1 - 1, QY0 + 1], ['m22_den_da', QX0 + 1, QY1 - 1], ['m22_den_da', QX1 - 1, QY1 - 1]]) {
     if (!D.Props[k]) continue; const n = Math.max(1, PL.fpOf(k)); free(x, y, n); p.put(k, x, y, p.faceTo(k, x, y, PX, PY));
     for (let j = y; j < y + n; j++) for (let i = x; i < x + n; i++) if (p.occ[j][i] === 0) p.occ[j][i] = 2;
   }
