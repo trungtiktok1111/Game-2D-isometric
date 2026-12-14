@@ -98,7 +98,7 @@
           else { ctx.fillStyle = r < 0.5 ? '#2f6a2a' : '#3a7a30'; ctx.beginPath(); ctx.arc(p.x, p.y - 22, 13, 0, 7); ctx.fill(); ctx.fillStyle = '#4a8a3a'; ctx.beginPath(); ctx.arc(p.x - 5, p.y - 26, 8, 0, 7); ctx.fill(); }
         }
       }
-      if (t === 4) { ctx.strokeStyle = '#3d2a14'; ctx.beginPath(); ctx.moveTo(p.x - HW / 2, p.y - HH / 2); ctx.lineTo(p.x + HW / 2, p.y + HH / 2); ctx.stroke(); }
+      if (t === 4 && !(m.ground && m.ground[ty][tx] === 3)) { ctx.strokeStyle = '#3d2a14'; ctx.beginPath(); ctx.moveTo(p.x - HW / 2, p.y - HH / 2); ctx.lineTo(p.x + HW / 2, p.y + HH / 2); ctx.stroke(); }
     }
   };
   // ---- bản đồ nhỏ kiểu Võ Lâm: cửa sổ nhìn cảnh THẬT (đất, cây, nhà) quanh người chơi, rộng hơn màn hình vài lần ----

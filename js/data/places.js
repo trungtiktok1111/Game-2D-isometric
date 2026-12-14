@@ -102,7 +102,7 @@
       // đạo cụ chặn nằm trên đường/nước vừa dọn thì bỏ, tránh nhà giữa đường
       this.props = this.props.filter(p => p.fp === 0 || p.pass || (() => { for (let j = p.y; j < p.y + p.fp; j++) for (let i = p.x; i < p.x + p.fp; i++) if (this.tiles[j][i] !== 3) return false; return true; })());
       const m = Object.assign({ id: this.id, name: this.name, w: this.w, h: this.h, safe: true, town: true, place: this.kind, theme: this.theme, tiles: this.tiles, ground: this.ground, props: this.props,
-        spawn: this.spawn, monsterSpawns: [], portals: this.portals, npcs: this.npcs, outer: this.ground[0][0] }, extra || {});
+        spawn: this.spawn, monsterSpawns: [], portals: this.portals, npcs: this.npcs, outer: this.ground[0][0], arches: this.arches || [] }, extra || {});
       Maps[m.id] = m; return m;
     }
   }

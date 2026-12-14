@@ -27,7 +27,7 @@
   K.rim(P, 3);
   K.paint(p, P); K.paintWild(p, P);
   // --- cầu: phố chợ qua suối (cầu dọc theo y), hai lối đồng
-  K.bridge(p, ST.x0, SY[0], ST.x1, SY[1]);
+  K.bridge(p, ST.x0, SY[0], ST.x1, SY[1], 'y');   // phố chợ đi bắc–nam qua suối chảy tây–đông
   for (const [a] of cross) { const c = Math.min(cy(a - 1), cy(a), cy(a + 1)), e = Math.max(cy(a - 1), cy(a), cy(a + 1)) + 3; K.bridge(p, a - 1, c, a + 1, e); }
   // --- dải sạp phía tây phố chợ, quầy nhìn ra phố
   const MK = ok(['m21_sap_tra', 'm21_sap_dau', 'm21_sap_do_ngot', 'm21_sap_long_den', 'm20_sap_bat_dia', 'm21_quan_mi', 'm20_sap_do_an']);

@@ -179,7 +179,7 @@
         ctx.globalAlpha = material === 2 ? .52 : .42; ctx.fillStyle = texture; ctx.fill(); ctx.restore();
       }
       if (m.ground && !inside) { ctx.fillStyle = 'rgba(8,12,6,.5)'; ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y); ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath(); ctx.fill(); }
-      if (t === 4) {
+      if (t === 4 && material !== 3) {   // ván lối đi; dưới gầm cầu vòm là nước, không vẽ ván
         ctx.strokeStyle = '#4c3729b0'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(p.x - 22, p.y - 9); ctx.lineTo(p.x - 22, p.y + 1);
         ctx.moveTo(p.x - 12, p.y - 8); ctx.lineTo(p.x - 12, p.y + 6);
