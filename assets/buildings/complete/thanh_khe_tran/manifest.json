@@ -1,0 +1,51 @@
+{
+  "mapId": "lang_truc_lam",
+  "mapName": "Thanh Khê Trấn",
+  "projection": "orthographic 2:1 isometric source art",
+  "runtimeIntegrated": false,
+  "reviewStatus": "source-art-only",
+  "buildings": [
+    {
+      "id": "thanh_khe_tran_blacksmith",
+      "file": "lo_ren.png",
+      "role": "blacksmith",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "thanh_khe_tran_general_store",
+      "file": "tiem_tap_hoa.png",
+      "role": "general-store",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "thanh_khe_tran_pharmacy",
+      "file": "quay_thuoc.png",
+      "role": "pharmacy",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    }
+  ]
+}
