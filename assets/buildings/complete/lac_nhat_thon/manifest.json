@@ -1,0 +1,93 @@
+{
+  "mapId": "lang_oc_dao",
+  "mapName": "Lạc Nhật Thôn",
+  "projection": "orthographic 2:1 isometric source art",
+  "runtimeIntegrated": false,
+  "reviewStatus": "source-art-only",
+  "buildings": [
+    {
+      "id": "lac_nhat_thon_nha_dan_01",
+      "file": "nha_dan_01.png",
+      "role": "residence",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "lac_nhat_thon_lo_ren",
+      "file": "lo_ren.png",
+      "role": "blacksmith",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "lac_nhat_thon_tiem_tap_hoa",
+      "file": "tiem_tap_hoa.png",
+      "role": "general-store",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "lac_nhat_thon_quay_thuoc",
+      "file": "quay_thuoc.png",
+      "role": "pharmacy",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "lac_nhat_thon_nha_hoi",
+      "file": "nha_hoi.png",
+      "role": "meeting-hall",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    },
+    {
+      "id": "lac_nhat_thon_cong_oc_dao",
+      "file": "cong_oc_dao.png",
+      "role": "gateway",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
+    }
+  ]
+}
