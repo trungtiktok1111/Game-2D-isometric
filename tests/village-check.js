@@ -41,5 +41,13 @@ function hunting(assert, M, Mon, minPacks) {
 }
 // cây/cỏ chỉ đứng trên nền đất trống (không trên đường, sân, nước)
 function plants(assert, G, M) { for (const p of M.props) if ((G.Data.Props[p.k] || {}).tag === 't' && !p.ground && p.k !== 'm23_luc_binh') assert.strictEqual(M.ground[p.y][p.x], 0, p.k + '@' + p.x + ',' + p.y + ' ground ' + M.ground[p.y][p.x]); }
+// bản đồ không vuông: ngoài rìa là vực (nền 5, chặn), chiếm một phần đáng kể; mép khung luôn là vực; ô đi được không bao giờ chạm vực (luôn có dải rừng/vách chặn ở mép)
+function organic(assert, M, lo = 0.25, hi = 0.65) {
+  let v = 0; for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) { const g = M.ground[y][x]; if (g === 5) { v++; assert.strictEqual(M.tiles[y][x], 3, 'void walkable ' + x + ',' + y); } else if (Math.min(x, y, M.w - 1 - x, M.h - 1 - y) < 3) assert.fail('land on the frame ' + x + ',' + y);
+    else if (M.tiles[y][x] !== 3) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) assert.notStrictEqual(M.ground[y + b][x + a], 5, 'walkable tile touches the void ' + x + ',' + y); }
+  const f = v / (M.w * M.h); assert.ok(f >= lo && f <= hi, 'void share ' + f.toFixed(2)); return f;
+}
+// hướng la bàn của một điểm so với tâm khu an toàn (x tăng = đông, y tăng = nam)
+const toward = (M, q) => { const z = M.safeZone, dx = q.x - (z.x0 + z.x1) / 2, dy = q.y - (z.y0 + z.y1) / 2; return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'W' : 'E') : (dy < 0 ? 'N' : 'S'); };
 const buildingKinds = (G, M) => { const c = {}; for (const p of M.props) { const t = (G.Data.Props[p.k] || {}).tag; if (t === 'b') c[p.k] = (c[p.k] || 0) + 1; } return c; };
-module.exports = { DOOR, OPEN, FRONT, reachOf, exits, services, iso, hunting, plants, buildingKinds };
+module.exports = { DOOR, OPEN, FRONT, reachOf, exits, services, iso, hunting, plants, buildingKinds, organic, toward };

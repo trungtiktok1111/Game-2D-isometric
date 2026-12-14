@@ -1,85 +1,70 @@
 (function () {
-  // Thanh Vân Huyện 288×288 — huyện vùng tuyết phía bắc Đế Đô, trên đường lên Tuyết Sơn. Huyện gọn hình chữ thập: hai đại lộ bắc–nam, đông–tây cắt nhau ở sân đá tuyết;
-  // bốn khu: tây bắc là hồ băng và nhà tắm suối nóng, đông bắc là khách điếm và nhà dân, tây nam là xóm dân, đông nam là lán rèn, kho củi, chuồng thú.
-  // Sạp xếp một hàng dọc đại lộ, quầy nhìn ra đường. Lũy rừng tùng phủ tuyết bao quanh huyện. Chỉ dùng bộ hình vùng tuyết (m19, tl tuyết): không cây, nhà vùng khác.
+  // Thanh Vân Huyện 300×300 — huyện vùng tuyết phía bắc Đế Đô, trên đường lên Tuyết Sơn. Bản đồ hai thùy nối bằng một con đèo:
+  // thùy đông là huyện thành gọn hình chữ thập (hai đại lộ cắt nhau ở sân đá tuyết) có lũy đá và tùng phủ tuyết bao quanh, mở bốn cổng;
+  // thùy tây là mê lộ vách băng: các dãy vách uốn lượn song song, mỗi dãy chừa khe ở một đầu nên đường đi ziczac qua lại.
+  // Phía bắc một nhánh hẹp lên Tuyết Sơn qua thác băng, phía nam nhánh đường về Đế Đô; đông bắc là rừng tùng, đông nam là hồ băng.
+  // Chỉ dùng bộ hình vùng tuyết (m19, tl tuyết): không cây, nhà vùng khác.
   const G = globalThis.Game, PL = G.Places, K = PL && PL.Kit, D = G.Data, Maps = D.Maps;
   if (!K || !Maps.lang_tuyet_linh) return;
-  const M = PL.MAT, ok = K.ok, N = 288, ID = 'lang_tuyet_linh', old = Maps[ID];
+  const M = PL.MAT, ok = K.ok, N = 300, ID = 'lang_tuyet_linh', old = Maps[ID], CX = 212, CY = 150;
   const p = new PL.Place({ id: ID, name: old.name, w: N, h: N, kind: 'huyen', theme: 'snow', seed: 7404, base: M.grass }), rs = PL.rngf(7404 + 7919);
-  const SAFE = { x0: 96, y0: 96, x1: 192, y1: 192 }, AV = [142, 146], PQ = { x0: 130, y0: 130, x1: 158, y1: 158 }, LAKE = [102, 102, 124, 118];
-  const ZN = { A: 'Ruộng củ cải', B: 'Đồng tuyết nam', C: 'Trúc tuyết tây', D: 'Rừng mai trắng', E: 'Đèo tuyết nam', F: 'Rừng tùng tây', G: 'Rừng tùng đông', H: 'Hồ băng bắc' };
+  const SAFE = { x0: CX - 36, y0: CY - 36, x1: CX + 36, y1: CY + 36 }, AV = [CX - 2, CX + 2], AH = [CY - 2, CY + 2], PQ = { x0: CX - 10, y0: CY - 10, x1: CX + 10, y1: CY + 10 }, LAKE = [180, 117, 199, 128];
   const out = (x, y) => Math.max(SAFE.x0 - x, x - SAFE.x1, SAFE.y0 - y, y - SAFE.y1, 0);
-  const zoneOf = (x, y) => {
-    if (!out(x, y)) return 'c';
-    const dx = Math.max(SAFE.x0 - x, x - SAFE.x1, 0), dy = Math.max(SAFE.y0 - y, y - SAFE.y1, 0), far = Math.max(dx, dy) > 40;
-    if (dy >= dx) return y < SAFE.y0 ? (far ? 'H' : 'A') : (far ? 'E' : 'B'); return x < SAFE.x0 ? (far ? 'F' : 'C') : (far ? 'G' : 'D');
-  };
-  const P = K.plan(N, zoneOf), { fill, road, at } = P;
+  const zoneOf = (x, y) => (out(x, y) ? 'A' : 'c');
+  const P = K.plan(N, zoneOf, 0), { fill, road } = P;
+  K.shape(P, [{ e: [CX + 2, CY, 58, 66] }, { e: [74, 142, 58, 92] }, { c: [120, 146, 170, 150, 18] }, { c: [CX + 4, 100, 224, 12, 17] }, { c: [196, 206, 148, 293, 18] }, { e: [262, 82, 28, 34] }, { e: [252, 222, 38, 32] }, { e: [276, 156, 18, 46] }], { seed: 7404, amp: 8, q: 4 });
+  // --- mê lộ vách băng ở thùy tây: dãy vách uốn theo trục x, cách nhau 14 ô, khe luân phiên đầu tây/đầu đông
+  for (let i = 0, y0 = 62; y0 <= 226; i++, y0 += 14) { const xa = i % 2 ? 14 : 34, xb = i % 2 ? 112 : 136, pts = []; for (let x = xa; x <= xb; x += 12) pts.push([x, y0 + Math.round(5 * Math.sin(x / 14 + i * 1.7))]); K.path(P, pts, 3, { ch: 'R', keep: 'wpr.', pad: 0 }); }
+  // --- nước: hồ suối nóng trong huyện, hồ băng đông nam, ao băng rải trong rừng tùng đông bắc
   fill(LAKE[0], LAKE[1], LAKE[2], LAKE[3], 'w');
-  // hồ băng phía bắc ngoài huyện: ao đóng băng rải trong vùng Hồ băng bắc
-  const ponds = []; for (let t = 0; t < 600 && ponds.length < 12; t++) { const w = 7 + Math.floor(rs() * 6), h = 6 + Math.floor(rs() * 5), x0 = 14 + Math.floor(rs() * (N - 28 - w)), y0 = 12 + Math.floor(rs() * 36);
-    let clear = true; for (let y = y0 - 4; y <= y0 + h + 3 && clear; y++) for (let x = x0 - 4; x <= x0 + w + 3; x++) if (at(x, y) !== 'H') { clear = false; break; }
-    if (clear) { fill(x0, y0, x0 + w - 1, y0 + h - 1, 'w'); ponds.push([x0, y0, w, h]); } }
-  road(AV[0], 0, AV[1], N - 1); road(51, AV[0], 237, AV[1]);                        // hai đại lộ
-  for (const v of [SAFE.x0, SAFE.x1 - 2]) { road(v, SAFE.y0, v + 2, SAFE.y1); road(SAFE.x0, v, SAFE.x1, v + 2); }   // vành huyện
-  road(99, 127, 129, 129);                                                           // ngõ suối nóng dưới hồ
-  road(51, 51, 237, 53); road(51, 235, 237, 237); road(51, 51, 53, 237); road(235, 51, 237, 237);   // đường vòng ngoài
+  for (let y = 206; y <= 238; y++) for (let x = 232; x <= 272; x++) if (((x - 252) / 18) ** 2 + ((y - 222) / 13) ** 2 <= 1 && P.C[y][x] !== '.') P.C[y][x] = 'w';
+  for (const [x0, y0] of [[252, 70], [266, 94], [246, 98]]) fill(x0, y0, x0 + 6, y0 + 4, 'w');
+  // --- đường: hai đại lộ và vành trong huyện; đại lộ ra bốn cổng; đường đèo tây qua mê lộ, nhánh bắc lên Tuyết Sơn, nhánh nam về Đế Đô
+  road(AV[0], SAFE.y0, AV[1], SAFE.y1); road(SAFE.x0, AH[0], SAFE.x1, AH[1]);
+  for (const v of [SAFE.x0, SAFE.x1 - 2]) road(v, SAFE.y0, v + 2, SAFE.y1); for (const v of [SAFE.y0, SAFE.y1 - 2]) road(SAFE.x0, v, SAFE.x1, v + 2);
+  road(179, 135, 201, 137);                                                          // ngõ suối nóng dưới hồ
+  K.path(P, [[CX, SAFE.y0], [CX + 4, 84], [218, 40], [224, 10]], 4, { wob: 4, seed: 11 });                       // lên Tuyết Sơn
+  K.path(P, [[SAFE.x0, CY], [150, 150], [130, 141], [122, 141]], 4, { wob: 2, seed: 12 });                     // đèo tây tới cửa mê lộ (lối vào khe giữa hai dãy vách)
+  K.path(P, [[CX - 8, SAFE.y1], [190, 212], [160, 254], [148, 290]], 4, { wob: 5, seed: 13 });                  // về Đế Đô
+  K.path(P, [[CX, SAFE.y1], [226, 204], [244, 246]], 3, { wob: 4, seed: 14 }); K.path(P, [[SAFE.x1, CY], [258, 120], [262, 76]], 3, { wob: 4, seed: 15 }); K.path(P, [[SAFE.x1, CY + 4], [272, 150], [280, 176], [270, 198]], 3, { wob: 3, seed: 16 });   // ra hồ băng, rừng tùng
   P.stone(PQ.x0, PQ.y0, PQ.x1, PQ.y1);
-  K.paint(p, P);
+  // --- lũy đá tuyết quanh huyện, ba ô dày, cách vành 3 ô; đường cắt qua thành cổng
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = out(x, y); if (d >= 3 && d <= 5 && P.C[y][x] === 'A') P.C[y][x] = 'R'; }
+  K.wild(P, { chars: 'A', th: (x, y) => (x < 150 ? 2 : 0.55), sc: 11, seed: 7404, trail: 0.03, tsc: 19, clear: 3 });   // rừng tùng ở thùy đông và hai nhánh, có đường mòn
+  K.rim(P, 3);
+  K.paint(p, P); K.paintWild(p, P);
   // --- sân đá tuyết giữa ngã tư (hình nền, đi xuyên được)
-  K.raw(p, 'tl_san_da_tuyet', 143, 143, { pass: true, ground: true, fp: 2, s: 1.25 });
+  K.raw(p, 'tl_san_da_tuyet', CX - 1, CY - 1, { pass: true, ground: true, fp: 2, s: 1.15 });
   for (const [k, x, y] of [['m19_xe_keo_hang', PQ.x0 + 2, PQ.y0 + 2], ['m19_bon_ngam_go', PQ.x1 - 2, PQ.y0 + 2], ['m19_luong_sam', PQ.x0 + 2, PQ.y1 - 2], ['m19_xe_keo_hang', PQ.x1 - 2, PQ.y1 - 2]]) K.spot(p, k, x, y);
-  // --- dải sạp dọc đại lộ bắc–nam (bờ tây), quầy nhìn ra đại lộ
-  const strip = (y0, y1, kinds) => { for (let y = y0; y <= y1; y++) for (let x = 136; x <= 141; x++) { p.ground[y][x] = M.grass; p.occ[y][x] = 0; } K.stalls(p, kinds, 141, y0 + 1, y1 - 1); for (let y = y0; y <= y1; y++) for (let x = 136; x <= 141; x++) if (p.occ[y][x] === 0) p.occ[y][x] = 2; };
-  strip(99, 126, ok(['m19_sap_rau_cu', 'm19_sap_vai', 'm19_sap_tra_am'])); strip(160, 189, ok(['m19_sap_duoc_thao', 'm19_quan_mi', 'm19_sap_rau_cu', 'm19_sap_tra_am']));
-  // --- tây bắc: hồ băng, nhà tắm suối nóng quay ra ngõ dưới hồ, hai gian tắm ngoài trời bên hồ
-  for (let y = 119; y <= 126; y++) for (let x = 99; x <= 133; x++) if (at(x, y) === 'c') { p.occ[y][x] = 0; }
-  K.spot(p, 'm19_nha_tam_khoang', 104, 123); K.spot(p, 'm19_gian_tam_ngoai_troi', 112, 124); K.spot(p, 'm19_gian_tam_ngoai_troi', 117, 124);
-  for (let y = 99; y <= 126; y++) for (let x = 99; x <= 135; x++) if (at(x, y) === 'c' && p.occ[y][x] === 0) p.occ[y][x] = 2;
-  for (let y = 99; y <= 126; y++) for (let x = 125; x <= 135; x++) if (at(x, y) === 'c') p.occ[y][x] = 0;
-  K.block(p, [126, 99, 135, 126], 'R', { rows: [ok(['m19_nha_dan'])] });
-  // --- ba khu nhà còn lại, mỗi khu một hướng R, dãy thẳng
-  K.block(p, [99, 132, 129, 141], 'R', { rows: [ok(['m19_nha_dan'])] });
-  K.block(p, [147, 99, 189, 141], 'R', { rows: [ok(['m19_khach_diem']), ok(['m19_nha_dan', 'm19_nha_dan', 'm19_kho_cui'])] });
-  K.block(p, [99, 147, 135, 189], 'R', { rows: [ok(['m19_nha_dan', 'm19_nha_dan', 'm19_kho_cui']), ok(['m19_nha_dan', 'm19_kho_cui', 'm19_nha_dan'])] });
-  K.block(p, [147, 147, 189, 189], 'R', { rows: [ok(['m19_kho_cui', 'm19_chuong_thu']), ok(['m19_nha_dan'])], gap: 3 });
-  p.npc('chuong_quay', 140, 128); p.npc('thuong_nhan', 132, 136); p.npc('tho_ren', 156, 156); p.npc('ruong_chua_do', 132, 152);
-  // --- vùng săn
-  const ZONE = {
-    A: { lv: [1, 2], trees: ok(['tl_co_kho_va_da_tuyet']), dens: 0.004 },
-    B: { lv: [2, 3], trees: ok(['tl_co_kho_va_da_tuyet', 'm19_mai_trang']), dens: 0.014 },
-    C: { lv: [3, 4], trees: ok(['m19_tre_moc_tuyet', 'm19_tre_moc_tuyet', 'm19_mai_trang']), dens: 0.05 },
-    D: { lv: [4, 5], trees: ok(['m19_mai_trang', 'm19_mai_trang', 'm19_tre_moc_tuyet']), dens: 0.04 },
-    E: { lv: [5, 6], trees: ok(['tl_co_kho_va_da_tuyet', 'm19_cum_tung_tuyet']), dens: 0.02 },
-    F: { lv: [6, 7], trees: ok(['m19_cum_tung_tuyet', 'tl_thong_tuyet']), dens: 0.06 },
-    G: { lv: [7, 8], trees: ok(['tl_thong_tuyet', 'm19_cum_tung_tuyet']), dens: 0.06 },
-    H: { lv: [8, 9], trees: ok(['tl_co_kho_va_da_tuyet', 'm19_cum_tung_tuyet']), dens: 0.014 },
-  };
-  // ruộng củ cải mùa đông: luống 9×5 ô như ruộng, bãi quái ở ngã tư giữa ruộng
-  const RAD = ok(['m19_khom_cu_cai'])[0], groups = [];
-  if (RAD) for (let by = 4; by < N - 9; by += 18) for (let bx = 4; bx < N - 9; bx += 34) {
-    for (let py = 0; py < 2; py++) for (let px = 0; px < 3; px++) { const x = bx + px * 10, y = by + py * 6; let inside = true;
-      for (let j = y - 1; j <= y + 5 && inside; j++) for (let i = x - 1; i <= x + 9; i++) { const bund = j === y - 1 || j === y + 5 || i === x - 1 || i === x + 9; if (at(i, j) !== 'A' || (bund ? p.occ[j][i] === 1 : p.occ[j][i] !== 0)) { inside = false; break; } }
-      if (!inside) continue;
-      for (let j = y; j < y + 5; j += 2) for (let i = x; i < x + 9; i += 2) p.put(RAD, i, j, false);
-      for (let j = y; j < y + 5; j++) for (let i = x; i < x + 9; i++) if (p.occ[j][i] === 0) p.occ[j][i] = 2;
-      for (let i = x - 1; i <= x + 9; i++) for (const j of [y - 1, y + 5]) { p.ground[j][i] = M.dirt; p.occ[j][i] = 2; }
-      for (let j = y - 1; j <= y + 5; j++) for (const i of [x - 1, x + 9]) { p.ground[j][i] = M.dirt; p.occ[j][i] = 2; } }
-    const gx = bx + 31, gy = by + 15; if (!P.near(gx, gy, 3, c => c !== 'A')) { for (let j = gy - 3; j <= gy + 3; j++) for (let i = gx - 3; i <= gx + 3; i++) if (p.occ[j][i] === 0) p.occ[j][i] = 2; groups.push({ x: gx, y: gy, z: 'A' }); }
-  }
-  K.lattice(p, P, ZONE, groups, { skip: ['A'], clear: z => (z === 'H' ? 3 : 5), extra: [[16, 14, 272, 50, 12]] });
-  for (const [x0, y0, w, h] of ponds) for (let i = 0; i < 2; i++) K.raw(p, 'tl_ho_bang', x0 - 3 + Math.floor(rs() * (w + 6)), y0 + h + 2, { pass: true, ground: true, fp: 0 });   // mặt băng tràn bờ ao
-  const okT = K.plant(p, P, ZONE, { buf: ok(['m19_cum_tung_tuyet', 'tl_thong_tuyet']), town: ok(['m19_mai_trang']), townDens: 0.02 });
-  // lũy tùng: dải rừng tùng 2–12 ô ngoài vành huyện, chừa đại lộ
-  const PINE = ok(['m19_cum_tung_tuyet', 'tl_thong_tuyet', 'm19_cum_tung_tuyet']);
-  for (let y = SAFE.y0 - 12; y <= SAFE.y1 + 12; y++) for (let x = SAFE.x0 - 12; x <= SAFE.x1 + 12; x++) { const d = out(x, y); if (d >= 2 && d <= 12 && rs() < 0.3 && okT(x, y)) p.put(p.pick(PINE), x, y, rs() < 0.5); }
-  for (let x = 6; x < N - 6; x += 22 + Math.floor(rs() * 10)) if (Math.abs(x - 144) > 8) K.raw(p, 'tl_thac_dong_bang', x, 2, { fp: 0 });   // thác băng trên vách tuyết mép bắc
-  K.edge(p);
+  // --- dải sạp phía tây đại lộ bắc–nam, quầy nhìn ra đại lộ
+  const strip = (y0, y1, kinds) => { for (let y = y0; y <= y1; y++) for (let x = AV[0] - 6; x <= AV[0] - 1; x++) { p.ground[y][x] = M.grass; p.occ[y][x] = 0; } K.stalls(p, kinds, AV[0] - 1, y0 + 1, y1 - 1); for (let y = y0; y <= y1; y++) for (let x = AV[0] - 6; x <= AV[0] - 1; x++) if (p.occ[y][x] === 0) p.occ[y][x] = 2; };
+  strip(SAFE.y0 + 3, PQ.y0 - 2, ok(['m19_sap_rau_cu', 'm19_sap_vai', 'm19_sap_tra_am'])); strip(PQ.y1 + 2, SAFE.y1 - 3, ok(['m19_sap_duoc_thao', 'm19_quan_mi', 'm19_sap_rau_cu', 'm19_sap_tra_am']));
+  // --- tây bắc: hồ suối nóng, nhà tắm khoáng quay ra ngõ dưới hồ, hai gian tắm ngoài trời
+  for (let y = 129; y <= 134; y++) for (let x = 179; x <= 201; x++) if (P.C[y][x] === 'c') p.occ[y][x] = 0;
+  K.spot(p, 'm19_nha_tam_khoang', 183, 131); K.spot(p, 'm19_gian_tam_ngoai_troi', 190, 132); K.spot(p, 'm19_gian_tam_ngoai_troi', 195, 132);
+  for (let y = SAFE.y0 + 3; y <= 134; y++) for (let x = SAFE.x0 + 3; x <= 201; x++) if (P.C[y][x] === 'c' && p.occ[y][x] === 0) p.occ[y][x] = 2;
+  // --- khu nhà: mỗi khu quay một hướng R, dãy thẳng
+  K.block(p, [179, 138, 201, AH[0] - 1], 'R', { rows: [ok(['m19_nha_dan'])] });
+  K.block(p, [179, AH[1] + 1, 201, 162], 'R', { rows: [ok(['m19_nha_dan', 'm19_kho_cui'])] });
+  K.block(p, [AV[1] + 1, SAFE.y0 + 3, SAFE.x1 - 3, PQ.y0 - 2], 'R', { rows: [ok(['m19_khach_diem']), ok(['m19_nha_dan', 'm19_kho_cui', 'm19_nha_dan'])] });
+  K.block(p, [PQ.x1 + 2, PQ.y0, SAFE.x1 - 3, AH[0] - 1], 'R', { rows: [ok(['m19_nha_dan'])] });
+  K.block(p, [PQ.x1 + 2, AH[1] + 1, SAFE.x1 - 3, PQ.y1], 'R', { rows: [ok(['m19_kho_cui', 'm19_nha_dan'])] });
+  K.block(p, [SAFE.x0 + 3, 165, AV[0] - 7, SAFE.y1 - 3], 'R', { rows: [ok(['m19_nha_dan', 'm19_nha_dan', 'm19_kho_cui']), ok(['m19_nha_dan', 'm19_kho_cui'])] });
+  K.block(p, [AV[1] + 1, PQ.y1 + 2, SAFE.x1 - 3, SAFE.y1 - 3], 'R', { rows: [ok(['m19_kho_cui', 'm19_chuong_thu']), ok(['m19_nha_dan'])], gap: 3 });
+  p.npc('chuong_quay', AV[0] + 1, PQ.y1 + 6); p.npc('thuong_nhan', AV[0] + 1, PQ.y0 - 6); p.npc('tho_ren', PQ.x1 - 1, PQ.y1 + 1); p.npc('ruong_chua_do', PQ.x0 + 3, CY + 4);
+  // --- cổng, bãi quái, cây
   const back = to => old.portals.find(q => q.to === to) || {};
-  p.portal(144, 3, 'tuyetson', back('tuyetson').toX ?? 8, back('tuyetson').toY ?? 6);
-  p.portal(144, N - 4, 'duongchau', back('duongchau').toX ?? 25, back('duongchau').toY ?? 6);
-  p.spawn = { x: 138, y: 150 };
-  const m = p.finish({ safe: false, town: true, safeZone: SAFE, monsterSpawns: K.spawns(groups, ZONE, SAFE, rs), spawn: p.spawn, wildRing: 96, plan: 'thanh-van-20261214', layout: 'thap-tu',
-    zones: K.zones(P, ZONE, ZN), plaza: PQ });
-  K.retarget(m, { tuyetson: [144, 8], duongchau: [144, N - 9] });
+  p.portal(224, 10, 'tuyetson', back('tuyetson').toX ?? 8, back('tuyetson').toY ?? 6);
+  p.portal(148, 290, 'duongchau', back('duongchau').toX ?? 25, back('duongchau').toY ?? 6);
+  p.spawn = { x: PQ.x0 + 4, y: PQ.y0 + 4 };
+  const reach = K.prune(p, P, p.spawn, SAFE), PINE = ok(['m19_cum_tung_tuyet', 'tl_thong_tuyet', 'm19_cum_tung_tuyet']), ROCK = ok(['tl_co_kho_va_da_tuyet']);
+  const spawns = K.packs(p, P, { safe: SAFE, reach, chars: 'Aqr', sp: 11, clear: 3, gap: 12, rs, count: [5, 8] });
+  const region = (x, y) => (x < 146 ? (y < 146 ? 'Vách băng bắc' : 'Vách băng nam') : x < 172 ? 'Đèo cổ ngựa' : y > SAFE.y1 && x < 205 ? 'Đường về Đế Đô' : y < SAFE.y0 ? (x > 240 ? 'Rừng tùng đông bắc' : 'Lối lên Tuyết Sơn') : y > SAFE.y1 ? 'Hồ băng đông nam' : x > SAFE.x1 ? 'Khe tùng đông' : 'Đèo cổ ngựa');
+  for (const [x0, y0] of [[236, 206], [258, 230], [250, 70]]) K.raw(p, 'tl_ho_bang', x0, y0, { pass: true, ground: true, fp: 0 });
+  for (const x of [214, 232]) K.raw(p, 'tl_thac_dong_bang', x, 8, { fp: 0 });   // thác băng hai bên lối lên Tuyết Sơn
+  K.dress(p, P, (c, x) => (c === 'R' ? ROCK.concat(x < 150 ? ROCK : PINE) : PINE), { edge: 0.8, core: 0.4 });
+  K.scatter(p, P, 'A', 0.014, (x) => (x < 150 ? ROCK.concat(ok(['m19_mai_trang'])) : ok(['m19_mai_trang', 'm19_tre_moc_tuyet'])));
+  const m = p.finish({ safe: false, town: true, organic: true, safeZone: SAFE, monsterSpawns: spawns, spawn: p.spawn, plan: 'thanh-van-20261215', layout: 'hai-thuy-me-lo',
+    zones: K.named(spawns, region), plaza: PQ, maze: { x0: 10, y0: 50, x1: 140, y1: 236, gate: { x: 124, y: 141 } } });
+  K.retarget(m, { tuyetson: [224, 15], duongchau: [148, 285] });
 })();

@@ -7,7 +7,9 @@ test('fields: every thôn, trấn, huyện, city and sect mountain sits inside o
   assert.equal(PL.FIELDS.length, 19);
   for (const f of PL.FIELDS) {
     const m = Maps[f.town]; assert.ok(m && m.safeZone, f.town + ' has no safe zone'); assert.ok(!m.safe && m.town && m.place, f.town + ' flags');
-    const z = m.safeZone; assert.ok(z.x0 >= f.margin && m.w - 1 - z.x1 >= f.margin - 2 && z.y0 >= f.margin, f.town + ' ring is ' + f.margin + ' wide');
+    const z = m.safeZone;
+    if (m.organic) { const side = { W: 0, E: 0, N: 0, S: 0 }; for (const s of m.monsterSpawns) { const dx = s.x - (z.x0 + z.x1) / 2, dy = s.y - (z.y0 + z.y1) / 2; side[Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'W' : 'E') : (dy < 0 ? 'N' : 'S')]++; } for (const k in side) assert.ok(side[k] >= 4, f.town + ' hunting ground on the ' + k + ' side: ' + side[k]); }   // bản đồ không vuông: bãi săn ở cả bốn phía
+    else assert.ok(z.x0 >= f.margin && m.w - 1 - z.x1 >= f.margin - 2 && z.y0 >= f.margin, f.town + ' ring is ' + f.margin + ' wide');
     assert.ok(m.w >= 240 || m.h >= 240, f.town + ' should be a vast map: ' + m.w + 'x' + m.h);
     assert.ok(inZone(m, m.spawn.x, m.spawn.y), 'spawn inside the safe zone'); for (const n of m.npcs) assert.ok(inZone(m, n.x, n.y), f.town + ' npc ' + n.id + ' in the safe zone');
     for (const p of m.portals) assert.ok(!inZone(m, p.x, p.y), f.town + ' doors to other maps sit on the outer edge, not inside town');

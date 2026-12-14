@@ -170,6 +170,7 @@
       let material = t;
       if (m.ground) material = inside ? m.ground[y][x] : m.outer;
       else if (t === 3) material = m.safe ? 2 : isRiver(m, x, y) ? 3 : 0;
+      if (material === 5) continue;   // ngoài rìa bản đồ không vuông: để màn đen
       ctx.drawImage(tile(theme, material, Math.floor(hash(x, y, 4) * 4)), p.x - HW - .35, p.y - HH - .35, 2 * HW + .7, 2 * HH + .7);
       const texture = material === 0 ? mainTexture : material === 1 ? pathTexture : material === 2 ? stoneTexture : material === 4 ? mainTexture : null;
       if (texture) {

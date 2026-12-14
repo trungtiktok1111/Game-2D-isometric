@@ -1,83 +1,71 @@
 (function () {
-  // Thanh Khê Trấn 288×288 — trấn chợ chân núi Nga Mi, khí hậu ôn hòa: suối Thanh Khê 4 ô chảy bắc–nam xuyên giữa trấn,
-  // phố chợ lát đá ở bờ tây (một hàng sạp nhìn ra phố, nhà phố hai tầng phía sau), xóm nghề ở bờ đông, ao sen và đình trà bên suối.
-  // Ra Thanh Thành ở tây, Đế Đô ở nam (địa đồ: trấn nằm đông bắc Đế Đô), Tịnh Liên Am ở đông. Chỉ nhà mái ngói, tre trúc, chè, dâu; không đá núi, không cây vùng khác.
+  // Thanh Khê Trấn 300×300 — trấn chợ chân núi Nga Mi, khí hậu ôn hòa. Bản đồ là một dải đất dài tây–đông, suối Thanh Khê chảy suốt chiều dài,
+  // uốn khúc ngoài đồng và chảy thẳng qua trấn; trấn bám hai bờ suối: phố chợ lát đá bắc–nam qua cầu, dãy sạp một hàng nhìn ra phố, sân bến bờ bắc,
+  // xóm nghề và ao sen bờ nam. Phía bắc là đồi chè, hai đầu dải là rừng tre, trúc, liễu với đường mòn; nhánh nam đưa về Đế Đô.
+  // Ra Thanh Thành ở tây, Tịnh Liên Am ở đông, Đế Đô ở nam. Chỉ nhà mái ngói, tre trúc, chè, dâu, liễu; không đá núi, không cây vùng khác.
   const G = globalThis.Game, PL = G.Places, K = PL && PL.Kit, D = G.Data, Maps = D.Maps;
   if (!K || !Maps.lang_truc_lam) return;
-  const M = PL.MAT, ok = K.ok, N = 288, ID = 'lang_truc_lam', old = Maps[ID];
+  const M = PL.MAT, ok = K.ok, N = 300, ID = 'lang_truc_lam', old = Maps[ID];
   const p = new PL.Place({ id: ID, name: old.name, w: N, h: N, kind: 'tran', theme: 'grass', seed: 7403, base: M.grass }), rs = PL.rngf(7403 + 7919);
-  const SAFE = { x0: 92, y0: 74, x1: 206, y1: 214 }, ST = { x0: 140, x1: 145 }, MAIN = [144, 148], PQ = { x0: 112, y0: 128, x1: 139, y1: 164 };
-  const band = y => { const c = y >= 46 && y <= 242 ? 150 : 150 + Math.round(10 * (1 - Math.cos((y < 46 ? 46 - y : y - 242) / 26))); return [c - 2, c + 1]; };   // suối: thẳng trong trấn, uốn khúc ngoài đồng
-  const ZN = { A: 'Đồi chè', B: 'Vườn trúc tây', C: 'Bãi dâu nam', D: 'Khe liễu đông', E: 'Rừng tre bắc', F: 'Rừng mộc hương', G: 'Rừng tre già', H: 'Lối lên Nga Mi' };
-  const zoneOf = (x, y) => {
-    if (x >= SAFE.x0 && x <= SAFE.x1 && y >= SAFE.y0 && y <= SAFE.y1) return 'c';
-    const dx = Math.max(SAFE.x0 - x, x - SAFE.x1, 0), dy = Math.max(SAFE.y0 - y, y - SAFE.y1, 0), far = Math.max(dx, dy) > 40;
-    if (dy >= dx) return y < SAFE.y0 ? (far ? 'E' : 'A') : (far ? 'G' : 'C'); return x < SAFE.x0 ? (far ? 'F' : 'B') : (far ? 'H' : 'D');
-  };
-  const P = K.plan(N, zoneOf), { fill, road, at } = P;
-  for (let y = 0; y < N; y++) { const [a, b] = band(y); fill(a, y, b, y, 'w'); }
-  fill(ST.x1 + 1, SAFE.y0, 147, SAFE.y1, 'h'); fill(152, SAFE.y0, 154, SAFE.y1, 'h');   // bờ đất hai bên suối trong trấn
-  fill(157, 124, 171, 137, 'w');                                                      // ao sen bờ đông
-  road(0, MAIN[0], N - 1, MAIN[1]); road(118, SAFE.y1, 121, N - 1); road(ST.x0, 28, ST.x1, SAFE.y0);   // đường cái tây–đông, đường nam về Đế Đô, lối bắc lên đồi chè
-  for (const y of [SAFE.y0, 96, 190, SAFE.y1 - 2]) road(SAFE.x0, y, SAFE.x1, y + 2); for (const x of [SAFE.x0, SAFE.x1 - 2, 109]) road(x, SAFE.y0, x + 2, SAFE.y1);   // vành trấn, hai ngõ ngang, ngõ cạnh sân
-  road(46, 28, 252, 30); road(46, 258, 252, 260); road(46, 28, 48, 260); road(250, 28, 252, 260);   // đường vòng ngoài qua các bãi săn
-  P.stone(PQ.x0, PQ.y0, PQ.x1, PQ.y1); P.stone(ST.x0, SAFE.y0, ST.x1, SAFE.y1);
-  K.paint(p, P);
-  const br = K.bridges(p, P, band, 0, N - 1);
-  // --- bờ tây: phố chợ. Mỗi khối: dải sạp sát phố (quầy nhìn ra phố), lối sau sạp, rồi các dãy nhà quay ra lối
+  const SAFE = { x0: 100, y0: 122, x1: 212, y1: 180 }, ST = { x0: 146, x1: 149 }, PQ = { x0: 152, y0: 128, x1: 176, y1: 146 }, SY = [151, 154];
+  const cy = x => (x < SAFE.x0 ? SY[0] + Math.round(10 * Math.sin((x - SAFE.x0) / 24)) : x > SAFE.x1 ? SY[0] + Math.round(10 * Math.sin((x - SAFE.x1) / 24)) : SY[0]);   // suối: thẳng qua trấn, uốn ngoài đồng
+  const zoneOf = (x, y) => (x >= SAFE.x0 && x <= SAFE.x1 && y >= SAFE.y0 && y <= SAFE.y1 ? 'c' : y < 112 && x > 96 && x < 226 ? 'H' : 'A');
+  const P = K.plan(N, zoneOf, 0), { fill, road } = P;
+  K.shape(P, [{ c: [16, 150, 286, 146, 48] }, { e: [164, 92, 62, 36] }, { c: [124, 182, 118, 293, 20] }, { e: [62, 190, 30, 24] }, { e: [250, 112, 28, 24] }], { seed: 7403, amp: 9, q: 4 });
+  for (let x = 0; x < N; x++) { const c = cy(x); for (let y = c; y <= c + 3; y++) if (P.C[y][x] !== '.') P.C[y][x] = 'w'; }
+  fill(SAFE.x0, SY[0] - 4, SAFE.x1, SY[0] - 1, 'h'); fill(SAFE.x0, SY[1] + 1, SAFE.x1, SY[1] + 4, 'h');   // bờ đất hai bên suối trong trấn
+  fill(188, 163, 201, 172, 'w');                                                                      // ao sen bờ nam
+  for (const v of [SAFE.x0, SAFE.x1 - 2]) road(v, SAFE.y0, v + 2, SAFE.y1); for (const v of [SAFE.y0, SAFE.y1 - 2]) road(SAFE.x0, v, SAFE.x1, v + 2);   // vành trấn
+  P.stone(ST.x0, SAFE.y0, ST.x1, SAFE.y1); P.stone(PQ.x0, PQ.y0, PQ.x1, PQ.y1);
+  K.path(P, [[SAFE.x0, 124], [70, 128], [36, 136], [10, 136]], 4, { wob: 4, seed: 21 });                     // đường cái tây ra Thanh Thành
+  K.path(P, [[SAFE.x1, 124], [240, 130], [266, 134], [290, 134]], 4, { wob: 4, seed: 22 });                // đường cái đông lên Tịnh Liên Am
+  K.path(P, [[ST.x0 + 1, SAFE.y1], [132, 206], [120, 250], [118, 290]], 4, { wob: 5, seed: 23 });            // về Đế Đô
+  K.path(P, [[ST.x0 + 1, SAFE.y0], [150, 96], [176, 66], [204, 60]], 3, { wob: 4, seed: 24 });               // lên đồi chè
+  const cross = [[56, 126, 58, 196], [252, 128, 250, 186]];                                                 // hai lối đồng qua suối
+  for (const [i, [a, b, c, d]] of cross.entries()) K.path(P, [[a, b], [c, d]], 3, { seed: 30 + i });
+  K.wild(P, { chars: 'A', th: (x, y) => (y > 160 && x < 100 ? 0.5 : 0.56), sc: 12, seed: 7403, trail: 0.035, tsc: 18, clear: 3 });
+  K.rim(P, 3);
+  K.paint(p, P); K.paintWild(p, P);
+  // --- cầu: phố chợ qua suối (cầu dọc theo y), hai lối đồng
+  K.bridge(p, ST.x0, SY[0], ST.x1, SY[1]);
+  for (const [a] of cross) { const c = Math.min(cy(a - 1), cy(a), cy(a + 1)), e = Math.max(cy(a - 1), cy(a), cy(a + 1)) + 3; K.bridge(p, a - 1, c, a + 1, e); }
+  // --- dải sạp phía tây phố chợ, quầy nhìn ra phố
   const MK = ok(['m21_sap_tra', 'm21_sap_dau', 'm21_sap_do_ngot', 'm21_sap_long_den', 'm20_sap_bat_dia', 'm21_quan_mi', 'm20_sap_do_an']);
-  const W = [[77, 95], [99, 127], [165, 189], [193, 211]], stallsAt = (y0, y1, kinds) => { for (let y = y0; y <= y1; y++) for (let x = 134; x <= 139; x++) { p.ground[y][x] = M.grass; p.occ[y][x] = 0; } const s = K.stalls(p, kinds, 139, y0 + 1, y1 - 1); for (let y = y0; y <= y1; y++) for (let x = 134; x <= 139; x++) if (p.occ[y][x] === 0) p.occ[y][x] = 2; return s; };
-  let mi = 0; const mk = () => MK.slice(mi).concat(MK.slice(0, mi++));
-  K.block(p, [112, 77, 133, 95], 'R', { rows: [ok(['pc_01'])] }); stallsAt(77, 95, mk());
-  K.block(p, [95, 99, 133, 120], 'R', { rows: [ok(['pc_01']), ok(['m22_nha_khach'])] }); K.block(p, [118, 121, 133, 127], 'L', { rows: [ok(['m21_khach_diem'])], edge: true }); stallsAt(99, 120, mk());   // khách điếm quay mặt ra sân bến
-  K.block(p, [112, 165, 133, 189], 'R', { rows: [ok(['pc_01']), ok(['m22_nha_khach'])] }); stallsAt(165, 189, ok(['m20_sap_tra_kho', 'm21_sap_tra']));   // dãy hiệu thuốc
-  K.block(p, [112, 193, 133, 211], 'R', { rows: [ok(['m22_nha_khach']), ok(['pc_01'])] }); stallsAt(193, 211, mk());
-  for (const [y0, y1] of [[77, 95], [165, 189], [193, 211]]) K.block(p, [95, y0, 108, y1], 'R', { rows: [ok(['pc_01', 'm22_nha_khach'])], edge: true });   // dãy sát ngõ cạnh sân
-  for (const [y0, y1] of [[128, 143], [149, 164]]) K.block(p, [95, y0, 108, y1], 'R', { rows: [ok(['m22_nha_khach', 'pc_01'])], edge: true });
-  // --- sân bến: giếng, đèn đá, NPC dịch vụ; tạp hóa (nhà phố lớn) và lò rèn quanh sân
-  for (const [k, x, y] of [['kt1_gieng_da', 124, 134], ['m22_den_da', PQ.x0 + 1, PQ.y0 + 1], ['m22_den_da', PQ.x1 - 1, PQ.y0 + 1], ['m22_den_da', PQ.x0 + 1, PQ.y1 - 1], ['m22_den_da', PQ.x1 - 1, PQ.y1 - 1]]) K.spot(p, k, x, y);
-  // --- bờ đông: xóm nghề (xưởng đèn, xưởng ép dầu, lò), cửa quay ra vành đông; ao sen với đình trà và chòi tre
-  K.block(p, [155, 77, 203, 95], 'R', { rows: [ok(['m21_xuong_den']), ok(['m21_xuong_ep'])], gap: 5 });
-  K.block(p, [155, 99, 203, 121], 'R', { rows: [ok(['m21_xuong_ep', 'm21_xuong_den']), ok(['m22_nha_khach'])], gap: 5 });
-  K.block(p, [176, 124, 203, 143], 'R', { rows: [ok(['m22_nha_khach'])] });
-  K.block(p, [155, 149, 203, 189], 'R', { rows: [ok(['m20_lo_gom', 'm21_xuong_den']), ok(['m21_xuong_ep']), ok(['m22_nha_khach'])], gap: 5 });
-  K.block(p, [155, 193, 203, 211], 'R', { rows: [ok(['m21_xuong_den', 'm22_nha_khach'])], gap: 5 });
-  for (let y = 122; y <= 143; y++) for (let x = 155; x <= 175; x++) if (at(x, y) !== 'w' && p.occ[y][x] === 2 && at(x, y) === 'c') p.occ[y][x] = 0;
-  K.spot(p, 'm21_dinh_nghi', 162, 139); K.spot(p, 'rt_choi_tre', 172, 127);
-  for (let i = 0; i < 18; i++) K.raw(p, 'm23_luc_binh', 158 + Math.floor(rs() * 13), 125 + Math.floor(rs() * 12), { fp: 0 });
-  p.npc('chuong_quay', 136, 160); p.npc('thuong_nhan', 136, 131); p.npc('tho_ren', 152, 157); p.npc('ruong_chua_do', 120, 140);
-  // --- vùng săn
-  const ZONE = {
-    A: { lv: [1, 2], trees: ok(['m22_hoa_cuc', 'dq_bo_co_hoa_dai']), dens: 0.004 },
-    B: { lv: [2, 3], trees: ok(['kt2_bui_truc', 'm20_khom_truc', 'm22_khom_truc', 'rt_bui_truc']), dens: 0.05 },
-    C: { lv: [3, 4], trees: ok(['m20_cay_dau', 'm21_cay_dau_qua', 'dq_bo_co_hoa_dai']), dens: 0.05 },
-    D: { lv: [4, 5], trees: ok(['kt2_cay_lieu', 'm21_cay_lieu', 'dq_cum_lau_say', 'm23_lau_say']), dens: 0.03 },
-    E: { lv: [5, 6], trees: ok(['dq_bui_tre', 'dq_bui_tre', 'kt2_bui_truc']), dens: 0.07 },
-    F: { lv: [6, 7], trees: ok(['m20_moc_huong', 'kt2_cay_moc_lan', 'm22_bach_qua', 'dq_cay_da']), dens: 0.05 },
-    G: { lv: [7, 8], trees: ok(['dq_bui_tre', 'm20_khom_truc', 'dq_cay_da']), dens: 0.07 },
-    H: { lv: [8, 9], trees: ok(['m22_bach_qua', 'm22_khom_truc', 'kt2_cay_moc_lan', 'm20_moc_huong']), dens: 0.05 },
-  };
-  // đồi chè: nương 9×5 ô, chè trồng theo luống ngang cách luống, bờ đất 1 ô; bãi quái ở ngã tư giữa các nương
-  const TEA = ok(['m20_hang_che'])[0], groups = [];
-  if (TEA) for (let by = 4; by < N - 9; by += 18) for (let bx = 4; bx < N - 9; bx += 34) {
-    for (let py = 0; py < 2; py++) for (let px = 0; px < 3; px++) { const x = bx + px * 10, y = by + py * 6; let inside = true;
-      for (let j = y - 1; j <= y + 5 && inside; j++) for (let i = x - 1; i <= x + 9; i++) { const bund = j === y - 1 || j === y + 5 || i === x - 1 || i === x + 9; if (at(i, j) !== 'A' || (bund ? p.occ[j][i] === 1 : p.occ[j][i] !== 0)) { inside = false; break; } }
-      if (!inside) continue;
-      for (let j = y; j < y + 5; j += 2) for (let i = x; i < x + 9; i++) p.put(TEA, i, j, false);
-      for (let j = y + 1; j < y + 5; j += 2) for (let i = x; i < x + 9; i++) p.occ[j][i] = 2;
-      for (let i = x - 1; i <= x + 9; i++) for (const j of [y - 1, y + 5]) { p.ground[j][i] = M.dirt; p.occ[j][i] = 2; }
-      for (let j = y - 1; j <= y + 5; j++) for (const i of [x - 1, x + 9]) { p.ground[j][i] = M.dirt; p.occ[j][i] = 2; } }
-    const gx = bx + 31, gy = by + 15; if (!P.near(gx, gy, 3, c => c !== 'A')) { for (let j = gy - 3; j <= gy + 3; j++) for (let i = gx - 3; i <= gx + 3; i++) if (p.occ[j][i] === 0) p.occ[j][i] = 2; groups.push({ x: gx, y: gy, z: 'A' }); }
-  }
-  K.lattice(p, P, ZONE, groups, { skip: ['A'], extra: [[20, 12, 270, 70, 14]] });
-  K.plant(p, P, ZONE, { buf: ok(['dq_bui_tre', 'kt2_bui_truc', 'm20_khom_truc', 'dq_cay_da', 'kt2_cay_moc_lan']), town: ok(['kt2_cay_lieu', 'm21_cay_dau_qua', 'kt2_cay_moc_lan']), townDens: 0.02, avoid: br });
-  K.edge(p);
+  const strip = (y0, y1, kinds) => { for (let y = y0; y <= y1; y++) for (let x = ST.x0 - 6; x <= ST.x0 - 1; x++) { p.ground[y][x] = M.grass; p.occ[y][x] = 0; } K.stalls(p, kinds, ST.x0 - 1, y0 + 1, y1 - 1); for (let y = y0; y <= y1; y++) for (let x = ST.x0 - 6; x <= ST.x0 - 1; x++) if (p.occ[y][x] === 0) p.occ[y][x] = 2; };
+  strip(SAFE.y0 + 3, SY[0] - 5, MK); strip(SY[1] + 5, SAFE.y1 - 3, ok(['m20_sap_tra_kho', 'm21_sap_tra', 'm21_quan_mi', 'm21_sap_dau']));
+  // --- bờ bắc: phố nhà tây phố chợ, khách điếm quay ra sân bến, xóm nghề đông sân
+  K.block(p, [SAFE.x0 + 3, SAFE.y0 + 3, ST.x0 - 7, SY[0] - 5], 'R', { rows: [ok(['pc_01']), ok(['m22_nha_khach', 'pc_01'])] });
+  K.spot(p, 'm21_khach_diem', PQ.x0 + 3, PQ.y0 + 1); K.spot(p, 'm21_khach_diem', PQ.x0 + 12, PQ.y0 + 1);
+  K.block(p, [PQ.x1 + 2, SAFE.y0 + 3, SAFE.x1 - 3, SY[0] - 5], 'R', { rows: [ok(['m21_xuong_den']), ok(['m21_xuong_ep', 'm22_nha_khach'])], gap: 4 });
+  for (const [k, x, y] of [['kt1_gieng_da', PQ.x1 - 4, PQ.y1 - 4], ['m22_den_da', PQ.x0 + 1, PQ.y1 - 1], ['m22_den_da', PQ.x1 - 1, PQ.y1 - 1]]) K.spot(p, k, x, y);
+  // --- bờ nam: phố nhà, lò gốm (rèn), xưởng; ao sen có đình trà và chòi tre
+  K.block(p, [SAFE.x0 + 3, SY[1] + 5, ST.x0 - 7, SAFE.y1 - 3], 'R', { rows: [ok(['m22_nha_khach']), ok(['pc_01', 'm22_nha_khach'])] });
+  K.block(p, [ST.x1 + 3, SY[1] + 5, 184, SAFE.y1 - 3], 'R', { rows: [ok(['m20_lo_gom', 'm21_xuong_ep']), ok(['m21_xuong_den', 'm22_nha_khach'])], gap: 4 });
+  for (let y = SY[1] + 5; y <= SAFE.y1 - 3; y++) for (let x = 186; x <= SAFE.x1 - 3; x++) if (P.C[y][x] === 'c' && p.occ[y][x] === 2) p.occ[y][x] = 0;
+  K.spot(p, 'm21_dinh_nghi', 203, 166); K.spot(p, 'rt_choi_tre', 189, 174);
+  for (let i = 0; i < 16; i++) K.raw(p, 'm23_luc_binh', 189 + Math.floor(rs() * 12), 164 + Math.floor(rs() * 8), { fp: 0 });
+  p.npc('chuong_quay', ST.x0 + 1, SY[1] + 9); p.npc('thuong_nhan', ST.x0 + 1, PQ.y0 + 6); p.npc('tho_ren', ST.x1 + 2, SAFE.y1 - 6); p.npc('ruong_chua_do', PQ.x0 + 6, PQ.y1 - 3);
+  // --- đồi chè phía bắc: nương 9×5 ô, chè trồng theo luống, bờ đất 1 ô
+  const TEA = ok(['m20_hang_che'])[0];
+  if (TEA) for (let by = 40; by < 110; by += 8) for (let bx = 96; bx < 226; bx += 12) { const x = bx + (by % 16 ? 5 : 0), y = by; let inside = true;
+    for (let j = y - 1; j <= y + 5 && inside; j++) for (let i = x - 1; i <= x + 9; i++) if (P.at(i, j) !== 'H' || p.occ[j][i] !== 0 || P.near(i, j, 2, c => c === '.' || c === 'T')) { inside = false; break; }
+    if (!inside) continue;
+    for (let j = y; j < y + 5; j += 2) for (let i = x; i < x + 9; i++) p.put(TEA, i, j, false);
+    for (let j = y + 1; j < y + 5; j += 2) for (let i = x; i < x + 9; i++) p.occ[j][i] = 2;
+    for (let i = x - 1; i <= x + 9; i++) for (const j of [y - 1, y + 5]) { p.ground[j][i] = M.dirt; p.occ[j][i] = 2; }
+    for (let j = y - 1; j <= y + 5; j++) for (const i of [x - 1, x + 9]) { p.ground[j][i] = M.dirt; p.occ[j][i] = 2; } }
+  // --- cổng, bãi quái, cây
   const back = to => old.portals.find(q => q.to === to) || {};
-  p.portal(3, 146, 'thanhthanh', back('thanhthanh').toX ?? 8, back('thanhthanh').toY ?? 6);
-  p.portal(120, N - 4, 'duongchau', back('duongchau').toX ?? 39, back('duongchau').toY ?? 6);
-  p.portal(N - 4, 146, 'son_mon_nga_mi', back('son_mon_nga_mi').toX ?? 305, back('son_mon_nga_mi').toY ?? 133);
-  p.spawn = { x: 126, y: 152 };
-  const m = p.finish({ safe: false, town: true, safeZone: SAFE, monsterSpawns: K.spawns(groups, ZONE, SAFE, rs), spawn: p.spawn, wildRing: 74, plan: 'thanh-khe-20261214', layout: 'pho-suoi',
-    zones: K.zones(P, ZONE, ZN), plaza: PQ, market: { x0: ST.x0, x1: ST.x1, y0: SAFE.y0 + 3, y1: SAFE.y1 - 3 } });
-  K.retarget(m, { duongchau: [120, N - 9], thanhthanh: [8, 146], son_mon_nga_mi: [N - 9, 146] });
+  p.portal(10, 136, 'thanhthanh', back('thanhthanh').toX ?? 8, back('thanhthanh').toY ?? 6);
+  p.portal(118, 290, 'duongchau', back('duongchau').toX ?? 39, back('duongchau').toY ?? 6);
+  p.portal(290, 134, 'son_mon_nga_mi', back('son_mon_nga_mi').toX ?? 305, back('son_mon_nga_mi').toY ?? 133);
+  p.spawn = { x: PQ.x0 + 6, y: PQ.y1 - 6 };
+  const reach = K.prune(p, P, p.spawn, SAFE), BAMBOO = ok(['dq_bui_tre', 'kt2_bui_truc', 'm20_khom_truc', 'm22_khom_truc', 'rt_bui_truc']), WILLOW = ok(['kt2_cay_lieu', 'm21_cay_lieu']), MUL = ok(['m20_cay_dau', 'm21_cay_dau_qua']), BIG = ok(['dq_cay_da', 'm20_moc_huong', 'kt2_cay_moc_lan']);
+  const spawns = K.packs(p, P, { safe: SAFE, reach, chars: 'AHqr', sp: 11, clear: 3, gap: 12, rs, count: [5, 8] });
+  const region = (x, y) => (y < 112 && x > 96 && x < 226 ? 'Đồi chè' : x < SAFE.x0 ? (y < 160 ? 'Rừng trúc tây' : 'Bãi liễu tây nam') : x > SAFE.x1 ? (y < 150 ? 'Rừng tre đông' : 'Bãi dâu đông nam') : y > SAFE.y1 ? 'Đường về Đế Đô' : 'Ven suối');
+  K.dress(p, P, (c, x, y) => (Math.abs(y - cy(x)) < 9 ? WILLOW.concat(BAMBOO) : y > 170 ? MUL.concat(BAMBOO, BIG) : BAMBOO.concat(BIG)), { edge: 0.8, core: 0.4 });
+  K.scatter(p, P, 'AH', 0.012, (x, y) => (y < 112 ? ok(['m22_hoa_cuc', 'dq_bo_co_hoa_dai']) : Math.abs(y - cy(x)) < 9 ? WILLOW : MUL.concat(ok(['dq_bo_co_hoa_dai']))));
+  const m = p.finish({ safe: false, town: true, organic: true, safeZone: SAFE, monsterSpawns: spawns, spawn: p.spawn, plan: 'thanh-khe-20261215', layout: 'dai-suoi',
+    zones: K.named(spawns, region), plaza: PQ, market: { x0: ST.x0, x1: ST.x1, y0: SAFE.y0 + 3, y1: SAFE.y1 - 3 } });
+  K.retarget(m, { duongchau: [118, 285], thanhthanh: [15, 136], son_mon_nga_mi: [285, 134] });
 })();

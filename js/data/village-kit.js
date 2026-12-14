@@ -9,7 +9,7 @@
     const at = (x, y) => (x >= 0 && y >= 0 && x < N && y < N ? C[y][x] : '.');
     const fill = (x0, y0, x1, y1, ch, keep) => { for (let y = Math.max(0, y0); y <= Math.min(N - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(N - 1, x1); x++) if (!keep || !keep.includes(C[y][x])) C[y][x] = ch; };
     const near = (x, y, d, t) => { for (let j = y - d; j <= y + d; j++) for (let i = x - d; i <= x + d; i++) if (t(at(i, j))) return true; return false; };
-    return { N, C, at, fill, near, road: (x0, y0, x1, y1) => fill(x0, y0, x1, y1, 'r', ['w']), stone: (x0, y0, x1, y1) => fill(x0, y0, x1, y1, 'p', ['w']) };
+    return { N, C, at, fill, near, zoneOf, road: (x0, y0, x1, y1) => fill(x0, y0, x1, y1, 'r', ['w']), stone: (x0, y0, x1, y1) => fill(x0, y0, x1, y1, 'p', ['w']) };
   }
   function paint(p, P) {
     for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) { const c = P.C[y][x];
@@ -89,5 +89,68 @@
   }
   // cổng vào từ bản đồ khác: đặt điểm đến ngay trong đầu đường tương ứng
   function retarget(m, arrive) { for (const o of Object.values(D.Maps)) if (o !== m) for (const q of o.portals) if (q.to === m.id && arrive[o.id]) { q.toX = arrive[o.id][0]; q.toY = arrive[o.id][1]; } }
-  PL.Kit = { ok, plan, paint, raw, spot, block, stalls, bridges, lattice, spawns, plant, edge, zones, retarget };
+  // ---------- địa hình tự nhiên: bản đồ không vuông, rừng rậm, vách đá, đường mòn uốn lượn ----------
+  // ký tự thêm: '.' ngoài rìa (không có đất, màn đen), 'T' rừng rậm chặn, 'R' vách đá/lũy chặn, 'q' đường mòn đất trong bãi săn, 'X' ô bị bít trong khu an toàn
+  M.void = 5;
+  const hsh = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const vn = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, U = u * u * (3 - 2 * u), V = v * v * (3 - 2 * v), a = hsh(i, j, s), b = hsh(i + 1, j, s), c = hsh(i, j + 1, s), d = hsh(i + 1, j + 1, s); return a + (b - a) * U + (c - a) * V + (a - b - c + d) * U * V; };
+  const fbm = (x, y, s, o = 3) => { let t = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < o; i++) { t += a * vn(x * f, y * f, s + i * 31); n += a; a /= 2; f *= 2; } return t / n; };
+  // khoảng cách 8 hướng (ô) tới các ô thỏa pred(x,y), chặn trên ở cap
+  function distXY(N, pred, cap = 60) { const d = new Int16Array(N * N).fill(cap), q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (pred(x, y)) { d[y * N + x] = 0; q.push(y * N + x); }
+    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % N, y = (i - x) / N, v = d[i] + 1; if (v >= cap) continue; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const X = x + k, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const n = Y * N + X; if (d[n] > v) { d[n] = v; q.push(n); } } }
+    return (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : d[y * N + x]); }
+  const dist = (P, f, cap) => distXY(P.N, (x, y) => f(P.C[y][x]), cap);
+  // dáng bản đồ: hợp các elip {e:[cx,cy,rx,ry]} và ống {c:[x0,y0,x1,y1,r]} (tọa độ ô), mép gợn theo nhiễu (amp ô), cắt theo khối q×q ô cho mép bậc thang; ngoài dáng là '.'
+  function shape(P, parts, o = {}) { const N = P.N, q = o.q || 4, amp = o.amp ?? 10, s = o.seed || 1;
+    const f = (x, y) => Math.max(...parts.map(t => { if (t.e) { const [cx, cy, rx, ry] = t.e; return (1 - Math.hypot((x - cx) / rx, (y - cy) / ry)) * Math.min(rx, ry); }
+      const [ax, ay, bx, by, r] = t.c, dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return r - Math.hypot(x - ax - u * dx, y - ay - u * dy); }));
+    for (let by = 0; by < N; by += q) for (let bx = 0; bx < N; bx += q) { const cx = bx + q / 2, cy = by + q / 2, inside = f(cx, cy) + (fbm(cx / 26, cy / 26, s) - 0.5) * 2 * amp > 0;
+      for (let y = by; y < Math.min(N, by + q); y++) for (let x = bx; x < Math.min(N, bx + q); x++) if (!inside || Math.min(x, y, N - 1 - x, N - 1 - y) < 3) P.C[y][x] = '.'; }
+  }
+  // đường cong Catmull-Rom qua các điểm, bề rộng w ô, lắc ngang theo nhiễu (wob ô, 0 ở các điểm neo); ghi ch trừ các ký tự keep; dải pad quanh đường được kéo ra khỏi rìa '.'
+  function path(P, pts, w, o = {}) { const ch = o.ch || 'r', keep = o.keep ?? 'wp', wob = o.wob || 0, s = o.seed || 7, r = (w - 1) / 2, pad = o.pad ?? 3, Q = [pts[0], ...pts, pts[pts.length - 1]], out = [];
+    const mark = (x, y) => { for (let j = Math.floor(y - r - pad); j <= Math.ceil(y + r + pad); j++) for (let i = Math.floor(x - r - pad); i <= Math.ceil(x + r + pad); i++) { if (i < 0 || j < 0 || i >= P.N || j >= P.N) continue;
+      if (Math.hypot(i - x, j - y) <= r + 0.5) { if (!keep.includes(P.C[j][i])) P.C[j][i] = ch; } else if (P.C[j][i] === '.' && Math.min(i, j, P.N - 1 - i, P.N - 1 - j) >= 3) P.C[j][i] = P.zoneOf(i, j); } };
+    for (let i = 1; i < Q.length - 2; i++) { const [p0, p1, p2, p3] = [Q[i - 1], Q[i], Q[i + 1], Q[i + 2]], L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1, n = Math.ceil(L * 2), nx = -(p2[1] - p1[1]) / L, ny = (p2[0] - p1[0]) / L;
+      for (let k = 0; k <= n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t, cr = j => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t3);
+        const e = wob ? (fbm(cr(0) / 11, cr(1) / 11, s) - 0.5) * 2 * wob * Math.sin(Math.PI * t) : 0, x = cr(0) + nx * e, y = cr(1) + ny * e; mark(x, y); out.push([Math.round(x), Math.round(y)]); } }
+    return out; }
+  // rừng rậm 'T' theo mảng nhiễu (nhiễu > th là rừng) và đường mòn 'q' theo đường đồng mức của nhiễu thứ hai (|n-0.5| < trail); chừa clear ô quanh đường, sân, nước, thôn
+  function wild(P, o) { const { chars, th, sc = 13, seed = 3, trail = 0, tsc = 17, clear = 3 } = o, dR = dist(P, c => 'rwphcX'.includes(c), clear + 2);
+    for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) { const c = P.C[y][x]; if (!chars.includes(c) || dR(x, y) <= clear) continue;
+      if (trail && Math.abs(fbm(x / tsc, y / tsc, seed + 99) - 0.5) < trail) P.C[y][x] = 'q'; else if (fbm(x / sc, y / sc, seed) > (typeof th === 'function' ? th(x, y, c) : th)) P.C[y][x] = 'T'; } }
+  // dải rừng w ô men theo rìa bản đồ (trừ đường)
+  function rim(P, w, ch = 'T') { const dv = dist(P, c => c === '.', w + 1); for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) { const c = P.C[y][x]; if (c !== '.' && !'rwphp'.includes(c) && c !== ch && dv(x, y) <= w) P.C[y][x] = ch; } }
+  function paintWild(p, P) { for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) { const c = P.C[y][x];
+    if (c === '.') { p.ground[y][x] = M.void; p.tiles[y][x] = 3; p.occ[y][x] = 1; } else if (c === 'T' || c === 'R') { p.tiles[y][x] = 3; p.occ[y][x] = 1; } else if (c === 'q') { p.ground[y][x] = M.dirt; p.occ[y][x] = 2; } } }
+  // cầu gỗ phủ hình chữ nhật ô nước x0..x1 × y0..y1: chiều dài theo trục dài hơn (theo x: ảnh tây bắc–đông nam; theo y: ảnh đông bắc–tây nam)
+  function bridge(p, x0, y0, x1, y1) { p.bridge(x0, y0, x1 - x0 + 1, y1 - y0 + 1); const along = x1 - x0 >= y1 - y0, k = ok([along ? 'rt_cau_go_nw_se' : 'rt_cau_go_ne_sw'])[0]; if (!k) return;
+    const L = along ? x1 - x0 + 1 : y1 - y0 + 1, s = ((L + 3) * 32 + 20) / (D.Props[k].w * PL.scaleOf(k));
+    p.props.push(along ? { k, x: Math.round((x0 + x1) / 2) - 1, y: y0 + 1, fp: 2, flip: false, pass: true, ground: true, s } : { k, x: x0 + 1, y: Math.round((y0 + y1) / 2) - 1, fp: 2, flip: false, pass: true, ground: true, s }); }
+  // bít các ô đi được không tới được từ điểm xuất phát (trong khu an toàn: 'X', ngoài: rừng 'T'); trả về hàm tới-được
+  function prune(p, P, from, safe) { const N = P.N, seen = new Uint8Array(N * N), q = [from.y * N + from.x]; seen[q[0]] = 1;
+    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % N, y = (i - x) / N; for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const n = Y * N + X; if (!seen[n] && p.tiles[Y][X] !== 3) { seen[n] = 1; q.push(n); } } }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!seen[y * N + x] && p.tiles[y][x] !== 3) { const inS = x >= safe.x0 && x <= safe.x1 && y >= safe.y0 && y <= safe.y1; p.tiles[y][x] = 3; p.occ[y][x] = 1; P.C[y][x] = inS ? 'X' : 'T'; if (!inS) p.ground[y][x] = M.grass; }
+    return (x, y) => x >= 0 && y >= 0 && x < N && y < N && !!seen[y * N + x]; }
+  // bãi quái: ô trống tới được, quanh bán kính clear không vật chặn, cách khu an toàn ≥ gap, cách nhau ≥ sp, cách cổng ≥ 10; cấp tăng theo khoảng cách tới khu an toàn (lv [lo,hi])
+  function packs(p, P, o) { const { safe, reach, chars, sp = 12, clear = 3, gap = 12, lv = [1, 9], rs, field = 'thon', count = [5, 7] } = o, N = P.N, open = distXY(N, (x, y) => p.tiles[y][x] === 3, clear + 1);
+    const out = (x, y) => Math.max(safe.x0 - x, x - safe.x1, safe.y0 - y, y - safe.y1, 0), cand = [];
+    for (let y = 4; y < N - 4; y += 2) for (let x = 4; x < N - 4; x += 2) if (reach(x, y) && open(x, y) > clear && chars.includes(P.C[y][x]) && out(x, y) >= gap && !p.portals.some(q => Math.hypot(q.x - x, q.y - y) < 10)) cand.push([x, y, hsh(x, y, 77)]);
+    cand.sort((a, b) => a[2] - b[2]); const got = [], dmax = Math.max(gap + 1, ...cand.map(([x, y]) => out(x, y)));
+    for (const [x, y] of cand) if (!got.some(g => Math.abs(g.x - x) < sp && Math.abs(g.y - y) < sp)) got.push({ x, y });
+    const pop = Object.values(D.Monsters || {}).filter(m => m.field === field), res = [];
+    for (const g of got) { const L = lv[0] + (lv[1] - lv[0]) * Math.min(1, (out(g.x, g.y) - gap) / (dmax - gap) * 1.15), c = pop.slice().sort((a, b) => Math.abs(a.level - L) - Math.abs(b.level - L)).slice(0, 2), sp2 = c.length ? c[rs() < 0.65 ? 0 : c.length - 1].id : null;
+      if (!sp2) continue; for (let j = g.y - 4; j <= g.y + 4; j++) for (let i = g.x - 4; i <= g.x + 4; i++) if (p.inb(i, j, 1) && p.occ[j][i] === 0) p.occ[j][i] = 2;
+      res.push({ monster: sp2, x: g.x, y: g.y, count: count[0] + Math.floor(rs() * (count[1] - count[0] + 1)) }); }
+    return res; }
+  // vùng săn đặt tên theo region(x,y): khung bao + dải cấp của các bãi quái trong vùng
+  function named(packsL, region) { const Z = {}; for (const s of packsL) { const n = region(s.x, s.y), L = (D.Monsters[s.monster] || {}).level || 1, z = Z[n] || (Z[n] = { name: n, lv: [L, L], x0: s.x, y0: s.y, x1: s.x, y1: s.y });
+    z.lv = [Math.min(z.lv[0], L), Math.max(z.lv[1], L)]; z.x0 = Math.min(z.x0, s.x - 6); z.y0 = Math.min(z.y0, s.y - 6); z.x1 = Math.max(z.x1, s.x + 6); z.y1 = Math.max(z.y1, s.y + 6); } return Object.values(Z); }
+  // phủ hình lên ô rừng 'T' và vách 'R': mép mảng dày (edge), lõi thưa (core); pick(c,x,y) → danh sách loại
+  function dress(p, P, pick, o = {}) { const eD = o.edge ?? 0.8, cD = o.core ?? 0.35;
+    for (let y = 1; y < P.N - 1; y++) for (let x = 1; x < P.N - 1; x++) { const c = P.C[y][x]; if (c !== 'T' && c !== 'R') continue; let edge = false; for (let j = -1; j <= 1 && !edge; j++) for (let i = -1; i <= 1; i++) if (P.C[y + j][x + i] !== c) { edge = true; break; }
+      if (p.r() >= (edge ? eD : cD)) continue; const L = pick(c, x, y); if (!L || !L.length) continue; const k = p.pick(L), fp = PL.fpOf(k); if (fp < 0 || fp > 1) continue; p.props.push({ k, x, y, fp, flip: p.r() < 0.5, pass: false }); } }
+  // cây/đá lẻ trên đất trống trong bãi săn
+  function scatter(p, P, chars, dens, pick) { for (let y = 2; y < P.N - 2; y++) for (let x = 2; x < P.N - 2; x++) if (chars.includes(P.C[y][x]) && p.occ[y][x] === 0 && p.ground[y][x] === M.grass && p.r() < dens) { const L = pick(x, y); if (L && L.length) p.put(p.pick(L), x, y, p.r() < 0.5); } }
+  PL.Kit = { ok, plan, paint, raw, spot, block, stalls, bridges, lattice, spawns, plant, edge, zones, retarget, fbm, dist, distXY, shape, path, wild, rim, paintWild, bridge, prune, packs, named, dress, scatter };
 })();

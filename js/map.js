@@ -74,6 +74,7 @@
     const y0 = Math.max(0, Math.min(...c.map(t => t.y)) - 2), y1 = Math.min(m.h - 1, Math.max(...c.map(t => t.y)) + 2);
     for (let s = x0 + y0; s <= x1 + y1; s++) for (let ty = y0; ty <= y1; ty++) {
       const tx = s - ty; if (tx < x0 || tx > x1) continue;
+      if (m.ground && m.ground[ty][tx] === 5) continue;   // ngoài rìa bản đồ
       const t = m.tiles[ty][tx], p = M.toScreen(tx, ty, cam), r = hash(tx, ty);
       const COLT = m.theme === 'snow' ? SNOW : m.theme === 'sand' ? SAND : m.theme === 'lava' ? LAVA : COL; let col = COLT[t][r < 0.5 ? 0 : 1];
       if (t === 3) { const bl = (x, y) => y < 0 || x < 0 || y >= m.h || x >= m.w || m.tiles[y][x] === 3; const n = bl(tx - 1, ty) + bl(tx + 1, ty) + bl(tx, ty - 1) + bl(tx, ty + 1); col = m.safe ? COLT[2][0] : (n >= 2 && tx > 0 && ty > 0 && tx < m.w - 1 && ty < m.h - 1 ? COLT[3][r < 0.5 ? 0 : 1] : COLT[0][r < 0.5 ? 0 : 1]); }
