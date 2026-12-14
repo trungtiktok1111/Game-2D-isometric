@@ -2,6 +2,12 @@
   // Thôn, thành thị, sơn môn: dựng từ sprite lẻ (G.Data.Props) lên nền do game tự vẽ. Mỗi nơi là một công thức xác định theo seed,
   // cùng một kết quả trên client và máy chủ. Ô chặn (tiles=3) suy ra từ chân công trình nên đường đi luôn khớp hình vẽ.
   const G = globalThis.Game, P = G.Data.Props || {}, Maps = G.Data.Maps;
+  // Chỉ dùng hình vẽ góc nhìn isometric. Các hình vẽ nhìn ngang / nhìn thẳng (hàng rào, guồng nước, cầu nhìn từ trên, giá, cờ, cột đèn...) bị loại khỏi mọi bản đồ.
+  const NON_ISO = ['dq_banh_guong_roi', 'dq_cau_da_doc', 'dq_cau_tre', 'dq_gia_do_guong', 'dq_goc_hang_rao_tre', 'dq_hang_rao_tre_thang', 'dq_guong_nuoc', 'dq_nha_vach_dat', 'dq_bu_nhin',
+    'kn_tru_da_nut', 'kt1_den_long_pho', 'm17_den_cam_tay', 'm17_co_hieu', 'm17_cot_neo', 'm17_thung_troi', 'm18_co_rach', 'm18_long_den_sat', 'm19_den_va_bien_go', 'm19_khung_phoi_thao_duoc',
+    'm20_gia_phoi_vai', 'm21_den_tru_do', 'm21_den_xanh_ngoc', 'm21_gia_treo_den', 'm22_gia_con_tap', 'm22_trong_chua', 'm22_tru_go_tap', 'm22_xe_day', 'm23_cot_co_vai', 'm23_gia_luoi',
+    'm23_hang_rao_tre', 'm23_gia_gay_tap', 'tl_co_hac', 'tl_coc_tap_vo', 'tl_gia_binh_khi', 'tl_bang_trang_khuyet'];
+  for (const k of NON_ISO) delete P[k];
   const grid = (w, h, v) => Array.from({ length: h }, () => Array(w).fill(v));
   const rngf = seed => { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223) >>> 0; return s / 4294967296; }; };
   // Nhân vật cao ~65px trên màn hình, ô rộng 64px: ảnh gốc của gói vẽ nhà chỉ cao hơn người ~1,6 lần nên phóng lên theo loại để nhà cao ~3 người, cây to hơn người, đồ nhỏ vẫn vừa tay
@@ -100,7 +106,7 @@
       Maps[m.id] = m; return m;
     }
   }
-  G.Places = { Place, fpOf, scaleOf, FACE, MAT, rngf };
+  G.Places = { Place, fpOf, scaleOf, FACE, MAT, rngf, NON_ISO };
   // dải cây theo bối cảnh
   const FOREST = {
     plain: ['dq_cay_da', 'dq_bui_tre', 'rt_da_co_thu', 'kt2_cay_lieu', 'dq_cay_da', 'dq_bui_tre'],
