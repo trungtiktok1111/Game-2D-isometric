@@ -60,6 +60,20 @@
       "doorTile": null,
       "collisionPolygon": null,
       "occlusionLayers": null
+    },
+    {
+      "id": "thanh_khe_tran_tea_house",
+      "file": "tra_quan.png",
+      "role": "tea-house",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
     }
   ]
 }

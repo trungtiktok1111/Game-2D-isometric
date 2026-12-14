@@ -60,6 +60,20 @@
       "doorTile": null,
       "collisionPolygon": null,
       "occlusionLayers": null
+    },
+    {
+      "id": "lam_giang_huyen_dock_warehouse",
+      "file": "kho_ben_song.png",
+      "role": "dock-warehouse",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
     }
   ]
 }

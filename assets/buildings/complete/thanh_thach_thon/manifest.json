@@ -48,6 +48,20 @@
       "doorTile": null,
       "collisionPolygon": null,
       "occlusionLayers": null
+    },
+    {
+      "id": "thanh_thach_thon_granary",
+      "file": "kho_lua.png",
+      "role": "granary",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "footprintTiles": null,
+      "anchorPx": null,
+      "doorTile": null,
+      "collisionPolygon": null,
+      "occlusionLayers": null
     }
   ]
 }
