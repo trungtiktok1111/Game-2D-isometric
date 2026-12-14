@@ -1,0 +1,45 @@
+{
+  "schema": "son-ha-building-source-art-v1",
+  "camera": {
+    "projection": "2:1 isometric orthographic",
+    "runtimeTilePixels": [64, 32],
+    "axesPixels": [[32, 16], [-32, 16]]
+  },
+  "scope": "High-resolution image sources in the repository. These files are not yet registered in js/data/props.js or placed in a runtime map.",
+  "buildings": [
+    {
+      "id": "nga_mi_chinh_am",
+      "place": "Tịnh Liên Am / Nga My",
+      "file": "nga_mi/chinh_am.png",
+      "sourcePixels": [1374, 1145],
+      "previewWidthPixels": 420,
+      "type": "single solid exterior with a visible entrance",
+      "checks": {
+        "twoVisibleFacades": true,
+        "groundAxes2to1Visual": true,
+        "transparentOutsideSilhouette": true,
+        "previewedOn64x32GridBeside65pxCharacter": true,
+        "duplicateOfExistingBuilding": false
+      },
+      "runtimeRegistered": false,
+      "runtimeChecksPending": ["footprint and anchor in actual map", "collision at the doorway", "roof occlusion and depth sorting"]
+    },
+    {
+      "id": "hoa_son_kiem_cac",
+      "place": "Tử Hà Kiếm Phong / Hoa Sơn",
+      "file": "hoa_son/kiem_cac.png",
+      "sourcePixels": [1374, 1145],
+      "previewWidthPixels": 440,
+      "type": "single solid exterior with a visible porch and stairs",
+      "checks": {
+        "twoVisibleFacades": true,
+        "groundAxes2to1Visual": true,
+        "transparentOutsideSilhouette": true,
+        "previewedOn64x32GridBeside65pxCharacter": true,
+        "duplicateOfExistingBuilding": false
+      },
+      "runtimeRegistered": false,
+      "runtimeChecksPending": ["footprint and anchor in actual map", "interaction tile in front of stairs", "porch and roof occlusion"]
+    }
+  ]
+}
