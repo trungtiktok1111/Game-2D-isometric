@@ -5,7 +5,7 @@
   // Module chỉ dùng API của các hệ thống khác; việc dịch chuyển do `A.host` (main.js hoặc bản mô phỏng) cung cấp.
   const G = globalThis.Game, D = G.Data, U = G.Util, C = G.Combat, I = G.Inventory;
   const A = G.Auto = {};
-  const GEAR = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'];
+  const GEAR = G.Data.GearTypes;
   const TOWN = 'duongchau';
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 

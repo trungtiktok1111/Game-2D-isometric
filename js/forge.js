@@ -5,7 +5,7 @@
   const items = () => G.Data.Items;
   const say = (t, c) => { if (G.Chat && G.Chat.system) G.Chat.system(t, c); };
   F.MAXPLUS = 10; F.SAFE = 4; F.PROTECT = 3;
-  F.SLOTS = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring1', 'ring2'];
+  F.SLOTS = ['weapon', 'helmet', 'armor', 'belt', 'boots', 'bracer', 'necklace', 'pendant', 'ring1', 'ring2'];
   const RATES = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.12];
   F.rate = plus => RATES[U.clamp(plus, 0, RATES.length - 1)];
   F.cost = (plus, it) => ({ stone: plus + 1, luong: Math.round((plus + 1) * 150 * (1 + Math.floor(((it && it.reqLevel) || 1) / 10))) });
@@ -14,6 +14,7 @@
     if (!e) return e;
     e.plus = Number.isInteger(e.plus) ? U.clamp(e.plus, 0, F.MAXPLUS) : 0; if (!e.plus) delete e.plus;
     if (e.gem && !(items()[e.gem] && items()[e.gem].type === 'gem')) e.gem = null; if (e.gem === undefined) delete e.gem;
+    if (e.el !== undefined && !G.NguHanh.ELEMENTS.includes(e.el)) delete e.el; G.NguHanh.stamp(e);   // hệ ngũ hành hợp lệ, món cũ chưa có thì gắn
     return e;
   };
   const get = (p, slot) => {

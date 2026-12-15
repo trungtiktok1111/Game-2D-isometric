@@ -65,8 +65,9 @@
     if (slot.qty > 1) el('span', 'n', c, String(slot.qty));
     if (slot.plus > 0) el('span', 'pl', c, '+' + slot.plus);
     if (slot.gem) P.art(el('span', 'gm', c, G.Data.Items[slot.gem].icon), G.Data.Items[slot.gem]);
+    const ne = G.NguHanh.isGear(it) && G.NguHanh.elementOf(Object.assign({}, slot, { id: slot.id })); if (ne) { const d = el('span', 'nh', c); d.style.background = G.NguHanh.COLOR[ne]; d.title = G.Data.Elements[ne]; }   // chấm màu hệ ngũ hành
     if (it.durability && slot.dur != null) { const d = el('span', 'du', c); const i = el('i', '', d); i.style.width = (100 * slot.dur / it.durability) + '%'; if (slot.dur <= 0) c.classList.add('red'); }
-    c.addEventListener('mouseenter', ev => { const t = G.Inventory.tooltip(it, slot); H.tip(t.title + (slot.dur <= 0 ? ' (hỏng)' : ''), t.lines, ev.clientX, ev.clientY); });
+    c.addEventListener('mouseenter', ev => { const t = G.Inventory.tooltip(it, slot, null, extra && extra.eqSlot); H.tip(t.title + (slot.dur <= 0 ? ' (hỏng)' : ''), t.lines, ev.clientX, ev.clientY); });
     c.addEventListener('mousemove', ev => { const t = $('tooltip'); t.style.left = Math.min(ev.clientX + 14, innerWidth - t.offsetWidth - 6) + 'px'; t.style.top = Math.min(ev.clientY + 14, innerHeight - t.offsetHeight - 6) + 'px'; });
     c.addEventListener('mouseleave', H.hideTip);
     return c;
@@ -101,13 +102,39 @@
       el('div', 'note', body, 'Click: dùng / mặc (khi Rương Chứa Đồ mở: gửi vào rương). Chuột phải: bán nhanh (hoặc rao bán khi mở Chợ). Mở Cửa hàng rồi click để bán.');
     } });
 
+  // sơ đồ kích hoạt: 10 nút tô màu theo hệ, mũi tên sáng khi món nguồn sinh ra hệ của món đích
+  const NHIMG = {}, nhImg = (src, done) => { if (!NHIMG[src]) { const im = NHIMG[src] = new Image(); im.onload = done; im.src = src; } return NHIMG[src]; };
+  P.nguHanh = function (body, p) {
+    const NH = G.NguHanh, S = 300, dg = NH.diagram(p, S), cv = el('canvas', 'nhcv', body); cv.width = cv.height = S * 2; cv.style.width = cv.style.height = S + 'px';
+    const c = cv.getContext('2d'); if (!c) return; c.scale(2, 2); const at = Object.fromEntries(dg.nodes.map(n => [n.slot, n])), R = 18, C = S / 2;
+    for (const on of [false, true]) for (const a of dg.arrows.filter(a => a.on === on)) {
+      const f = at[a.from], t = at[a.to], dx = t.x - f.x, dy = t.y - f.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, x0 = f.x + ux * R, y0 = f.y + uy * R, x1 = t.x - ux * (R + 2), y1 = t.y - uy * (R + 2);
+      c.strokeStyle = c.fillStyle = on ? NH.COLOR[f.el] : 'rgba(150,130,90,.28)'; c.lineWidth = on ? 2.2 : 1; c.shadowColor = on ? NH.COLOR[f.el] : 'transparent'; c.shadowBlur = on ? 6 : 0;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - ux * 7 - uy * 3.5, y1 - uy * 7 + ux * 3.5); c.lineTo(x1 - ux * 7 + uy * 3.5, y1 - uy * 7 - ux * 3.5); c.closePath(); c.fill();
+    }
+    c.shadowBlur = 0; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const n of dg.nodes) {
+      const e = p.equipment[n.slot], it = e && G.Data.Items[e.id];
+      c.beginPath(); c.arc(n.x, n.y, R, 0, Math.PI * 2); c.fillStyle = n.el ? NH.COLOR[n.el] + '33' : 'rgba(20,16,10,.85)'; c.fill(); c.lineWidth = 2; c.strokeStyle = n.el ? NH.COLOR[n.el] : '#4a3f2a'; c.stroke();
+      const src = it && G.ArtIcons && G.ArtIcons.source(it), im = src && /\.webp$/.test(src) && nhImg(src, () => P.isOpen && P.isOpen('character') && P.refresh('character'));
+      if (im && im.complete && im.naturalWidth) c.drawImage(im, n.x - R + 3, n.y - R + 3, 2 * R - 6, 2 * R - 6);
+      else { c.font = '15px serif'; c.globalAlpha = it ? 1 : 0.35; c.fillStyle = '#fff'; c.fillText(it ? it.icon : '·', n.x, n.y + 1); c.globalAlpha = 1; }
+      // nhãn: tên ô dưới nút (hệ đã thể hiện bằng màu vòng), viền tối cho dễ đọc khi đè lên mũi tên
+      c.font = 'bold 10px sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(12,9,5,.95)'; c.strokeText(NH.LABEL[n.slot], n.x, n.y + R + 8); c.fillStyle = n.el ? NH.COLOR[n.el] : '#8a7a55'; c.fillText(NH.LABEL[n.slot], n.x, n.y + R + 8);
+    }
+    const lg = el('div', 'nhlegend', body); for (const e of NH.ELEMENTS) { const sp = el('span', '', lg, G.Data.Elements[e]); sp.style.color = NH.COLOR[e]; }
+    el('div', 'skfoot', body, `Ngũ hành kích hoạt: ${dg.count}/${NH.TOTAL}`);
+    el('div', 'note', body, 'Sinh: Kim→Thủy→Mộc→Hỏa→Thổ→Kim. Mũi tên A→B sáng khi hệ của A sinh ra hệ của B: B mở 1 dòng thuộc tính ẩn. Mỗi món có 2 dòng ẩn, nhận từ 2 món khác. Món hỏng không kích hoạt.');
+  };
   // ---- character ----
-  const SLOTLAB = { helmet: 'Mũ', necklace: 'Dây chuyền', armor: 'Áo giáp', weapon: 'Vũ khí', ring1: 'Nhẫn', ring2: 'Nhẫn', boots: 'Giày', mount: 'Ngựa' };
-  const SLOTPOS = { helmet: [106, 6], necklace: [30, 40], armor: [106, 76], weapon: [30, 120], ring1: [182, 40], ring2: [182, 100], boots: [106, 160], mount: [182, 190] };
-  const SLOTICON = { helmet: '⛑️', necklace: '📿', armor: '👘', weapon: '🗡️', ring1: '💍', ring2: '💍', boots: '👟', mount: '🐎' };
+  const SLOTLAB = Object.assign({ mount: 'Ngựa' }, G.NguHanh.LABEL);
+  // 3 cột: trang sức trái, y phục giữa, binh khí + ngọc bội + ngựa phải (10 ô + ngựa)
+  const SLOTPOS = { necklace: [30, 6], bracer: [30, 76], ring1: [30, 146], ring2: [30, 216], helmet: [106, 6], armor: [106, 76], belt: [106, 146], boots: [106, 216], weapon: [182, 6], pendant: [182, 76], mount: [182, 216] };
+  const SLOTICON = { helmet: '⛑️', necklace: '📿', armor: '👘', belt: '🎗️', bracer: '🧤', pendant: '🪬', weapon: '🗡️', ring1: '💍', ring2: '💍', boots: '👟', mount: '🐎' };
   P.define('character', { title: 'Thông tin nhân vật', w: 330, pos: (w, h) => [60, 90],
     render(body, p, st) {
-      st.tab = st.tab || 0; P.tabs(body, ['Thuộc Tính', 'Trang Bị'], st.tab, i => { st.tab = i; P.refresh('character'); });
+      st.tab = st.tab || 0; P.tabs(body, ['Thuộc Tính', 'Trang Bị', 'Ngũ Hành'], st.tab, i => { st.tab = i; P.refresh('character'); });
       const r1 = el('div', 'row', body); el('span', '', r1, 'Tên: ' + p.name); el('span', '', r1, 'Điểm PK: ' + (p.pk || 0)); el('span', '', r1, 'Môn phái: ' + (p.sect ? G.Data.Sects[p.sect].name : 'Chưa có'));
       const r2 = el('div', 'row', body); el('span', '', r2, 'D.Hiệu: ' + (G.Guild.titleFor(p) || 'Chưa có')); el('span', '', r2, p.faction === 'Kim' ? 'Phe Kim' : 'Phe Tống');
       if (st.tab === 0) {
@@ -128,17 +155,19 @@
         const rs = el('button', 'gbtn', bt, `Tẩy điểm (${St.resetCost(p)} lượng)`); rs.disabled = !St.spent(p); rs.onclick = () => { const r = St.reset(p); say(r.ok ? `Đã tẩy ${r.refund} điểm tiềm năng, chia lại tùy ý.` : r.reason === 'money' ? 'Không đủ lượng để tẩy điểm.' : 'Chưa cộng điểm nào.', r.ok ? '#7be07b' : '#ff6a5a'); P.refresh('character'); };
         el('div', 'note', body, 'Mỗi cấp +5 điểm. Giữ Shift khi bấm + để cộng 5 điểm. Cùng một điểm, mỗi phái cho hiệu quả khác nhau (số ×).');
         const rel = el('div', 'note', body, 'Khắc chế: Kim→Mộc→Thổ→Thủy→Hỏa→Kim (đánh khắc ×1.3, bị khắc ×0.7).');
+      } else if (st.tab === 2) { P.nguHanh(body, p);
       } else {
         const d = el('div', 'doll', body); el('div', 'sil', d, '🧍');
         for (const k of G.Entities.SLOTS) {
           const s = p.equipment[k], pos = SLOTPOS[k];
-          const c = s ? P.itemCell(d, { id: s.id, qty: 1, dur: s.dur, plus: s.plus, gem: s.gem }) : el('button', 'cell', d, SLOTICON[k]);
+          const c = s ? P.itemCell(d, Object.assign({ qty: 1 }, s), { eqSlot: k }) : el('button', 'cell', d, SLOTICON[k]);
           if (!s) c.style.opacity = 0.4;
           c.style.left = pos[0] + 'px'; c.style.top = pos[1] + 'px'; c.style.width = c.style.height = '48px'; c.style.lineHeight = '46px';
           c.onclick = () => { if (!s) return; H.hideTip(); if (!G.Inventory.unequip(p, k)) say('Túi đầy', '#ff6a5a'); };
           const lab = el('div', 'lab', d, SLOTLAB[k]); lab.style.left = pos[0] + 'px'; lab.style.top = (pos[1] + 49) + 'px';
         }
-        el('div', 'note', body, 'Click vào trang bị đang mặc để tháo. Ngựa: bấm Z để cưỡi.');
+        el('div', 'skfoot', body, `Ngũ hành kích hoạt: ${G.NguHanh.count(p)}/${G.NguHanh.TOTAL}`);
+        el('div', 'note', body, 'Click vào trang bị đang mặc để tháo. Ngựa: bấm Z để cưỡi. Chấm màu góc ô = hệ ngũ hành của món.');
       }
     } });
 

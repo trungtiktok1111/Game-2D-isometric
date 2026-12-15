@@ -48,11 +48,20 @@
   ];
   for (const [id, name, type, lv, icon, look, set] of gear)
     add(Object.assign({ id, name, type, def: lv * 3 + 2, hpBonus: lv * 8, mpBonus: lv * 3, durability: 50 + lv, reqLevel: lv, reqStrength: lv, reqInternal: 0, price: 150 * lv + 60, icon, desc: 'Trang bị phòng hộ.' }, look ? { look } : {}, set ? { set, desc: 'Một mảnh của bộ trang bị.' } : {}));
+  // thắt lưng / hộ uyển (bao cổ tay) / ngọc bội: [id, tên, loại, cấp, icon]; chỉ số nhẹ hơn áo mũ
+  const LIGHT = { belt: { def: 1.2, hp: 6, mp: 1 }, bracer: { def: 1.6, hp: 3, mp: 1, dmg: 0.25 }, pendant: { def: 0.6, hp: 3, mp: 4 } };
+  for (const [id, name, type, lv, icon] of [
+    ['dai_vai', 'Đai Lưng Vải Thô', 'belt', 1, '🎗️'], ['dai_da', 'Đai Da Thuộc', 'belt', 20, '🎗️'], ['dai_dong', 'Đai Đồng Hộ Yêu', 'belt', 40, '🎗️'], ['dai_ngoc', 'Ngọc Đái Thanh Vân', 'belt', 60, '🎗️'], ['dai_kim_long', 'Kim Long Yêu Đái', 'belt', 80, '🎗️'],
+    ['ho_uyen_vai', 'Hộ Uyển Vải', 'bracer', 1, '🧤'], ['ho_uyen_da', 'Hộ Uyển Da Hươu', 'bracer', 20, '🧤'], ['ho_uyen_sat', 'Thiết Hộ Uyển', 'bracer', 40, '🧤'], ['ho_uyen_bac', 'Ngân Văn Hộ Uyển', 'bracer', 60, '🧤'], ['ho_uyen_long', 'Long Lân Hộ Uyển', 'bracer', 80, '🧤'],
+    ['boi_go', 'Mộc Bội Bình An', 'pendant', 1, '🪬'], ['boi_thach', 'Thạch Ngọc Bội', 'pendant', 20, '🪬'], ['boi_bich', 'Bích Ngọc Bội', 'pendant', 40, '🪬'], ['boi_huyet', 'Huyết Ngọc Bội', 'pendant', 60, '🪬'], ['boi_thien_tam', 'Thiên Tâm Ngọc Bội', 'pendant', 80, '🪬'],
+  ]) { const k = LIGHT[type], dmg = Math.round(lv * (k.dmg || 0));
+    add(Object.assign({ id, name, type, def: Math.round(lv * k.def) + 1, hpBonus: Math.round(lv * k.hp), mpBonus: Math.round(lv * k.mp), durability: 50 + lv, reqLevel: lv, reqStrength: lv, reqInternal: 0, price: 120 * lv + 50, icon, desc: 'Trang bị phòng hộ.' }, dmg ? { dmgMin: dmg, dmgMax: dmg } : {})); }
   // Bộ trang bị 3 món (mũ + áo + giày): mặc 2 món / đủ 3 món được thưởng thêm
   const SETS = {
     tran_phai: { name: 'Bộ Trấn Phái', tier: 20 }, huyen_thiet: { name: 'Bộ Huyền Thiết', tier: 40 }, long_van: { name: 'Bộ Long Vân', tier: 60 }, hac_long: { name: 'Bộ Hắc Long', tier: 70 }, cuu_thien: { name: 'Bộ Cửu Thiên', tier: 80 }, thien_menh: { name: 'Bộ Thiên Mệnh', tier: 90 } };
   for (const [sid, s] of Object.entries(SETS)) { s.pieces = Object.values(I).filter(i => i.set === sid).map(i => i.id); s.bonus = { 2: { def: s.tier * 2 }, 3: { hp: s.tier * 12, dmg: Math.round(s.tier * 0.8) } }; }
-  const GEARTYPES = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'];
+  const GEARTYPES = ['weapon', 'helmet', 'armor', 'belt', 'boots', 'bracer', 'necklace', 'pendant', 'ring'];   // 10 ô (nhẫn ×2)
+  G.Data.GearTypes = GEARTYPES;
   const gearByTier = {};
   for (const it of Object.values(I)) if (GEARTYPES.includes(it.type) && it.reqLevel >= 10) (gearByTier[Math.floor(it.reqLevel / 10) * 10] = gearByTier[Math.floor(it.reqLevel / 10) * 10] || []).push(it.id);
   G.Data.Sets = SETS; G.Data.GearTiers = [10, 20, 30, 40, 50, 60, 70, 80, 90]; G.Data.GearByTier = gearByTier;

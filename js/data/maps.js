@@ -97,7 +97,7 @@
   };
   G.Data.Shops = {
     tapHoa: { id: 'tapHoa', name: 'Tạp Hóa', tabs: ['Tiện ích', 'Quý Hiếm', 'Thú Cưỡi', 'Quà Tặng', 'Đề Cử', 'Trang Bị'], stock: [
-      { item: 'hp_potion', cur: 'luong', tab: 0 }, { item: 'mp_potion', cur: 'luong', tab: 0 }, { item: 'hoi_thanh_phu', cur: 'luong', tab: 0 }, { item: 'giay_co', cur: 'luong', tab: 0 }, { item: 'mu_vai', cur: 'luong', tab: 0 }, { item: 'ao_vai', cur: 'luong', tab: 0 }, { item: 'nhan_dong', cur: 'luong', tab: 0 },
+      { item: 'hp_potion', cur: 'luong', tab: 0 }, { item: 'mp_potion', cur: 'luong', tab: 0 }, { item: 'hoi_thanh_phu', cur: 'luong', tab: 0 }, { item: 'giay_co', cur: 'luong', tab: 0 }, { item: 'mu_vai', cur: 'luong', tab: 0 }, { item: 'dai_vai', cur: 'luong', tab: 0 }, { item: 'ho_uyen_vai', cur: 'luong', tab: 0 }, { item: 'boi_go', cur: 'luong', tab: 0 }, { item: 'ao_vai', cur: 'luong', tab: 0 }, { item: 'nhan_dong', cur: 'luong', tab: 0 },
       { item: 'ruong_hong_anh', cur: 'kimBinh', tab: 1, price: 1300 }, { item: 'ruong_dong_sat', cur: 'kimBinh', tab: 1, price: 1300 }, { item: 'the_giao_dich', cur: 'kimBinh', tab: 1, price: 300 },
       { item: 'ngoc_lo_hoan_lau', cur: 'kimBinh', tab: 1, price: 80 }, ...['do', 'lam', 'luc', 'tim', 'vang'].map(k => ({ item: `ngoc_${k}_1`, cur: 'kimBinh', tab: 1, price: 6 })), { item: 'huyen_tinh', cur: 'kimBinh', tab: 1, price: 40 }, { item: 'thong_thien_lenh', cur: 'kimBinh', tab: 1, price: 20 }, { item: 'trung_thu_cung', cur: 'kimBinh', tab: 1, price: 60 },
       { item: 'ngua_xich_tho', cur: 'luong', tab: 2 }, { item: 'ngua_bach_long', cur: 'kimBinh', tab: 2, price: 30 },
@@ -106,7 +106,7 @@
     ] },
   };
   // trang bị thường (không thuộc bộ) từ Lv10 đều mua được bằng lượng: giá ≈ 100/200/400 lần lượng thu mỗi con quái cùng cấp (Lv10–39 / 40–69 / 70+); bộ trang bị và đồ cực phẩm chỉ do trùm rơi
-  if (G.Data.Items) { const T = G.Data.Shops.tapHoa.stock, GEAR = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'];
+  if (G.Data.Items) { const T = G.Data.Shops.tapHoa.stock, GEAR = G.Data.GearTypes;
     for (const i of Object.values(G.Data.Items)) if (GEAR.includes(i.type) && !i.set && (i.reqLevel || 1) >= 10) {
       const L = i.reqLevel, price = Math.round((5 + 6 * L) * (L >= 70 ? 400 : L >= 40 ? 200 : 100) / 100) * 100, e = T.find(x => x.item === i.id);
       if (e) Object.assign(e, { cur: 'luong', price }); else T.push({ item: i.id, cur: 'luong', tab: 5, price });

@@ -99,7 +99,7 @@
       const r = m.update(dt, calm ? null : pt); if (r && r.attack) C.damagePlayer(ctx, r.attack * (G.Status ? G.Status.dmgDealtMul(m) : 1), m.element, m.level, m);
       if (m.minion && m.state === 'dead') { const i = ctx.monsters.indexOf(m); if (i >= 0) ctx.monsters.splice(i, 1); } }
   };
-  const GEAR = { weapon: 1, helmet: 1, armor: 1, boots: 1, necklace: 1, ring: 1 };
+  const GEAR = { weapon: 1, helmet: 1, armor: 1, belt: 1, boots: 1, bracer: 1, necklace: 1, pendant: 1, ring: 1 };
   const isJunk = d => { const it = G.Data.Items[d.item]; return !!it && it.price * d.qty < 40; };
   // Món đáng giữ: chưa sở hữu bản nào mà (thuộc một bộ, hoặc mặc được (≤ cấp+5) và mạnh hơn món đang mặc ở ô đó).
   // `owned` = số bản khác đã có (mặc hoặc trong túi); bỏ trống thì tự đếm.

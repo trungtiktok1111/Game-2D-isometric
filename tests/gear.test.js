@@ -2,7 +2,7 @@ const { test, assert } = require('./harness');
 const { loadGame } = require('./load');
 const G = loadGame();
 const D = G.Data, I = G.Inventory, E = G.Entities, Items = D.Items;
-const SLOTS = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'];
+const SLOTS = D.GearTypes;
 const gear = () => Object.values(Items).filter(i => SLOTS.includes(i.type));
 const TIERS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 const mk = (level = 90) => new E.Player({ level });

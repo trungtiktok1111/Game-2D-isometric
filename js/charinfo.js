@@ -4,8 +4,8 @@
   const G = globalThis.Game, D = G.Data, E = G.Entities;
   const CI = G.CharInfo = {};
   const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-  const TYPE = { weapon: 'weapon', helmet: 'helmet', armor: 'armor', boots: 'boots', necklace: 'necklace', ring1: 'ring', ring2: 'ring', mount: 'mount' };
-  CI.LABEL = { weapon: 'Vũ khí', helmet: 'Mũ', armor: 'Áo giáp', boots: 'Giày', necklace: 'Dây chuyền', ring1: 'Nhẫn 1', ring2: 'Nhẫn 2', mount: 'Ngựa' };
+  const TYPE = { weapon: 'weapon', helmet: 'helmet', armor: 'armor', belt: 'belt', boots: 'boots', bracer: 'bracer', necklace: 'necklace', pendant: 'pendant', ring1: 'ring', ring2: 'ring', mount: 'mount' };
+  CI.LABEL = { weapon: 'Vũ khí', helmet: 'Mũ', armor: 'Trang phục', belt: 'Thắt lưng', boots: 'Giày', bracer: 'Hộ uyển', necklace: 'Dây chuyền', pendant: 'Ngọc bội', ring1: 'Nhẫn trên', ring2: 'Nhẫn dưới', mount: 'Ngựa' };
   CI.hash = hash;
   let byType = null;
   const pool = type => {
@@ -20,7 +20,7 @@
       if (slot === 'ring2' && level < 30) continue;
       const c = pool(TYPE[slot]).filter(i => i.reqLevel <= level); if (!c.length) continue;
       const it = c[hash(name + slot) % Math.min(3, c.length)], canPlus = ['weapon', 'armor', 'helmet', 'boots'].includes(slot);
-      out[slot] = { id: it.id, plus: canPlus ? hash(name + slot + '+') % (Math.min(9, Math.floor(level / 8)) + 1) : 0, dur: it.durability };
+      out[slot] = { id: it.id, plus: canPlus ? hash(name + slot + '+') % (Math.min(9, Math.floor(level / 8)) + 1) : 0, dur: it.durability }; if (!it.element) out[slot].el = G.NguHanh.ELEMENTS[hash(name + slot + 'el') % 5];   // hệ cố định theo tên → xem lại vẫn y nguyên
     }
     return out;
   };

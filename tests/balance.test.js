@@ -44,7 +44,7 @@ test('balance: boss fights last minutes solo at the boss level, and a boss hit c
   }
 });
 test('balance: monsters drop gear and materials — never potions; potion upkeep is paid by kill income', () => {
-  const all = [...Object.values(D.Monsters), ...Object.values(D.Bosses)], field = Object.values(D.Monsters).filter(m => m.field), GEAR = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'], it = id => D.Items[id];
+  const all = [...Object.values(D.Monsters), ...Object.values(D.Bosses)], field = Object.values(D.Monsters).filter(m => m.field), GEAR = D.GearTypes, it = id => D.Items[id];
   for (const m of all) for (const d of m.drops) assert.notEqual(it(d.item).type, 'potion', `${m.id} drops the potion ${d.item}`);
   for (const m of field) {
     const gear = m.drops.filter(d => GEAR.includes(it(d.item).type)), g = gear.reduce((a, d) => a + d.rate, 0), lo = m.level < 10 ? 0.05 : 0.025;

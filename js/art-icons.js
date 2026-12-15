@@ -4,6 +4,22 @@
   const file = (id) => `assets/ui/items/${id}.webp`;
   const skillFile = (id) => `assets/ui/skills/${id}.webp`;
   const exact = {
+    // thắt lưng / hộ uyển / ngọc bội (tools/accessory_icons.py)
+    dai_vai: file('dai_vai'),
+    dai_da: file('dai_da'),
+    dai_dong: file('dai_dong'),
+    dai_ngoc: file('dai_ngoc'),
+    dai_kim_long: file('dai_kim_long'),
+    ho_uyen_vai: file('ho_uyen_vai'),
+    ho_uyen_da: file('ho_uyen_da'),
+    ho_uyen_sat: file('ho_uyen_sat'),
+    ho_uyen_bac: file('ho_uyen_bac'),
+    ho_uyen_long: file('ho_uyen_long'),
+    boi_go: file('boi_go'),
+    boi_thach: file('boi_thach'),
+    boi_bich: file('boi_bich'),
+    boi_huyet: file('boi_huyet'),
+    boi_thien_tam: file('boi_thien_tam'),
     mu_vai: file('mu_vai'), ao_vai: file('ao_vai'), giay_co: file('giay_co'),
     non_truc: file('non_truc'), mu_sat: file('mu_sat'),
     khoi_dong: file('khoi_dong'), khoi_huyen_thiet: file('khoi_huyen_thiet'),

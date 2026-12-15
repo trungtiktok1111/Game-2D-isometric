@@ -4,7 +4,7 @@
   const I = G.Inventory = {};
   const items = () => G.Data.Items;
   const say = (t, c) => { if (G.Chat && G.Chat.system) G.Chat.system(t, c); };
-  const SLOT_OF = { weapon: 'weapon', helmet: 'helmet', armor: 'armor', boots: 'boots', necklace: 'necklace', mount: 'mount' };
+  const SLOT_OF = { weapon: 'weapon', helmet: 'helmet', armor: 'armor', belt: 'belt', boots: 'boots', bracer: 'bracer', necklace: 'necklace', pendant: 'pendant', mount: 'mount' };
 
   I.attrs = p => ({ strength: 5 + p.level * 3, internal: 5 + p.level * 2 });
   I.findItem = (p, id) => p.inventory.findIndex(s => s && s.id === id);
@@ -17,7 +17,7 @@
     if (cap < qty) { G.Events.emit('bagFull', { id }); return false; }
     let left = qty;
     for (const s of p.inventory) if (s && s.id === id && s.qty < stack && left > 0) { const t = Math.min(stack - s.qty, left); s.qty += t; left -= t; }
-    for (let i = 0; i < p.inventory.length && left > 0; i++) if (p.inventory[i] === null) { const t = Math.min(stack, left); p.inventory[i] = { id, qty: t }; if (it.durability) p.inventory[i].dur = dur != null ? dur : it.durability; left -= t; }
+    for (let i = 0; i < p.inventory.length && left > 0; i++) if (p.inventory[i] === null) { const t = Math.min(stack, left); p.inventory[i] = { id, qty: t }; if (it.durability) p.inventory[i].dur = dur != null ? dur : it.durability; G.NguHanh.stamp(p.inventory[i]); left -= t; }
     G.Events.emit('inventoryChanged', {});
     return true;
   };
@@ -31,7 +31,7 @@
     return SLOT_OF[it.type] || null;
   }
   // cường hóa (plus) và ngọc khảm (gem) đi theo món đồ khi mặc/tháo
-  function withMods(to, from) { if (from.plus > 0) to.plus = from.plus; if (from.gem) to.gem = from.gem; return to; }
+  function withMods(to, from) { if (from.plus > 0) to.plus = from.plus; if (from.gem) to.gem = from.gem; if (from.el) to.el = from.el; return to; }   // hệ ngũ hành cũng đi theo món
   I.PLUS_STEP = 0.12;
   I.plusMul = plus => 1 + I.PLUS_STEP * (plus > 0 ? plus : 0);
   I.equip = function (p, index) {
@@ -64,8 +64,9 @@
       b.dmgMin += Math.round((it.dmgMin || 0) * m); b.dmgMax += Math.round((it.dmgMax || 0) * m); b.def += Math.round((it.def || 0) * m); b.hp += Math.round((it.hpBonus || 0) * m); b.mp += Math.round((it.mpBonus || 0) * m); b.accuracy += it.accuracy || 0; b.stun += it.stun || 0;
       const g = e.gem && items()[e.gem] && items()[e.gem].gem;
       if (g) { if (g.stat === 'dmg') { b.dmgMin += g.value; b.dmgMax += g.value; } else if (g.stat === 'acc') b.accuracy += g.value; else b[g.stat] += g.value; }
-      if (slot === 'weapon') b.element = it.element;
+      if (slot === 'weapon') b.element = G.NguHanh.elementOf(e);
     }
+    { const h = G.NguHanh.bonus(p); b.dmgMin += h.dmg; b.dmgMax += h.dmg; b.def += h.def; b.hp += h.hp; b.mp += h.mp; b.accuracy += h.acc; }   // thuộc tính ẩn đã kích hoạt
     for (const a of I.setBonuses(p)) {
       const x = a.bonus; b.def += x.def || 0; b.hp += x.hp || 0; b.mp += x.mp || 0; b.dmgMin += x.dmg || 0; b.dmgMax += x.dmg || 0;
     }
@@ -101,10 +102,10 @@
   const GEMLAB = { dmg: 'Sát thương', def: 'Phòng thủ', hp: 'Sinh lực', mp: 'Nội lực', acc: 'Chính xác' };
   const gemLine = g => g.stat === 'acc' ? `${GEMLAB.acc} +${Math.round(g.value * 100)}%` : `${GEMLAB[g.stat]} +${g.value}`;
   I.gemLine = gemLine;
-  I.tooltip = function (it, slot, who) {
+  I.tooltip = function (it, slot, who, eqSlot) {
     const L = [], dur = slot && slot.dur != null ? slot.dur : it.durability, m = I.plusMul(slot && slot.plus), R = v => Math.round(v * m);
     if (slot && slot.plus > 0) L.push('Cường hóa +' + slot.plus + ': chỉ số gốc ×' + m.toFixed(2));
-    if (it.element) L.push('Thuộc tính Ngũ hành: ' + G.Data.Elements[it.element]);
+    const el = G.NguHanh.elementOf(Object.assign({}, slot, { id: it.id })); if (el) L.push('Thuộc tính Ngũ hành: ' + G.Data.Elements[el]);
     if (it.dmgMin !== undefined) { L.push('Sát thương nhỏ nhất: ' + R(it.dmgMin) + ' điểm'); L.push('Sát thương lớn nhất: ' + R(it.dmgMax) + ' điểm'); }
     if (it.accuracy) L.push('Tỉ lệ công kích chính xác: +' + Math.round(it.accuracy * 100) + '%');
     if (it.def) L.push('Phòng thủ: +' + R(it.def));
@@ -117,6 +118,11 @@
     if (it.reqInternal) L.push('Yêu cầu nội lực: ' + it.reqInternal + ' điểm');
     if (it.gem) L.push(gemLine(it.gem));
     if (it.desc) L.push(it.desc);
+    if (G.NguHanh.isGear(it)) {   // hai dòng ẩn: sáng khi món ở ô "mẹ" có hệ tương sinh
+      const pl = who || (G.Main && G.Main.state && G.Main.state.player), eq = (pl && pl.equipment) || {};
+      const at = eqSlot || Object.keys(eq).find(k => slot && eq[k] === slot) || (it.type === 'ring' ? 'ring1' : it.type);
+      L.push('— Ngũ hành kích hoạt —'); for (const x of G.NguHanh.lines(pl, slot || { id: it.id }, at, !!eqSlot || eq[at] === slot)) L.push(x);
+    }
     const set = it.set && G.Data.Sets && G.Data.Sets[it.set];
     if (set) {
       const pl = who || (G.Main && G.Main.state && G.Main.state.player), n = (I.setCounts(pl)[it.set]) || 0;
@@ -134,7 +140,7 @@
       I.remove(p, index, 1); return { ok: true };
     }
     if (it.type === 'chest') {
-      const pool = Object.values(items()).filter(x => ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'].includes(x.type) && (x.reqLevel || 1) <= 40);
+      const pool = Object.values(items()).filter(x => G.Data.GearTypes.includes(x.type) && (x.reqLevel || 1) <= 40);
       const r = U.rand(); let id, qty = 1;
       if (r < 0.5) { id = 'huyen_tinh'; qty = U.randInt(2, 6); } else if (r < 0.75) { id = U.pick(['hp_potion', 'mp_potion']); qty = U.randInt(5, 15); } else if (r < 0.97) id = U.pick(pool).id; else id = 'ngua_xich_tho';
       if (p.inventory.indexOf(null) < 0) { G.Events.emit('bagFull', {}); say('Túi đầy, không thể mở rương.', '#ffd24a'); return { ok: false, reason: 'bagFull' }; }

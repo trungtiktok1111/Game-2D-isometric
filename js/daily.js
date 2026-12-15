@@ -10,7 +10,7 @@
   const pickN = (arr, r, k) => { const a = arr.slice(), out = []; while (a.length && out.length < k) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
   const mapsOf = id => Object.values(D.Maps).filter(m => (m.monsterSpawns || []).some(s => s.monster === id));
   const mapList = id => { const n = mapsOf(id).filter(m => !m.req).slice(0, 2).map(m => m.name); return n.length ? n.join(' hoặc ') : 'vùng hoang dã'; };
-  const GEAR = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring', 'mount', 'gem'];
+  const GEAR = G.Data.GearTypes.concat('mount', 'gem');
 
   const pool = (L, sectMap) => {
     const all = Object.values(D.Monsters).filter(m => !m.isBoss && m.level >= 1);

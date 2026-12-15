@@ -51,7 +51,7 @@
   const GEMK = ['do', 'lam', 'luc', 'tim', 'vang'];
   list.forEach((x, i) => { if (x.level >= 5) x.drops.push({ item: `ngoc_${GEMK[i % 5]}_${x.level >= 55 ? 3 : x.level >= 30 ? 2 : 1}`, rate: x.level >= 55 ? 0.06 : 0.1 }); });
   // trang bị rơi: mỗi quái rơi tối đa 5 món thường (không thuộc bộ) có cấp trong [cấp quái − 15, cấp quái + 5], xoay vòng theo thứ tự quái để mọi món đều có nguồn rơi (bộ trang bị chỉ do trùm rơi)
-  const GB = G.Data.GearByTier || {}, GEARTYPES = ['weapon', 'helmet', 'armor', 'boots', 'necklace', 'ring'], pool = Object.values(G.Data.Items).filter(i => GEARTYPES.includes(i.type) && !i.set && (i.reqLevel || 1) >= 1).sort((a, b) => a.reqLevel - b.reqLevel || (a.id < b.id ? -1 : 1));
+  const GB = G.Data.GearByTier || {}, GEARTYPES = G.Data.GearTypes, pool = Object.values(G.Data.Items).filter(i => GEARTYPES.includes(i.type) && !i.set && (i.reqLevel || 1) >= 1).sort((a, b) => a.reqLevel - b.reqLevel || (a.id < b.id ? -1 : 1));
   const cover = {};
   [...list].sort((a, b) => a.level - b.level || (a.id < b.id ? -1 : 1)).forEach((x, j) => {
     const cand = pool.filter(i => i.reqLevel >= x.level - 15 && i.reqLevel <= x.level + 5), have = new Set(x.drops.map(d => d.item));

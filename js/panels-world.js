@@ -188,7 +188,7 @@
   };
   P.dialoguePick = dlgPick;
   // ---- lò rèn: cường hóa / khảm ngọc / ghép ngọc ----
-  const FSLOT = { weapon: 'Vũ khí', helmet: 'Mũ', armor: 'Áo giáp', boots: 'Giày', necklace: 'Dây chuyền', ring1: 'Nhẫn 1', ring2: 'Nhẫn 2' };
+  const FSLOT = G.NguHanh.LABEL;
   const FREASON = { stone: 'Thiếu Huyền Tinh', funds: 'Không đủ Ngân Lượng', max: 'Đã đạt cấp cường hóa tối đa', empty: 'Ô trang bị đang trống', type: 'Không thể rèn món này', scroll: 'Thiếu Mảnh Sách Rèn để bảo hộ', gem: 'Không có viên ngọc đó', count: 'Cần 3 viên cùng cấp', top: 'Ngọc đã ở cấp cao nhất', bagFull: 'Túi đầy' };
   P.define('forge', { title: 'Lò Rèn', w: 400, pos: (w, h) => [Math.max(10, w / 2 - 200), 80],
     render(body, p, st) {
@@ -210,9 +210,9 @@
       const owned = F.SLOTS.filter(k => p.equipment[k]);
       if (!owned.length) { el('div', 'note', body, 'Bạn chưa mặc trang bị nào. Hãy mặc trang bị rồi quay lại.'); P.money(body, p); return; }
       if (!owned.includes(st.slot)) st.slot = owned[0];
-      const row = el('div', 'grid', body); row.style.gridTemplateColumns = 'repeat(7,44px)';
+      const row = el('div', 'grid', body); row.style.gridTemplateColumns = 'repeat(5,44px)';
       for (const k of F.SLOTS) {
-        const e = p.equipment[k], c = e ? P.itemCell(row, { id: e.id, qty: 1, dur: e.dur, plus: e.plus, gem: e.gem }) : el('button', 'cell', row, '·');
+        const e = p.equipment[k], c = e ? P.itemCell(row, Object.assign({ qty: 1 }, e), { eqSlot: k }) : el('button', 'cell', row, '·');
         c.style.opacity = e ? 1 : 0.3; if (k === st.slot) c.classList.add('sel');
         c.onclick = () => { if (e) { st.slot = k; P.refresh('forge'); } };
       }
@@ -355,7 +355,7 @@
       const eq = el('div', 'ciEq', body);
       for (const r of CI.rows(pr)) {
         const row = el('div', 'ciRow', eq); el('span', 'ciSl', row, r.label);
-        if (r.item) { const c = P.itemCell(row, { id: r.item.id, qty: 1, dur: r.item.dur, plus: r.item.plus, gem: r.item.gem }); c.style.width = c.style.height = '34px'; const it = G.Data.Items[r.item.id]; const n = el('span', 'ciIt', row, r.name + (r.item.plus > 0 ? ` +${r.item.plus}` : '')); n.style.color = it.set ? '#7be07b' : '#e8dcb8'; }
+        if (r.item) { const c = P.itemCell(row, Object.assign({ qty: 1 }, r.item)); c.style.width = c.style.height = '34px'; const it = G.Data.Items[r.item.id]; const n = el('span', 'ciIt', row, r.name + (r.item.plus > 0 ? ` +${r.item.plus}` : '')); n.style.color = it.set ? '#7be07b' : '#e8dcb8'; }
         else el('span', 'ciNone', row, 'Chưa có');
       }
       if (pr.kind !== 'player') el('div', 'note', body, 'Trang bị của người khác được suy ra từ cấp độ của họ.');

@@ -9,7 +9,7 @@
     const m = G.Map.current; if (!m || p.mapId !== m.id) return false;
     return (m.npcs || []).some(n => n.id === 'ruong_chua_do' && Math.max(Math.abs(n.x - p.tile.x), Math.abs(n.y - p.tile.y)) <= C.REACH);
   };
-  const mods = (to, from) => { if (from.dur != null) to.dur = from.dur; if (from.plus > 0) to.plus = from.plus; if (from.gem) to.gem = from.gem; return to; };
+  const mods = (to, from) => { if (from.dur != null) to.dur = from.dur; if (from.plus > 0) to.plus = from.plus; if (from.gem) to.gem = from.gem; if (from.el) to.el = from.el; return to; };
   const plain = s => s.plus == null && !s.gem;
   // chuyển qty món ở from[i] sang to; trộn chồng chỉ khi món không có cường hóa/ngọc/độ bền riêng
   function move(from, i, to, qty) {
@@ -38,7 +38,7 @@
     for (let i = 0; i < out.length && i < arr.length; i++) {
       const s = arr[i], it = s && typeof s === 'object' ? items()[s.id] : null; if (!it || !(s.qty >= 1)) continue;
       const e = { id: s.id, qty: Math.min(it.stack || 1, Math.floor(s.qty)) }; if (Number.isFinite(s.dur) && it.durability) e.dur = Math.max(0, Math.min(it.durability, s.dur));
-      if (s.plus != null) e.plus = s.plus; if (s.gem != null) e.gem = s.gem; out[i] = G.Forge.clean(e);
+      if (s.plus != null) e.plus = s.plus; if (s.gem != null) e.gem = s.gem; if (s.el != null) e.el = s.el; out[i] = G.Forge.clean(e);
     }
     return out;
   };
