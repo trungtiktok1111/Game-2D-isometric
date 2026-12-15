@@ -59,38 +59,47 @@ test('mapedit: patterns — spacing is the number of empty tiles between copies 
   assert.equal(k(ME.pattern({ shape: 'cheo_phai', n: 2, gap: 0, size: 2 })), '2,0 4,0', 'vật 2×2 sát nhau: bước 2 ô');
   assert.equal(k(ME.pattern({ shape: 'cheo_phai', n: 2, gap: 1, size: 3 })), '4,0 8,0');
 });
-test('mapedit: patterns — outline shapes are centred on the object, have the asked count and keep neighbours about `gap` apart', () => {
-  for (const [shape, extra] of [['tron'], ['vuong'], ['tamgiac'], ['chunhat', { ratio: 2 }], ['dagiac', { sides: 6 }]]) {
-    const pts = ME.pattern(Object.assign({ shape, n: 12, gap: 2 }, extra));
-    assert.equal(pts.length, 12, shape);
-    assert.ok(pts.every(p => Number.isInteger(p.dx) && Number.isInteger(p.dy) && (p.dx || p.dy)), shape + ' ô nguyên, không trùng tâm');
-    assert.equal(new Set(pts.map(p => p.dx + ',' + p.dy)).size, 12, shape + ' không trùng nhau');
-    const cx = pts.reduce((a, p) => a + p.dx, 0) / 12, cy = pts.reduce((a, p) => a + p.dy, 0) / 12;
-    assert.ok(Math.hypot(cx, cy) < 1.6, shape + ' tâm ở vật gốc');
+test('mapedit: patterns — outline: the shape lies the chosen number of tiles from the centre, spacing is empty tiles between copies, corners always get one', () => {
+  const key = a => a.map(p => p.dx + ',' + p.dy).sort(), uniq = a => new Set(key(a)).size === a.length;
+  // vuông cách tâm 2 ô, sát nhau → đúng 16 ô của vành vuông 5×5
+  const sq = ME.pattern({ shape: 'vuong', r: 2, gap: 0 }), ring = [];
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (Math.max(Math.abs(x), Math.abs(y)) === 2) ring.push(x + ',' + y);
+  assert.deepEqual(key(sq), ring.sort());
+  // cách tâm 4 ô, mỗi vật cách nhau 1 ô trống → các ô chẵn trên vành ±4, có đủ 4 góc
+  const sq2 = ME.pattern({ shape: 'vuong', r: 4, gap: 1 }); assert.equal(sq2.length, 16);
+  assert.ok(sq2.every(p => p.dx % 2 === 0 && p.dy % 2 === 0 && Math.max(Math.abs(p.dx), Math.abs(p.dy)) === 4));
+  for (const c of ['4,4', '-4,4', '4,-4', '-4,-4']) assert.ok(key(sq2).includes(c), 'góc ' + c);
+  // chữ nhật: cách tâm 6 ô theo chiều dài, 3 ô theo chiều rộng
+  const re = ME.pattern({ shape: 'chunhat', r: 6, r2: 3, gap: 0 }); assert.equal(re.length, 2 * 13 + 2 * 5);
+  assert.ok(re.every(p => Math.abs(p.dx) === 6 || Math.abs(p.dy) === 3) && re.every(p => Math.abs(p.dx) <= 6 && Math.abs(p.dy) <= 3));
+  // tròn: mọi vật nằm trên đường tròn bán kính đã chọn; giãn cách lớn → ít vật hơn, đường tròn vẫn cùng cỡ
+  const c0 = ME.pattern({ shape: 'tron', r: 5, gap: 0 }), c2 = ME.pattern({ shape: 'tron', r: 5, gap: 2 });
+  for (const c of [c0, c2]) { assert.ok(uniq(c)); assert.ok(c.every(p => Math.abs(Math.hypot(p.dx, p.dy) - 5) < 0.75)); }
+  assert.ok(c0.length >= 28 && c0.length <= 34, 'chu vi ~31 ô: ' + c0.length); assert.ok(c2.length * 2 < c0.length);
+  // tam giác, đa giác: có đủ các đỉnh, nằm trong bán kính đã chọn
+  for (const [shape, extra, k] of [['tamgiac', {}, 3], ['dagiac', { sides: 6 }, 6]]) {
+    const t = ME.pattern(Object.assign({ shape, r: 6, gap: 0 }, extra)); assert.ok(uniq(t)); assert.ok(t.every(p => Math.hypot(p.dx, p.dy) <= 6.75));
+    for (let j = 0; j < k; j++) { const a = -3 * Math.PI / 4 + 2 * Math.PI * j / k, v = Math.round(6 * Math.cos(a)) + ',' + Math.round(6 * Math.sin(a)); assert.ok(key(t).includes(v), shape + ' đỉnh ' + v); }
   }
-  const r = ME.pattern({ shape: 'tron', n: 8, gap: 3 }).map(p => Math.hypot(p.dx, p.dy)); assert.ok(Math.max(...r) - Math.min(...r) < 1.5, 'tròn: cách tâm đều');
-  const big = ME.pattern({ shape: 'tron', n: 8, gap: 7 }).map(p => Math.hypot(p.dx, p.dy)); assert.ok(Math.min(...big) > Math.max(...r), 'giãn cách lớn → hình to hơn');
+  // vật to 2×2 sát nhau: không chồng ô
+  const h = ME.pattern({ shape: 'vuong', r: 4, gap: 0, size: 2 }), cells = new Set();
+  for (const p of h) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const c = (p.dx + i) + ',' + (p.dy + j); assert.ok(!cells.has(c), 'chồng ô ' + c); cells.add(c); }
 });
-test('mapedit: patterns — a solid block has a fixed size; spacing decides how many fit, 0 packs it tight with no holes', () => {
+test('mapedit: patterns — solid block: the chosen number of copies in every direction from the centre; spacing (empty tiles) spreads them without changing the count', () => {
   const key = a => a.map(p => p.dx + ',' + p.dy).sort();
-  // hình vuông bán kính 2, khoảng cách 0 → kín 5×5 quanh vật gốc (24 bản sao)
-  const tight = ME.pattern({ shape: 'vuong', r: 2, gap: 0, fill: true }), all = [];
-  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x || y) all.push(x + ',' + y);
-  assert.deepEqual(key(tight), all.sort());
-  // cùng cỡ 4, khoảng cách 1 → cách nhau 1 ô trống: toàn ô chẵn trong ±4, viền trùng chế độ Viền 16 vật
-  const sp = ME.pattern({ shape: 'vuong', r: 4, gap: 1, fill: true });
-  assert.equal(sp.length, 24); assert.ok(sp.every(p => p.dx % 2 === 0 && p.dy % 2 === 0 && Math.max(Math.abs(p.dx), Math.abs(p.dy)) <= 4));
-  assert.ok(key(ME.pattern({ shape: 'vuong', n: 16, gap: 1 })).every(k => key(sp).includes(k)), 'giữ viền');
-  for (const [shape, extra, R] of [['tron', {}, 6], ['tamgiac', {}, 6], ['chunhat', { ratio: 2 }, Math.hypot(12, 6)], ['dagiac', { sides: 6 }, 6]]) {
-    const f = ME.pattern(Object.assign({ shape, r: 6, gap: 0, fill: true }, extra)), sparse = ME.pattern(Object.assign({ shape, r: 6, gap: 2, fill: true }, extra));
-    assert.equal(new Set(key(f)).size, f.length, shape + ' không trùng');
-    assert.ok(f.concat(sparse).every(p => Math.hypot(p.dx, p.dy) <= R + 0.75), shape + ' không lấn ra ngoài');
-    assert.ok(sparse.length * 3 < f.length, shape + ' giãn cách lớn → ít vật hơn, cùng cỡ khối');
-  }
-  const disc = new Set(key(ME.pattern({ shape: 'tron', r: 6, gap: 0, fill: true })));
-  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if ((x || y) && Math.hypot(x, y) <= 5) assert.ok(disc.has(x + ',' + y), 'tròn đặc thủng ở ' + x + ',' + y);
-  // vật to 2×2: khối đặc sát nhau không chồng ô
-  const h = ME.pattern({ shape: 'vuong', r: 4, gap: 0, size: 2, fill: true }), cells = new Set(); assert.ok(h.length >= 15);
+  const full = n => { const o = []; for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) if (x || y) o.push(x + ',' + y); return o.sort(); };
+  assert.deepEqual(key(ME.pattern({ shape: 'vuong', k: 2, gap: 0, fill: true })), full(2), 'mỗi hướng 2 vật, sát nhau: kín 5×5');
+  const sp = ME.pattern({ shape: 'vuong', k: 2, gap: 1, fill: true }); assert.equal(sp.length, 24, 'giãn cách không đổi số vật');
+  assert.ok(sp.every(p => p.dx % 2 === 0 && p.dy % 2 === 0 && Math.max(Math.abs(p.dx), Math.abs(p.dy)) <= 4));
+  // hình tròn đặc chọn theo bán kính (ô): cỡ khối cố định, khoảng cách quyết định có bao nhiêu vật bên trong
+  const d0 = ME.pattern({ shape: 'tron', r: 6, gap: 0, fill: true }), d1 = ME.pattern({ shape: 'tron', r: 6, gap: 1, fill: true }), d2 = ME.pattern({ shape: 'tron', r: 6, gap: 2, fill: true });
+  assert.equal(d0.length, 136, 'bán kính 6, sát nhau: kín đĩa tròn');
+  for (const d of [d0, d1, d2]) { assert.ok(d.every(p => Math.hypot(p.dx, p.dy) <= 6.5), 'không lấn ra ngoài bán kính'); assert.ok(key(d).includes('6,0') || key(d).includes('5,0') || key(d).includes('4,0'), 'chạm gần mép'); }
+  assert.ok(d0.length > d1.length && d1.length > d2.length, 'khoảng cách lớn → ít vật hơn, cùng bán kính');
+  assert.ok(key(d1).every(k => k.split(',').every(v => +v % 2 === 0)), 'cách 1 ô: các vật nằm trên ô chẵn');
+  const re = ME.pattern({ shape: 'chunhat', k: 3, k2: 1, gap: 0, fill: true }); assert.equal(re.length, 7 * 3 - 1);
+  for (const [shape, extra] of [['tamgiac', {}], ['dagiac', { sides: 5 }]]) { const t = ME.pattern(Object.assign({ shape, k: 4, gap: 0, fill: true }, extra)); assert.ok(t.length > 12); assert.equal(new Set(key(t)).size, t.length); }
+  const h = ME.pattern({ shape: 'vuong', k: 2, gap: 0, size: 2, fill: true }), cells = new Set(); assert.equal(h.length, 24);
   for (const p of h.concat([{ dx: 0, dy: 0 }])) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const c = (p.dx + i) + ',' + (p.dy + j); assert.ok(!cells.has(c), 'chồng ô ' + c); cells.add(c); }
 });
 test('mapedit: copy places valid copies as one undoable step and skips spots that are taken', () => {
@@ -189,4 +198,14 @@ test('mapedit: rotation — any whole degree 0–359, repeated turns of one obje
   const c = ME.copy(m, 'tre@10,10', { shape: 'cheo_phai', n: 1, gap: 0 }); assert.equal(c.placed, 1); assert.equal(m.scenery.find(s => s.x === 11 && s.y === 10).rot, 13, 'bản sao giữ góc xoay');
   const r = ME.place(m, 'dq_bui_tre', 3, 3, { rot: 90 }); assert.equal(m.scenery.find(s => s.eid === r.id).rot, 90);
   assert.equal(Map.isWalkable(5, 5), false, 'xoay không đổi ô nền chiếm');
+});
+test('mapedit: patterns — a circle outline is symmetric (8-fold when touching), unbroken and thin', () => {
+  for (const r of [2, 3, 4, 5, 7, 10, 15]) {
+    const P = ME.pattern({ shape: 'tron', r, gap: 0 }), S = new Set(P.map(p => p.dx + ',' + p.dy)), has = (x, y) => S.has(x + ',' + y);
+    for (const p of P) for (const [x, y] of [[-p.dx, p.dy], [p.dx, -p.dy], [p.dy, p.dx]]) assert.ok(has(x, y), `r${r}: thiếu ${x},${y} đối xứng với ${p.dx},${p.dy}`);
+    for (const p of P) { let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a || b) && has(p.dx + a, p.dy + b)) n++; assert.ok(n >= 2 && n <= 3, `r${r}: ${p.dx},${p.dy} có ${n} hàng xóm (đứt hoặc dày)`); }
+    assert.ok(P.every(p => Math.abs(Math.hypot(p.dx, p.dy) - r) < 0.75), 'r' + r + ' nằm trên đường tròn');
+    for (const g of [1, 2]) { const Q = ME.pattern({ shape: 'tron', r, gap: g }), T = new Set(Q.map(p => p.dx + ',' + p.dy)); assert.ok(Q.length >= 4);
+      for (const p of Q) for (const [x, y] of [[-p.dx, p.dy], [p.dx, -p.dy]]) assert.ok(T.has(x + ',' + y), `r${r} g${g}: lệch, thiếu ${x},${y}`); }
+  }
 });

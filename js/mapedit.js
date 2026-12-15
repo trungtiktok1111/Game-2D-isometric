@@ -123,9 +123,10 @@
   // gap = số ô trống giữa hai vật (0 = sát nhau); size = cạnh nền của vật (ô) → bước giữa hai tâm = size + gap
   ME.MAX_COPY = 2500;
   ME.ROW_DIRS = { '+ngang': '→ sang phải', '-ngang': '← sang trái', '+doc': '↓ xuống dưới', '-doc': '↑ lên trên', '+cheo_phai': '↘ chéo xuống phải', '-cheo_phai': '↖ chéo lên trái', '+cheo_trai': '↙ chéo xuống trái', '-cheo_trai': '↗ chéo lên phải' };
+  const rnd = v => Math.sign(v) * Math.round(Math.abs(v) - 1e-9);   // làm tròn đối xứng quanh tâm (−2,5 → −2 như 2,5 → 2), hình không lệch về một phía
   ME.pattern = function (opt) {
     const n = Math.max(1, Math.min(400, Math.floor(opt.n || 1))), size = Math.max(1, Math.floor(opt.size || 1)), gap = Math.max(0, Math.min(60, Math.round(opt.gap || 0))), step = size + gap, shape = opt.shape;
-    const out = [], seen = new Set(['0,0']), add = (x, y) => { const dx = Math.round(x), dy = Math.round(y), k = dx + ',' + dy; if (seen.has(k)) return false; seen.add(k); out.push({ dx, dy }); return true; };
+    const out = [], seen = new Set(['0,0']), add = (x, y) => { const dx = rnd(x), dy = rnd(y), k = dx + ',' + dy; if (seen.has(k)) return false; seen.add(k); out.push({ dx, dy }); return true; };
     if (DIR[shape]) {
       const [ux, uy] = DIR[shape];
       for (let i = 1; out.length < n; i++) { add(ux * step * i, uy * step * i); if (opt.both && out.length < n) add(-ux * step * i, -uy * step * i); }
@@ -137,30 +138,34 @@
       }
       return out;
     }
-    const k = shape === 'dagiac' ? Math.max(3, Math.min(12, Math.floor(opt.sides || 6))) : SIDES[shape] || 0, ratio = shape === 'chunhat' ? Math.max(1, Math.min(6, +opt.ratio || 2)) : 0;
-    // viền: n vật rải đều theo đường bao, mỗi bước = step; s = cỡ hình (bán kính)
-    let pts, s, cnt = n;
-    if (opt.fill) {   // khối đặc: cỡ cố định theo bán kính r (ô); số vật trên viền = chu vi / step
-      const r = Math.max(1, Math.min(60, +opt.r || 3)), P = shape === 'tron' ? 2 * Math.PI : polygon(k, ratio).reduce((a, p, i, V) => a + Math.hypot(V[(i + 1) % V.length][0] - p[0], V[(i + 1) % V.length][1] - p[1]), 0);
-      s = (shape === 'vuong' ? r * Math.SQRT2 : r); cnt = Math.max(shape === 'tron' ? 3 : k, Math.round(P * s / step));
+    const k = shape === 'dagiac' ? Math.max(3, Math.min(12, Math.floor(opt.sides || 6))) : SIDES[shape] || 0, cl = (v, d) => Math.max(1, Math.min(60, Math.round(+v || d)));
+    if (opt.fill && shape === 'tron') {   // tròn đặc: chọn theo bán kính (ô); lưới cách đều step, giữ ô nằm trong đĩa tròn (mép nới nửa ô)
+      const R = cl(opt.r, 3), M = Math.ceil((R + 0.5) / step), cand = [];
+      for (let j = -M; j <= M; j++) for (let i = -M; i <= M; i++) { const x = i * step, y = j * step, d = Math.hypot(x, y); if ((i || j) && d <= R + 0.5) cand.push([x, y, d]); }
+      cand.sort((p, q) => p[2] - q[2]); for (const [x, y] of cand) { if (out.length >= ME.MAX_COPY) break; add(x, y); }
+      return out;
     }
-    if (shape === 'tron') { if (!opt.fill) s = n === 1 ? step : step / (2 * Math.sin(Math.PI / n)); pts = Array.from({ length: cnt }, (_, i) => { const a = UP + 2 * Math.PI * i / cnt; return [s * Math.cos(a), s * Math.sin(a)]; }); }
+    if (opt.fill) {
+      // khối đặc: k vật mỗi hướng tính từ vật gốc (chữ nhật: k theo chiều dài, k2 theo chiều rộng); các vật cách nhau gap ô trống → số vật không đổi khi đổi khoảng cách
+      const N = cl(opt.k, 3), N2 = cl(opt.k2, N), M = Math.max(N, N2), e = 1e-6, g = gauge(shape, k, 0);
+      const inside = shape === 'vuong' ? (i, j) => Math.max(Math.abs(i), Math.abs(j)) <= N : shape === 'chunhat' ? (i, j) => Math.abs(i) <= N && Math.abs(j) <= N2
+        : shape === 'tron' ? (i, j) => Math.hypot(i, j) <= N + 0.5   /* nới nửa ô: mép tròn, không thò chóp */ : (i, j) => g(i / N, j / N) <= 1 + e;
+      const cand = []; for (let j = -M; j <= M; j++) for (let i = -M; i <= M; i++) if ((i || j) && inside(i, j)) cand.push([i * step, j * step, Math.hypot(i, j)]);
+      cand.sort((p, q) => p[2] - q[2]); for (const [x, y] of cand) { if (out.length >= ME.MAX_COPY) break; add(x, y); }
+      return out;
+    }
+    // đường bao: hình nằm cách vật gốc r ô (chữ nhật: r theo chiều dài, r2 theo chiều rộng); vật rải trên viền cách nhau gap ô trống, góc nào cũng có vật
+    const R = cl(opt.r, 3), R2 = cl(opt.r2, Math.max(1, Math.round(R / 2)));
+    let pts = [];
+    if (shape === 'tron' && step === 1) {   // sát nhau: thuật toán vẽ đường tròn trên lưới ô — liền, mảnh, đối xứng 8 phía
+      let x = R, y = 0, err = 1 - R; while (x >= y) { for (const [u, v] of [[x, y], [y, x], [-y, x], [-x, y], [-x, -y], [-y, -x], [y, -x], [x, -y]]) pts.push([u, v]); y++; if (err < 0) err += 2 * y + 1; else { x--; err += 2 * (y - x) + 1; } }
+    }
+    else if (shape === 'tron') { const cnt = Math.max(4, 4 * Math.round(2 * Math.PI * R / step / 4)); for (let i = 0; i < cnt; i++) { const a = 2 * Math.PI * i / cnt; pts.push([R * Math.cos(a), R * Math.sin(a)]); } }   // số vật bội của 4: cân trên–dưới, trái–phải
     else {
-      const V = polygon(k, ratio), L = V.map((p, i) => Math.hypot(V[(i + 1) % V.length][0] - p[0], V[(i + 1) % V.length][1] - p[1])), P = L.reduce((a, b) => a + b, 0); if (!opt.fill) s = n * step / P;
-      pts = []; for (let i = 0; i < cnt; i++) { let t = i * P / cnt, e = 0; while (t > L[e]) { t -= L[e]; e++; } const p = V[e], q = V[(e + 1) % V.length], f = t / L[e]; pts.push([(p[0] + (q[0] - p[0]) * f) * s, (p[1] + (q[1] - p[1]) * f) * s]); }
+      const V = shape === 'vuong' ? [[-R, -R], [R, -R], [R, R], [-R, R]] : shape === 'chunhat' ? [[-R, -R2], [R, -R2], [R, R2], [-R, R2]] : polygon(k).map(([x, y]) => [x * R, y * R]);
+      V.forEach((p, i) => { const q = V[(i + 1) % V.length], segs = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / step)); for (let j = 0; j < segs; j++) pts.push([p[0] + (q[0] - p[0]) * j / segs, p[1] + (q[1] - p[1]) * j / segs]); });
     }
-    for (const [x, y] of pts) if (!add(x, y)) {   // hai điểm làm tròn trùng ô: dịch sang ô trống gần nhất
-      for (let r = 1; r < 4 && !(() => { for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r], [r, -r], [-r, r]]) if (add(x + a, y + b)) return true; return false; })(); r++);
-    }
-    if (!opt.fill) return out;
-    // khối đặc: giữ viền, lấp bên trong bằng lưới cách đều step quanh vật gốc; không chồng ô lên viền, không lấn ra ngoài viền
-    const ring = out.slice(), g = gauge(shape, k, ratio), Rmax = Math.max(...ring.map(p => Math.hypot(p.dx, p.dy))) + 1e-6, M = Math.ceil(Rmax / step) + 1, cand = [];
-    for (let j = -M; j <= M; j++) for (let i = -M; i <= M; i++) {
-      const x = i * step, y = j * step; if (!(i || j) || g(x / s, y / s) >= 1 - 1e-6 || Math.hypot(x, y) > Rmax) continue;
-      if (ring.some(p => Math.max(Math.abs(p.dx - x), Math.abs(p.dy - y)) < size || Math.hypot(p.dx - x, p.dy - y) < step * 0.8)) continue;
-      cand.push([x, y, Math.hypot(x, y)]);
-    }
-    cand.sort((a, b) => a[2] - b[2]); for (const [x, y] of cand) { if (out.length >= ME.MAX_COPY) break; add(x, y); }
+    for (const [x, y] of pts) add(x, y);   // điểm làm tròn trùng ô thì bỏ
     return out;
   };
   // chỗ đặt các bản sao (kể cả chỗ hỏng) để xem trước; chỗ đã có bản sao trước trong cùng lượt cũng tính là bị chiếm
