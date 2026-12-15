@@ -11,8 +11,20 @@
     ['dao_tuyet_phach', 'Tuyết Phách Đao', 'thuy', 70, 155, 225, 70], ['con_cuu_thien', 'Cửu Thiên Thần Côn', 'moc', 80, 180, 262, 80],
     ['kiem_do_long', 'Đồ Long Bảo Kiếm', 'kim', 90, 210, 300, 90],
   ];
-  for (const [id, name, el, lv, mn, mx, req] of weapons)
-    add({ id, name, type: 'weapon', element: el, dmgMin: mn, dmgMax: mx, accuracy: 0.02 + lv / 1000, durability: 60 + lv, reqLevel: req, reqStrength: lv * 2, reqInternal: lv, stun: lv >= 30 ? 0.1 : 0, price: 200 * lv + 100, icon: '🗡️', desc: el ? `Binh khí thuộc hệ ${EL[el]}.` : 'Binh khí cơ bản cho tân thủ.' });
+  // binh khí mới theo lộ tuyến: [loại, [id, tên, hệ, cấp] × 5]; sát thương nội suy theo cấp, đồ đánh xa nhẹ tay hơn
+  const NEW = {
+    dao: [['dao_go', 'Đao Gỗ Tập Võ', null, 1], ['dao_pha_quan', 'Phá Quân Bảo Đao', 'hoa', 85]], con: [['con_go', 'Côn Gỗ Tập Võ', null, 1]],
+    quyen: [['gang_vai', 'Bao Tay Vải Quấn', null, 1], ['gang_thiet', 'Thiết Thủ Sáo', 'kim', 20], ['gang_ho_trao', 'Hổ Trảo Thủ Sáo', 'hoa', 40], ['gang_huyen_bang', 'Huyền Băng Thủ Sáo', 'thuy', 60], ['gang_kim_long', 'Kim Long Quyền Sáo', 'tho', 80]],
+    song: [['song_truc', 'Song Kiếm Trúc', null, 1], ['song_uyen_uong', 'Uyên Ương Song Kiếm', 'thuy', 20], ['song_nhat_nguyet', 'Nhật Nguyệt Song Kiếm', 'kim', 40], ['song_luu_ly', 'Lưu Ly Song Kiếm', 'moc', 60], ['song_tu_dien', 'Tử Điện Song Kiếm', 'hoa', 80]],
+    phidao: [['phidao_sat', 'Phi Đao Sắt', null, 1], ['phidao_thanh_phong', 'Thanh Phong Phi Đao', 'moc', 20], ['phidao_hoa_van', 'Hỏa Vân Phi Đao', 'hoa', 40], ['phidao_han_tinh', 'Hàn Tinh Phi Đao', 'thuy', 60], ['phidao_truy_nguyet', 'Truy Nguyệt Phi Đao', 'kim', 80]],
+    phitieu: [['tieu_sat', 'Phi Tiêu Sắt', null, 1], ['tieu_mai_hoa', 'Mai Hoa Tiêu', 'moc', 20], ['tieu_bich_lan', 'Bích Lân Tiêu', 'thuy', 40], ['tieu_xich_diem', 'Xích Diễm Tiêu', 'hoa', 60], ['tieu_that_tinh', 'Thất Tinh Tiêu', 'kim', 80]],
+    no: [['no_tre', 'Nỏ Tre', null, 1], ['no_go_mun', 'Liên Nỏ Gỗ Mun', 'tho', 20], ['no_thiet_boi', 'Thiết Bối Nỏ', 'kim', 40], ['no_than_co', 'Thần Cơ Nỏ', 'moc', 60], ['no_pha_thien', 'Phá Thiên Nỏ', 'hoa', 80]],
+    lua: [['lua_trang', 'Dải Lụa Trắng', null, 1], ['lua_thuy_van', 'Lụa Thủy Vân', 'thuy', 20], ['lua_thien_tam', 'Lụa Thiên Tằm', 'moc', 40], ['lua_hong_lien', 'Lụa Hồng Liên', 'hoa', 60], ['lua_ngan_ha', 'Lụa Ngân Hà', 'kim', 80]] };
+  const RANGED = { phidao: 1, phitieu: 1, no: 1 };
+  for (const [w, list] of Object.entries(NEW)) for (const [id, name, el, lv] of list) { const k = RANGED[w] ? 0.85 : 1; weapons.push([id, name, el, lv, Math.round((6 + lv * 2.2) * k), Math.round((10 + lv * 3.15) * k), lv, w]); }
+  const WT = { kiem: 'kiem', dao: 'dao', con: 'con' };
+  for (const [id, name, el, lv, mn, mx, req, wt] of weapons)
+    add({ id, name, type: 'weapon', wtype: wt || WT[id.split('_')[0]], element: el, dmgMin: mn, dmgMax: mx, accuracy: 0.02 + lv / 1000, durability: 60 + lv, reqLevel: req, reqStrength: lv * 2, reqInternal: lv, stun: lv >= 30 ? 0.1 : 0, price: 200 * lv + 100, icon: '🗡️', desc: el ? `Binh khí thuộc hệ ${EL[el]}.` : 'Binh khí cơ bản cho tân thủ.' });
   // [id, tên, loại, cấp, icon, look, bộ]. look: mũ 'iron' | 'cloth'; áo { robe, trim, shoulder }
   const iron = { hat: 'iron' }, cloth = { hat: 'cloth' }, robe = (robe, trim, shoulder) => ({ robe, trim, shoulder: !!shoulder });
   const gear = [

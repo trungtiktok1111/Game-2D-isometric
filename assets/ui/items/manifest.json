@@ -744,6 +744,369 @@
         "forge",
         "market"
       ]
+    },
+    "con_go": {
+      "file": "con_go.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "dao_go": {
+      "file": "dao_go.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "dao_pha_quan": {
+      "file": "dao_pha_quan.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "gang_ho_trao": {
+      "file": "gang_ho_trao.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "gang_huyen_bang": {
+      "file": "gang_huyen_bang.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "gang_kim_long": {
+      "file": "gang_kim_long.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "gang_thiet": {
+      "file": "gang_thiet.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "gang_vai": {
+      "file": "gang_vai.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "lua_hong_lien": {
+      "file": "lua_hong_lien.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "lua_ngan_ha": {
+      "file": "lua_ngan_ha.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "lua_thien_tam": {
+      "file": "lua_thien_tam.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "lua_thuy_van": {
+      "file": "lua_thuy_van.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "lua_trang": {
+      "file": "lua_trang.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "no_go_mun": {
+      "file": "no_go_mun.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "no_pha_thien": {
+      "file": "no_pha_thien.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "no_than_co": {
+      "file": "no_than_co.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "no_thiet_boi": {
+      "file": "no_thiet_boi.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "no_tre": {
+      "file": "no_tre.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "phidao_han_tinh": {
+      "file": "phidao_han_tinh.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "phidao_hoa_van": {
+      "file": "phidao_hoa_van.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "phidao_sat": {
+      "file": "phidao_sat.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "phidao_thanh_phong": {
+      "file": "phidao_thanh_phong.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "phidao_truy_nguyet": {
+      "file": "phidao_truy_nguyet.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "song_luu_ly": {
+      "file": "song_luu_ly.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "song_nhat_nguyet": {
+      "file": "song_nhat_nguyet.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "song_truc": {
+      "file": "song_truc.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "song_tu_dien": {
+      "file": "song_tu_dien.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "song_uyen_uong": {
+      "file": "song_uyen_uong.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "tieu_bich_lan": {
+      "file": "tieu_bich_lan.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "tieu_mai_hoa": {
+      "file": "tieu_mai_hoa.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "tieu_sat": {
+      "file": "tieu_sat.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "tieu_that_tinh": {
+      "file": "tieu_that_tinh.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
+    },
+    "tieu_xich_diem": {
+      "file": "tieu_xich_diem.webp",
+      "source": "generated hand-painted weapon sheet (tools/weapon_icons.py), metal/silk tinted by element",
+      "uses": [
+        "inventory",
+        "shop",
+        "character",
+        "forge",
+        "market"
+      ]
     }
   }
 }

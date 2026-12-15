@@ -132,6 +132,8 @@
       say('Tự ghép 10 Mảnh Sách Rèn thành Rương Đồng Sắt.', '#ffd24a');
     }
   };
+  // tầm đánh thường: binh khí đánh xa (phi đao, phi tiêu, nỏ) và dây lụa bắn / quất từ xa, còn lại phải áp sát
+  C.reach = p => { const w = p.equipment && p.equipment.weapon, it = w && G.Data.Items[w.id], wt = it && G.Data.WeaponTypes && G.Data.WeaponTypes[it.wtype]; return wt && wt.range > 2 && wt.style !== 'staff' ? wt.range : 1; };
   const approach = (p, t, s) => {
     if (!p.path.length || s.repath <= 0) { s.repath = 0.4; const path = G.Map.findPath(p.tile, t); p.setPath(path.length > 1 ? path.slice(0, -1) : path); }
   };
@@ -163,7 +165,7 @@
       let used = false;
       if (s.useSkills !== false && G.Skills && G.Skills.autoUse) { const r = G.Skills.autoUse(p, t); used = !!(r && r.ok); if (used) { p.path = []; s.atkCd = Math.max(s.atkCd, 0.5); } }
       if (!used) {
-        if (d <= 1) { p.path = []; if (s.atkCd <= 0) { s.atkCd = 0.9; C.dealDamage(ctx, t, C.calcDamage(p, t), null); } }
+        if (d <= C.reach(p)) { p.path = []; if (s.atkCd <= 0) { s.atkCd = 0.9; C.dealDamage(ctx, t, C.calcDamage(p, t), null); } }
         else approach(p, t.tile, s);
       }
       return;

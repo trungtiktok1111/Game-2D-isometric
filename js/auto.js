@@ -222,14 +222,18 @@
     for (let i = 0; i < p.inventory.length; i++) {
       const s = p.inventory[i]; if (!s) continue; const it = D.Items[s.id];
       if (!it || !GEAR.includes(it.type) || p.level < (it.reqLevel || 1)) continue;
+      if (it.type === 'weapon' && p.sect) { const rt = A.route(p); if (rt && it.wtype !== rt.weapon) continue; }   // giữ binh khí đúng lộ tuyến
       const slots = it.type === 'ring' ? ['ring1', 'ring2'] : [it.type], cur = slots.map(k => p.equipment[k]);
-      const worst = cur.map((e, k) => ({ k, v: e && e.dur > 0 ? score(D.Items[e.id], e) : -1 })).sort((a, b) => a.v - b.v)[0];
+      const offRoute = e => it.type === 'weapon' && p.sect && A.route(p) && D.Items[e.id].wtype !== A.route(p).weapon;
+      const worst = cur.map((e, k) => ({ k, v: e && e.dur > 0 && !offRoute(e) ? score(D.Items[e.id], e) : -1 })).sort((a, b) => a.v - b.v)[0];
       if (score(it, s) > worst.v + 1e-9 && I.equip(p, i).ok) changed = true;
     }
     return changed;
   };
+  // lộ tuyến tự động theo: loại binh khí đang cầm nếu phái có lộ tuyến đó, không thì lộ tuyến đầu của phái
+  A.route = function (p) { const sd = p.sect && D.Sects[p.sect]; if (!sd) return null; const w = G.Skills.heldType(p), rs = sd.routes.filter(r => r.kind === 'weapon'); return rs.find(r => r.weapon === w) || rs[0]; };
   A.learnSkills = function (p) {
-    const sect = p.sect ? D.Sects[p.sect].skills : [];   // điểm kỹ năng chỉ cộng vào võ công môn phái
+    const rt = A.route(p), sect = p.sect ? D.Sects[p.sect].skills.filter(id => !rt || D.Skills[id].route === rt.id || D.Skills[id].route === 'ht') : [];   // điểm kỹ năng chỉ cộng vào võ công môn phái: một lộ tuyến + hàng hỗ trợ
     let n = 0;
     if (G.Stats && p.potential > 0) { G.Stats.suggest(p); }   // điểm tiềm năng chia theo hệ số của phái
     for (let guard = 0; guard < 80 && p.skillPoints > 0; guard++) {

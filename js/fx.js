@@ -4,7 +4,9 @@
   const FX = G.FX = { list: [], parts: [], MAXPARTS: 400, _shake: { amp: 0, t: 0, dur: 0.001 } };
   const COL = { kim: ['#f4f4ff', '#8f9bb3'], moc: ['#8dff8d', '#2f9a3a'], thuy: ['#8fd0ff', '#2a6ac8'], hoa: ['#ffc060', '#ff3a1a'], tho: ['#f0c878', '#8a6a2a'], none: ['#ffffff', '#ffd24a'] };
   const DEFEL = { quyen: 'kim', con: 'moc', dao: 'hoa', chung: 'thuy' };
-  const STYLE = { quyen: 'palm', dao: 'blade', con: 'staff', chung: 'aura' };
+  const STYLE = { quyen: 'palm', dao: 'blade', con: 'staff', chung: 'aura', phap: 'charm' };
+  const PROJ = { qi: 'orb', kiemkhi: 'qi', knife: 'knife', dart: 'dart', bolt: 'bolt', ribbon: 'ribbon', charm: 'talisman' };   // kiểu chiêu → vật bay
+  const HIT = { qi: 'palm', kiemkhi: 'blade', twin: 'blade', knife: 'pierce', dart: 'pierce', bolt: 'pierce', ribbon: 'ring', charm: 'ring' };   // kiểu chiêu → vết trúng
   FX.colors = el => COL[el] || COL.none;
   const R = (a, b) => a + Math.random() * (b - a);
 
@@ -21,8 +23,10 @@
     conlon: { motif: 'taiji', kind: 'taiji', colors: ['#dff6ff', '#4aa3d8'], shape: 'shard' },
     como: { motif: 'lotus', kind: 'lotus', colors: ['#e6dcff', '#8a6fd0'], shape: 'petal' } };
   FX.planForSkill = function (skill) {
-    const tier = skill.tier || 0, el = skill.element || DEFEL[skill.weapon] || null, [c1, c2] = FX.colors(el), style = STYLE[skill.weapon] || 'blade';
-    const plan = { style, element: el, c1, c2, size: 1 + tier / 60 * 0.8, shake: tier >= 40 ? 3 : tier >= 20 ? 1.5 : 0, projectile: style === 'palm' || style === 'blade', parts: tier >= 30 ? 24 : tier >= 10 ? 14 : 8 };
+    const tier = skill.tier || 0, el = skill.element || DEFEL[skill.weapon] || null, [c1, c2] = FX.colors(el), style = skill.style || STYLE[skill.weapon] || 'blade';
+    // chiêu lộ tuyến: binh khí cận chiến đánh tại chỗ; chưởng khí / kiếm khí / ám khí / dây lụa / bùa bay tới mục tiêu. Võ công cơ bản giữ kiểu cũ (chưởng & đao đều phóng khí).
+    const sub = skill.sect ? PROJ[style] : (style === 'palm' ? 'orb' : style === 'blade' ? 'qi' : null);
+    const plan = { style, element: el, c1, c2, size: 1 + tier / 60 * 0.8, shake: tier >= 40 ? 3 : tier >= 20 ? 1.5 : 0, projectile: !!sub, sub, parts: tier >= 30 ? 24 : tier >= 10 ? 14 : 8 };
     const sx = skill.sect && FX.SECT_FX[skill.sect];
     if (sx) Object.assign(plan, { sect: skill.sect, motif: sx.motif, motifKind: sx.kind, c1: sx.colors[0], c2: sx.colors[1], shape: sx.shape });
     return plan;
@@ -79,10 +83,13 @@
 
   // ---------- kỹ năng ----------
   function impact(plan, to) {
-    const s = plan.size;
-    if (plan.style === 'blade') { add('slash3', to.x, to.y, { life: 0.34, c1: plan.c1, c2: plan.c2, size: s }); add('sparks', to.x, to.y, { life: 0.3, c1: plan.c1, n: 8, seed: Math.random() * 6 }); }
-    else if (plan.style === 'palm') { add('palmprint', to.x, to.y, { life: 0.5, c1: plan.c1, c2: plan.c2, size: s }); add('ring', to.x, to.y, { life: 0.4, r: 34 * s, c1: plan.c1, w: 3 }); }
-    else if (plan.style === 'staff') { add('spikes', to.x, to.y, { life: 0.55, c1: plan.c1, c2: plan.c2, size: s }); add('ring', to.x, to.y, { life: 0.4, r: 38 * s, c1: plan.c2, w: 3 }); }
+    const s = plan.size, hs = HIT[plan.style] || plan.style;
+    if (plan.style === 'twin') add('slash3', to.x, to.y, { life: 0.3, c1: plan.c2, c2: plan.c1, size: s * 0.8, delay: 0.1 });
+    if (hs === 'pierce') { add('sparks', to.x, to.y, { life: 0.28, c1: plan.c1, n: 6, seed: Math.random() * 6 }); add('ring', to.x, to.y, { life: 0.3, r: 18 * s, c1: plan.c2, w: 2 }); }
+    else if (hs === 'ring') { add('ring', to.x, to.y, { life: 0.45, r: 30 * s, c1: plan.c1, w: 3 }); add('ring', to.x, to.y, { life: 0.35, r: 18 * s, c1: plan.c2, w: 2, delay: 0.08 }); }
+    else if (hs === 'blade') { add('slash3', to.x, to.y, { life: 0.34, c1: plan.c1, c2: plan.c2, size: s }); add('sparks', to.x, to.y, { life: 0.3, c1: plan.c1, n: 8, seed: Math.random() * 6 }); }
+    else if (hs === 'palm') { add('palmprint', to.x, to.y, { life: 0.5, c1: plan.c1, c2: plan.c2, size: s }); add('ring', to.x, to.y, { life: 0.4, r: 34 * s, c1: plan.c1, w: 3 }); }
+    else if (hs === 'staff') { add('spikes', to.x, to.y, { life: 0.55, c1: plan.c1, c2: plan.c2, size: s }); add('ring', to.x, to.y, { life: 0.4, r: 38 * s, c1: plan.c2, w: 3 }); }
     motif(plan, to);
     FX.burst(plan.element, to.x, to.y, plan.parts, 0.8 + 0.4 * s, plan.shape, plan.shape && [plan.c1, plan.c2]); if (plan.shake) FX.shake(plan.shake, 0.25);
   }
@@ -92,7 +99,7 @@
     if (!to) return;
     if (plan.style === 'staff') add('sweep', from.x, from.y, { life: 0.4, c1: plan.c1, c2: plan.c2, size: plan.size });
     const d = Math.hypot(to.x - from.x, to.y - from.y);
-    if (plan.projectile) add('proj', from.x, from.y, { sub: plan.style === 'blade' ? 'qi' : 'orb', to: { x: to.x, y: to.y }, from: { x: from.x, y: from.y }, life: clamp(d * 0.06 + 0.12, 0.15, 0.4), c1: plan.c1, c2: plan.c2, size: plan.size, onEnd: () => impact(plan, to) });
+    if (plan.projectile) add('proj', from.x, from.y, { sub: plan.sub, to: { x: to.x, y: to.y }, from: { x: from.x, y: from.y }, life: clamp(d * (plan.sub === 'bolt' ? 0.035 : 0.06) + 0.12, 0.15, 0.45), c1: plan.c1, c2: plan.c2, size: plan.size, onEnd: () => impact(plan, to) });
     else add('delay', from.x, from.y, { life: 0.12, onEnd: () => impact(plan, to) });
   };
 
@@ -112,6 +119,14 @@
   // ---------- vẽ ----------
   const scr = (x, y, cam) => G.Map.toScreen(x, y, cam);
   function crescent(ctx, R0, span) { ctx.beginPath(); ctx.arc(0, 0, R0, -span, span); ctx.arc(-R0 * 0.5, 0, R0 * 0.92, span * 0.9, -span * 0.9, true); ctx.closePath(); }
+  // vật bay của ám khí / dây lụa / bùa (đầu mũi hướng +x); i = vệt đuôi (0 = thân thật)
+  const AMMO = {
+    knife(ctx, f, s, i) { ctx.globalAlpha *= i ? 0.35 : 1; ctx.fillStyle = '#e8eef6'; ctx.strokeStyle = f.c2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(9 * s, 0); ctx.lineTo(-3 * s, -2.6 * s); ctx.lineTo(-3 * s, 2.6 * s); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5a3a22'; ctx.fillRect(-8 * s, -1.2 * s, 5 * s, 2.4 * s); ctx.fillStyle = f.c1; ctx.fillRect(-10 * s, -0.6 * s, 2.4 * s, 1.2 * s); },
+    dart(ctx, f, s, i) { ctx.globalAlpha *= i ? 0.35 : 1; ctx.rotate(f.age * 30); ctx.fillStyle = '#d8dee8'; ctx.strokeStyle = f.c2; ctx.lineWidth = 0.8; ctx.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, r = j % 2 ? 1.8 * s : 6 * s; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = f.c1; ctx.beginPath(); ctx.arc(0, 0, 1.2 * s, 0, TAU); ctx.fill(); },
+    bolt(ctx, f, s, i) { ctx.globalAlpha *= i ? 0.3 : 1; ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.moveTo(-12 * s, 0); ctx.lineTo(7 * s, 0); ctx.stroke(); ctx.fillStyle = '#cfd6e0'; ctx.beginPath(); ctx.moveTo(11 * s, 0); ctx.lineTo(6 * s, -2.4 * s); ctx.lineTo(6 * s, 2.4 * s); ctx.closePath(); ctx.fill(); ctx.fillStyle = f.c1; ctx.beginPath(); ctx.moveTo(-12 * s, 0); ctx.lineTo(-8 * s, -3 * s); ctx.lineTo(-6 * s, 0); ctx.lineTo(-8 * s, 3 * s); ctx.closePath(); ctx.fill(); },
+    ribbon(ctx, f, s, i, k) { ctx.globalAlpha *= 0.9 - i * 0.1; ctx.strokeStyle = i % 2 ? f.c2 : f.c1; ctx.lineWidth = (4 - i * 0.4) * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-10 * s, Math.sin(f.age * 18 + i) * 4 * s); ctx.quadraticCurveTo(0, Math.sin(f.age * 18 + i + 1.5) * 6 * s, 10 * s, Math.sin(f.age * 18 + i + 3) * 4 * s); ctx.stroke(); },
+    talisman(ctx, f, s, i) { ctx.globalAlpha *= i ? 0.3 : 1; ctx.rotate(Math.sin(f.age * 14) * 0.4 - 0.2); ctx.fillStyle = '#f4e2a0'; ctx.strokeStyle = f.c2; ctx.lineWidth = 1.2; ctx.fillRect(-4 * s, -7 * s, 8 * s, 14 * s); ctx.strokeRect(-4 * s, -7 * s, 8 * s, 14 * s); ctx.strokeStyle = '#b8241c'; ctx.beginPath(); ctx.moveTo(0, -5 * s); ctx.lineTo(0, 5 * s); ctx.moveTo(-2.4 * s, -2 * s); ctx.lineTo(2.4 * s, -2 * s); ctx.moveTo(-2.4 * s, 2 * s); ctx.lineTo(2.4 * s, 2 * s); ctx.stroke(); },
+  };
   function drawOne(ctx, f, cam, k) {
     const p = scr(f.x, f.y, cam), s = f.size || 1;
     switch (f.kind) {
@@ -119,7 +134,10 @@
         const a = scr(f.from.x, f.from.y, cam), b = scr(f.to.x, f.to.y, cam), ang = Math.atan2(b.y - a.y, b.x - a.x);
         for (let i = 6; i >= 0; i--) {
           const kk = Math.max(0, k - i * 0.045), x = a.x + (b.x - a.x) * kk, y = a.y + (b.y - a.y) * kk - 18; ctx.save(); ctx.globalAlpha = (1 - i / 7) * 0.85; ctx.translate(x, y);
-          if (f.sub === 'qi') { ctx.rotate(ang); const g = ctx.createLinearGradient(-14 * s, 0, 14 * s, 0); g.addColorStop(0, f.c2); g.addColorStop(1, f.c1); ctx.fillStyle = g; crescent(ctx, 15 * s, 1.15); ctx.fill(); }
+          if (AMMO[f.sub]) { if (i > (f.sub === 'ribbon' ? 6 : 2)) { ctx.restore(); continue; } ctx.rotate(ang); const S2 = s * 1.8;
+            if (i === 0 && f.sub !== 'ribbon') { const g = ctx.createLinearGradient(-34 * S2, 0, 0, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, f.c1); ctx.strokeStyle = g; ctx.lineWidth = 2.6 * S2; ctx.lineCap = 'round'; ctx.globalAlpha *= 0.7; ctx.beginPath(); ctx.moveTo(-34 * S2, 0); ctx.lineTo(-4 * S2, 0); ctx.stroke(); ctx.globalAlpha /= 0.7; }   // vệt sáng sau ám khí
+            AMMO[f.sub](ctx, f, S2, i, k); }
+          else if (f.sub === 'qi') { ctx.rotate(ang); const g = ctx.createLinearGradient(-14 * s, 0, 14 * s, 0); g.addColorStop(0, f.c2); g.addColorStop(1, f.c1); ctx.fillStyle = g; crescent(ctx, 15 * s, 1.15); ctx.fill(); }
           else { const r = (12 - i * 1.1) * s, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, '#fff'); g.addColorStop(0.45, f.c1); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); if (i === 0) { ctx.strokeStyle = f.c2; ctx.lineWidth = 1.5; ctx.rotate(f.age * 12); for (let j = 0; j < 5; j++) { ctx.rotate(TAU / 5); ctx.beginPath(); ctx.moveTo(r * 0.5, 0); ctx.lineTo(r * 1.5, 0); ctx.stroke(); } } }
           ctx.restore();
         } return;

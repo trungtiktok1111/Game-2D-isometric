@@ -3,14 +3,14 @@ const { loadGame } = require('./load');
 const G = loadGame();
 const S = G.Skills, E = G.Entities;
 function mk(level = 10, points = 5) { S.reset(); const p = new E.Player({ level, skillPoints: points, tile: { x: 10, y: 20 } }); p.sect = 'thieulam'; p.mp = p.maxMp(); return p; }
-const SK = 'thieulam_10';
+const SK = 'thieulam_quyen_10';
 const dummy = () => { const m = new E.Monster(G.Data.Monsters.heo_trang, 11, 20); m.maxHp = m.hp = 1e9; return m; };
 test('learn blocked with zero points and leaves state untouched', () => {
   const p = mk(10, 0);
   assert.deepEqual(S.canLearn(p, SK), { ok: false, reason: 'noPoints' });
   assert.equal(S.learn(p, SK), false); assert.equal(p.skillPoints, 0); assert.equal(p.learnedSkills[SK], undefined);
 });
-test('learn blocked by level tier', () => { const p = mk(10, 5); assert.equal(S.canLearn(p, 'thieulam_20').reason, 'level'); assert.equal(S.canLearn(p, 'nope').reason, 'unknown'); });
+test('learn blocked by level tier', () => { const p = mk(10, 5); assert.equal(S.canLearn(p, 'thieulam_quyen_20').reason, 'level'); assert.equal(S.canLearn(p, 'nope').reason, 'unknown'); });
 test('learn consumes a point, raises rank, auto-assigns first free slot once', () => {
   const p = mk(10, 5); assert.equal(S.learn(p, SK), true);
   assert.equal(p.skillPoints, 4); assert.equal(p.learnedSkills[SK], 1); assert.equal(p.skillBar[4], SK, 'first free slot after the four basics');

@@ -94,7 +94,7 @@
   }
 
   // ---------- hành động ----------
-  const FAIL = { cooldown: 'Kỹ năng chưa hồi', mp: 'Không đủ nội lực', range: 'Mục tiêu ngoài tầm', empty: null };
+  const FAIL = { cooldown: 'Kỹ năng chưa hồi', mp: 'Không đủ nội lực', range: 'Mục tiêu ngoài tầm', weapon: 'Chiêu này cần cầm đúng loại binh khí của lộ tuyến', empty: null };
   function useSlot(i) {
     const p = S.player, st = C.state; if (G.Map.current.safe || G.Map.safeAt(p.tile)) { if (p.skillBar[i] && G.Data.Skills[p.skillBar[i]].weapon === 'chung') G.Skills.use(p, i, null, S); else say('Không thể dùng kỹ năng chiến đấu trong thành.', '#ffd24a'); return; }
     let t = st.target; if (!t || t.state === 'dead' || (t.isBot && (t.hp <= 0 || !G.PvP.state.active))) t = G.PvP.state.active ? G.PvP.pickFoe(p, S.bots, 10) : C.pickTarget(p, S.monsters);

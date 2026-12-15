@@ -1,72 +1,91 @@
 (function () {
-  // 10 môn phái (đủ 10 họ nhân vật), mỗi phái 8 kỹ năng riêng (Lv10..80) với cơ chế khác nhau: choáng, diện rộng, độc, hồi máu, khiên, hút máu, nhiều đòn, chí mạng, kết liễu, hồi nội lực. Kỹ năng được nhập vào Data.Skills với cờ `sect`.
-  const G = globalThis.Game, D = G.Data;
-  const tiers = [10, 20, 30, 40, 50, 60, 70, 80];
-  // k(tên, vũ khí/ kiểu hoạt ảnh, icon, hiệu ứng, hệ số riêng)
-  const K = (name, weapon, icon, fx) => Object.assign({ name, weapon, icon }, fx || {});
+  // 10 môn phái, mỗi phái 2–3 lộ tuyến binh khí (5 chiêu, Lv10–70) + một hàng Hỗ trợ (7 chiêu, Lv15–80; ở Lv30 và Lv60 chọn 1 trong 2).
+  // Chiêu lộ tuyến CHỈ dùng được khi tay cầm đúng loại binh khí (D.WeaponTypes); chiêu Hỗ trợ ('chung' = cường hóa / hồi phục, 'phap' = thuật pháp đánh xa) không cần binh khí.
+  const G = globalThis.Game, D = G.Data, W = D.WeaponTypes;
+  const RT = [10, 20, 35, 50, 70], ST = [15, 30, 30, 45, 60, 60, 80], SUF = ['', 'a', 'b', '', 'a', 'b', ''];
+  // K(tên, icon, hiệu ứng) — hiệu ứng: stun, aoe, poison, heal, buffFx, shield, lifesteal, multi, crit, execute, mpGain, bonus, fx (slow/root/freeze/silence/defDown/atkDown/burn/bleed/knock/pull/cleanse/reflect/dodge)
+  const K = (name, icon, o) => Object.assign({ name, icon }, o || {});
+  const C = (name, icon, o) => Object.assign(K(name, icon, o), { kind: 'chung' }), P = (name, icon, o) => Object.assign(K(name, icon, o), { kind: 'phap' });
+  // R(id, tên lộ tuyến, binh khí, tầm riêng (null = theo binh khí), kiểu hiệu ứng riêng, 5 chiêu)
+  const R = (id, name, weapon, range, style, skills) => ({ id, name, weapon, range, style, skills });
+  const slow = (pct, t) => ({ slow: { pct, t } }), burn = (mult, t) => ({ burn: { mult, t } }), bleed = (mult, t) => ({ bleed: { mult, t } }), psn = (mult, t) => ({ mult, t });
   const SECTS = {
-    thieulam: { name: 'Thiếu Lâm', color: '#e8a317', element: 'kim', desc: 'Võ học cương mãnh: thân thể rắn chắc, quyền chưởng quét cả đám đông.', passive: { hpPct: 0.15 }, skills: [
-      K('La Hán Quyền', 'quyen', '👊'), K('Kim Chung Tráo', 'chung', '🔔', { buffFx: { def: 0.3, dur: 40 }, shield: 0.3 }), K('Long Trảo Thủ', 'quyen', '🐉', { stun: 2 }),
-      K('Phật Quang Phổ Chiếu', 'quyen', '☸️', { aoe: 2 }), K('Bàn Nhược Chưởng', 'quyen', '💥', { bonus: 0.5 }),
-      K('Nhất Vĩ Độ Giang', 'chung', '🌊', { shield: 0.45 }), K('Dịch Cân Kinh', 'chung', '📖', { heal: 0.5 }), K('Kim Cương Bất Hoại Quyền', 'quyen', '🛕', { stun: 2, aoe: 3, bonus: 0.6 })],
-      affinity: { str: 1.2, agi: 0.8, vit: 1.6, spi: 0.8 } },
-    vodang: { name: 'Võ Đang', color: '#4a90e2', element: 'tho', desc: 'Lấy nhu thắng cương: kiếm pháp biến hóa, tăng sức công cho bản thân.', passive: { dmgPct: 0.08 }, skills: [
-      K('Thái Cực Kiếm', 'dao', '☯️'), K('Lưỡng Nghi Kiếm Pháp', 'dao', '🌓', { aoe: 1.5 }), K('Thuần Dương Vô Cực', 'chung', '☀️', { buffFx: { atk: 0.25, dur: 40 } }),
-      K('Thiên Địa Vô Cực', 'dao', '⚔️', { bonus: 0.4 }), K('Thái Cực Quyết', 'dao', '🌀', { aoe: 2.5, stun: 1 }),
-      K('Tứ Tượng Kiếm', 'dao', '🔱', { multi: 3 }), K('Chân Vũ Hộ Thân', 'chung', '🐢', { buffFx: { atk: 0.3, dur: 40 }, mpGain: 0.3 }), K('Thái Cực Thần Kiếm', 'dao', '✴️', { execute: 0.9 })],
-      affinity: { str: 1.0, agi: 1.3, vit: 1.0, spi: 1.2 } },
-    caibang: { name: 'Cái Bang', color: '#9a7a3a', element: 'hoa', desc: 'Côn pháp quái dị, đòn độc và choáng, chịu đòn giỏi.', passive: { hpPct: 0.08, dmgPct: 0.05 }, skills: [
-      K('Đả Cẩu Bổng', 'con', '🥢'), K('Thiên Hạ Vô Cẩu', 'con', '🐕', { stun: 1.5 }), K('Túy Quyền Bổng', 'con', '🍶', { poison: { mult: 0.45, t: 6 } }),
-      K('Phản Ứng Bổng', 'con', '🪵', { aoe: 2, lifesteal: 0.2 }), K('Đả Cẩu Bổng Tuyệt', 'con', '🐲', { poison: { mult: 0.6, t: 8 }, bonus: 0.3 }),
-      K('Hấp Tinh Bổng', 'con', '🩸', { lifesteal: 0.4 }), K('Bách Độc Túy Quyền', 'quyen', '🍺', { poison: { mult: 0.5, t: 8 }, aoe: 2.5 }), K('Hàng Long Thập Bát Chưởng', 'quyen', '🐉', { stun: 2, bonus: 0.9 })],
-      affinity: { str: 1.3, agi: 1.0, vit: 1.4, spi: 0.7 } },
-    nga_mi: { name: 'Nga Mi', color: '#e87fb4', element: 'thuy', desc: 'Nội lực dồi dào: hồi máu, tăng công thủ, kiếm trận diện rộng.', passive: { mpPct: 0.2 }, skills: [
-      K('Phật Quang Kiếm', 'dao', '🌸'), K('Từ Bi Hộ Thể', 'chung', '💗', { heal: 0.3 }), K('Tụ Linh Quyết', 'chung', '✨', { buffFx: { atk: 0.2, def: 0.2, dur: 40 } }),
-      K('Phổ Độ Chúng Sinh', 'chung', '🪷', { heal: 0.6 }), K('Nga Mi Kiếm Trận', 'dao', '🗡️', { aoe: 2 }),
-      K('Tâm Kinh Ngưng Thần', 'chung', '🧘', { mpGain: 0.5 }), K('Thiên Thủ Quan Âm', 'chung', '🙏', { heal: 0.8, shield: 0.2 }), K('Phật Quang Kiếm Trận', 'dao', '🔆', { aoe: 3.5, bonus: 0.3 })],
-      affinity: { str: 0.7, agi: 1.0, vit: 1.0, spi: 1.6 } },
-    duongmon: { name: 'Đường Môn', color: '#44b86a', element: 'moc', desc: 'Ám khí tẩm độc: sát thương cao, độc phát từ từ.', passive: { dmgPct: 0.1 }, skills: [
-      K('Mãn Thiên Hoa Vũ', 'dao', '🌺', { multi: 3 }), K('Độc Sa Chưởng', 'quyen', '☠️', { poison: { mult: 0.4, t: 6 } }), K('Phi Đao Liên Hoàn', 'dao', '🔪', { aoe: 2 }),
-      K('Huyết Ảnh Châm', 'dao', '🩸', { poison: { mult: 0.55, t: 8 }, stun: 1 }), K('Đường Môn Tuyệt Kỹ', 'dao', '💣', { bonus: 0.7 }),
-      K('Bạo Vũ Lê Hoa', 'dao', '🎆', { multi: 5, crit: 0.3 }), K('Tử Mẫu Liên Hoàn', 'dao', '⛓️', { aoe: 3, poison: { mult: 0.5, t: 8 } }), K('Thiên Tuyệt Đoạt Mệnh', 'dao', '🎯', { execute: 1.2, crit: 0.5 })],
-      affinity: { str: 1.1, agi: 1.6, vit: 0.7, spi: 1.0 } },
-    ngudoc: { name: 'Ngũ Độc', color: '#7ac943', element: 'moc', desc: 'Dùng độc làm vũ khí: đòn nào cũng thấm độc, bào mòn kẻ địch từng giây.', passive: { dmgPct: 0.06, hpPct: 0.06 }, skills: [
-      K('Xà Độc Châm', 'dao', '🐍', { poison: { mult: 0.35, t: 6 } }), K('Ngũ Độc Chưởng', 'quyen', '🕷️', { poison: { mult: 0.45, t: 7 } }), K('Thiềm Công', 'chung', '🐸', { buffFx: { atk: 0.28, dur: 40 } }),
-      K('Vạn Độc Phệ Tâm', 'dao', '🦂', { poison: { mult: 0.55, t: 8 }, stun: 1 }), K('Ngũ Độc Thần Công', 'dao', '☠️', { poison: { mult: 0.7, t: 9 }, bonus: 0.35 }),
-      K('Vạn Cổ Phệ Thân', 'dao', '🪱', { poison: { mult: 0.9, t: 12 }, bonus: 0.2 }), K('Hóa Cốt Miên Chưởng', 'quyen', '💀', { poison: { mult: 0.6, t: 8 }, stun: 2 }), K('Ngũ Độc Chân Kinh', 'chung', '🧪', { buffFx: { atk: 0.35, dur: 40 }, mpGain: 0.3 })],
-      affinity: { str: 1.0, agi: 1.2, vit: 0.9, spi: 1.2 } },
-    minhgiao: { name: 'Minh Giáo', color: '#e0452b', element: 'hoa', desc: 'Thánh hỏa thiêu rụi mọi thứ: sát thương diện rộng, tự tăng công thủ.', passive: { dmgPct: 0.1 }, skills: [
-      K('Thánh Hỏa Chưởng', 'quyen', '🔥'), K('Càn Khôn Đại Na Di', 'chung', '🌀', { buffFx: { atk: 0.2, def: 0.25, dur: 40 } }), K('Minh Tôn Hỏa Diễm', 'dao', '🕯️', { aoe: 2 }),
-      K('Thánh Hỏa Quang', 'dao', '☀️', { aoe: 2.5, bonus: 0.25 }), K('Thiên Hỏa Liệu Nguyên', 'dao', '🌋', { aoe: 3, bonus: 0.5 }),
-      K('Liệt Hỏa Phần Thiên', 'dao', '🔥', { aoe: 3, poison: { mult: 0.4, t: 6 } }), K('Thánh Hỏa Lệnh', 'chung', '📯', { buffFx: { atk: 0.3, def: 0.2, dur: 40 }, shield: 0.2 }), K('Thiên Hỏa Diệt Thế', 'dao', '☄️', { aoe: 4, bonus: 0.8, execute: 0.5 })],
-      affinity: { str: 1.5, agi: 0.8, vit: 1.0, spi: 1.1 } },
-    hoason: { name: 'Hoa Sơn', color: '#c9b037', element: 'kim', desc: 'Kiếm tông thượng thừa: kiếm chiêu sắc bén, bạo phát sát thương cao.', passive: { dmgPct: 0.12 }, skills: [
-      K('Hoa Sơn Kiếm Pháp', 'dao', '🗡️'), K('Phá Kiếm Thức', 'dao', '⚡', { bonus: 0.35 }), K('Tử Hà Thần Công', 'chung', '🌅', { buffFx: { atk: 0.3, dur: 40 } }),
-      K('Hỗn Nguyên Kiếm', 'dao', '🌪️', { aoe: 2 }), K('Hoa Sơn Luận Kiếm', 'dao', '🏔️', { stun: 1.5, bonus: 0.6 }),
-      K('Độc Cô Cửu Kiếm', 'dao', '🗡️', { crit: 0.4, bonus: 0.5 }), K('Phá Khí Thức', 'dao', '💢', { execute: 1.0 }), K('Ngũ Nhạc Kiếm Quyết', 'dao', '⛰️', { multi: 4, aoe: 2 })],
-      affinity: { str: 1.4, agi: 1.3, vit: 0.8, spi: 0.9 } },
-    conlon: { name: 'Côn Lôn', color: '#6fc3e8', element: 'tho', desc: 'Băng tuyết Côn Lôn: đóng băng đối thủ, giữ vững thủ thế.', passive: { mpPct: 0.12, dmgPct: 0.04 }, skills: [
-      K('Côn Lôn Kiếm Pháp', 'dao', '❄️'), K('Băng Phách Kiếm', 'dao', '🧊', { stun: 1.5 }), K('Hàn Ngọc Hộ Thể', 'chung', '⛄', { buffFx: { def: 0.35, dur: 40 } }),
-      K('Hàn Băng Tuyệt', 'dao', '🌨️', { aoe: 2, stun: 1 }), K('Thiên Sơn Tuyết Kiếm', 'dao', '🗻', { aoe: 2.5, bonus: 0.4 }),
-      K('Tuyết Phong Kiếm', 'dao', '🌬️', { stun: 2.5, aoe: 2 }), K('Huyền Băng Thuẫn', 'chung', '🛡️', { shield: 0.45, buffFx: { def: 0.3, dur: 40 } }), K('Côn Lôn Lạc Tuyết', 'dao', '🌨️', { aoe: 3.5, stun: 2, lifesteal: 0.1 })],
-      affinity: { str: 0.9, agi: 0.9, vit: 1.3, spi: 1.3 } },
-    como: { name: 'Cổ Mộ', color: '#b9a3e3', element: 'thuy', desc: 'Võ học ẩn mình trong mộ cổ: nội lực thâm hậu, vừa công vừa tự hồi phục.', passive: { mpPct: 0.15, dmgPct: 0.05 }, skills: [
-      K('Ngọc Nữ Kiếm Pháp', 'dao', '🌙'), K('Ngọc Nữ Tâm Kinh', 'chung', '📜', { buffFx: { atk: 0.2, def: 0.2, dur: 40 } }), K('Tiểu Vô Tương Công', 'chung', '🍃', { heal: 0.35 }),
-      K('Mỹ Nữ Quyền Pháp', 'quyen', '🌸', { stun: 1.5 }), K('Cổ Mộ Tuyệt Học', 'dao', '⚰️', { aoe: 2, bonus: 0.45 }),
-      K('Song Kiếm Hợp Bích', 'dao', '👯', { multi: 2, crit: 0.2 }), K('Cửu Âm Chân Kinh', 'chung', '📕', { mpGain: 0.6, heal: 0.3 }), K('Âm Nhu Tuyệt Học', 'quyen', '🌑', { aoe: 2.5, execute: 0.7 })],
-      affinity: { str: 0.7, agi: 1.2, vit: 0.9, spi: 1.5 } },
+    thieulam: { name: 'Thiếu Lâm', color: '#e8a317', element: 'kim', desc: 'Võ học cương mãnh: thân thể rắn chắc, ba đường quyền – côn – đao.', passive: { hpPct: 0.15 }, affinity: { str: 1.2, agi: 0.8, vit: 1.6, spi: 0.8 }, routes: [
+      R('quyen', 'Quyền pháp', 'quyen', null, null, [K('Mãnh Hổ Hạ Sơn', '👊'), K('Song Long Xuất Động', '🐯', { multi: 2 }), K('Thạch Phá Thiên Kinh', '💥', { aoe: 2, fx: { defDown: { pct: 0.2, t: 8 } } }), K('Đề Hồ Quán Đỉnh', '☸️', { stun: 2, bonus: 0.4 }), K('Kim Cương Nộ Mục Chấn Tam Thiên', '🛕', { aoe: 3, stun: 2, bonus: 0.6, fx: { knock: 2 } })]),
+      R('con', 'Côn pháp', 'con', null, null, [K('Thiền Trượng Kinh Phong', '🥢'), K('Phong Quyển Tàn Vân', '🌪️', { aoe: 2 }), K('Mộ Cổ Thần Chung', '🪵', { stun: 1.5, bonus: 0.3 }), K('Bài Sơn Đảo Hải', '🔱', { aoe: 2.5, fx: { knock: 1 } }), K('Vô Biên Lạc Mộc Tiêu Tiêu Hạ', '🌀', { aoe: 3, bonus: 0.7, fx: slow(0.4, 5) })]),
+      R('dao', 'Đao pháp', 'dao', null, null, [K('Đao Quang Như Tuyết', '🔪'), K('Lưỡng Nguyệt Tranh Huy', '🌓', { multi: 2 }), K('Hồng Liên Nghiệp Hỏa', '🗡️', { bonus: 0.4, fx: bleed(0.3, 5) }), K('Lục Căn Thanh Tịnh', '⚔️', { crit: 0.3, bonus: 0.4 }), K('Tu La Tràng Thượng Ngộ Bồ Đề', '🏯', { aoe: 2.5, execute: 0.8, bonus: 0.5 })])],
+      support: ['Hỗ trợ', [C('Thiết Bích Đồng Tường', '🔔', { buffFx: { def: 0.3, dur: 40 }, shield: 0.3 }), C('Thiền Tâm Như Thủy', '📖', { heal: 0.5 }), C('Chung Minh Cốc Ứng', '🛡️', { buffFx: { def: 0.2, dur: 40 }, fx: { reflect: 0.15 } }),
+        C('Phất Thức Trần Ai', '🧘', { buffFx: { atk: 0.25, dur: 40 }, fx: { cleanse: true } }), C('Như Sơn Bất Động', '🪷', { shield: 0.5, buffFx: { def: 0.35, dur: 40 } }), P('Đại Hải Triều Âm', '🦁', { aoe: 3, stun: 2 }), C('Bồ Đề Bổn Vô Thụ', '☯️', { buffFx: { atk: 0.35, def: 0.25, dur: 40 }, mpGain: 0.3 })]] },
+    vodang: { name: 'Võ Đang', color: '#4a90e2', element: 'tho', desc: 'Lấy nhu thắng cương: chưởng khí đánh xa hoặc kiếm pháp biến hóa.', passive: { dmgPct: 0.08 }, affinity: { str: 1.0, agi: 1.3, vit: 1.0, spi: 1.2 }, routes: [
+      R('chuong', 'Chưởng khí', 'quyen', 5, 'qi', [K('Bạch Vân Xuất Tụ', '☁️'), K('Nhu Thủy Miên Trường', '☯️', { fx: slow(0.3, 4) }), K('Phong Sinh Thủy Khởi', '🌀', { aoe: 2 }), K('Vạn Lưu Quy Hải', '🌪️', { aoe: 2.5, fx: { pull: true } }), K('Âm Dương Luân Chuyển Định Càn Khôn', '✴️', { aoe: 3, bonus: 0.6, stun: 1.5 })]),
+      R('kiem', 'Kiếm pháp', 'kiem', null, null, [K('Tùng Hạc Diên Niên', '🗡️'), K('Lưỡng Ngạn Viên Thanh', '🕊️', { multi: 2 }), K('Thất Tinh Liên Châu', '✨', { aoe: 2, fx: slow(0.4, 5) }), K('Tử Điện Thanh Sương', '🐢', { bonus: 0.5, crit: 0.25 }), K('Vân Thâm Bất Tri Xứ', '⚔️', { execute: 0.9, multi: 3 })])],
+      support: ['Hỗ trợ', [C('Thuần Dương Nhất Khí', '☀️', { buffFx: { atk: 0.25, dur: 40 } }), C('Tọa Vong Quy Chân', '🧘', { mpGain: 0.5 }), C('Phong Quá Vô Ngân', '🪽', { buffFx: { def: 0.15, dur: 40 }, fx: { dodge: 0.2 } }),
+        P('Tứ Lạng Bạt Thiên Cân', '🧲', { aoe: 2, fx: { pull: true, slow: { pct: 0.3, t: 4 } } }), C('Thiên Nhân Hợp Nhất', '🏔️', { buffFx: { atk: 0.3, dur: 40 }, mpGain: 0.3 }), P('Ngũ Lôi Oanh Đỉnh', '⚡', { stun: 2, bonus: 0.3 }), C('Đạo Pháp Tự Nhiên', '🌅', { buffFx: { atk: 0.35, def: 0.2, dur: 40 }, shield: 0.25 })]] },
+    caibang: { name: 'Cái Bang', color: '#9a7a3a', element: 'hoa', desc: 'Chưởng pháp dũng mãnh hoặc bổng pháp quái dị, chịu đòn giỏi.', passive: { hpPct: 0.08, dmgPct: 0.05 }, affinity: { str: 1.3, agi: 1.0, vit: 1.4, spi: 0.7 }, routes: [
+      R('chuong', 'Chưởng pháp', 'quyen', null, null, [K('Lạc Phách Giang Hồ', '✋'), K('Túy Ngọa Sa Trường', '🍶', { fx: { knock: 2 } }), K('Tam Bôi Thổ Nhiên Nặc', '💥', { multi: 3 }), K('Long Đằng Tứ Hải', '🐉', { stun: 2, bonus: 0.5 }), K('Hoàng Hà Chi Thủy Thiên Thượng Lai', '🌋', { aoe: 3, stun: 2, bonus: 0.8, fx: { knock: 3 } })]),
+      R('bong', 'Bổng pháp', 'con', null, null, [K('Trúc Trượng Mang Hài', '🎋'), K('Phong Xuy Thảo Đê', '🪢', { fx: slow(0.25, 4) }), K('Thu Phong Tảo Diệp', '🍂', { aoe: 2, lifesteal: 0.2 }), K('Bàn Căn Thác Tiết', '🕸️', { bonus: 0.3, poison: psn(0.45, 6), fx: { root: { t: 3 } } }), K('Thiên Nhai Hà Xứ Vô Phương Thảo', '🐲', { aoe: 3, bonus: 0.5, poison: psn(0.6, 8) })])],
+      support: ['Hỗ trợ', [C('Tửu Nhập Hào Trường', '🍺', { buffFx: { atk: 0.25, dur: 40 } }), C('Nhất Biều Thanh Thủy', '🍃', { heal: 0.4 }), C('Đồng Bì Thiết Cốt', '🪨', { buffFx: { def: 0.3, dur: 40 } }),
+        P('Tứ Hải Giai Huynh Đệ', '📣', { aoe: 3, fx: { atkDown: { pct: 0.15, t: 6 } } }), C('Túy Lý Càn Khôn', '🥴', { buffFx: { def: 0.15, dur: 40 }, fx: { dodge: 0.25 } }), C('Hồ Trung Nhật Nguyệt', '🩸', { buffFx: { atk: 0.2, dur: 40 }, heal: 0.3 }), C('Thiên Hạ Đại Đồng', '📯', { buffFx: { atk: 0.35, def: 0.2, dur: 40 }, shield: 0.2 })]] },
+    nga_mi: { name: 'Nga Mi', color: '#e87fb4', element: 'thuy', desc: 'Nội lực dồi dào: chưởng pháp đánh xa, kiếm pháp thanh thoát, giỏi hồi phục.', passive: { mpPct: 0.2 }, affinity: { str: 0.7, agi: 1.0, vit: 1.0, spi: 1.6 }, routes: [
+      R('chuong', 'Chưởng pháp', 'quyen', 5, 'qi', [K('Thu Thủy Trường Thiên', '💧'), K('Tế Vũ Như Ti', '🪷', { fx: { atkDown: { pct: 0.15, t: 6 } } }), K('Nga Mi Sơn Nguyệt', '❄️', { aoe: 2 }), K('Thủy Nguyệt Kính Hoa', '🌿', { aoe: 2.5, fx: { root: { t: 2 } } }), K('Vạn Lại Thử Đô Tịch', '🔔', { aoe: 3.5, bonus: 0.4, fx: { silence: { t: 4 } } })]),
+      R('kiem', 'Kiếm pháp', 'kiem', null, null, [K('Liễu Lục Đào Hồng', '🌸'), K('Hồ Điệp Xuyên Hoa', '🌫️', { multi: 2 }), K('Kim Đỉnh Phật Quang', '🔆', { bonus: 0.35, crit: 0.2 }), K('Bộ Bộ Sinh Liên', '🗡️', { aoe: 2, fx: slow(0.3, 4) }), K('Hoa Khai Kiến Phật Ngộ Vô Sinh', '💮', { aoe: 3, bonus: 0.5, lifesteal: 0.15 })])],
+      support: ['Hỗ trợ', [C('Từ Hàng Phổ Độ', '💗', { heal: 0.3 }), C('Dương Chi Cam Lộ', '💦', { heal: 0.5, fx: { cleanse: true } }), C('Bát Nhã Tâm Quang', '✨', { buffFx: { atk: 0.2, def: 0.2, dur: 40 } }),
+        C('Thanh Tuyền Thạch Thượng Lưu', '📿', { mpGain: 0.5 }), C('Khô Mộc Phùng Xuân', '🌺', { heal: 0.7, shield: 0.15 }), C('Xuất Nê Bất Nhiễm', '🌙', { buffFx: { def: 0.2, dur: 40 }, fx: { dodge: 0.2, cleanse: true } }), C('Thiên Giang Hữu Thủy Thiên Giang Nguyệt', '🙏', { heal: 0.8, shield: 0.25 })]] },
+    duongmon: { name: 'Đường Môn', color: '#44b86a', element: 'moc', desc: 'Ám khí đánh xa: phi đao, phi tiêu tẩm độc, nỏ liên châu và cạm bẫy.', passive: { dmgPct: 0.1 }, affinity: { str: 1.1, agi: 1.6, vit: 0.7, spi: 1.0 }, routes: [
+      R('phidao', 'Phi đao', 'phidao', null, null, [K('Phi Hoa Trích Diệp', '🔪'), K('Lưỡng Điểm Hàn Tinh', '⛓️', { multi: 2 }), K('Hồi Phong Lạc Nhạn', '🌀', { aoe: 2 }), K('Tàn Dương Như Huyết', '🌇', { crit: 0.3, bonus: 0.45, fx: bleed(0.4, 6) }), K('Thục Đạo Nan Ư Thướng Thanh Thiên', '🎆', { multi: 4, crit: 0.3, bonus: 0.4 })]),
+      R('phitieu', 'Phi tiêu', 'phitieu', null, null, [K('Truy Phong Trục Ảnh', '🎯'), K('Thanh Trúc Xà Nhi', '☠️', { poison: psn(0.4, 6) }), K('Mai Hoa Tam Lộng', '🌼', { multi: 3, poison: psn(0.35, 6) }), K('Hoàng Phong Vĩ Châm', '📌', { bonus: 0.3, fx: { root: { t: 3 } } }), K('Mãn Thành Phong Vũ Cận Trùng Dương', '🌧️', { aoe: 3, bonus: 0.3, poison: psn(0.5, 8) })]),
+      R('no', 'Nỏ', 'no', null, null, [K('Tiễn Tại Huyền Thượng', '🏹'), K('Bách Bộ Xuyên Dương', '🪶', { bonus: 0.3, crit: 0.15 }), K('Kim Thạch Vi Khai', '🛡️', { bonus: 0.2, fx: { defDown: { pct: 0.25, t: 8 } } }), K('Lưu Tinh Truy Nguyệt', '💣', { aoe: 2.5, bonus: 0.4 }), K('Cầm Tặc Tiên Cầm Vương', '🎯', { execute: 1.2, crit: 0.5 })])],
+      support: ['Cạm bẫy', [P('Kinh Cức Mãn Đồ', '⚙️', { aoe: 2, fx: slow(0.35, 5) }), P('Ô Yên Chướng Khí', '🌫️', { aoe: 2.5, poison: psn(0.45, 7) }), P('Ung Trung Tróc Miết', '🪤', { bonus: 0.2, fx: { root: { t: 3 } } }),
+        C('Ẩn Tích Tàng Hình', '🥷', { buffFx: { atk: 0.2, dur: 40 }, fx: { dodge: 0.25 } }), P('Bình Địa Kinh Lôi', '🧨', { aoe: 3, bonus: 0.5, stun: 1 }), P('Thiên La Địa Võng', '🕸️', { aoe: 3, fx: { root: { t: 3 }, slow: { pct: 0.4, t: 5 } } }), C('Vạn Vô Nhất Thất', '📜', { buffFx: { atk: 0.35, dur: 40 }, mpGain: 0.2 })]] },
+    ngudoc: { name: 'Ngũ Độc', color: '#7ac943', element: 'moc', desc: 'Dùng độc làm vũ khí: độc chưởng, đao tẩm độc và bùa chú bào mòn kẻ địch.', passive: { dmgPct: 0.06, hpPct: 0.06 }, affinity: { str: 1.0, agi: 1.2, vit: 0.9, spi: 1.2 }, routes: [
+      R('chuong', 'Độc chưởng', 'quyen', 4, 'qi', [K('Thanh Xà Thổ Tín', '🐍', { poison: psn(0.35, 6) }), K('Tri Chu Kết Võng', '🕷️', { poison: psn(0.4, 6), fx: slow(0.3, 4) }), K('Miêu Cương Lam Chướng', '🦎', { aoe: 2, poison: psn(0.45, 7) }), K('Thất Bộ Đoạn Trường', '💀', { stun: 1.5, poison: psn(0.6, 8) }), K('Kinh Trập Xuân Lôi Vạn Cổ Sinh', '☣️', { aoe: 3, bonus: 0.4, poison: psn(0.8, 10) })]),
+      R('dao', 'Đao pháp', 'dao', null, null, [K('Độc Hạt Hồi Câu', '🦂'), K('Xuân Tàm Thổ Ti', '🐛', { poison: psn(0.35, 6) }), K('Hủ Thảo Vi Huỳnh', '🍄', { aoe: 2, fx: { atkDown: { pct: 0.15, t: 6 } } }), K('Huyết Nhiễm Đồ Mi', '🩸', { lifesteal: 0.3, bonus: 0.4 }), K('Thử Hận Miên Miên Vô Tuyệt Kỳ', '⚔️', { execute: 0.9, bonus: 0.3, poison: psn(0.6, 8) })])],
+      support: ['Bùa chú', [P('Trang Chu Mộng Điệp', '😵', { fx: slow(0.3, 5) }), P('Hồn Phi Phách Tán', '📜', { fx: { atkDown: { pct: 0.25, t: 8 } } }), P('Kim Thiền Thoát Xác', '🪬', { fx: { defDown: { pct: 0.25, t: 8 } } }),
+        C('Thiềm Cung Chiết Quế', '🐸', { buffFx: { atk: 0.28, dur: 40 } }), P('Hàm Sa Xạ Ảnh', '🤐', { poison: psn(0.4, 6), fx: { silence: { t: 4 } } }), P('Bách Cổ Xuyên Tâm', '🪲', { aoe: 2.5, poison: psn(0.6, 9) }), C('Dĩ Độc Công Độc', '🧪', { buffFx: { atk: 0.35, dur: 40 }, mpGain: 0.3 })]] },
+    minhgiao: { name: 'Minh Giáo', color: '#e0452b', element: 'hoa', desc: 'Thánh hỏa thiêu rụi mọi thứ: đao lửa cận chiến hoặc chưởng lửa diện rộng.', passive: { dmgPct: 0.1 }, affinity: { str: 1.5, agi: 0.8, vit: 1.0, spi: 1.1 }, routes: [
+      R('dao', 'Đao lửa', 'dao', null, null, [K('Hỏa Thụ Ngân Hoa', '🔥', { fx: burn(0.3, 4) }), K('Phong Hỏa Liên Thiên', '🐉', { aoe: 2, fx: burn(0.3, 5) }), K('Phần Cầm Chử Hạc', '🌋', { bonus: 0.45, fx: burn(0.4, 5) }), K('Nhật Nguyệt Đồng Huy', '⚔️', { multi: 2, crit: 0.25, fx: burn(0.4, 5) }), K('Dã Hỏa Thiêu Bất Tận', '☄️', { aoe: 3, bonus: 0.7, execute: 0.5, fx: burn(0.7, 7) })]),
+      R('chuong', 'Chưởng lửa', 'quyen', 5, 'qi', [K('Xích Nhật Viêm Viêm', '🌞', { fx: burn(0.3, 4) }), K('Kiêu Dương Như Hỏa', '🔆', { stun: 1 }), K('Hỏa Thiêu Xích Bích', '🎡', { aoe: 2.5, fx: burn(0.4, 5) }), K('Phượng Hoàng Niết Bàn', '🕯️', { bonus: 0.5, fx: burn(0.5, 6) }), K('Trường Hà Lạc Nhật Viên', '🎇', { aoe: 3.5, bonus: 0.6, fx: burn(0.6, 6) })])],
+      support: ['Hỗ trợ', [C('Hùng Tâm Như Hỏa', '♨️', { buffFx: { atk: 0.25, dur: 40 } }), C('Dục Hỏa Kim Thân', '🧱', { buffFx: { def: 0.25, dur: 40 }, fx: { reflect: 0.2 } }), C('Hôi Tẫn Phục Nhiên', '❤️', { heal: 0.4 }),
+        P('Tinh Hỏa Liêu Nguyên', '🔥', { aoe: 3, fx: burn(0.45, 6) }), C('Chân Kim Bất Phạ Hỏa', '🌀', { buffFx: { atk: 0.2, def: 0.25, dur: 40 }, fx: { reflect: 0.15 } }), P('Liệt Nhật Đương Không', '⚖️', { stun: 2, bonus: 0.4 }), C('Nhất Luân Hồng Nhật Chiếu Sơn Hà', '📯', { buffFx: { atk: 0.35, def: 0.2, dur: 40 }, shield: 0.2 })]] },
+    hoason: { name: 'Hoa Sơn', color: '#c9b037', element: 'kim', desc: 'Kiếm tông thượng thừa: kiếm cận chiến bạo phát, hoặc phóng kiếm khí đánh xa.', passive: { dmgPct: 0.12 }, affinity: { str: 1.4, agi: 1.3, vit: 0.8, spi: 0.9 }, routes: [
+      R('kiem', 'Kiếm pháp', 'kiem', null, null, [K('Thanh Phong Phất Liễu', '🗡️'), K('Tùng Gian Minh Nguyệt', '🌲', { fx: bleed(0.3, 5) }), K('Nhạn Quá Trường Không', '🪶', { aoe: 2, bonus: 0.2 }), K('Kinh Lôi Phá Hiểu', '🏔️', { stun: 1.5, bonus: 0.6 }), K('Vạn Lý Hoa Sơn Nhất Kiếm Hàn', '⚔️', { multi: 4, crit: 0.4, fx: bleed(0.45, 7) })]),
+      R('kiemkhi', 'Kiếm khí', 'kiem', 6, 'kiemkhi', [K('Hàn Quang Phá Vụ', '🌈'), K('Tử Khí Đông Lai', '🌅', { bonus: 0.25 }), K('Kiếm Ảnh Lưu Vân', '💫', { multi: 2, fx: bleed(0.3, 5) }), K('Tinh Hà Đảo Quải', '💢', { execute: 1.0 }), K('Ngũ Nhạc Vân Khai Vạn Kiếm Quy', '⛰️', { aoe: 3, bonus: 0.6, fx: { defDown: { pct: 0.3, t: 10 } } })])],
+      support: ['Hỗ trợ', [C('Triêu Dương Tử Khí', '🌄', { buffFx: { atk: 0.3, dur: 40 } }), C('Cổ Tỉnh Vô Ba', '🍀', { mpGain: 0.4 }), C('Đạp Tuyết Vô Ngân', '👁️', { buffFx: { atk: 0.2, dur: 40 }, fx: { dodge: 0.15 } }),
+        C('Xuân Phong Hóa Vũ', '🍃', { heal: 0.35 }), C('Kiếm Ý Lăng Vân', '☁️', { buffFx: { atk: 0.35, dur: 40 } }), P('Thiên Quân Nhất Phát', '⚡', { aoe: 2.5, stun: 1.5 }), C('Nhất Lãm Chúng Sơn', '🏆', { buffFx: { atk: 0.4, def: 0.15, dur: 40 } })]] },
+    conlon: { name: 'Côn Lôn', color: '#6fc3e8', element: 'tho', desc: 'Băng tuyết Côn Lôn: đao kiếm làm chậm, đóng băng, bùa chú gọi băng và sét.', passive: { mpPct: 0.12, dmgPct: 0.04 }, affinity: { str: 0.9, agi: 0.9, vit: 1.3, spi: 1.3 }, routes: [
+      R('dao', 'Đao pháp', 'dao', null, null, [K('Bắc Phong Quyển Địa', '🌬️', { fx: slow(0.2, 3) }), K('Hồ Thiên Bát Nguyệt', '🏔️', { bonus: 0.3 }), K('Thiên Sơn Điểu Phi Tuyệt', '🧊', { aoe: 2, fx: { freeze: { t: 1 } } }), K('Tuyết Ủng Lam Quan', '⛰️', { stun: 2, bonus: 0.5 }), K('Thiên Thụ Vạn Thụ Lê Hoa Khai', '🌨️', { aoe: 3, bonus: 0.6, fx: { freeze: { t: 2 }, slow: { pct: 0.4, t: 5 } } })]),
+      R('kiem', 'Kiếm pháp', 'kiem', null, null, [K('Ngọc Thụ Quỳnh Chi', '❄️'), K('Tuyết Nê Hồng Trảo', '🌌', { multi: 2 }), K('Băng Hồ Thu Nguyệt', '💎', { fx: { freeze: { t: 1.5 } } }), K('Ngân Hà Lạc Cửu Thiên', '☄️', { aoe: 2.5, crit: 0.2 }), K('Dục Độ Hoàng Hà Băng Tắc Xuyên', '🗻', { execute: 0.8, bonus: 0.5, fx: { freeze: { t: 2 } } })])],
+      support: ['Bùa chú', [P('Hàn Lộ Ngưng Sương', '🧊', { fx: slow(0.4, 4) }), P('Tình Thiên Phích Lịch', '⚡', { stun: 1.5, bonus: 0.2 }), C('Băng Thanh Ngọc Khiết', '⛄', { buffFx: { def: 0.35, dur: 40 } }),
+        P('Phong Tuyết Dạ Quy Nhân', '🌨️', { aoe: 3, fx: slow(0.5, 5) }), P('Lôi Đình Vạn Quân', '🌩️', { aoe: 2.5, stun: 2, bonus: 0.4 }), C('Vạn Tải Huyền Băng', '🛡️', { shield: 0.45, buffFx: { def: 0.3, dur: 40 } }), P('Hãn Hải Lan Can Bách Trượng Băng', '💠', { aoe: 3.5, bonus: 0.4, fx: { freeze: { t: 2.5 } } })]] },
+    como: { name: 'Cổ Mộ', color: '#b9a3e3', element: 'thuy', desc: 'Võ học ẩn mình trong mộ cổ: song kiếm nhanh như gió, dây lụa trói buộc từ xa.', passive: { mpPct: 0.15, dmgPct: 0.05 }, affinity: { str: 0.7, agi: 1.2, vit: 0.9, spi: 1.5 }, routes: [
+      R('song', 'Song kiếm', 'song', null, null, [K('Song Yến Phân Phi', '🌙', { multi: 2 }), K('Lạc Diệp Truy Phong', '🕊️', { multi: 2, crit: 0.15 }), K('Hoa Vũ Mãn Thiên', '🌸', { aoe: 2, multi: 2 }), K('Hàn Đàm Ánh Nguyệt', '👯', { multi: 3, fx: bleed(0.4, 5) }), K('Nhất Niệm Tương Tư Lưỡng Kiếm Hàn', '🌑', { multi: 4, crit: 0.3, execute: 0.6 })]),
+      R('lua', 'Dây lụa', 'lua', null, null, [K('Thủy Tụ Lưu Vân', '🎀'), K('Thiên Ti Vạn Lũ', '🪢', { fx: { root: { t: 2 } } }), K('Yên Lung Hàn Thủy', '🌫️', { aoe: 2, fx: slow(0.3, 4) }), K('Nguyệt Dẫn Triều Sinh', '🌊', { bonus: 0.4, fx: { pull: true } }), K('Nguyệt Lạc Ô Đề Sương Mãn Thiên', '🕸️', { aoe: 3, bonus: 0.4, fx: { silence: { t: 4 }, slow: { pct: 0.3, t: 5 } } })])],
+      support: ['Hỗ trợ', [C('Băng Tâm Ngọc Cốt', '📜', { buffFx: { atk: 0.2, def: 0.2, dur: 40 } }), C('Hàn Ngọc Tẩy Trần', '🛏️', { heal: 0.4, fx: { cleanse: true } }), C('Ám Hương Phù Động', '🍂', { buffFx: { def: 0.15, dur: 40 }, fx: { dodge: 0.25 } }),
+        C('Tĩnh Thủy Lưu Thâm', '🌑', { mpGain: 0.5 }), C('Ngọc Phong Cam Lộ', '🍯', { heal: 0.5, mpGain: 0.2 }), P('Hoa Gian Ẩn Thích', '🐝', { poison: psn(0.5, 8), fx: slow(0.3, 5) }), C('Thiên Trường Địa Cửu', '📕', { buffFx: { atk: 0.35, def: 0.2, dur: 40 }, mpGain: 0.3 })]] },
+  };
+  const FIELDS = ['stun', 'aoe', 'poison', 'heal', 'buffFx', 'shield', 'lifesteal', 'multi', 'crit', 'execute', 'mpGain', 'fx'];
+  const mk = (sid, s, id, k, tier, o) => {
+    const n = tier / 10, sk = Object.assign({ id, name: k.name, tier, sect: sid, maxRank: 6 + Math.floor(tier / 20), mpCost: Math.round(8 + (n - 1) * 7), cooldown: +(1.2 + (n - 1) * 0.8).toFixed(1), element: s.element, icon: k.icon }, o);
+    sk.dmgMult = +((1.2 + n * 0.35) * 1.1 * (o.dmgK || 1) + (k.bonus || 0)).toFixed(2); delete sk.dmgK;
+    for (const f of FIELDS) if (k[f] !== undefined) sk[f] = k[f];
+    D.Skills[id] = sk; return id;
   };
   const out = {};
-  for (const [id, s] of Object.entries(SECTS)) {
-    const ids = [];
-    s.skills.forEach((k, i) => {
-      const sid = `${id}_${tiers[i]}`, base = 1.2 + (i + 1) * 0.35;
-      const sk = { id: sid, name: k.name, weapon: k.weapon, tier: tiers[i], sect: id, maxRank: 7 + Math.floor((i + 1) / 2), mpCost: 8 + i * 7, cooldown: 1.2 + i * 0.8, dmgMult: +(base * 1.1 + (k.bonus || 0)).toFixed(2), element: s.element, range: 3 + (i > 2 ? 1 : 0), icon: k.icon };
-      for (const f of ['stun', 'aoe', 'poison', 'heal', 'buffFx', 'shield', 'lifesteal', 'multi', 'crit', 'execute', 'mpGain']) if (k[f] !== undefined) sk[f] = k[f];
-      if (k.weapon === 'chung') { sk.cooldown = 8 + i * 2; sk.element = null; }
-      D.Skills[sid] = sk; ids.push(sid);
+  for (const [sid, s] of Object.entries(SECTS)) {
+    const routes = s.routes.map(r => {
+      const wt = W[r.weapon], range = r.range || wt.range, far = range >= 5;
+      return { id: r.id, kind: 'weapon', name: r.name, weapon: r.weapon, range, style: r.style || wt.style,
+        skills: r.skills.map((k, i) => mk(sid, s, `${sid}_${r.id}_${RT[i]}`, k, RT[i], { weapon: r.weapon, route: r.id, style: r.style || wt.style, range: range + (!far && RT[i] >= 50 ? 1 : 0), dmgK: far ? 0.85 : 1 })) };
     });
-    out[id] = { id, name: s.name, color: s.color, element: s.element, desc: s.desc, passive: s.passive, affinity: s.affinity, skills: ids };
+    const [sname, sup] = s.support;
+    routes.push({ id: 'ht', kind: 'support', name: sname, weapon: null, skills: sup.map((k, i) => {
+      const o = { weapon: k.kind, route: 'ht', range: k.kind === 'phap' ? 5 : 3, style: k.kind === 'phap' ? 'charm' : 'aura', dmgK: 0.75 };
+      if (SUF[i]) o.choice = `c${ST[i]}`;
+      const id = mk(sid, s, `${sid}_ht_${ST[i]}${SUF[i]}`, k, ST[i], o), sk = D.Skills[id];
+      if (k.kind === 'chung') { sk.cooldown = 8 + ST[i] / 10 * 2; sk.element = null; } else sk.cooldown = +(4 + ST[i] / 10).toFixed(1);
+      return id;
+    }) });
+    out[sid] = { id: sid, name: s.name, color: s.color, element: s.element, desc: s.desc, passive: s.passive, affinity: s.affinity, routes, skills: routes.flatMap(r => r.skills) };
   }
   D.Sects = out;
 })();

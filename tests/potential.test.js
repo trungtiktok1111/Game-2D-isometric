@@ -45,26 +45,26 @@ test('skill points only go into the sect skills; the four basic skills are free 
   const q = lv(40, 'thieulam'); assert.equal(G.Skills.canLearn(q, 'dao_20').reason, 'sectOnly'); assert.equal(G.Skills.canLearn(q, 'quyen_0').reason, 'sectOnly');
   assert.equal(G.Skills.canLearn(q, D.Sects.thieulam.skills[0]).ok, true); const pts = q.skillPoints; assert.ok(G.Skills.learn(q, D.Sects.thieulam.skills[0])); assert.equal(q.skillPoints, pts - 1);
 });
-test('each sect now has eight skills (Lv10…Lv80) with a mechanic mix of its own', () => {
+test('each sect has 2-3 weapon routes plus a support row (17-22 skills) with a mechanic mix of its own', () => {
   const MECH = ['stun', 'aoe', 'poison', 'heal', 'shield', 'lifesteal', 'multi', 'crit', 'execute', 'mpGain'], sig = {};
   for (const [id, s] of Object.entries(D.Sects)) {
-    assert.equal(s.skills.length, 8, id); assert.deepEqual(s.skills.map(k => D.Skills[k].tier), [10, 20, 30, 40, 50, 60, 70, 80], id);
-    const m = new Set(); for (const k of s.skills) for (const f of MECH) if (D.Skills[k][f]) m.add(f); assert.ok(m.size >= 3, id + ' uses ' + m.size + ' mechanics'); sig[id] = [...m].sort().join('+');
+    assert.ok(s.skills.length >= 17 && s.skills.length <= 22, id + ' ' + s.skills.length); for (const r of s.routes) assert.deepEqual(r.skills.map(k => D.Skills[k].tier), r.kind === 'weapon' ? [10, 20, 35, 50, 70] : [15, 30, 30, 45, 60, 60, 80], id + '/' + r.id);
+    const m = new Set(); for (const k of s.skills) for (const f of MECH) if (D.Skills[k][f]) m.add(f); assert.ok(m.size >= 3, id + ' uses ' + m.size + ' mechanics'); sig[id] = [...m].sort().join('+') + '|' + s.routes.map(r => r.weapon).join(',');
   }
-  assert.equal(new Set(Object.values(sig)).size, 10, 'no two sects share the same mechanic set: ' + JSON.stringify(sig));
+  assert.equal(new Set(Object.values(sig)).size, 10, 'no two sects share the same mechanic set and routes: ' + JSON.stringify(sig));
 });
 test('new mechanics: shield absorbs damage, lifesteal heals, multi hits several times, execute bites wounded foes, mpGain refills MP', () => {
-  G.Map.load('huongthuy'); const find = f => Object.values(D.Skills).find(s => s.sect && s[f]); const old = G.Util.rand; G.Util.rand = () => 0;
-  { const sk = find('shield'), p = lv(80, sk.sect); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999; p.hp = p.maxHp(); const ctx = mk(p, [['heo_trang', 11, 20]]);
+  G.Map.load('huongthuy'); const find = f => Object.values(D.Skills).find(s => s.sect && s[f]), arm = (p, sk) => { const it = Object.values(D.Items).find(i => i.wtype === sk.weapon); p.equipment.weapon = it ? { id: it.id, dur: 99 } : null; return p; }; const old = G.Util.rand; G.Util.rand = () => 0;
+  { const sk = find('shield'), p = arm(lv(80, sk.sect), sk); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999; p.hp = p.maxHp(); const ctx = mk(p, [['heo_trang', 11, 20]]);
     assert.equal(G.Skills.use(p, 0, null, ctx).ok, true); assert.ok(p.shield > 0, 'shield up'); const hp = p.hp, sh = p.shield; G.Combat.damagePlayer(ctx, 20, null); assert.equal(p.hp, hp, 'shield soaked it'); assert.ok(p.shield < sh); }
-  { const sk = find('lifesteal'), p = lv(80, sk.sect); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999; p.hp = 5; const ctx = mk(p, [['heo_trang', 11, 20]]); ctx.monsters[0].hp = ctx.monsters[0].maxHp = 99999;
+  { const sk = find('lifesteal'), p = arm(lv(80, sk.sect), sk); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999; p.hp = 5; const ctx = mk(p, [['heo_trang', 11, 20]]); ctx.monsters[0].hp = ctx.monsters[0].maxHp = 99999;
     assert.equal(G.Skills.use(p, 0, ctx.monsters[0], ctx).ok, true); assert.ok(p.hp > 5, 'healed by damage dealt'); }
-  { const sk = find('multi'), p = lv(80, sk.sect), hits = []; G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999; const ctx = mk(p, [['heo_trang', 11, 20]]); ctx.monsters[0].hp = ctx.monsters[0].maxHp = 99999; const f = G.Events.on('damage', e => hits.push(e));
+  { const sk = find('multi'), p = arm(lv(80, sk.sect), sk), hits = []; G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999; const ctx = mk(p, [['heo_trang', 11, 20]]); ctx.monsters[0].hp = ctx.monsters[0].maxHp = 99999; const f = G.Events.on('damage', e => hits.push(e));
     G.Skills.use(p, 0, ctx.monsters[0], ctx); assert.ok(hits.length >= sk.multi, 'hits ' + hits.length + ' of ' + sk.multi); }
-  { const sk = find('execute'), p = lv(80, sk.sect); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999;
+  { const sk = find('execute'), p = arm(lv(80, sk.sect), sk); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = 9999;
     const run = frac => { G.Skills.reset(); p.mp = 9999; const ctx = mk(p, [['heo_trang', 11, 20]]), m = ctx.monsters[0]; m.maxHp = 99999; m.hp = m.maxHp * frac; const h0 = m.hp; G.Skills.use(p, 0, m, ctx); return h0 - m.hp; };
     const avg = f => { let t = 0; for (let i = 0; i < 16; i++) t += run(f); return t / 16; };   // trung bình nhiều lần: một đòn đơn lẻ có thể trượt hoặc chí mạng
     assert.ok(avg(0.2) > avg(0.9) * (1 + sk.execute * 0.5), 'more damage on a wounded target'); }
-  { const sk = find('mpGain'), p = lv(80, sk.sect); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = sk.mpCost; const ctx = mk(p, [['heo_trang', 11, 20]]); G.Skills.use(p, 0, null, ctx); assert.ok(p.mp > p.maxMp() * sk.mpGain * 0.5, 'mp refilled'); }
+  { const sk = find('mpGain'), p = arm(lv(80, sk.sect), sk); G.Skills.reset(); p.learnedSkills[sk.id] = 1; p.skillBar[0] = sk.id; p.mp = sk.mpCost; const ctx = mk(p, [['heo_trang', 11, 20]]); G.Skills.use(p, 0, null, ctx); assert.ok(p.mp > p.maxMp() * sk.mpGain * 0.5, 'mp refilled'); }
   G.Util.rand = old;
 });

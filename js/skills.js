@@ -10,6 +10,7 @@
     if (!s.sect) return { ok: false, reason: 'sectOnly' };   // điểm kỹ năng chỉ cộng vào võ công môn phái; võ công cơ bản (cấp 0) học sẵn
     if (p.sect !== s.sect) return { ok: false, reason: 'sect' };
     if (p.level < Math.max(1, s.tier)) return { ok: false, reason: 'level' };
+    if (s.choice && Object.keys(p.learnedSkills).some(k => k !== id && def(k) && def(k).sect === s.sect && def(k).choice === s.choice)) return { ok: false, reason: 'choice' };   // nút chọn 1 trong 2
     if (p.skillPoints <= 0) return { ok: false, reason: 'noPoints' };
     return { ok: true };
   };
@@ -27,6 +28,9 @@
     if (id !== null) { const o = p.skillBar.indexOf(id); if (o >= 0) p.skillBar[o] = null; }
     p.skillBar[slot] = id; return true;
   };
+  // binh khí đang cầm có hợp chiêu không: chiêu lộ tuyến môn phái cần đúng loại; võ công cơ bản, nội công ('chung'), thuật pháp ('phap') thì không cần
+  S.heldType = p => { const w = p.equipment && p.equipment.weapon, it = w && G.Data.Items[w.id]; return (it && it.wtype) || null; };
+  S.weaponOk = (p, s) => !s.sect || !G.Data.WeaponTypes[s.weapon] || S.heldType(p) === s.weapon;
   S.cooldownLeft = (slot, p) => { const bar = p ? p.skillBar : S._bar; return (bar && cd[bar[slot]]) || 0; };
   S.cooldownOf = id => cd[id] || 0;
   S.use = function (p, slot, target, ctx) {
@@ -35,6 +39,7 @@
     const s = def(id), rank = p.learnedSkills[id] || 1;
     if (G.Status) { if (G.Status.cantAct(p)) return { ok: false, reason: 'stunned' }; if (G.Status.silenced(p)) return { ok: false, reason: 'silenced' }; }
     if ((cd[id] || 0) > 0) return { ok: false, reason: 'cooldown' };
+    if (!S.weaponOk(p, s)) return { ok: false, reason: 'weapon' };
     if (p.mp < s.mpCost) return { ok: false, reason: 'mp' };
     const buff = s.weapon === 'chung';
     if (!buff) {

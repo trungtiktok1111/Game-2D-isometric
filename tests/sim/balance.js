@@ -7,13 +7,17 @@ function makePlayer(G, level, o) {
   const D = G.Data, p = new G.Entities.Player({ tile: { x: 10, y: 20 }, level });
   p.sect = o.sect; p.potential = 5 * level; p.skillPoints = level; G.Stats.suggest(p);
   const items = Object.values(D.Items), cap = Math.max(1, level - o.gearLag);
-  for (const [slot, type] of SLOTS) { const c = items.filter(i => i.type === type && (i.reqLevel || 1) <= cap && !i.set).sort((a, b) => (b.reqLevel || 1) - (a.reqLevel || 1))[0]; if (c) p.equipment[slot] = { id: c.id, dur: c.durability }; }
+  // lộ tuyến: theo vũ khí ép (o.weapon) hoặc o.route, mặc định lộ tuyến đầu của phái; vũ khí mặc là loại của lộ tuyến đó
+  const routes = (D.Sects[p.sect] && D.Sects[p.sect].routes) || [], route = routes.find(r => o.weapon ? r.weapon === D.Items[o.weapon].wtype : r.id === o.route) || routes[0];
+  for (const [slot, type] of SLOTS) { const c = items.filter(i => i.type === type && (i.reqLevel || 1) <= cap && !i.set && (type !== 'weapon' || !route || i.wtype === route.weapon)).sort((a, b) => (b.reqLevel || 1) - (a.reqLevel || 1))[0]; if (c) p.equipment[slot] = { id: c.id, dur: c.durability }; }
   if (o.weapon) p.equipment.weapon = { id: o.weapon, dur: D.Items[o.weapon].durability };
   if (o.weaponDur != null && p.equipment.weapon) p.equipment.weapon.dur = o.weaponDur;   // vũ khí hỏng (dur 0)   // thử người chơi cầm vũ khí kém
   // học kỹ năng của phái: lần lượt các kỹ năng đủ cấp, dồn điểm vào kỹ năng tấn công mạnh nhất còn lại
-  const sk = Object.values(D.Skills).filter(s => s.sect === p.sect).sort((a, b) => a.tier - b.tier);
+  const sk = Object.values(D.Skills).filter(s => s.sect === p.sect && (!route || s.route === route.id || s.route === 'ht')).sort((a, b) => a.tier - b.tier);
   for (const s of sk) if (p.level >= Math.max(1, s.tier)) G.Skills.learn(p, s.id);
   for (let i = 0; i < 400 && p.skillPoints > 0; i++) { const best = sk.filter(s => G.Skills.canLearn(p, s.id).ok).sort((a, b) => b.dmgMult - a.dmgMult)[0]; if (!best || !G.Skills.learn(p, best.id)) break; }
+  { const mine = Object.keys(p.learnedSkills).map(k => D.Skills[k]).filter(s => s && s.sect), atk = mine.filter(s => s.weapon !== 'chung').sort((a, b) => b.tier - a.tier), buf = mine.filter(s => s.weapon === 'chung').sort((a, b) => b.tier - a.tier);
+    const bar = atk.slice(0, 5).concat(buf.slice(0, 2)).map(s => s.id); for (const k of ['quyen_0', 'dao_0', 'con_0', 'chung_0']) if (bar.length < 9) bar.push(k); p.skillBar = bar.concat(Array(9).fill(null)).slice(0, 9); }   // người chơi đặt chiêu mạnh nhất lên thanh kỹ năng
   if (o.ranks) { Object.assign(p.learnedSkills, o.ranks); p.skillBar = Object.keys(o.ranks).slice(0, 9); }   // ép bậc kỹ năng (thử người chơi cộng kỹ năng dở)
   p.hp = p.maxHp(); p.mp = p.maxMp(); return p;
 }

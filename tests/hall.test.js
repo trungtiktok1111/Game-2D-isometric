@@ -44,7 +44,7 @@ test('treasury: disciples buy potions here at a discount, paid in Ngân Lượng
   p.wallet.luong = 1; const c = I.count(p, 'hp_potion'); pick(p, Dl.open('chuong_mon', p), /Kim Sang Dược/); assert.equal(I.count(p, 'hp_potion'), c, 'nothing without money');
 });
 test('the master reports how far the disciple has come in his sect arts', () => {
-  const p = at('son_mon_ngu_doc', lv(35, 'ngudoc')), n = Dl.open('chuong_mon', p); assert.match(n.text, /0\/8/); 
-  G.Skills.learn(p, D.Sects.ngudoc.skills[0]); assert.match(Dl.open('chuong_mon', p).text, /1\/8/);
+  const p = at('son_mon_ngu_doc', lv(35, 'ngudoc')), n = Dl.open('chuong_mon', p); const N = D.Sects.ngudoc.skills.length; assert.ok(n.text.includes(`0/${N}`), n.text);
+  G.Skills.learn(p, D.Sects.ngudoc.skills[0]); assert.ok(Dl.open('chuong_mon', p).text.includes(`1/${N}`));
 });
 test('(cleanup) restore the map that was loaded before these tests', () => { if (startMap) G.Map.load(startMap); });

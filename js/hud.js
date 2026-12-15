@@ -150,7 +150,7 @@
     R.slots.forEach((sl, i) => {
       const id = p.skillBar[i];
       if (sl.id !== id) { sl.id = id; sl.ic.textContent = id ? G.Data.Skills[id].icon : ''; sl.ic.className = 'ic'; sl.ic.style.backgroundImage = ''; if (id) G.ArtIcons.apply(sl.ic, G.Data.Skills[id]); sl.s.className = 'slot' + (id ? ' has el-' + (G.Data.Skills[id].element || 'none') : ''); }
-      if (id) { const s = G.Data.Skills[id], cd = G.Skills.cooldownOf(id); sl.cd.style.height = (100 * cd / s.cooldown) + '%'; setText(sl.cdt, cd > 0 ? cd.toFixed(1) : ''); setText(sl.n, 'R' + p.learnedSkills[id]); } else { sl.cd.style.height = 0; setText(sl.cdt, ''); setText(sl.n, ''); }
+      if (id) { const s = G.Data.Skills[id], cd = G.Skills.cooldownOf(id); sl.cd.style.height = (100 * cd / s.cooldown) + '%'; setText(sl.cdt, cd > 0 ? cd.toFixed(1) : ''); setText(sl.n, 'R' + p.learnedSkills[id]); sl.s.classList.toggle('noweapon', !G.Skills.weaponOk(p, s)); } else { sl.cd.style.height = 0; setText(sl.cdt, ''); setText(sl.n, ''); }
     });
     setText(R.coord, `${p.tile.x}/${p.tile.y}`); setText(R.mapName, G.Map.areaLabel(p.tile)); setText(R.mapTime, new Date().toTimeString().slice(0, 5));
     acc.buffs += dt; acc.party += dt; acc.mini += dt; acc.quest += dt;

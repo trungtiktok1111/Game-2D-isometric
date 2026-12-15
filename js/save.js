@@ -1,10 +1,12 @@
 (function () {
   const G = globalThis.Game;
-  const S = G.Save = { KEY: 'vltk_demo_save_v1', VERSION: 4 };
+  const S = G.Save = { KEY: 'vltk_demo_save_v1', VERSION: 5 };
   const FIELDS = ['name', 'level', 'exp', 'hp', 'mp', 'stamina', 'skillPoints', 'potential', 'pstats', 'learnedSkills', 'skillBar', 'inventory', 'equipment', 'wallet', 'guild', 'rank', 'guildContrib', 'guildPaid', 'autoCfg', 'party', 'faction', 'milestonesClaimed', 'sect', 'pet', 'stats', 'ach', 'look', 'created', 'dungeon', 'quests', 'pk', 'mapId', 'mounted', 'chest', 'lastTown'];
   const store = () => { try { return globalThis.localStorage || null; } catch (e) { return null; } };
   // Mỗi bước nâng đúng một phiên bản; thêm bước mới ở cuối khi đổi định dạng.
   const STEPS = {
+    4: o => { const ls = Object.assign({}, o.learnedSkills); let back = 0; for (const k of Object.keys(ls)) if (!(G.Data.Skills && G.Data.Skills[k])) { back += ls[k] > 0 ? ls[k] : 0; delete ls[k]; } // v5: võ công môn phái chia lộ tuyến theo binh khí — chiêu cũ bị bỏ, hoàn điểm để học lại
+      return Object.assign(o, { v: 5, learnedSkills: ls, skillPoints: (o.skillPoints || 0) + back, skillBar: Array.isArray(o.skillBar) ? o.skillBar.map(k => (k && ls[k] ? k : null)) : o.skillBar }); },
     3: o => { const ls = Object.assign({ quyen_0: 1, con_0: 1, dao_0: 1, chung_0: 1 }, o.learnedSkills); return Object.assign(o, { v: 4, learnedSkills: ls, potential: 5 * (o.level || 1), pstats: { str: 0, agi: 0, vit: 0, spi: 0 } }); }, // v4: điểm tiềm năng (5 mỗi cấp, tính bù cho nhân vật cũ) + bốn võ công cơ bản học sẵn
     2: o => Object.assign(o, { v: 3 }), // v3: rương chứa đồ + thành trì gần nhất (hai trường mới được làm sạch khi nạp)
     1: o => Object.assign(o, { v: 2 }), // v2: ngoại hình, phó bản, thú cưng, thành tựu (đã được làm sạch khi nạp)

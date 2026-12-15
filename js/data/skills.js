@@ -16,5 +16,11 @@
   });
   G.Data.Skills = S;
   G.Data.SkillTiers = tiers;
-  G.Data.SkillWeapons = { quyen: 'Quyền Pháp', con: 'Côn Pháp', dao: 'Thiếu Lâm Đao', chung: 'Thông dụng khác' };
+  // Loại binh khí: tầm đánh (ô), kiểu hiệu ứng chiêu, kiểu vung tay (Anim.COMBO), có đánh xa không. Chiêu lộ tuyến môn phái chỉ dùng khi cầm đúng loại.
+  G.Data.WeaponTypes = {
+    kiem: { name: 'Kiếm', range: 2, style: 'blade', anim: 'sword' }, dao: { name: 'Đao', range: 2, style: 'blade', anim: 'blade' }, con: { name: 'Côn bổng', range: 3, style: 'staff', anim: 'staff' },
+    quyen: { name: 'Quyền thủ', range: 2, style: 'palm', anim: 'fist' }, song: { name: 'Song kiếm', range: 2, style: 'twin', anim: 'twin' }, lua: { name: 'Dây lụa', range: 4, style: 'ribbon', anim: 'ribbon' },
+    phidao: { name: 'Phi đao', range: 6, style: 'knife', anim: 'throw', ranged: true }, phitieu: { name: 'Phi tiêu', range: 7, style: 'dart', anim: 'throw', ranged: true }, no: { name: 'Nỏ', range: 8, style: 'bolt', anim: 'bow', ranged: true } };
+  G.Data.SkillWeapons = { quyen: 'Quyền thủ', con: 'Côn bổng', dao: 'Đao', kiem: 'Kiếm', song: 'Song kiếm', lua: 'Dây lụa', phidao: 'Phi đao', phitieu: 'Phi tiêu', no: 'Nỏ', chung: 'Nội công (không cần binh khí)', phap: 'Thuật pháp (không cần binh khí)' };
+  G.Data.BASIC_WEAPON_LABEL = { quyen: 'Quyền pháp cơ bản', con: 'Côn pháp cơ bản', dao: 'Đao kiếm cơ bản', chung: 'Nội công cơ bản' };
 })();

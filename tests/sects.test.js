@@ -5,12 +5,11 @@ const E = G.Entities, Sc = G.Sects, D = G.Data;
 const lv = (n, o) => Object.assign(new E.Player({ tile: { x: 10, y: 20 } }), { level: n, skillPoints: 20 }, o || {});
 const mk = (p, defs) => { const monsters = defs.map(([id, x, y]) => new E.Monster(D.Monsters[id], x, y)); const ctx = { player: p, monsters, drops: [] }; G.Combat.ctx = ctx; return ctx; };
 
-test('ten sects, each with eight exclusive skills that exist in Data.Skills', () => {
+test('ten sects, each with route + support skills that exist in Data.Skills', () => {
   const ids = Object.keys(D.Sects); assert.equal(ids.length, 10);
   for (const id of ids) {
-    const s = D.Sects[id]; assert.ok(s.name && s.desc && s.color && s.element, id); assert.equal(s.skills.length, 8);
-    assert.equal(new Set(s.skills.map(k => D.Skills[k].tier)).size, 8, id + ' tiers differ');
-    for (const k of s.skills) { const sk = D.Skills[k]; assert.equal(sk.sect, id); assert.ok(['quyen', 'con', 'dao', 'chung'].includes(sk.weapon)); assert.ok(sk.mpCost > 0 && sk.cooldown > 0); }
+    const s = D.Sects[id]; assert.ok(s.name && s.desc && s.color && s.element, id); assert.ok(s.skills.length >= 17, id);
+    for (const k of s.skills) { const sk = D.Skills[k]; assert.equal(sk.sect, id); assert.ok(D.WeaponTypes[sk.weapon] || ['chung', 'phap'].includes(sk.weapon), k); assert.ok(sk.mpCost > 0 && sk.cooldown > 0); }
   }
   assert.equal(new Set(ids.map(i => D.Sects[i].name)).size, 10);
 });
@@ -85,7 +84,7 @@ test('the five newer sects play differently: distinct elements spread, poison fo
 test('every skill of every sect can be learned and cast in a fight, and does what its description says', () => {
   const oldRand = G.Util.rand; G.Util.rand = () => 0.0;
   for (const id of Object.keys(D.Sects)) for (const sid of D.Sects[id].skills) {
-    const sk = D.Skills[sid], p = lv(80); Sc.join(p, id); G.Skills.reset(); assert.ok(G.Skills.learn(p, sid), sid + ' learnable'); p.mp = 9999; p.hp = Math.floor(p.maxHp() / 3);
+    const sk = D.Skills[sid], p = lv(80); Sc.join(p, id); G.Skills.reset(); const wi = D.WeaponTypes[sk.weapon] && Object.values(D.Items).find(i => i.wtype === sk.weapon); if (wi) p.equipment.weapon = { id: wi.id, dur: 99 }; assert.ok(G.Skills.learn(p, sid), sid + ' learnable'); p.mp = 9999; p.hp = Math.floor(p.maxHp() / 3);
     const ctx = mk(p, [['heo_trang', 11, 20]]), m = ctx.monsters[0], hp = m.hp, php = p.hp, r = G.Skills.use(p, p.skillBar.indexOf(sid), m, ctx);
     assert.equal(r.ok, true, sid + ' cast');
     if (sk.heal) assert.ok(p.hp > php, sid + ' heals'); else if (sk.buffFx) assert.ok(p.buffs.some(b => b.id === sid), sid + ' buffs'); else if (sk.shield) assert.ok(p.shield > 0, sid + ' shields'); else if (sk.mpGain) assert.ok(p.mp > 0, sid + ' refills'); else assert.ok(m.hp < hp, sid + ' hurts');

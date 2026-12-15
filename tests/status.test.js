@@ -11,7 +11,7 @@ const mkCtx = (opts = {}) => {
   Object.assign(C.state, { auto: false, autoLoot: false, waypoints: [], wpIndex: 0, target: null, deadWait: 0, randomTarget: false, range: 500 });
   return { player, monsters, drops: [] };
 };
-const learn = (p, id) => { p.learnedSkills[id] = 5; p.skillBar = [id]; };
+const learn = (p, id) => { p.learnedSkills[id] = 5; p.skillBar = [id]; const w = D.Skills[id] && D.WeaponTypes[D.Skills[id].weapon] && Object.values(D.Items).find(i => i.wtype === D.Skills[id].weapon); if (w) p.equipment.weapon = { id: w.id, dur: 99 }; };   // cầm đúng binh khí của lộ tuyến
 const cast = (ctx, id, target) => { const p = ctx.player; learn(p, id); p.mp = p.maxMp(); K.reset(); const old = G.Util.rand; G.Util.rand = () => 0; try { return K.use(p, 0, target || ctx.monsters[0], ctx); } finally { G.Util.rand = old; } };   // rand = 0: luôn trúng
 
 test('Status: monsters can be slowed (speed) and the slow wears off', () => {
@@ -50,21 +50,21 @@ test('Status: knock pushes a monster away, pull drags it next to the player', ()
   S.pull(m, p.tile); assert.ok(Math.max(Math.abs(m.tile.x - p.tile.x), Math.abs(m.tile.y - p.tile.y)) <= 1);
 });
 test('Skills: Côn Lôn ice skills slow and freeze, Minh Giáo fire skills burn, Hoa Sơn swords bleed, Đường Môn needles root', () => {
-  let ctx = mkCtx(); cast(ctx, 'conlon_20'); assert.ok(ctx.monsters[0].st && ctx.monsters[0].st.freeze, 'freeze'); assert.ok(ctx.monsters[0].stunned > 0);
-  ctx = mkCtx(); cast(ctx, 'conlon_50'); assert.ok(S.has(ctx.monsters[0], 'slow'), 'slow');
-  ctx = mkCtx(); cast(ctx, 'minhgiao_50'); assert.ok(S.has(ctx.monsters[0], 'burn'), 'burn'); assert.ok(S.has(ctx.monsters[1], 'burn'), 'aoe burn');
-  ctx = mkCtx(); cast(ctx, 'hoason_60'); assert.ok(S.has(ctx.monsters[0], 'bleed'), 'bleed');
-  ctx = mkCtx(); cast(ctx, 'duongmon_30'); assert.ok(S.has(ctx.monsters[0], 'root'), 'root');
-  ctx = mkCtx(); cast(ctx, 'thieulam_30'); assert.ok(S.has(ctx.monsters[0], 'defDown'), 'defDown');
-  ctx = mkCtx(); cast(ctx, 'nga_mi_50'); assert.ok(S.has(ctx.monsters[0], 'atkDown'), 'atkDown');
+  let ctx = mkCtx(); cast(ctx, 'conlon_kiem_35'); assert.ok(ctx.monsters[0].st && ctx.monsters[0].st.freeze, 'freeze'); assert.ok(ctx.monsters[0].stunned > 0);
+  ctx = mkCtx(); cast(ctx, 'conlon_dao_10'); assert.ok(S.has(ctx.monsters[0], 'slow'), 'slow');
+  ctx = mkCtx(); cast(ctx, 'minhgiao_dao_20'); assert.ok(S.has(ctx.monsters[0], 'burn'), 'burn'); assert.ok(S.has(ctx.monsters[1], 'burn'), 'aoe burn');
+  ctx = mkCtx(); cast(ctx, 'hoason_kiem_20'); assert.ok(S.has(ctx.monsters[0], 'bleed'), 'bleed');
+  ctx = mkCtx(); cast(ctx, 'duongmon_phitieu_50'); assert.ok(S.has(ctx.monsters[0], 'root'), 'root');
+  ctx = mkCtx(); cast(ctx, 'thieulam_quyen_35'); assert.ok(S.has(ctx.monsters[0], 'defDown'), 'defDown');
+  ctx = mkCtx(); cast(ctx, 'nga_mi_chuong_20'); assert.ok(S.has(ctx.monsters[0], 'atkDown'), 'atkDown');
 });
 test('Skills: a missed skill applies no effect', () => {
   const ctx = mkCtx(); G.Util.seed(1); const old = C.calcDamage; C.calcDamage = () => ({ hit: false, amount: 0, crit: false });
-  try { cast(ctx, 'conlon_50'); } finally { C.calcDamage = old; G.Util.unseed(); } assert.ok(!S.has(ctx.monsters[0], 'slow'));
+  try { cast(ctx, 'conlon_dao_10'); } finally { C.calcDamage = old; G.Util.unseed(); } assert.ok(!S.has(ctx.monsters[0], 'slow'));
 });
 test('Skills: knock moves the target away; Nga Mi heals cleanse bad effects', () => {
-  const ctx = mkCtx(); ctx.monsters[0].tile = { x: 11, y: 20 }; ctx.monsters[0].pos = { x: 11, y: 20 }; cast(ctx, 'hoason_80'); assert.ok(ctx.monsters[0].tile.x > 11);
-  const c2 = mkCtx(); S.apply(c2.player, 'poison', { dps: 5, t: 9 }); S.apply(c2.player, 'slow', { pct: 0.3, t: 9 }); cast(c2, 'nga_mi_20'); assert.ok(!S.has(c2.player, 'poison') && !S.has(c2.player, 'slow'));
+  const ctx = mkCtx(); ctx.monsters[0].tile = { x: 11, y: 20 }; ctx.monsters[0].pos = { x: 11, y: 20 }; cast(ctx, 'caibang_chuong_20'); assert.ok(ctx.monsters[0].tile.x > 11);
+  const c2 = mkCtx(); S.apply(c2.player, 'poison', { dps: 5, t: 9 }); S.apply(c2.player, 'slow', { pct: 0.3, t: 9 }); cast(c2, 'nga_mi_ht_30a'); assert.ok(!S.has(c2.player, 'poison') && !S.has(c2.player, 'slow'));
 });
 test('Skills: every sect has at least one effect beyond damage; every fx refers to a real skill', () => {
   for (const id of Object.keys(D.SkillFx)) assert.ok(D.Skills[id], 'unknown skill ' + id);
@@ -75,7 +75,7 @@ test('Player: stun/freeze stop moving, attacking and casting; root only stops mo
   const ctx = mkCtx(); const p = ctx.player; p.setPath([{ x: 11, y: 20 }, { x: 12, y: 20 }]);
   S.apply(p, 'stun', { t: 2 }); assert.equal(p.step(0.5), false); assert.deepEqual(p.tile, { x: 10, y: 20 }); assert.ok(!K.use(p, 0, ctx.monsters[0], ctx).ok);
   S.cleanse(p); S.apply(p, 'root', { t: 2 }); p.setPath([{ x: 11, y: 20 }]); p.step(0.5); assert.deepEqual(p.tile, { x: 10, y: 20 }); assert.ok(!S.cantAct(p));
-  S.cleanse(p); S.apply(p, 'silence', { t: 3 }); learn(p, 'vodang_10'); p.mp = p.maxMp(); const r = K.use(p, 0, ctx.monsters[0], ctx); assert.ok(!r.ok && r.reason === 'silenced');
+  S.cleanse(p); S.apply(p, 'silence', { t: 3 }); learn(p, 'vodang_kiem_10'); p.mp = p.maxMp(); const r = K.use(p, 0, ctx.monsters[0], ctx); assert.ok(!r.ok && r.reason === 'silenced');
   S.cleanse(p); p.setPath([{ x: 11, y: 20 }]); p.step(0.5); assert.ok(p.tile.x === 11);
 });
 test('Player: slow lowers speed; poison/burn/bleed hurt over time but never kill', () => {
@@ -111,8 +111,8 @@ test('Buffs: reflect sends damage back to the attacker; dodge avoids hits', () =
   const ctx = mkCtx({ n: 1 }), m = ctx.monsters[0], p = ctx.player; p.buffs.push({ id: 'x', icon: '', name: 'x', remaining: 30, reflect: 0.5 }); const hp0 = m.hp; C.damagePlayer(ctx, 200, 'kim', m.level, m); assert.ok(m.hp < hp0, 'reflected');
   p.buffs = [{ id: 'y', icon: '', name: 'y', remaining: 30, dodge: 0.5 }]; const hp1 = p.hp, old = G.Util.rand; G.Util.rand = () => 0; try { C.damagePlayer(ctx, 200, 'kim', m.level, m); } finally { G.Util.rand = old; } assert.equal(p.hp, hp1);
 });
-test('Skills: reflect and dodge buffs come from Kim Chung Tráo / Chân Vũ Hộ Thân', () => {
-  let ctx = mkCtx(); cast(ctx, 'thieulam_20'); assert.ok(ctx.player.buffs.some(b => b.reflect > 0)); ctx = mkCtx(); cast(ctx, 'vodang_70'); assert.ok(ctx.player.buffs.some(b => b.dodge > 0));
+test('Skills: reflect and dodge buffs come from Phản Chấn Thần Công / Phù Vân Bộ', () => {
+  let ctx = mkCtx(); cast(ctx, 'thieulam_ht_30b'); assert.ok(ctx.player.buffs.some(b => b.reflect > 0)); ctx = mkCtx(); cast(ctx, 'vodang_ht_30b'); assert.ok(ctx.player.buffs.some(b => b.dodge > 0));
 });
 test('Death and the list: dying clears every status; S.list names them for the HUD', () => {
   const ctx = mkCtx(); S.apply(ctx.player, 'burn', { dps: 2, t: 9 }); S.apply(ctx.player, 'slow', { pct: 0.3, t: 9 }); const l = S.list(ctx.player); assert.ok(l.length === 2 && l.every(x => x.icon && x.name && x.t > 0));

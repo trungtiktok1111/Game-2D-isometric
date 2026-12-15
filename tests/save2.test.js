@@ -4,7 +4,7 @@ const G = loadGame();
 const S = G.Save, E = G.Entities;
 const mem = () => { const s = {}; return { setItem: (k, v) => { s[k] = String(v); }, getItem: k => (k in s ? s[k] : null), removeItem: k => { delete s[k]; }, raw: s }; };
 
-test("save: current version is 4 and serialize stamps it", () => { assert.equal(S.VERSION, 4); assert.equal(JSON.parse(S.serialize(new E.Player())).v, S.VERSION); });
+test("save: current version is 5 and serialize stamps it", () => { assert.equal(S.VERSION, 5); assert.equal(JSON.parse(S.serialize(new E.Player())).v, S.VERSION); });
 test('save: a v1 file from before the new systems still loads, gaining safe defaults', () => {
   const st = mem(), old = JSON.parse(S.serialize(new E.Player({ level: 12, name: 'Cũ' }))); old.v = 1; for (const k of ['look', 'created', 'dungeon', 'pet', 'stats', 'ach', 'sect', 'quests']) delete old[k];
   st.setItem(S.KEY, JSON.stringify(old)); const p = S.load(st); assert.ok(p); assert.equal(p.level, 12); assert.equal(p.name, 'Cũ'); assert.ok(G.Create.validateLook(p.look)); assert.equal(p.pet, null); assert.deepEqual(p.ach, {}); assert.equal(p.stats.kills, 0); assert.equal(p.dungeon.entries, 0);

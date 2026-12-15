@@ -26,16 +26,20 @@
     punch: { dur: 0.32 }, punch2: { dur: 0.32 }, jab: { dur: 0.5 }, palm: { dur: 0.5 }, uppercut: { dur: 0.45 }, sweep: { dur: 0.5 }, smash: { dur: 0.6 },
     point: { dur: 0.5, cast: true }, qigong: { dur: 0.6, cast: true }, channel: { dur: 0.7, cast: true },
   };
-  A.COMBO = { sword: ['slash', 'slashBack', 'thrust'], blade: ['slash', 'overhead', 'slashBack'], staff: ['sweep', 'thrust', 'smash'], fist: ['punch', 'punch2', 'uppercut'], none: ['punch', 'punch2', 'palm'] };
+  A.COMBO = { sword: ['slash', 'slashBack', 'thrust'], blade: ['slash', 'overhead', 'slashBack'], staff: ['sweep', 'thrust', 'smash'], fist: ['punch', 'punch2', 'uppercut'], none: ['punch', 'punch2', 'palm'],
+    twin: ['slash', 'slashBack', 'flurry'], ribbon: ['sweep', 'spin', 'thrust'], throw: ['jab', 'palm', 'jab'], bow: ['point', 'point', 'point'] };
   const FAMILY = {
     dao: ['slash', 'slashBack', 'thrust', 'overhead', 'flurry', 'spin', 'leap'], quyen: ['punch', 'punch2', 'palm', 'uppercut', 'jab', 'spin', 'leap'],
     con: ['sweep', 'thrust', 'spin', 'smash', 'flurry', 'overhead', 'leap'], chung: ['point', 'qigong', 'channel', 'point', 'qigong', 'channel', 'qigong'],
+    kiem: ['slash', 'thrust', 'slashBack', 'flurry', 'spin', 'leap', 'overhead'], song: ['flurry', 'slash', 'slashBack', 'spin', 'flurry', 'leap', 'spin'], lua: ['sweep', 'spin', 'thrust', 'sweep', 'spin', 'channel', 'spin'],
+    phidao: ['jab', 'palm', 'jab', 'spin', 'jab', 'leap', 'palm'], phitieu: ['jab', 'jab', 'palm', 'spin', 'jab', 'leap', 'palm'], no: ['point', 'point', 'point', 'point', 'point', 'point', 'point'],
+    phap: ['point', 'qigong', 'channel', 'point', 'qigong', 'channel', 'qigong'],
   };
   A.BEAST = { heo_trang: 'charge', soi_xam: 'bite', gau_meo: 'claw', ran_doc: 'strike', hac_ho: 'pounce', moc_nhan: 'sway', soi_den: 'bite', gau_den: 'claw', ho_tuyet: 'pounce', mang_xa: 'strike', bang_nhan: 'sway', bo_cap: 'claw', xac_uop: 'sway', sa_xa: 'strike', hoa_xa: 'strike', hoa_lang: 'bite', dung_nham: 'sway' };
   const BOSSMOVES = ['overhead', 'slash', 'spin'], BANDITMOVES = ['slash', 'thrust', 'slashBack'];
   A.moveFor = function (sk) {
     const d = typeof sk === 'string' ? G.Data.Skills[sk] : sk; if (!d) return 'slash';
-    const fam = FAMILY[d.weapon] || FAMILY.dao, i = Math.max(0, G.Data.SkillTiers.indexOf(d.tier)); return fam[i % fam.length];
+    const fam = FAMILY[d.weapon] || FAMILY.dao, i = d.sect ? Math.floor(d.tier / 10) - 1 : Math.max(0, G.Data.SkillTiers.indexOf(d.tier)); return fam[Math.max(0, i) % fam.length];
   };
 
   const S = e => e.anim || (e.anim = {});
@@ -103,7 +107,7 @@
       const eq = e.equipment || {}, items = G.Data.Items, it = id => (eq[id] && items[eq[id].id]) || null;
       Object.assign(L, { robe: '#ece4cc', trim: '#c9a247', hat: 0 });
       if (e.look && G.Create && G.Create.validateLook(e.look)) Object.assign(L, { robe: e.look.robe, skin: e.look.skin, hair: e.look.hair, hairStyle: e.look.hairStyle });
-      const w = it('weapon'); L.weapon = !w ? 'fist' : w.id.startsWith('dao') ? 'blade' : w.id.startsWith('con') ? 'staff' : 'sword'; L.glow = w && w.element ? ELCOL[w.element] : null;
+      const w = it('weapon'); const wt = w && G.Data.Items[w.id] && G.Data.WeaponTypes[G.Data.Items[w.id].wtype]; L.weapon = !w ? 'fist' : wt ? wt.anim : 'sword'; L.glow = w && w.element ? ELCOL[w.element] : null;
       const a = it('armor'); if (a && a.look) Object.assign(L, { robe: a.look.robe, trim: a.look.trim, shoulder: !!a.look.shoulder });
       const hm = it('helmet'); L.hat = !hm ? 0 : hm.look && hm.look.hat === 'iron' ? 3 : 1;
       const b = it('boots'); if (b) { L.boots = bootColor(b); L.bootsOn = true; }

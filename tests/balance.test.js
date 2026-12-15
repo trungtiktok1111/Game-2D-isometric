@@ -63,7 +63,7 @@ test('balance: a boss kill is worth a few minutes of grinding per minute fought,
   }
 });
 // Người chơi THẬT không cộng điểm tối ưu và hay cầm vũ khí kém: cấp 99 cầm Kiếm Gỗ, kỹ năng bậc 5–8 vẫn phải cày được quái cấp 82 (báo cáo: "đánh hoài không chết")
-const WEAK = { sect: 'vodang', weapon: 'kiem_go', ranks: { quyen_0: 8, con_0: 7, dao_0: 7, chung_0: 6, vodang_10: 6, vodang_20: 6, vodang_30: 5, vodang_40: 5, vodang_50: 5 } };
+const WEAK = { sect: 'vodang', weapon: 'kiem_go', ranks: { quyen_0: 8, con_0: 7, dao_0: 7, chung_0: 6, vodang_kiem_10: 6, vodang_kiem_20: 6, vodang_kiem_35: 5, vodang_ht_15: 5, vodang_kiem_50: 5 } };
 test('balance: a Lv99 with a starter sword and mediocre skills still kills a Lv82 monster in about 5–9 seconds, even in a pack of four', () => {
   const one = duel(99, Object.assign({ kills: 5, warmKills: 2, mlevel: 82, maxTime: 600 }, WEAK)), four = duel(99, Object.assign({ kills: 5, warmKills: 2, mlevel: 82, maxTime: 600, pack: 4 }, WEAK));
   assert.ok(one.secPerKill <= 9, `solo ${one.secPerKill.toFixed(1)}s`); assert.ok(four.secPerKill <= 9, `pack ${four.secPerKill.toFixed(1)}s`); assert.equal(four.deaths, 0); assert.ok(four.hpLostPct <= 0.12, `pack costs ${(four.hpLostPct * 100).toFixed(1)}% per kill`);
