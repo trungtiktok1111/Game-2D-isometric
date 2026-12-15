@@ -42,7 +42,7 @@
     for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) { const c = P.C[y][x];
       if (c === '#') { p.ground[y][x] = M.stone; p.tiles[y][x] = 3; p.occ[y][x] = 1; }
       else if (c === 'g') { p.ground[y][x] = M.stone; p.tiles[y][x] = 0; p.occ[y][x] = 2; }
-      else if (c === 'z') { p.ground[y][x] = M.stone; p.tiles[y][x] = 4; p.occ[y][x] = 2; }
+      else if (c === 'z') { p.ground[y][x] = M.water; p.tiles[y][x] = 4; p.occ[y][x] = 2; }   // cầu: nước vẫn chảy liền dưới gầm (thuyền qua được), sàn gỗ trên cọc vẽ theo m.decks
       else if (c === 'm' || c === 'd') { p.ground[y][x] = M.dirt; p.occ[y][x] = 2; }
       else if (c === 'y') { p.ground[y][x] = M.stone; p.occ[y][x] = 0; }
       else if (c === 'b' || c === 'k') { p.ground[y][x] = M.grass; p.occ[y][x] = 0; } }
@@ -100,6 +100,34 @@
       for (let u = a; u <= b; u++) for (let i = band[0]; i <= band[1]; i++) { const [x, y] = alongY ? [i, u] : [u, i]; P.C[y][x] = 'w'; }
       if (alongY) K.bridge(p, band[0], a, band[1], b); else K.bridge(p, a, band[0], b, band[1]); out.push([a, b]); a = null; } }
     return out; };
+  // nhịp cầu sàn gỗ trên cọc: mỗi khối ô cầu (tiles 4 trên nước) thành [x0, y0, x1, y1, trục]; trục 'u' = cầu chạy dọc x (nước chảy dọc y hai bên), 'v' = dọc y.
+  // Khối không vuông thì tách theo hàng/cột liền; môi trường vẽ sàn kín ô, cọc + lan can mép gần, lan can mép xa (assets/town/cau_<bộ>_*)
+  CK.decks = function (m) { const W = m.w, seen = new Uint8Array(W * m.h), out = [], wet = (x, y) => m.ground[y] && m.ground[y][x] === 3 && m.tiles[y][x] !== 4, br = (x, y) => m.tiles[y] && m.tiles[y][x] === 4 && m.ground[y][x] === 3;
+    // ô cầu không thật sự bắc qua dòng nước (kênh cụt ở mép đường, nhịp thừa trên bờ): dò theo hai trục qua các ô cầu, phải gặp nước ở cả hai đầu; không thì trả về mặt đường bên cạnh
+    const reach = (x, y, dx, dy) => { for (let i = 1; i < 80; i++) { const u = x + dx * i, v = y + dy * i; if (br(u, v)) continue; return wet(u, v); } return false; }, drop = [];
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < W; x++) if (br(x, y) && !(reach(x, y, 1, 0) && reach(x, y, -1, 0)) && !(reach(x, y, 0, 1) && reach(x, y, 0, -1))) drop.push([x, y]);
+    const land = (x, y, dx, dy) => { for (let i = 1; i < 80; i++) { const u = x + dx * i, v = y + dy * i; if (br(u, v)) continue; return m.ground[v] && m.ground[v][u] !== 3 && m.tiles[v][u] !== 3 ? m.ground[v][u] : -1; } return -1; };
+    const gs = drop.map(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => land(x, y, dx, dy)));   // mặt đường nối tiếp (lát đá > đất > cỏ)
+    drop.forEach(([x, y], i) => { const g = [M.stone, M.dirt, M.grass].find(v => gs[i].includes(v)); m.ground[y][x] = g === undefined ? M.stone : g; m.tiles[y][x] = 0; });
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < W; x++) { if (!br(x, y) || seen[y * W + x]) continue;
+      let x1 = x; while (br(x1 + 1, y) && !seen[y * W + x1 + 1]) x1++; let y1 = y; const row = yy => { for (let i = x; i <= x1; i++) if (!br(i, yy) || seen[yy * W + i]) return false; return true; }; while (row(y1 + 1)) y1++;
+      for (let j = y; j <= y1; j++) for (let i = x; i <= x1; i++) seen[j * W + i] = 1;
+      let sx = 0, sy = 0; for (let j = y; j <= y1; j++) sx += wet(x - 1, j) && wet(x1 + 1, j); for (let i = x; i <= x1; i++) sy += wet(i, y - 1) && wet(i, y1 + 1);
+      out.push([x, y, x1, y1, sx / (y1 - y + 1) > sy / (x1 - x + 1) ? 'v' : sy > 0 ? 'u' : x1 - x >= y1 - y ? 'u' : 'v']); }
+    return out; };
   CK.label = (L, text, x, y, kind) => L.push({ text, x, y, kind: kind || 'zone' });
+  // nhãn quy hoạch không đè nhau: khung chữ theo góc nhìn màn hình (sx = x - y, sy = (x + y)/2) trên ảnh toàn cảnh; xếp lối ra, cổng, điểm chính rồi bãi săn,
+  // nhãn nào vướng nhãn đã xếp thì dời dần ra xa theo vòng xoắn tới chỗ trống gần nhất mà ok(l, x, y) cho phép (giữ đúng khu của nó)
+  CK.box = l => { const w = [...l.text].length * ({ key: 10.2, gate: 8.4, exit: 9.6, hunt: 8.2 }[l.kind] || 9) + 22, X = (l.x - l.y) * 4 / 3, Y = (l.x + l.y) * 2 / 3; return [X - w / 2, Y - 16, X + w / 2, Y + 16]; };
+  CK.spread = (L, ok, R = 140) => {
+    const pr = { exit: 0, gate: 1, key: 2, hunt: 3 }, done = [], hit = b => done.some(c => b[0] < c[2] && c[0] < b[2] && b[1] < c[3] && c[1] < b[3]);
+    for (const l of L.slice().sort((a, b) => (pr[a.kind] ?? 4) - (pr[b.kind] ?? 4))) {
+      const x0 = l.x, y0 = l.y; let best = null;
+      for (let r = 0; r <= R && !best; r += 3) { const n = r ? Math.ceil(r * 1.5) : 1; for (let i = 0; i < n && !best; i++) { const t = (i / n) * 2 * Math.PI, x = Math.round(x0 + r * Math.cos(t)), y = Math.round(y0 + r * Math.sin(t));
+        if (ok(l, x, y) && !hit(CK.box({ text: l.text, kind: l.kind, x, y }))) best = [x, y]; } }
+      if (best) { l.x = best[0]; l.y = best[1]; } done.push(CK.box(l));
+    }
+    return L;
+  };
   PL.CityKit = CK; PL.CityPlans = PL.CityPlans || {};
 })();

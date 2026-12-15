@@ -186,7 +186,46 @@
         ctx.moveTo(p.x + 2, p.y - 6); ctx.lineTo(p.x + 2, p.y + 12); ctx.stroke();
       }
     }
+    if (m.decks) drawDecks(ctx, m, cam, x0, y0, x1, y1);
   };
+  // cầu vòm đá vẽ bằng code (tạm, chờ tranh cầu thật): m.decks = [x0, y0, x1, y1, trục] là các ô nước dưới cầu; mặt cầu gù lên giữa nhịp,
+  // dốc lấn 1 ô lên bờ mỗi đầu; dưới là vòm hở, nước chảy liền cho thuyền qua. Đỉnh mặt cầu peak px, gầm vòm giữa nhịp clear px.
+  const ARC = M.ARC, arcSpan = M.arcSpan, arcH = M.arcH;
+  function drawDecks(ctx, m, cam, x0, y0, x1, y1) {
+    const ds = m.decks.filter(d => !(d[2] + 3 < x0 || d[0] - 3 > x1 || d[3] + 3 < y0 || d[1] - 3 > y1)).sort((p, q) => p[0] + p[1] - q[0] - q[1]);
+    for (const d of ds) drawArch(ctx, d, cam);
+  }
+  function drawArch(ctx, d, cam) {
+    const A = M.bridgeArc(d), S = arcSpan(d), N = Math.ceil((S.s1 - S.s0) * 8), ws0 = S.s0 + ARC.ramp, ws1 = S.s1 - ARC.ramp;
+    const P = (s, w, z) => { const p = S.u ? M.toScreen(s, w, cam) : M.toScreen(w, s, cam); return [p.x, p.y - z]; };   // cùng hệ toạ độ ô với nền (tâm ô = số nguyên, mép ô ±0,5)
+    const ss = [...Array(N + 1)].map((_, i) => S.s0 + (S.s1 - S.s0) * i / N), h = s => arcH(A, S, s);
+    const vault = s => s <= ws0 || s >= ws1 ? -1 : Math.min(h(s) - ARC.thick, A.clear * Math.pow(Math.sin(Math.PI * (s - ws0) / (ws1 - ws0)), 0.6));
+    const poly = (pts, fill, stroke) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } };
+    const near = S.w1, far = S.w0, side = S.u ? [118, 108, 94] : [138, 127, 111], rgb = (c, k) => 'rgb(' + c.map(v => Math.round(v * k)).join(',') + ')';
+    ctx.save(); ctx.lineWidth = 1; ctx.lineJoin = 'round';
+    poly([P(ws0, far, 0), P(ws1, far, 0), P(ws1, near, 0), P(ws0, near, 0)], 'rgba(10,20,30,.28)');   // bóng cầu trên mặt nước
+    for (let i = 0; i < N; i++) { const a = ss[i], b = ss[i + 1], ha = h(a), hb = h(b), k = 1.05 + Math.max(-0.25, Math.min(0.2, (ha - hb) / 40));   // mặt cầu: bậc đá xếp ngang, dốc lên sáng hơn dốc xuống
+      poly([P(a, far, ha), P(b, far, hb), P(b, near, hb), P(a, near, ha)], rgb([168, 156, 136], k), 'rgba(70,58,44,.55)'); }
+    const wall = (w, top, k, cap) => { for (let i = 0; i < N; i++) { const a = ss[i], b = ss[i + 1];   // lan can đá: thành thấp trên mép cầu
+      poly([P(a, w, top(a)), P(b, w, top(b)), P(b, w, top(b) + ARC.rail), P(a, w, top(a) + ARC.rail)], rgb(side, k)); }
+      ctx.beginPath(); ss.forEach((s, i) => { const [x, y] = P(s, w, top(s) + ARC.rail); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.strokeStyle = cap; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; };
+    wall(far, h, 0.95, '#cbbd9f');
+    const top = ss.map(s => P(s, near, h(s))), bot = ss.slice().reverse().map(s => P(s, near, Math.max(0, vault(s))));   // thành cầu phía gần, khoét vòm
+    ctx.beginPath(); [...top, ...bot].forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fillStyle = rgb(side, 0.9); ctx.fill();
+    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(60,50,40,.35)';   // mạch đá xếp lớp
+    for (let z = 6; z < A.peak; z += 7) { ctx.beginPath(); const [ax, ay] = P(S.s0, near, z), [bx, by] = P(S.s1, near, z); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); }
+    ctx.restore();
+    const ring = ss.filter(s => s > ws0 && s < ws1);   // vành vòm sáng + bóng tối trong lòng vòm
+    if (ring.length) { const R = [P(ws0, near, 0), ...ring.map(s => P(s, near, vault(s))), P(ws1, near, 0)];
+      ctx.beginPath(); R.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = rgb([196, 182, 156], 1); ctx.lineWidth = 3; ctx.stroke(); ctx.lineWidth = 1;
+      const g = ctx.createLinearGradient(0, R[0][1] - A.clear, 0, R[0][1]); g.addColorStop(0, 'rgba(10,14,18,.55)'); g.addColorStop(1, 'rgba(10,14,18,0)');
+      ctx.beginPath(); R.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); }
+    ctx.beginPath(); top.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = 'rgba(50,40,30,.6)'; ctx.stroke();
+    wall(near, h, 1.08, '#ddd0b2');
+    for (const s of [S.s0 + 0.35, ws0, ws1, S.s1 - 0.35]) for (const w of [far, near]) { const [x, y] = P(s, w, h(s));   // trụ đá đầu cầu
+      ctx.fillStyle = rgb(side, 1.12); ctx.fillRect(Math.round(x - 3), Math.round(y - ARC.rail - 7), 6, ARC.rail + 7); ctx.fillStyle = '#e2d6ba'; ctx.fillRect(Math.round(x - 4), Math.round(y - ARC.rail - 9), 8, 3); }
+    ctx.restore();
+  }
   M.sceneDepth = o => o.ground ? -1e9 : o.prop ? o.x + o.y + (o.fp ? o.fp - 0.25 : 0.55) : o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? 0.75 : 0);
   M.visibleScenery = function (cam) {
     const m = M.current; if (!m || !m.scenery) return [];

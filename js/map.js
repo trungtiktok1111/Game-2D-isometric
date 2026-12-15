@@ -22,6 +22,16 @@
   M.areaAt = t => { const m = M.current, i = t ? M.areaIndex(m, t.x, t.y) : -1; return i >= 0 ? m.areas[i] : null; };
   M.safeAt = t => { const m = M.current; if (!m || !t) return false; const z = m.safeZone; return z ? G.Places.inSafe(z, t.x, t.y) : !!m.safe; };
   M.isWalkable = (x, y) => { const m = M.current; return !!m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3; };
+  const ARC = M.ARC = { thick: 9, rail: 10, ramp: 1 };
+  M.bridgeArc = d => { const L = (d[4] === 'u' ? d[2] - d[0] : d[3] - d[1]) + 1, peak = Math.min(60, 16 + 10 * L); return { L, peak, clear: peak - ARC.thick }; };
+  const arcSpan = M.arcSpan = d => { const u = d[4] === 'u'; return { u, s0: (u ? d[0] : d[1]) - 0.5 - ARC.ramp, s1: (u ? d[2] : d[3]) + 0.5 + ARC.ramp, w0: (u ? d[1] : d[0]) - 0.5, w1: (u ? d[3] : d[2]) + 0.5 }; };
+  const arcH = M.arcH = (A, S, s) => s <= S.s0 || s >= S.s1 ? 0 : A.peak * Math.sin(Math.PI * (s - S.s0) / (S.s1 - S.s0));
+  // độ nâng mặt cầu tại vị trí (x, y) (ô thực, tâm ô là số nguyên): 0 ngoài cầu
+  M.deckLift = function (m, x, y) {
+    for (const d of m.decks || []) { const S = arcSpan(d), s = S.u ? x : y, w = S.u ? y : x;
+      if (s > S.s0 && s < S.s1 && w >= S.w0 && w <= S.w1) return arcH(M.bridgeArc(d), S, s); }
+    return 0;
+  };
   M.toScreen = (tx, ty, cam) => ({ x: (tx - ty) * HW - cam.x + cam.w / 2, y: (tx + ty + 1) * HH - cam.y + cam.h / 2 });
   // khung vẽ của hình: mặc định giữa cạnh dưới đặt trước góc nền; hình có anchor [u, v] (cổng ráp từ mảnh) đặt điểm đó vào tâm ô
   M.propBox = function (o, cam) {

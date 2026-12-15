@@ -135,7 +135,7 @@
   }
   R.drawEntity = function (ctx, e, cam, o) {
     if (e.isPet) return drawPet(ctx, e, cam);
-    o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam);
+    o = o || {}; const t = T0(), p = G.Map.toScreen(e.pos.x, e.pos.y, cam), cur = G.Map.current; if (cur && cur.decks) p.y -= G.Map.deckLift(cur, e.pos.x, e.pos.y);   // đứng trên cầu vòm: nâng theo mặt cầu
     if (p.x < -80 || p.y < -120 || p.x > cam.w + 80 || p.y > cam.h + 80) return;
     const st = Anim.state(e); if (st.gone) return;
     // NPC cố định trong thành nhìn về phía camera (khung S), để người chơi thấy mặt.

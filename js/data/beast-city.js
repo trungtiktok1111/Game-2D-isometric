@@ -140,6 +140,11 @@
       extra: { plan: 'than-thu-20261214', layout: 'than-thu-' + B.beast, beast: B.beast, plaza: { x0: PZ[0], y0: PZ[1], x1: PZ[2], y1: PZ[3] }, palace: YD, markets: MK.map(c => c.r),
         gates: gates.map(q => ({ name: q.name, side: q.side, dir: q.dir, cells: q.cells, in: q.in, out: q.out })) }, arrive });
     for (const l of m.labels) if (l.kind === 'hunt' && inS(l.x, l.y)) { const nm2 = l.text.replace(/ \(Lv.*$/, ''), sp = m.monsterSpawns.filter(q => region(q.x, q.y) === nm2).sort((a, b) => Math.hypot(a.x - l.x, a.y - l.y) - Math.hypot(b.x - l.x, b.y - l.y))[0]; if (sp) { l.x = sp.x; l.y = sp.y; } }   // nhãn vùng săn không nằm trong thành
+    { const hx = (l, x, y) => x > 2 && y > 2 && x < N - 3 && y < N - 3 && m.ground[y][x] !== 5 && m.tiles[y][x] !== 3, an = new Map(m.labels.map(l => [l, [l.x, l.y]]));
+      CK.spread(m.labels, (l, x, y) => { if (!hx(l, x, y)) return false; const s = inS(x, y);
+        if (l.kind === 'key') return s; if (l.kind === 'hunt') return !s && region(x, y) === l.text.replace(/ \(Lv.*$/, '');
+        const [ax, ay] = an.get(l); return !s && Math.hypot(x - ax, y - ay) <= 60; }); }
+    m.decks = CK.decks(m);
     if (cfg.after) cfg.after(m, ctx);
     if (cfg.link) G.Places.link(cfg.link[0], cfg.link[1], cfg.link[2], ID, ...arrive[cfg.link[0]]);
     return m;

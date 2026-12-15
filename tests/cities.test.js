@@ -51,10 +51,31 @@ for (const [id, c] of Object.entries(CITY)) {
     const parts = new Set(BP[id].parts.map(q => q[0])); assert.ok(M.zones.length >= 4, 'zones'); for (const z of M.zones) assert.ok(parts.has(z.name), 'zone ' + z.name);
     assert.ok((M.labels || []).filter(l => l.kind === 'hunt').length >= 4, 'hunt labels'); for (const l of M.labels.filter(l => l.kind === 'hunt')) assert.ok(!inZ(l.x, l.y), l.text + ' label inside the walls');
   });
+  test(c.name + ' map labels do not overlap one another on screen, and each stays in its own area', () => {
+    const cw = { key: 10.2, gate: 8.4, exit: 9.6, hunt: 8.2 }, box = l => { const w = [...l.text].length * (cw[l.kind] || 9) + 16, X = (l.x - l.y) * 4 / 3, Y = (l.x + l.y) * 2 / 3; return [X - w / 2, Y - 14, X + w / 2, Y + 14]; };
+    const L = M.labels || [], B = L.map(box);
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = B[i], b = B[j]; assert.ok(!(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]), '"' + L[i].text + '" overlaps "' + L[j].text + '"'); }
+    for (const l of L) { assert.ok(M.ground[l.y][l.x] !== 5, l.text + ' off the land'); if (l.kind === 'key') assert.ok(inZ(l.x, l.y), l.text); if (l.kind === 'hunt' || l.kind === 'gate') assert.ok(!inZ(l.x, l.y), l.text); }
+  });
   test(c.name + ' leaves no empty pocket walled in by the city: every stretch of hunting land has monsters', () => {
     const seen = new Uint8Array(810000); for (let y = 0; y < 900; y++) for (let x = 0; x < 900; x++) { if (seen[y * 900 + x] || M.ground[y][x] === 5 || inZ(x, y)) continue;
       const q = [y * 900 + x], C = new Set(); seen[q[0]] = 1; while (q.length) { const j = q.pop(), a = j % 900, b = (j / 900) | 0; C.add(j); for (const [u, v] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) { const k = v * 900 + u; if (u < 0 || v < 0 || u > 899 || v > 899 || seen[k] || M.ground[v][u] === 5 || inZ(u, v)) continue; seen[k] = 1; q.push(k); } }
       if (C.size > 400) assert.ok(M.monsterSpawns.some(s => C.has(Math.round(s.y) * 900 + Math.round(s.x))), 'empty pocket of ' + C.size + ' tiles at ' + x + ',' + y); }
+  });
+  test(c.name + ' rivers and canals run on under every bridge (boats pass): water below, an arch bridge spans it end to end', () => {
+    const D = M.decks || [], own = new Map(), MP = G.Map; let n = 0;
+    D.forEach(d => { const A = MP.bridgeArc(d), [x0, y0, x1, y1, ax] = d, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;   // vòm cao hơn thuyền chèo (~36 px), không nâng quá cao
+      assert.ok(A.clear >= 36 && A.peak <= 64, 'arch ' + d + ' clear ' + A.clear + ' peak ' + A.peak);
+      assert.ok(Math.abs(MP.deckLift(M, mx, my) - A.peak) < 2, 'deck tops out mid-span ' + d);
+      const out = ax === 'u' ? [[x0 - 2, my], [x1 + 2, my]] : [[mx, y0 - 2], [mx, y1 + 2]]; for (const [x, y] of out) assert.strictEqual(MP.deckLift(M, x, y), 0, 'level ground beyond the ramps of ' + d);
+      for (let s = -1.5; s <= (ax === 'u' ? x1 - x0 : y1 - y0) + 1.5; s += 0.25) { const at = k => ax === 'u' ? MP.deckLift(M, x0 + k, my) : MP.deckLift(M, mx, y0 + k); assert.ok(Math.abs(at(s + 0.25) - at(s)) <= 12, 'walkable slope on ' + d + ' at ' + s); } });
+    D.forEach(([x0, y0, x1, y1, ax], i) => { assert.ok(ax === 'u' || ax === 'v', 'axis'); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { assert.ok(!own.has(y * 900 + x), 'decks overlap at ' + x + ',' + y); own.set(y * 900 + x, i); }
+      const side = ax === 'u' ? [...Array(x1 - x0 + 1)].flatMap((_, k) => [[x0 + k, y0 - 1], [x0 + k, y1 + 1]]) : [...Array(y1 - y0 + 1)].flatMap((_, k) => [[x0 - 1, y0 + k], [x1 + 1, y0 + k]]);
+      const end = ax === 'u' ? [...Array(y1 - y0 + 1)].flatMap((_, k) => [[x0 - 1, y0 + k], [x1 + 1, y0 + k]]) : [...Array(x1 - x0 + 1)].flatMap((_, k) => [[x0 + k, y0 - 1], [x0 + k, y1 + 1]]);
+      assert.ok(side.every(([x, y]) => M.ground[y][x] === 3), 'deck ' + [x0, y0, x1, y1, ax] + ' runs across the stream, which flows on past both sides');
+      assert.ok(end.every(([x, y]) => M.tiles[y][x] !== 3), 'deck ' + [x0, y0, x1, y1, ax] + ' lands on walkable ground at both ends'); });
+    for (let y = 0; y < 900; y++) for (let x = 0; x < 900; x++) if (M.tiles[y][x] === 4) { n++; assert.strictEqual(M.ground[y][x], 3, 'water under the bridge at ' + x + ',' + y); assert.ok(own.has(y * 900 + x), 'bridge tile ' + x + ',' + y + ' has a deck'); }
+    assert.strictEqual(own.size, n);
   });
   test(c.name + ' exits are two-way, reachable, and arrive on walkable ground', () => {
     const side = {}; for (const q of M.portals) side[q.to] = () => true; V.exits(assert, Maps, M, side);
