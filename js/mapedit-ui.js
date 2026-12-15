@@ -8,7 +8,7 @@
   const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
   const HW = G.Const.TILE_W / 2, HH = G.Const.TILE_H / 2;
   const say = (t, c) => G.HUD && G.HUD.toast ? G.HUD.toast(t, c) : null;
-  const S = { sel: null, hover: null, mode: null, drag: null, ghost: null, copy: { shape: 'ngang', n: 5, gap: 1, r: 4, fill: false, both: false, sides: 6, ratio: 2 }, plan: null };
+  const S = { sel: null, hover: null, mode: null, drag: null, ghost: null, copy: { shape: 'ngang', n: 5, gap: 1, r: 4, rows: 1, rowDir: '+doc', rowGap: 1, fill: false, both: false, sides: 6, ratio: 2 }, plan: null };
   let bar = null, menu = null, cpanel = null, pal = null, canvas = null, lastMap = null;
   S.brush = null; S.paint = null;   // brush: { kind, flip } đang cầm từ kho tài nguyên; paint: đang giữ chuột vẽ liền
   const cur = () => M.current;
@@ -138,10 +138,13 @@
       const set = v => { v = Math.max(min, Math.min(max, +v || min)); c[key] = v; rg.value = nb.value = v; replan(); }; rg.oninput = () => set(rg.value); nb.onchange = () => set(nb.value); return r; };
     const sidesRow = num('Số cạnh', 'sides', 3, 12), ratioRow = num('Tỉ lệ dài/rộng', 'ratio', 1, 6, 0.5);
     const rRow = num('Bán kính khối (ô)', 'r', 1, 40); num('Khoảng cách (ô trống)', 'gap', 0, 30); const nRow = num('Số lượng', 'n', 1, 200);
+    const rowsRow = num('Số hàng', 'rows', 1, 50), rdRow = row('Các hàng xếp về'), rd = el('select', '', rdRow); for (const [k, t] of Object.entries(ME.ROW_DIRS)) { const op = el('option', '', rd, t); op.value = k; } rd.value = c.rowDir;
+    const rgRow = num('Cách giữa hàng (ô trống)', 'rowGap', 0, 30); rd.onchange = () => { c.rowDir = rd.value; replan(); };
+    const PERP = { ngang: '+doc', doc: '+ngang', cheo_phai: '+cheo_trai', cheo_trai: '+cheo_phai' };
     el('div', 'cinfo', cpanel);
     const bt = el('div', 'crow cbtn', cpanel), ok = el('button', 'gbtn', bt, 'Đặt'), no = el('button', 'gbtn', bt, 'Hủy');
-    const vis = () => { const isRow = ROWS.includes(c.shape); shapeRow.style.display = isRow ? 'none' : ''; bothRow.style.display = isRow ? '' : 'none'; sidesRow.style.display = c.shape === 'dagiac' ? '' : 'none'; ratioRow.style.display = c.shape === 'chunhat' ? '' : 'none'; const solid = !isRow && c.fill; rRow.style.display = solid ? '' : 'none'; nRow.style.display = solid ? 'none' : ''; };
-    sel.onchange = () => { c.shape = sel.value; vis(); replan(); }; fill.onchange = () => { c.fill = fill.value === '1'; vis(); replan(); }; both.onchange = () => { c.both = both.value === '1'; replan(); };
+    const vis = () => { const isRow = ROWS.includes(c.shape); shapeRow.style.display = isRow ? 'none' : ''; bothRow.style.display = isRow ? '' : 'none'; sidesRow.style.display = c.shape === 'dagiac' ? '' : 'none'; ratioRow.style.display = c.shape === 'chunhat' ? '' : 'none'; const solid = !isRow && c.fill; rRow.style.display = solid ? '' : 'none'; nRow.style.display = solid ? 'none' : ''; for (const r of [rowsRow, rdRow, rgRow]) r.style.display = isRow ? '' : 'none'; };
+    sel.onchange = () => { c.shape = sel.value; if (PERP[c.shape] && c.rowDir.slice(1) === c.shape) { c.rowDir = PERP[c.shape]; rd.value = c.rowDir; } vis(); replan(); };   // hướng xếp hàng trùng hướng hàng: đổi sang hướng vuông góc fill.onchange = () => { c.fill = fill.value === '1'; vis(); replan(); }; both.onchange = () => { c.both = both.value === '1'; replan(); };
     ok.onclick = () => { const m = cur(), o2 = get(S.sel); if (!o2) return closeCopy(); const r = ME.copy(m, o2.eid, c); say(`Đã đặt ${r.placed} bản sao${r.skipped ? `, bỏ qua ${r.skipped} chỗ bị chiếm` : ''}. Ctrl+Z để hoàn tác.`, r.placed ? '#7be07b' : '#ffd24a'); closeCopy(); updateBar(); };
     no.onclick = closeCopy;
     let drag = null; const t = cpanel.querySelector('.mt'); t.style.cursor = 'move';

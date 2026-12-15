@@ -164,3 +164,17 @@ test('mapedit: flip turns an object to face the other way and can be undone', ()
   ME.undo(m); assert.equal(m.scenery.find(s => s.eid === 'nha@5,5').flip, true);
   const r = ME.place(m, 'dq_bui_tre', 3, 3, { flip: true }); assert.equal(m.scenery.find(s => s.eid === r.id).flip, true);
 });
+test('mapedit: patterns — a row can be repeated as several rows in another direction with its own spacing (grids of rows)', () => {
+  const key = a => a.map(p => p.dx + ',' + p.dy).sort().join(' ');
+  // 2 bản sao trên hàng ngang (sát nhau) + 3 hàng xếp xuống dưới, mỗi hàng cách 1 ô trống
+  assert.equal(key(ME.pattern({ shape: 'ngang', n: 2, gap: 0, rows: 3, rowDir: '+doc', rowGap: 1 })), ['1,-1', '2,-2', '2,2', '3,1', '4,0', '4,4', '5,3', '6,2'].sort().join(' '));
+  // xếp các hàng lên trên (hướng ngược)
+  assert.equal(key(ME.pattern({ shape: 'ngang', n: 1, gap: 0, rows: 2, rowDir: '-doc', rowGap: 0 })), ['1,-1', '-1,-1', '0,-2'].sort().join(' '));
+  // hàng chéo + các hàng theo chéo kia; vật 2×2 dùng bước 2 ô
+  assert.equal(key(ME.pattern({ shape: 'cheo_phai', n: 1, gap: 0, size: 2, rows: 2, rowDir: '+cheo_trai', rowGap: 0 })), ['2,0', '0,2', '2,2'].sort().join(' '));
+  // hai phía: hàng giữ vật gốc ở giữa, các hàng sau lặp lại cả hàng
+  assert.equal(ME.pattern({ shape: 'ngang', n: 4, gap: 1, both: true, rows: 3, rowDir: '+doc', rowGap: 1 }).length, 4 + 2 * 5);
+  // 1 hàng = như cũ; không trùng ô
+  assert.equal(key(ME.pattern({ shape: 'ngang', n: 3, gap: 1, rows: 1, rowDir: '+doc', rowGap: 5 })), key(ME.pattern({ shape: 'ngang', n: 3, gap: 1 })));
+  const big = ME.pattern({ shape: 'doc', n: 9, gap: 0, rows: 10, rowDir: '+ngang', rowGap: 0 }); assert.equal(new Set(big.map(p => p.dx + ',' + p.dy)).size, big.length); assert.equal(big.length, 9 + 9 * 10);
+});

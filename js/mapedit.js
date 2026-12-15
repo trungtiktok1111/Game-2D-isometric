@@ -120,12 +120,20 @@
   const SIDES = { vuong: 4, tamgiac: 3, chunhat: 4 };
   ME.SHAPES = { ngang: 'Hàng ngang', doc: 'Hàng dọc', cheo_phai: 'Hàng chéo ↘', cheo_trai: 'Hàng chéo ↙', tron: 'Hình tròn', vuong: 'Hình vuông', tamgiac: 'Tam giác', chunhat: 'Chữ nhật', dagiac: 'Đa giác' };
   // gap = số ô trống giữa hai vật (0 = sát nhau); size = cạnh nền của vật (ô) → bước giữa hai tâm = size + gap
+  ME.MAX_COPY = 2500;
+  ME.ROW_DIRS = { '+ngang': '→ sang phải', '-ngang': '← sang trái', '+doc': '↓ xuống dưới', '-doc': '↑ lên trên', '+cheo_phai': '↘ chéo xuống phải', '-cheo_phai': '↖ chéo lên trái', '+cheo_trai': '↙ chéo xuống trái', '-cheo_trai': '↗ chéo lên phải' };
   ME.pattern = function (opt) {
     const n = Math.max(1, Math.min(400, Math.floor(opt.n || 1))), size = Math.max(1, Math.floor(opt.size || 1)), gap = Math.max(0, Math.min(60, Math.round(opt.gap || 0))), step = size + gap, shape = opt.shape;
     const out = [], seen = new Set(['0,0']), add = (x, y) => { const dx = Math.round(x), dy = Math.round(y), k = dx + ',' + dy; if (seen.has(k)) return false; seen.add(k); out.push({ dx, dy }); return true; };
     if (DIR[shape]) {
       const [ux, uy] = DIR[shape];
       for (let i = 1; out.length < n; i++) { add(ux * step * i, uy * step * i); if (opt.both && out.length < n) add(-ux * step * i, -uy * step * i); }
+      // nhiều hàng: lặp cả hàng (kể cả vị trí vật gốc) theo hướng rowDir ('+doc', '-ngang'...), mỗi hàng cách rowGap ô trống
+      const rows = Math.max(1, Math.min(100, Math.floor(opt.rows || 1))), rd = /^([+-])(\w+)$/.exec(opt.rowDir || '');
+      if (rows > 1 && rd && DIR[rd[2]]) {
+        const sg = rd[1] === '-' ? -1 : 1, [vx, vy] = DIR[rd[2]], rs = size + Math.max(0, Math.min(60, Math.round(opt.rowGap || 0))), row = [{ dx: 0, dy: 0 }].concat(out.slice());
+        for (let r = 1; r < rows && out.length < ME.MAX_COPY; r++) for (const p of row) add(p.dx + sg * vx * rs * r, p.dy + sg * vy * rs * r);
+      }
       return out;
     }
     const k = shape === 'dagiac' ? Math.max(3, Math.min(12, Math.floor(opt.sides || 6))) : SIDES[shape] || 0, ratio = shape === 'chunhat' ? Math.max(1, Math.min(6, +opt.ratio || 2)) : 0;
@@ -154,7 +162,6 @@
     cand.sort((a, b) => a[2] - b[2]); for (const [x, y] of cand) { if (out.length >= ME.MAX_COPY) break; add(x, y); }
     return out;
   };
-  ME.MAX_COPY = 2500;
   // chỗ đặt các bản sao (kể cả chỗ hỏng) để xem trước; chỗ đã có bản sao trước trong cùng lượt cũng tính là bị chiếm
   ME.plan = function (m, id, opt) {
     const o = get(m, id); if (!o) return [];
