@@ -1,0 +1,29 @@
+{
+  "_": "Sổ xét đế: mọi ảnh cây/bụi/đá/hoa cỏ/đạo cụ (tag t, f, p) phải nằm đúng một nhóm. strip = vẽ trên tấm đế sa bàn, đã đo L/R/A (tỉ lệ ảnh), tools/plinth.py tự xoá đế khi đóng gói; slab = có đế nhưng chưa đo, cấm đặt vào bản đồ; none = đã xét, không có đế ghép.",
+  "strip": {
+    "rt_da_co_thu": {"L": [0.171, 0.734], "R": [0.826, 0.734], "A": [0.493, 0.965]},
+    "rt_bui_truc": {"L": [0.119, 0.725], "R": [0.889, 0.758], "A": [0.519, 0.965]}
+  },
+  "slab": ["rt_thac_rung", "rt_cua_hang"],
+  "none": [
+    "dq_bao_thoc", "dq_bo_co_hoa_dai", "dq_bo_lua_vang", "dq_bui_ma_non", "dq_bui_tre", "dq_cay_da",
+    "dq_coi_gia_gao", "dq_cum_lau_say", "dq_den_da_loi_di", "dq_dong_rom", "dq_khom_lua_chin", "dq_sap_phoi_lua",
+    "dq_xe_keo_thoc", "ht_hanh_lang", "kn_co_thu", "kn_da_khac_vo", "kn_den_da_co", "kn_duong_xi",
+    "kn_gieng_can", "kn_ruong_da", "kn_te_dan", "kn_tinh_the", "kt1_gieng_da", "kt1_thung_va_bao_hang",
+    "kt2_bon_sen", "kt2_bui_truc", "kt2_cay_lieu", "kt2_cay_moc_lan", "kt2_chau_mau_don", "m17_cum_co",
+    "m17_cum_da_ngam", "m17_cum_hoa_duong", "m17_da_ven_bo", "m17_den_bao_dao", "m17_hang_hoa", "m17_thuyen_nho",
+    "m17_vach_da", "m18_ban_tho_thap", "m18_be_nuoc", "m18_bia_da", "m18_cum_hac_diem", "m18_cum_tinh_the",
+    "m18_dai_co", "m18_dung_cu_ren", "m18_thung_quang", "m18_tung_kho", "m18_vach_bazan", "m19_bon_ngam_go",
+    "m19_cum_tung_tuyet", "m19_gian_tam_ngoai_troi", "m19_khom_cu_cai", "m19_luong_sam", "m19_mai_trang", "m19_tre_moc_tuyet",
+    "m19_xe_keo_hang", "m20_ban_xoay_gom", "m20_cay_canh_chau", "m20_cay_dau", "m20_hang_che", "m20_ke_phoi_gom",
+    "m20_khom_truc", "m20_khung_cui", "m20_moc_huong", "m20_xe_bo", "m21_cay_dau_qua", "m21_cay_lieu",
+    "m22_bach_qua", "m22_ban_ghe_trai", "m22_chuong_dong", "m22_da_reu", "m22_den_da", "m22_dinh_huong",
+    "m22_ho_sen", "m22_hoa_cuc", "m22_khom_truc", "m22_nen_sen_tron", "m22_su_tu_da", "m22_tram_huong",
+    "m22_tung_nui", "m22_vach_da_nui", "m23_ban_ghe_thap", "m23_coc_neo", "m23_da_ben_bo", "m23_do_go",
+    "m23_ke_ro", "m23_lau_say", "m23_lieu_bo_song", "m23_luc_binh", "m23_mat_ben_thap", "m23_san_tre",
+    "m23_vo_san", "m23_vuon_rau", "pc_03", "pc_04", "pc_06", "rt_cau_go_ne_sw",
+    "rt_cau_go_nw_se", "rt_duong_xi_va_hoa", "tl_co_kho_va_da_tuyet", "tl_de_ren", "tl_den_da", "tl_ho_bang",
+    "tl_san_da_tuyet", "tl_san_hac_bat_giac", "tl_thac_dong_bang", "tl_thong_tuyet", "vs_den_da", "vs_duoc_thao",
+    "vs_lu_huong", "vs_mom_da", "vs_thong_nui", "vs_vach_da_day_leo"
+  ]
+}

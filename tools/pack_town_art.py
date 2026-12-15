@@ -7,6 +7,7 @@ Mỗi dòng SPEC: id: (gói, tên tệp, rộng px trong game | 'x0.5' = tỉ l�
 w,h trong props.js là cỡ logic; tệp ảnh lưu rộng w × SCALE × HI điểm ảnh (game vẽ theo w,h nên không đổi bố cục)."""
 import os, sys, json, re
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plinth
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 PACK = {
  'm17': 'Muc-17-', 'm18': 'Muc-18-', 'm19': 'Muc-19-', 'm20': 'Muc-20-', 'm21': 'Muc-21-', 'm22': 'Muc-22-', 'm23': 'Muc-23-',
@@ -41,6 +42,7 @@ def main(src):
         hw = min(im.width, round(nw * SCALE.get(tag, 1) * HI))   # ảnh lưu: đủ điểm ảnh cho cỡ vẽ thật × HI (màn hình độ phân giải cao), không phóng quá ảnh gốc
         if hw < round(nw * SCALE.get(tag, 1) * HI) - 2: capped.append(id_); src_w[id_] = im.width
         im = im.resize((hw, max(1, round(im.height * hw / im.width))), Image.LANCZOS)
+        if id_ in plinth.SPEC: im = plinth.strip(im, plinth.SPEC[id_])   # cây vẽ trên tấm đế sa bàn: bỏ đế, rễ tan vào nền
         im.save(os.path.join(ROOT, 'assets/town', id_ + '.webp'), quality=86, method=6)
         out[id_] = {'w': nw, 'h': nh, 'tag': tag}
     if miss: print('THIẾU:', miss)

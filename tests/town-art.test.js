@@ -13,3 +13,18 @@ test('town art is stored at twice its drawn size so buildings stay sharp (no ups
     if (z.w < Math.min(need, SRC[k] || 1e9) - 2) low.push(k + ' ' + z.w + '<' + Math.round(need)); }
   assert.deepStrictEqual(low, [], low.slice(0, 8).join('; '));
 });
+// cây vẽ trên tấm đế đất kiểu sa bàn (tools/plinths.json): đế đã xoá, mặt cạnh dày trong suốt, gốc cây còn nguyên
+test('trees drawn on a diorama soil slab have the slab removed: the thick side faces are transparent, the trunk stays', () => {
+  const PL = require('../tools/plinths.json').strip, { execFileSync } = require('child_process');
+  for (const k of Object.keys(PL)) { const s = PL[k], at = (fx, fy) => +execFileSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGBA");W,H=im.size;print(im.getpixel((min(W-1,int(float(sys.argv[2])*W)),min(H-1,int(float(sys.argv[3])*H))))[3])', path.join(ROOT, 'assets/town', k + '.webp'), String(fx), String(fy)]).toString();
+    assert.ok(at(s.A[0], (s.A[1] + 1) / 2) < 10, k + ' front side face still drawn');
+    assert.ok(at((s.L[0] + s.A[0]) / 2, (s.L[1] + s.A[1]) / 2 + 0.03) < 10, k + ' left side face still drawn');
+    assert.ok(at((s.L[0] + s.R[0]) / 2, (s.L[1] + s.R[1]) / 2 - 0.15) > 200, k + ' trunk lost'); }
+});
+// quy tắc: ảnh cảnh quan mới phải được xét đế trước khi vào game (không phải nhắc lại mỗi lần dựng cảnh)
+test('every tree, bush, rock, flower and small prop has been checked for a diorama slab; slabbed art never reaches a map unstripped', () => {
+  const B = require('../tools/plinths.json'), seen = {}; for (const g of ['strip', 'slab', 'none']) for (const k of g === 'strip' ? Object.keys(B.strip) : B[g]) { assert.ok(!seen[k], k + ' listed twice'); seen[k] = g; }
+  const miss = Object.keys(P).filter(k => ['t', 'f', 'p'].includes(P[k].tag) && !seen[k]);
+  assert.deepStrictEqual(miss, [], 'new art not yet checked for a soil slab: add it to tools/plinths.json (strip with L/R/A, slab, or none)');
+  for (const m of Object.values(G.Data.Maps)) for (const p of m.props || []) assert.ok(seen[p.k] !== 'slab', m.id + ' places ' + p.k + ' which still stands on a soil slab');
+});
