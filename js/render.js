@@ -161,12 +161,9 @@
       }
       else if (sprite) { // nhân vật hoạt ảnh sprite 8 hướng: đã có đủ hướng nên huỷ phép lật của thân procedural
         c.scale(V.flip, 1); const ps = st.name === 'die' ? { name: 'idle', p: 0 } : st, sx = lv.x - lv.y;
-        const gear = st.name === 'die' ? null : (e.isPlayer ? look : e.isNpc ? null : { weapon: look.weapon, glow: look.glow }); // người chơi mang đủ đồ; bot chỉ cầm vũ khí
-        if (gear) G.SpriteEquip.draw(c, gear, dir, ps, t, 'back');
-        G.Sprites.draw(c, sprite, dir, G.Sprites.pose(ps, dir, t, sprite), { leanDir: sx < 0 ? -1 : 1 });
-        if (gear) G.SpriteEquip.draw(c, gear, dir, ps, t, 'front');
+        G.Sprites.draw(c, sprite, dir, G.Sprites.pose(ps, dir, t, sprite), { leanDir: sx < 0 ? -1 : 1 });   // tay không: vũ khí cầm tay sẽ làm lại sau
       }
-      else Figure.human(c, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);
+      else Figure.human(c, Object.assign({}, look, { weapon: 'none', glow: null }), V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);   // tay không cho tới khi làm lại vũ khí cầm tay
       c.restore();
     };
     if (o.shadow) { const bx = Math.round(p.x + off.x), by = Math.round(p.y + 2 + off.y); ctx.save(); G.Map.shadowXform(ctx, bx, by); ctx.translate(bx, by); body(ctx); ctx.restore(); return; }   // lớp bóng: hình chính nhân vật xiên theo nắng

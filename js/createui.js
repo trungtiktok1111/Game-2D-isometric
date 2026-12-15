@@ -38,7 +38,7 @@
       if (sk && G.Sprites.ready(sk)) {   // xem trước lặp: chạy → ra đòn → đứng, bấm vào hình để xoay 8 hướng
         const ph = t % 4.5, name = ph < 2.2 ? 'walk' : ph < 3.1 ? 'attack' : 'idle'; c.scale(2.6, 2.6);
         G.Sprites.draw(c, sk, st.dir, G.Sprites.pose({ name, p: name === 'attack' ? (ph - 2.2) / 0.9 : 0 }, st.dir, t, sk), {});
-      } else { c.scale(3.4, 3.4); const V = G.Anim.view(st.dir); c.scale(V.flip, 1); G.Figure.human(c, G.Anim.look(fake), V, { name: 'idle', p: 0 }, t); }
+      } else { c.scale(3.4, 3.4); const V = G.Anim.view(st.dir); c.scale(V.flip, 1); G.Figure.human(c, Object.assign(G.Anim.look(fake), { weapon: 'none', glow: null }), V, { name: 'idle', p: 0 }, t); }
       requestAnimationFrame(draw);
     };
     cv.onclick = () => { st.dir = (st.dir + 1) % 8; };
