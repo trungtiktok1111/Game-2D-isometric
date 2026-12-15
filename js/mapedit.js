@@ -1,0 +1,173 @@
+(function () {
+  // Chỉnh sửa bản đồ ngay trong game (chế độ DEV): xóa / di chuyển / sao chép vật thể (nhà, cây, bụi tre, khóm lúa...).
+  // Bản đồ gốc do code sinh ra không bị đụng tới: mỗi bản đồ có một danh sách thao tác (ops) áp lên sau khi dựng cảnh.
+  //   { t: 'del', id }  { t: 'mov', id, x, y }  { t: 'add', id, o }  { t: 'grp', ops: [...] } (một lượt sao chép = một bước hoàn tác)
+  // id của vật gốc = "<loại>@<x>,<y>" theo ô ban đầu (trùng thì thêm #2, #3...), của bản sao = "n<số>".
+  // Thao tác lưu trong trình duyệt (localStorage); "Xuất bản đồ" ra file JSON để đưa vào js/data/map-edits.js cho mọi người chơi.
+  const G = globalThis.Game, M = G.Map;
+  const ME = G.MapEdit = { KEY: 'vltk_map_edits_v1', on: false };
+  G.Data.MapEdits = G.Data.MapEdits || {};
+  let store = null, local = {};
+  const defStore = () => { try { return globalThis.localStorage || null; } catch (e) { return null; } };
+  ME.reset = function (opt) {
+    store = opt && 'storage' in opt ? opt.storage : defStore(); local = {};
+    try { const raw = store && store.getItem(ME.KEY); if (raw) { const o = JSON.parse(raw); if (o && typeof o === 'object') local = o; } } catch (e) { local = {}; }
+  };
+  const persist = () => { try { if (store) store.setItem(ME.KEY, JSON.stringify(local)); } catch (e) { /* đầy bộ nhớ: bỏ qua */ } };
+  const baked = id => G.Data.MapEdits[id] || [];
+  // thao tác hiệu lực: bản chỉnh trong trình duyệt nếu nó nối tiếp đúng phần đã đóng vào game, không thì phần đã đóng vào game
+  ME.ops = function (id) {
+    const b = baked(id), l = local[id];
+    if (Array.isArray(l) && JSON.stringify(l.slice(0, b.length)) === JSON.stringify(b)) return l;
+    return b;
+  };
+  const setOps = (id, ops) => { local[id] = ops; persist(); };
+
+  // ---- nền chiếm và chặn đường ----
+  const BIG = { shop: 1, pavilion: 1 };   // nhà kiểu cũ ở kinh thành: đứng giữa khối 3×3
+  ME.cells = function (o) {
+    const out = [];
+    if (o.prop) { const n = Math.max(1, o.fp || 0); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out.push([o.x + i, o.y + j]); return out; }
+    if (BIG[o.kind]) { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) out.push([o.x + i, o.y + j]); return out; }
+    return [[o.x, o.y]];
+  };
+  ME.blocks = o => o.prop ? !!(o.fp > 0 && !o.pass && !o.ground) : !o.decorative;
+  const solid = o => !o.ground;   // vết nền (đường lát, thảm cỏ) không tính là vật khi xét chồng lấn
+  const clone = o => Object.assign({}, o);
+
+  // ---- dựng lại cảnh từ bản gốc + thao tác ----
+  function base(m) {
+    if (m._edBase) return m._edBase;
+    const seen = {}, list = (m.scenery || []).map(o => { const k = `${o.kind}@${o.x},${o.y}`; seen[k] = (seen[k] || 0) + 1; return Object.assign(clone(o), { eid: seen[k] > 1 ? k + '#' + seen[k] : k }); });
+    const covered = new Set(); for (const o of list) if (ME.blocks(o)) for (const [x, y] of ME.cells(o)) covered.add(y * m.w + x);
+    return (m._edBase = { list, covered });
+  }
+  function run(list, op, m) {
+    if (op.t === 'grp') { for (const o of op.ops || []) run(list, o, m); return; }
+    if (op.t === 'add') { if (op.o && op.id && !list.some(o => o.eid === op.id)) list.push(Object.assign(clone(op.o), { eid: op.id })); return; }
+    const i = list.findIndex(o => o.eid === op.id); if (i < 0) return;   // vật không còn (bản đồ gốc đổi): bỏ qua
+    if (op.t === 'del') list.splice(i, 1);
+    else if (op.t === 'mov' && Number.isInteger(op.x) && Number.isInteger(op.y)) { list[i] = Object.assign(clone(list[i]), { x: op.x, y: op.y }); }
+  }
+  ME.apply = function (m) {
+    if (!m || !m.scenery) return m;
+    const b = base(m), list = b.list.map(clone);
+    for (const op of ME.ops(m.id)) run(list, op, m);
+    m.scenery = list;
+    // ô đi lại: ô vật gốc từng chặn thì mở (trừ nước), ô vật hiện tại chặn thì đóng
+    const walk = new Map(), water = (x, y) => m.ground && G.Places && m.ground[y] && m.ground[y][x] === 3;
+    for (const k of b.covered) { const x = k % m.w, y = (k - x) / m.w; if (!water(x, y)) walk.set(k, true); }
+    for (const o of list) if (ME.blocks(o)) for (const [x, y] of ME.cells(o)) if (x >= 0 && y >= 0 && x < m.w && y < m.h) walk.set(y * m.w + x, false);
+    m.edWalk = walk; m._edOcc = null;
+    if (M.current === m) M.minimapCache = null;
+    return m;
+  };
+  const inb = (m, x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h;
+  function occ(m) {   // ô → vật đang đứng (chỉ vật thật, không tính vết nền)
+    if (m._edOcc) return m._edOcc;
+    const o = new Map(); for (const s of m.scenery) if (solid(s)) for (const [x, y] of ME.cells(s)) o.set(y * m.w + x, s);
+    return (m._edOcc = o);
+  }
+  // đặt được: trong bản đồ, không phải đá/núi/nước tự nhiên, không chồng vật khác (trừ chính nó), không đè NPC hay cổng. Đường đi thì được.
+  ME.canPlace = function (m, o, x, y, ignore) {
+    const b = base(m), oc = occ(m), cells = ME.cells(Object.assign(clone(o), { x, y })), bad = [];
+    for (const [i, j] of cells) {
+      const k = j * m.w + i;
+      let ok = inb(m, i, j) && !(m.tiles[j][i] === 3 && !b.covered.has(k));
+      if (ok && m.ground && m.ground[j] && m.ground[j][i] === 3) ok = false;   // nước
+      if (ok && solid(o)) {   // vết nền (thảm cỏ, mảng đường) nằm dưới vật khác được; vật thật thì không chồng lên vật, NPC, cổng
+        const t = oc.get(k); if (t && t.eid !== ignore) ok = false;
+        if (ok && (m.npcs || []).some(n => n.x === i && n.y === j)) ok = false;
+        if (ok && (m.portals || []).some(p => Math.abs(p.x - i) <= 1 && Math.abs(p.y - j) <= 1)) ok = false;
+      }
+      if (!ok) bad.push([i, j]);
+    }
+    return { ok: !bad.length, cells, bad };
+  };
+  const get = (m, id) => m.scenery.find(o => o.eid === id);
+  const push = (m, op) => { setOps(m.id, ME.ops(m.id).concat([op])); ME.apply(m); };
+  ME.del = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'del', id }); return { ok: true }; };
+  ME.move = function (m, id, x, y) {
+    const o = get(m, id); if (!o) return { ok: false, reason: 'missing' };
+    if (o.x === x && o.y === y) return { ok: true };
+    const c = ME.canPlace(m, o, x, y, id); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
+    push(m, { t: 'mov', id, x, y }); return { ok: true };
+  };
+  ME.undo = function (m) { const ops = ME.ops(m.id); if (ops.length <= baked(m.id).length) return false; setOps(m.id, ops.slice(0, -1)); ME.apply(m); return true; };
+  ME.resetMap = function (m) { delete local[m.id]; persist(); ME.apply(m); };
+  ME.exportJSON = function () {
+    const out = {}; for (const id of new Set(Object.keys(G.Data.MapEdits).concat(Object.keys(local)))) { const o = ME.ops(id); if (o.length) out[id] = o; }
+    return JSON.stringify(out);
+  };
+  ME.changed = () => Object.keys(local).filter(id => ME.ops(id).length > baked(id).length);
+
+  // ---- mẫu sao chép: độ lệch theo ô (dx, dy) quanh vật gốc ----
+  // hàng: ngang / dọc theo màn hình, chéo theo trục ô. Hình: tròn, vuông, tam giác, chữ nhật, đa giác — viền (mặc định) hoặc đặc (fill).
+  // Mặt phẳng ô: hướng "lên màn hình" là (−1, −1), nên đỉnh tam giác/đa giác chĩa lên và cạnh hình vuông chạy dọc theo trục ô.
+  const DIR = { ngang: [1, -1], doc: [1, 1], cheo_phai: [1, 0], cheo_trai: [0, 1] };
+  const UP = -3 * Math.PI / 4;
+  function polygon(k, ratio) {   // đỉnh hình (bán kính 1), chữ nhật thì kéo dài theo trục x
+    if (ratio) return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [x * ratio, y]);
+    return Array.from({ length: k }, (_, j) => { const a = UP + 2 * Math.PI * j / k; return [Math.cos(a), Math.sin(a)]; });
+  }
+  // thước đo hình: 0 ở tâm, 1 trên viền của hình đơn vị (dùng để lấp đặc từ trong ra)
+  function gauge(shape, k, ratio) {
+    if (shape === 'tron') return (x, y) => Math.hypot(x, y);
+    const V = polygon(k, ratio), N = V.map((p, i) => { const q = V[(i + 1) % V.length], nx = q[1] - p[1], ny = p[0] - q[0], L = Math.hypot(nx, ny), d = (p[0] * nx + p[1] * ny) / L; return [nx / L / d, ny / L / d]; });
+    return (x, y) => Math.max(...N.map(([a, b]) => a * x + b * y));
+  }
+  const SIDES = { vuong: 4, tamgiac: 3, chunhat: 4 };
+  ME.SHAPES = { ngang: 'Hàng ngang', doc: 'Hàng dọc', cheo_phai: 'Hàng chéo ↘', cheo_trai: 'Hàng chéo ↙', tron: 'Hình tròn', vuong: 'Hình vuông', tamgiac: 'Tam giác', chunhat: 'Chữ nhật', dagiac: 'Đa giác' };
+  ME.pattern = function (opt) {
+    const n = Math.max(1, Math.min(400, Math.floor(opt.n || 1))), gap = Math.max(1, Math.min(60, Math.round(opt.gap || 1))), shape = opt.shape;
+    const out = [], seen = new Set(['0,0']), add = (x, y) => { const dx = Math.round(x), dy = Math.round(y), k = dx + ',' + dy; if (seen.has(k)) return false; seen.add(k); out.push({ dx, dy }); return true; };
+    if (DIR[shape]) {
+      const [ux, uy] = DIR[shape];
+      for (let i = 1; out.length < n; i++) { add(ux * gap * i, uy * gap * i); if (opt.both && out.length < n) add(-ux * gap * i, -uy * gap * i); }
+      return out;
+    }
+    const k = shape === 'dagiac' ? Math.max(3, Math.min(12, Math.floor(opt.sides || 6))) : SIDES[shape] || 0, ratio = shape === 'chunhat' ? Math.max(1, Math.min(6, +opt.ratio || 2)) : 0;
+    if (opt.fill) {   // lấp đặc: các điểm lưới cách nhau gap gần tâm nhất theo thước đo hình
+      const g = gauge(shape, k, ratio), R = Math.ceil(Math.sqrt(n) * 2 * (ratio || 1)) + 2, cand = [];
+      for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (i || j) cand.push([i * gap, j * gap, g(i, j), Math.atan2(j, i)]);
+      cand.sort((a, b) => a[2] - b[2] || a[3] - b[3]); for (const c of cand) { if (out.length >= n) break; add(c[0], c[1]); }
+      return out;
+    }
+    let pts;
+    if (shape === 'tron') { const R = n === 1 ? gap : gap / (2 * Math.sin(Math.PI / n)); pts = Array.from({ length: n }, (_, i) => { const a = UP + 2 * Math.PI * i / n; return [R * Math.cos(a), R * Math.sin(a)]; }); }
+    else {   // rải đều theo chu vi, mỗi bước = gap
+      const V = polygon(k, ratio), L = V.map((p, i) => Math.hypot(V[(i + 1) % V.length][0] - p[0], V[(i + 1) % V.length][1] - p[1])), P = L.reduce((a, b) => a + b, 0), s = n * gap / P;
+      pts = []; for (let i = 0; i < n; i++) { let t = i * P / n, e = 0; while (t > L[e]) { t -= L[e]; e++; } const p = V[e], q = V[(e + 1) % V.length], f = t / L[e]; pts.push([(p[0] + (q[0] - p[0]) * f) * s, (p[1] + (q[1] - p[1]) * f) * s]); }
+    }
+    for (const [x, y] of pts) if (!add(x, y)) {   // hai điểm làm tròn trùng ô: dịch sang ô trống gần nhất
+      for (let r = 1; r < 4 && !(() => { for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r], [r, -r], [-r, r]]) if (add(x + a, y + b)) return true; return false; })(); r++);
+    }
+    return out;
+  };
+  // chỗ đặt các bản sao (kể cả chỗ hỏng) để xem trước; chỗ đã có bản sao trước trong cùng lượt cũng tính là bị chiếm
+  ME.plan = function (m, id, opt) {
+    const o = get(m, id); if (!o) return [];
+    const taken = new Set(), res = [];
+    for (const { dx, dy } of ME.pattern(opt)) {
+      const x = o.x + dx, y = o.y + dy, c = ME.canPlace(m, o, x, y), mine = c.cells.map(([i, j]) => j * m.w + i), clash = solid(o) && mine.some(k => taken.has(k));
+      const ok = c.ok && !clash; if (ok && solid(o)) mine.forEach(k => taken.add(k)); res.push({ x, y, ok });
+    }
+    return res;
+  };
+  ME.copy = function (m, id, opt) {
+    const o = get(m, id); if (!o) return { placed: 0, skipped: 0 };
+    const plan = ME.plan(m, id, opt), ops = [], used = new Set(m.scenery.map(s => s.eid).concat(ME.ops(m.id).flatMap(function f(op) { return op.t === 'grp' ? op.ops.flatMap(f) : [op.id]; })));
+    let n = 1; const nid = () => { while (used.has('n' + n)) n++; used.add('n' + n); return 'n' + n; };
+    const src = clone(o); delete src.eid;
+    for (const p of plan) if (p.ok) ops.push({ t: 'add', id: nid(), o: Object.assign(clone(src), { x: p.x, y: p.y }) });
+    if (ops.length) push(m, { t: 'grp', ops });
+    return { placed: ops.length, skipped: plan.length - ops.length };
+  };
+
+  // ---- gắn vào bản đồ: áp chỉnh sửa mỗi lần nạp bản đồ; ô đi lại xét lớp chỉnh sửa trước ----
+  const prevLoad = M.load;
+  M.load = function (id) { const m = prevLoad(id); ME.apply(m); return m; };
+  const prevWalk = M.isWalkable;
+  M.isWalkable = (x, y) => { const m = M.current; if (m && m.edWalk && x >= 0 && y >= 0 && x < m.w && y < m.h) { const v = m.edWalk.get(y * m.w + x); if (v !== undefined) return v; } return prevWalk(x, y); };
+  ME.reset();
+})();

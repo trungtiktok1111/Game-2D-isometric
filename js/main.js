@@ -233,6 +233,7 @@
   }
   function onKeyUp(e) { keysDown.delete(e.code); }
   function onKey(e) {
+    if (G.MapEdit.on && !H.chatFocused() && G.MapEdit.key(e)) return;
     if (e.code && !e.repeat) keysDown.add(e.code);
     if (e.key === 'Escape') { if (H.chatFocused()) { document.activeElement.blur(); return; } if (!P.closeTop()) cancelMove(); return; }
     if (H.chatFocused() || M.loading || e.ctrlKey || e.metaKey) return;
@@ -249,8 +250,8 @@
     else if (G.Input.moveVec(new Set([e.code])).x || G.Input.moveVec(new Set([e.code])).y) e.preventDefault();
   }
   function setupInput() {
-    window.addEventListener('mousedown', ev => { if (ev.button === 0) onClick(ev); }, true);
-    canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); cancelMove(); });
+    window.addEventListener('mousedown', ev => { if (G.MapEdit.on && ev.target === canvas) { G.MapEdit.mouseDown(ev); return; } if (ev.button === 0) onClick(ev); }, true);   // chỉnh sửa bản đồ: chuột dành cho chọn / kéo vật
+    canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); if (G.MapEdit.on) { G.MapEdit.context(ev); return; } cancelMove(); });
     window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKeyUp); window.addEventListener('blur', () => keysDown.clear());
     canvas.addEventListener('mousemove', ev => { hoverPos = { x: ev.clientX, y: ev.clientY }; hoverDirty = true; });
     window.addEventListener('beforeunload', saveNow);
@@ -335,6 +336,7 @@
       if (e.scenery) G.Map.drawScenery(g, e.scenery, Cam);
       else R.drawEntity(g, e, Cam, e.isBot && e.state === 'fight' ? { fight: true } : undefined);
     }
+    if (G.MapEdit.on) G.MapEdit.draw(g);   // khung chọn, ô nền chiếm, vật mờ xem trước
     G.FX.draw(g, Cam, dt); R.drawFx(g, Cam, dt); g.restore(); R.drawPetals(g, w, h, dt, G.Map.safeAt(p.tile));
   }
   function frame(now) {
@@ -361,7 +363,7 @@
     const d = document.createElement('div'); d.id = 'dev'; const b = document.createElement('button'); b.className = 'devb'; b.textContent = 'DEV'; d.appendChild(b);
     const m = document.createElement('div'); m.className = 'devm'; d.appendChild(m);
     const items = [['Lv 60', () => Dbg.setLevel(60)], ['Lv 99', () => Dbg.setLevel(99)], ['+100k lượng', () => Dbg.addMoney('luong', 100000)], ['+100 Kim Bính', () => Dbg.addMoney('kimBinh', 100)], ['Gọi Boss', () => Dbg.spawnBoss()], ['Công thành', () => Dbg.startSiege()], ['Tới Kim Sa Lv76', () => { Dbg.setLevel(76); Dbg.teleport('sa_mac'); }], ['Tới Xích Viêm Cốc Lv88', () => { Dbg.setLevel(88); Dbg.teleport('hoa_dia'); }],
-      ['Bộ đồ + ngựa', () => ['kiem_thai_cuc', 'mu_sat', 'ao_giap', 'giay_van_ly', 'nhan_bac', 'ngua_xich_tho', 'ruong_hong_anh'].forEach(i => Dbg.giveItem(i, 1))], ['Bộ Cửu Thiên Lv80', () => { Dbg.setLevel(80); ['kiem_do_long', 'khoi_cuu_thien', 'giap_cuu_thien', 'hai_cuu_thien', 'thien_tinh_boi', 'nhan_long_mach', 'nhan_long_mach'].forEach(i => Dbg.giveItem(i, 1)); }], ['Đến Bắc Thảo Nguyên', () => Dbg.teleport('bacthaonguyen')], ['Về Sơn Hà Đế Đô', () => Dbg.teleport('duongchau')], ['Xóa dữ liệu & chơi lại', () => Dbg.reset()]];
+      ['Bộ đồ + ngựa', () => ['kiem_thai_cuc', 'mu_sat', 'ao_giap', 'giay_van_ly', 'nhan_bac', 'ngua_xich_tho', 'ruong_hong_anh'].forEach(i => Dbg.giveItem(i, 1))], ['Bộ Cửu Thiên Lv80', () => { Dbg.setLevel(80); ['kiem_do_long', 'khoi_cuu_thien', 'giap_cuu_thien', 'hai_cuu_thien', 'thien_tinh_boi', 'nhan_long_mach', 'nhan_long_mach'].forEach(i => Dbg.giveItem(i, 1)); }], ['Đến Bắc Thảo Nguyên', () => Dbg.teleport('bacthaonguyen')], ['Về Sơn Hà Đế Đô', () => Dbg.teleport('duongchau')], ['✏️ Chỉnh sửa bản đồ', () => G.MapEdit.toggle()], ['Xóa dữ liệu & chơi lại', () => Dbg.reset()]];
     for (const [t, f] of items) { const x = document.createElement('button'); x.className = 'gbtn'; x.textContent = t; x.onclick = () => { f(); }; m.appendChild(x); }
     b.onclick = () => { m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; };
     document.body.appendChild(d);

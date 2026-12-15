@@ -328,6 +328,13 @@
     const p = M.toScreen(o.x, o.y, cam), [w, h] = dims, big = o.kind === 'shop' || o.kind === 'pavilion';
     castShadow(c, img, { x: Math.round(p.x - w / 2), y: Math.round(p.y - h + 6), w, h, cx: p.x }, big ? p.y - HH : p.y + 3, false);
   };
+  // khung vẽ và ảnh của một vật cảnh (cho chế độ chỉnh sửa bản đồ: chọn vật dưới chuột)
+  M.sceneryBox = function (o, cam) {
+    if (o.prop) return M.propBox(o, cam);
+    const dims = SIZE[o.kind]; if (!dims) return null; const p = M.toScreen(o.x, o.y, cam), [w, h] = dims;
+    return { x: p.x - w / 2, y: p.y - h + 6, w, h, cx: p.x, by: p.y };
+  };
+  M.sceneryImage = o => o.prop ? propImg(o.kind) : images[o.kind];
   M.drawScenery = function (ctx, o, cam) {
     if (o.prop) return drawProp(ctx, o, cam);
     const p = M.toScreen(o.x, o.y, cam), dims = SIZE[o.kind], img = images[o.kind];

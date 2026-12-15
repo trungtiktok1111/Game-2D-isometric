@@ -285,3 +285,16 @@ body.hid-mini #minimap .mw{display:none}
 .nhcv{display:block;margin:4px auto}
 .nhlegend{display:flex;justify-content:center;gap:14px;font-size:11px;font-weight:bold;margin:2px 0}
 .nhlegend span::before{content:'●';margin-right:3px}
+/* chỉnh sửa bản đồ (DEV) */
+.medbar{position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:60;padding:6px 10px;color:#f3e3b5;font-size:12px;max-width:94vw;text-align:center;pointer-events:auto}
+.medbar .bt{color:#ffd24a;font-weight:bold;font-size:13px}.medbar .bh{color:#cfc09a;margin:3px 0 5px}.medbar .bb{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.medmenu{position:fixed;z-index:70;min-width:150px;padding:4px;display:flex;flex-direction:column;gap:2px;pointer-events:auto}
+.medmenu .mt,.medcopy .mt,.medexp .mt{color:#ffe9a8;font-size:12px;padding:3px 6px;border-bottom:1px solid #4a3a1c;margin-bottom:3px;text-align:center}
+.medmenu .mi{background:none;border:0;color:#f3e3b5;text-align:left;padding:5px 8px;font-size:13px;cursor:pointer}.medmenu .mi:hover{background:rgba(201,162,74,.25)}
+.medcopy{position:fixed;right:20px;top:120px;z-index:65;width:300px;padding:8px;color:#e8dcb8;font-size:12px;pointer-events:auto}
+.medcopy .crow{display:flex;align-items:center;gap:6px;margin:5px 0}.medcopy .cl{width:96px;flex:none;color:#cfc09a}
+.medcopy select{flex:1;background:#1a140a;color:#f3e3b5;border:1px solid #6a5328;padding:2px}.medcopy input[type=range]{flex:1}
+.medcopy .cn{width:50px;background:#1a140a;color:#f3e3b5;border:1px solid #6a5328}.medcopy .cinfo{color:#9be09b;margin:6px 0;min-height:30px}
+.cbtn{justify-content:flex-end}
+.medexp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:460px;max-width:94vw;padding:10px;pointer-events:auto;color:#e8dcb8}
+.medexp textarea{width:100%;height:160px;background:#100c06;color:#cfe;border:1px solid #6a5328;font:11px monospace;box-sizing:border-box}
