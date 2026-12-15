@@ -304,31 +304,37 @@
     });
   };
   // công trình dựng từ sprite lẻ: tâm chân = giữa nền chiếm (fp×fp ô), đáy ảnh nằm ngay trước góc nền
+  // xoay ảnh vật (o.rot độ) quanh chân đế (cx, by)
+  const spin = (c, o, b) => { if (o.rot) { c.translate(b.cx, b.by); c.rotate(o.rot * Math.PI / 180); c.translate(-b.cx, -b.by); } };
   function drawProp(ctx, o, cam) {
     const img = propImg(o.kind), b = M.propBox(o, cam); if (!b || !img.complete || !img.naturalWidth) return;
     const { w, h, cx, by } = b;
+    if (o.rot) { ctx.save(); spin(ctx, o, b); drawProp(ctx, Object.assign({}, o, { rot: 0 }), cam); ctx.restore(); return; }
     if (o.flip) { ctx.save(); ctx.translate(Math.round(cx), 0); ctx.scale(-1, 1); ctx.drawImage(img, Math.round(b.x - cx), Math.round(b.y), w, h); ctx.restore(); }
     else ctx.drawImage(img, Math.round(b.x), Math.round(b.y), w, h);
   }
   // bóng đổ của cảnh: hình chính ảnh đó, phần trên mốc chân xiên theo nắng (M.shadowXform), phần dưới giữ nguyên (khuất sau chính vật); vẽ đặc vào lớp bóng chung
-  function castShadow(c, img, b, base, flip) {
+  function castShadow(c, img, b, base, flip, rot) {
     const iw = img.naturalWidth, ih = img.naturalHeight, f = Math.min(1, Math.max(0, (base - b.y) / b.h)), part = (sy, sh, dy, dh) => { if (sh > 0.5) c.drawImage(img, 0, sy, iw, sh, b.x, dy, b.w, dh); };
-    const fl = () => { if (flip) { c.translate(b.cx, 0); c.scale(-1, 1); c.translate(-b.cx, 0); } };
+    const fl = () => { if (rot) spin(c, { rot }, b); if (flip) { c.translate(b.cx, 0); c.scale(-1, 1); c.translate(-b.cx, 0); } };
     c.save(); M.shadowXform(c, b.cx, base); fl(); part(0, ih * f, b.y, b.h * f); c.restore();
     c.save(); fl(); part(ih * f, ih * (1 - f), b.y + b.h * f, b.h * (1 - f)); c.restore();
   }
   M.sceneryShadow = function (c, o, cam) {
     if (o.prop) { if (o.ground) return; const img = propImg(o.kind), b = M.propBox(o, cam); if (!b || !img.complete || !img.naturalWidth) return;
-      return castShadow(c, img, b, M.shadowBase(o, b), o.flip); }
+      return castShadow(c, img, b, M.shadowBase(o, b), o.flip, o.rot); }
     const dims = SIZE[o.kind], img = images[o.kind]; if (!dims || !img || !img.complete || !img.naturalWidth) return;
     const p = M.toScreen(o.x, o.y, cam), [w, h] = dims, big = o.kind === 'shop' || o.kind === 'pavilion';
-    castShadow(c, img, { x: Math.round(p.x - w / 2), y: Math.round(p.y - h + 6), w, h, cx: p.x }, big ? p.y - HH : p.y + 3, false);
+    castShadow(c, img, { x: Math.round(p.x - w / 2), y: Math.round(p.y - h + 6), w, h, cx: p.x, by: p.y }, big ? p.y - HH : p.y + 3, o.flip, o.rot);
   };
   // khung vẽ và ảnh của một vật cảnh (cho chế độ chỉnh sửa bản đồ: chọn vật dưới chuột)
+  // vật đã xoay: trả khung bao của ảnh xoay, kèm khung gốc (inner) và góc để dò điểm ảnh
   M.sceneryBox = function (o, cam) {
-    if (o.prop) return M.propBox(o, cam);
-    const dims = SIZE[o.kind]; if (!dims) return null; const p = M.toScreen(o.x, o.y, cam), [w, h] = dims;
-    return { x: p.x - w / 2, y: p.y - h + 6, w, h, cx: p.x, by: p.y };
+    let b; if (o.prop) b = M.propBox(o, cam); else { const dims = SIZE[o.kind]; if (!dims) return null; const p = M.toScreen(o.x, o.y, cam), [w, h] = dims; b = { x: p.x - w / 2, y: p.y - h + 6, w, h, cx: p.x, by: p.y }; }
+    if (!b || !o.rot) return b;
+    const a = o.rot * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), pts = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].map(([x, y]) => [b.cx + (x - b.cx) * cs - (y - b.by) * sn, b.by + (x - b.cx) * sn + (y - b.by) * cs]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+    return { x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0, cx: b.cx, by: b.by, inner: b, rot: o.rot };
   };
   M.sceneryImage = o => o.prop ? propImg(o.kind) : images[o.kind];
   M.drawScenery = function (ctx, o, cam) {
@@ -336,7 +342,8 @@
     const p = M.toScreen(o.x, o.y, cam), dims = SIZE[o.kind], img = images[o.kind];
     if (!dims) return;
     const [w, h] = dims;
-    ctx.save();
+    ctx.save(); spin(ctx, o, { cx: p.x, by: p.y });
+    if (o.flip) { ctx.translate(p.x, 0); ctx.scale(-1, 1); ctx.translate(-p.x, 0); }   // cảnh kiểu cũ cũng lật được
     if (img && img.complete && img.naturalWidth) {
       ctx.drawImage(img, Math.round(p.x - w / 2), Math.round(p.y - h + 6), w, h);
     } else {

@@ -23,10 +23,11 @@
       const sync = () => { ic.textContent = A.settings().muted ? '🔇' : '🔊'; }; sync();
       b.onclick = () => { A.setSettings({ muted: !A.settings().muted }); A.saveSettings(); A.unlock(); sync(); if (!A.settings().muted) A.play('click'); }; H.syncSound = sync; lb.title = 'Bật/tắt âm thanh'; }
     // minimap
-    const mm = $('minimap'); const wrap = el('div', 'mw', mm); R.mmCanvas = el('canvas', '', wrap); R.mapName = el('span', 'mn', wrap, ''); R.mapTime = el('span', 'mtime', wrap, ''); H.mmSet(mmBig()); H.applyHid();   // tên bản đồ nằm đè lên cảnh như Võ Lâm
+    const mm = $('minimap'); const wrap = el('div', 'mw', mm); R.mmCanvas = el('canvas', '', wrap); if (G.Overview && G.Overview.hookMinimap) G.Overview.hookMinimap(R.mmCanvas); R.mapName = el('span', 'mn', wrap, ''); R.mapTime = el('span', 'mtime', wrap, ''); H.mmSet(mmBig()); H.applyHid();   // tên bản đồ nằm đè lên cảnh như Võ Lâm
     const mb = el('div', 'mb', mm); R.coord = el('span', '', mb, '0/0'); const bt = el('span', 'mbb', mb);
     const zoom = el('button', 'gbtn mi', bt, '⛶'); zoom.title = 'Phóng to / thu nhỏ bản đồ nhỏ (nhìn được rộng gấp đôi)'; zoom.onclick = () => { const b = !mmBig(); try { globalThis.localStorage.setItem('vltk_mm_big', b ? '1' : '0'); } catch (e) { /* không lưu được */ } H.mmSet(b); };
     const mh = el('button', 'gbtn mi mh', bt, '–'); mh.title = 'Ẩn / hiện bản đồ'; mh.onclick = () => H.toggleHide('mini');
+    const ovb = el('button', 'gbtn mi', bt, '🗺'); ovb.title = 'Xem toàn cảnh bản đồ (N) — nhấp vào đâu thì tự đi tới đó'; ovb.onclick = () => G.Overview.toggle();
     const find = el('button', 'gbtn', bt, 'Tìm'); find.onclick = () => act('panel:guide');
     $('party').addEventListener('click', e => { if (e.target.closest('.pt')) { H.toggleHide('party'); H.renderParty(G.Main.state.player, G.Main.state.bots || []); } });
     $('quest').addEventListener('click', e => { if (e.target.closest('.qt')) { H.toggleHide('quest'); H.renderQuests(G.Main.state.player); } });

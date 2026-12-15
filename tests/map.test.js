@@ -84,3 +84,10 @@ test('minimap marker colours follow the reference game: party green, other playe
   assert.ok(new Set([C.party, C.player, C.monster]).size === 3, 'three distinct colours');
   assert.ok(G.Map.mmColor({ isParty: true }) === C.party && G.Map.mmColor({}) === C.player && G.Map.mmColor({ isMonster: true }) === C.monster && G.Map.mmColor({ isBoss: true }) === C.boss, 'mmColor picks the colour from the entity');
 });
+test('minimap: a point on the small map turns back into the tile drawn there', () => {
+  const G = globalThis.Game, M = G.Map, focus = { x: 40.5, y: 22.5 }, k = 1 / 11;
+  for (const [tx, ty] of [[40, 22], [10, 60], [55, 3], [0, 0]]) {
+    const v = M.minimapView(260, 146, focus, k), q = v.project(tx + 0.5, ty + 0.5), t = M.minimapTile(260, 146, focus, k, q.x, q.y);
+    assert.deepEqual([t.x, t.y], [tx, ty]);
+  }
+});

@@ -309,3 +309,10 @@ body.hid-mini #minimap .mw{display:none}
 .medpal .pc:hover{border-color:#b08a3c;background:rgba(80,60,20,.45)}.medpal .pc.on{border-color:#ffd24a;box-shadow:0 0 6px #ffd24a inset;background:rgba(120,90,20,.5)}
 .medpal .pc.here::after{content:'';position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#6fdc6f}
 .medpal .pflip.on{border-color:#ffd24a;color:#ffd24a}.medpal .pst{color:#bfae84;font-size:11px;min-height:14px}
+/* xoay vật, kho tài nguyên: ô xoay */
+.medrot{top:auto;bottom:150px}.medcopy .note{font-size:11px;color:#a89a74;margin-top:4px;line-height:1.35}
+.medpal .prot span{width:34px;flex:none;color:#cfc09a}.medpal .prot input[type=range]{flex:1;min-width:0}.medpal .cn{width:50px;background:#1a140a;color:#f3e3b5;border:1px solid #6a5328}
+/* xem toàn cảnh bản đồ */
+.ovw{position:fixed;inset:0;z-index:90;background:rgba(4,3,2,.82);display:flex;flex-direction:column;padding:10px;gap:8px;pointer-events:auto}
+.ovw .ovt{display:flex;align-items:center;gap:12px;padding:6px 10px;color:#d8caa2;font-size:12px;flex-wrap:wrap}.ovw .ovt b{color:#ffe9a8;font-size:14px}
+.ovw .ovc{color:#9be09b;min-width:180px;flex:1}.ovw .ovcv{flex:1;width:100%;min-height:0;border:1px solid #5a4624;border-radius:4px;cursor:crosshair;background:#050403}

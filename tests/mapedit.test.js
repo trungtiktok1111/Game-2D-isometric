@@ -178,3 +178,15 @@ test('mapedit: patterns — a row can be repeated as several rows in another dir
   assert.equal(key(ME.pattern({ shape: 'ngang', n: 3, gap: 1, rows: 1, rowDir: '+doc', rowGap: 5 })), key(ME.pattern({ shape: 'ngang', n: 3, gap: 1 })));
   const big = ME.pattern({ shape: 'doc', n: 9, gap: 0, rows: 10, rowDir: '+ngang', rowGap: 0 }); assert.equal(new Set(big.map(p => p.dx + ',' + p.dy)).size, big.length); assert.equal(big.length, 9 + 9 * 10);
 });
+test('mapedit: rotation — any whole degree 0–359, repeated turns of one object merge into one undo step, copies keep it', () => {
+  fresh(); const m = mk(); ME.apply(m); const n0 = ME.ops(m.id).length, o = () => m.scenery.find(s => s.eid === 'nha@5,5');
+  ME.rotate(m, 'nha@5,5', 30); assert.equal(o().rot, 30);
+  ME.rotate(m, 'nha@5,5', 31); ME.rotate(m, 'nha@5,5', 395); assert.equal(o().rot, 35, '395° = 35°');
+  ME.rotate(m, 'nha@5,5', -1); assert.equal(o().rot, 359);
+  assert.equal(ME.ops(m.id).length, n0 + 1, 'xoay liên tục một vật = một bước hoàn tác');
+  ME.undo(m); assert.ok(!o().rot);
+  ME.rotate(m, 'tre@10,10', 12.6); assert.equal(m.scenery.find(s => s.eid === 'tre@10,10').rot, 13, 'làm tròn từng độ');
+  const c = ME.copy(m, 'tre@10,10', { shape: 'cheo_phai', n: 1, gap: 0 }); assert.equal(c.placed, 1); assert.equal(m.scenery.find(s => s.x === 11 && s.y === 10).rot, 13, 'bản sao giữ góc xoay');
+  const r = ME.place(m, 'dq_bui_tre', 3, 3, { rot: 90 }); assert.equal(m.scenery.find(s => s.eid === r.id).rot, 90);
+  assert.equal(Map.isWalkable(5, 5), false, 'xoay không đổi ô nền chiếm');
+});

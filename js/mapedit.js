@@ -1,7 +1,7 @@
 (function () {
   // Chỉnh sửa bản đồ ngay trong game (chế độ DEV): xóa / di chuyển / sao chép vật thể (nhà, cây, bụi tre, khóm lúa...).
   // Bản đồ gốc do code sinh ra không bị đụng tới: mỗi bản đồ có một danh sách thao tác (ops) áp lên sau khi dựng cảnh.
-  //   { t: 'del', id }  { t: 'mov', id, x, y }  { t: 'flip', id }  { t: 'add', id, o }  { t: 'grp', ops: [...] } (một lượt sao chép = một bước hoàn tác)
+  //   { t: 'del', id }  { t: 'mov', id, x, y }  { t: 'flip', id }  { t: 'rot', id, deg }  { t: 'add', id, o }  { t: 'grp', ops: [...] } (một lượt sao chép = một bước hoàn tác)
   // id của vật gốc = "<loại>@<x>,<y>" theo ô ban đầu (trùng thì thêm #2, #3...), của bản sao = "n<số>".
   // Thao tác lưu trong trình duyệt (localStorage); "Xuất bản đồ" ra file JSON để đưa vào js/data/map-edits.js cho mọi người chơi.
   const G = globalThis.Game, M = G.Map;
@@ -47,6 +47,7 @@
     if (op.t === 'add') { if (op.o && op.id && !list.some(o => o.eid === op.id)) list.push(Object.assign(clone(op.o), { eid: op.id })); return; }
     const i = list.findIndex(o => o.eid === op.id); if (i < 0) return;   // vật không còn (bản đồ gốc đổi): bỏ qua
     if (op.t === 'del') list.splice(i, 1);
+    else if (op.t === 'rot' && Number.isFinite(op.deg)) list[i] = Object.assign(clone(list[i]), { rot: op.deg });
     else if (op.t === 'flip') list[i] = Object.assign(clone(list[i]), { flip: !list[i].flip });
     else if (op.t === 'mov' && Number.isInteger(op.x) && Number.isInteger(op.y)) { list[i] = Object.assign(clone(list[i]), { x: op.x, y: op.y }); }
   }
@@ -207,11 +208,19 @@
   // đặt một vật mới; join: gộp vào bước vừa đặt (một nét kéo chuột = một bước hoàn tác)
   ME.place = function (m, kind, x, y, opt) {
     opt = opt || {}; const t = ME.template(kind); if (!t) return { ok: false, reason: 'unknown' };
-    const o = Object.assign(t, { x, y }, opt.flip ? { flip: true } : {}), c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
+    const o = Object.assign(t, { x, y }, opt.flip ? { flip: true } : {}, opt.rot ? { rot: ME.deg(opt.rot) } : {}), c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
     const id = idMaker(m)(), add = { t: 'add', id, o }, ops = ME.ops(m.id), last = ops[ops.length - 1];
     if (opt.join && last && last.t === 'grp' && last.place && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([Object.assign({}, last, { ops: last.ops.concat([add]) })])); ME.apply(m); }
     else push(m, { t: 'grp', place: 1, ops: [add] });
     return { ok: true, id };
+  };
+  // xoay ảnh vật quanh chân đế, từng độ 0–359; xoay liên tục cùng một vật gộp thành một bước hoàn tác
+  ME.deg = d => ((Math.round(+d || 0) % 360) + 360) % 360;
+  ME.rotate = function (m, id, d) {
+    if (!get(m, id)) return { ok: false }; const deg = ME.deg(d), ops = ME.ops(m.id), last = ops[ops.length - 1];
+    if (last && last.t === 'rot' && last.id === id && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([{ t: 'rot', id, deg }])); ME.apply(m); }
+    else push(m, { t: 'rot', id, deg });
+    return { ok: true, deg };
   };
   ME.flip = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'flip', id }); return { ok: true }; };
 

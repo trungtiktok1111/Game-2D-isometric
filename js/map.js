@@ -177,6 +177,8 @@
     k = k || M.MM_K; const fx = wx(focus.x, focus.y), fy = wy(focus.x, focus.y), x0 = fx - w / 2 / k, y0 = fy - h / 2 / k;
     return { k, x0, y0, project: (x, y) => ({ x: (wx(x, y) - x0) * k, y: (wy(x, y) - y0) * k }), viewRect: cam => ({ x: (cam.x - cam.w / 2 - x0) * k, y: (cam.y - cam.h / 2 - y0) * k, w: cam.w * k, h: cam.h * k }) };
   };
+  // điểm (qx, qy) trên bản đồ nhỏ → ô bản đồ (đảo ngược phép chiếu của minimapView)
+  M.minimapTile = function (w, h, focus, k, qx, qy) { const v = M.minimapView(w, h, focus, k), a = (qx / v.k + v.x0) / HW, b = (qy / v.k + v.y0) / HH - 1; return { x: Math.floor((a + b) / 2), y: Math.floor((b - a) / 2) }; };
   M.sceneStale = (sc, ready) => !sc || (!sc.ready && !!ready);   // cảnh vẽ lúc ảnh chưa tải xong (hình dự phòng) thì vẽ lại khi ảnh đã sẵn sàng
   const artReady = () => !M.assetsReady || M.assetsReady();
   function buildScene(m) {
@@ -189,6 +191,9 @@
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(8,6,3,.16)'; c.fillRect(0, 0, cv.width, cv.height);   // tối nhẹ cho dễ thấy chấm đánh dấu
     return { cv, minX, S, ready: artReady() };
   }
+  // ảnh toàn cảnh bản đồ hiện tại (dùng chung với bản đồ nhỏ): { cv, minX, S } — điểm ảnh (bx, by) = thế giới (bx / S + minX, by / S)
+  M.sceneBitmap = function () { const m = M.current; if (!m || typeof document === 'undefined') return null; if (M.sceneStale(M.minimapCache, artReady())) M.minimapCache = buildScene(m); return M.minimapCache; };
+  M.worldToTile = (X, Y) => { const a = X / HW, b = Y / HH - 1; return { x: Math.floor((a + b) / 2), y: Math.floor((b - a) / 2) }; };
   M.drawMinimap = function (ctx, w, h, markers, focus, k, cam) {
     const m = M.current; if (!m || !focus) return; k = k || M.MM_K;
     if (typeof document !== 'undefined' && M.sceneStale(M.minimapCache, artReady())) M.minimapCache = buildScene(m);
