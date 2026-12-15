@@ -32,6 +32,21 @@
       if (s > S.s0 && s < S.s1 && w >= S.w0 && w <= S.w1) return arcH(M.bridgeArc(d), S, s); }
     return 0;
   };
+  // trộn nền: rankAt(i, j) = hạng chất liệu ô; trường = tỉ lệ ô có hạng ≥ k quanh điểm (x, y) (tọa độ ô thực, tâm ô số nguyên), nội suy song tuyến giữa bốn tâm ô.
+  // Đường viền 0.5 nối trung điểm giữa các tâm ô: bậc thang ô vuông thành đường chéo thẳng, đường rộng một ô giữ đủ bề ngang; hạng cao luôn nằm trong hạng thấp.
+  M.groundField = (rankAt, k, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = rankAt(i, j) >= k, b = rankAt(i + 1, j) >= k, c = rankAt(i, j + 1) >= k, d = rankAt(i + 1, j + 1) >= k;
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v; };
+  const hs = (i, j) => { let n = Math.imul(i + 7919, 374761393) ^ Math.imul(j + 104729, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 2147483648 - 1; };
+  const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, U = u * u * (3 - 2 * u), V = v * v * (3 - 2 * v), a = hs(i, j), b = hs(i + 1, j), c = hs(i, j + 1), d = hs(i + 1, j + 1);
+    return a + (b - a) * U + (c - a) * V + (a - b - c + d) * U * V; };
+  M.groundNoise = (x, y) => vn(x * 1.7, y * 1.7) * 0.7 + vn(x * 4.1 + 31, y * 4.1 + 17) * 0.3;   // gợn mép nền tự nhiên, trong [-1, 1]
+  M.groundAlpha = (f, n) => { const t = (f + 0.12 * n - 0.43) / 0.14; return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); };   // mép mềm ~1/7 ô
+  // nắng: một hướng chung cho cả thế giới. Mỗi px chiều cao trên màn hình đổ bóng sang phải kx px, lên ky px = dọc trục ô (−y) của góc chiếu isometric 2:1,
+  // tức bóng ngả ra sau, chếch phải so với camera. Bóng là hình của chính vật thể (xiên theo phép biến đổi này), phần dưới mốc chân không xiên.
+  const SUN = M.SUN = { kx: 0.6, ky: 0.3 };
+  M.shadowAt = (bx, by, x, y) => { const h = by - y; return h <= 0 ? { x, y } : { x: x + SUN.kx * h, y: by - SUN.ky * h }; };
+  M.shadowBase = (o, b) => b.anchored || !o.fp ? b.by : b.by - Math.max(1, o.fp) * HH;   // nhà: mốc giữa nền chiếm; cây, người: mốc chân
+  M.shadowXform = (c, bx, by) => { c.translate(bx, by); c.transform(1, 0, -SUN.kx, SUN.ky, 0, 0); c.translate(-bx, -by); };
   M.toScreen = (tx, ty, cam) => ({ x: (tx - ty) * HW - cam.x + cam.w / 2, y: (tx + ty + 1) * HH - cam.y + cam.h / 2 });
   // khung vẽ của hình: mặc định giữa cạnh dưới đặt trước góc nền; hình có anchor [u, v] (cổng ráp từ mảnh) đặt điểm đó vào tâm ô
   M.propBox = function (o, cam) {

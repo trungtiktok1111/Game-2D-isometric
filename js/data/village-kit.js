@@ -123,11 +123,9 @@
   function rim(P, w, ch = 'T') { const dv = dist(P, c => c === '.', w + 1); for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) { const c = P.C[y][x]; if (c !== '.' && !'rwphp'.includes(c) && c !== ch && dv(x, y) <= w) P.C[y][x] = ch; } }
   function paintWild(p, P) { for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) { const c = P.C[y][x];
     if (c === '.') { p.ground[y][x] = M.void; p.tiles[y][x] = 3; p.occ[y][x] = 1; } else if (c === 'T' || c === 'R') { p.tiles[y][x] = 3; p.occ[y][x] = 1; } else if (c === 'q') { p.ground[y][x] = M.dirt; p.occ[y][x] = 2; } } }
-  // cầu vòm gỗ bắc qua hình chữ nhật ô nước x0..x1 × y0..y1: chiều dài theo trục dài hơn (theo x: ảnh tây bắc–đông nam; theo y: ảnh đông bắc–tây nam)
+  // cầu vòm bắc qua hình chữ nhật ô nước x0..x1 × y0..y1 (chiều dài theo trục dài hơn); cầu vòm đá vẽ bằng code theo m.decks (Place.finish lấy từ p.arches)
   function bridge(p, x0, y0, x1, y1, dir) { p.bridge(x0, y0, x1 - x0 + 1, y1 - y0 + 1); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) p.ground[y][x] = M.water;   // nền vẫn là nước: sông chảy liền dưới gầm cầu, ô vẫn đi được (tiles 4)
-    const along = dir ? dir === 'x' : x1 - x0 >= y1 - y0; (p.arches || (p.arches = [])).push([x0, y0, x1, y1, along ? 'x' : 'y']); const k = ok([along ? 'rt_cau_go_nw_se' : 'rt_cau_go_ne_sw'])[0]; if (!k) return;
-    const L = along ? x1 - x0 + 1 : y1 - y0 + 1, s = ((L + 3) * 32 + 20) / (D.Props[k].w * PL.scaleOf(k));
-    p.props.push(along ? { k, x: Math.round((x0 + x1) / 2) - 1, y: y0 + 1, fp: 2, flip: false, pass: true, ground: true, s } : { k, x: x0 + 1, y: Math.round((y0 + y1) / 2) - 1, fp: 2, flip: false, pass: true, ground: true, s }); }
+    const along = dir ? dir === 'x' : x1 - x0 >= y1 - y0; (p.arches || (p.arches = [])).push([x0, y0, x1, y1, along ? 'x' : 'y']); }
   // bít các ô đi được không tới được từ điểm xuất phát (trong khu an toàn: 'X', ngoài: rừng 'T'); trả về hàm tới-được
   function prune(p, P, from, safe) { const N = P.N, seen = new Uint8Array(N * N), q = [from.y * N + from.x]; seen[q[0]] = 1;
     for (let h = 0; h < q.length; h++) { const i = q[h], x = i % N, y = (i - x) / N; for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const n = Y * N + X; if (!seen[n] && p.tiles[Y][X] !== 3) { seen[n] = 1; q.push(n); } } }

@@ -14,3 +14,10 @@ test('the river under a bridge is one unbroken channel: water on both sides of t
       const after = alongX ? [...Array(x1 - x0 + 1)].map((_, i) => [x0 + i, y1 + 1]) : [...Array(y1 - y0 + 1)].map((_, i) => [x1 + 1, y0 + i]);
       const wet = a => a.filter(([x, y]) => m.ground[y][x] === 3).length / a.length; assert.ok(wet(before) > 0.6 && wet(after) > 0.6, id + ' bridge ' + [x0, y0, x1, y1] + ' not across a channel'); } }
 });
+test('village bridges are code-drawn stone arches (decks), tall enough for boats, no wooden bridge sprite', () => {
+  const MP = G.Map; for (const id of ['lang_truc_lam', 'lang_ngu_ben']) { const m = Maps[id], D = m.decks || [], own = new Set();
+    assert.ok(D.length >= 3, id + ' decks ' + D.length); assert.ok(!(m.props || []).some(p => /cau_go/.test(p.k)), id + ' still has the wooden bridge sprite');
+    for (const d of D) { const A = MP.bridgeArc(d), [x0, y0, x1, y1] = d; assert.ok(A.clear >= 36 && A.peak <= 64, id + ' arch ' + d + ' clear ' + A.clear);
+      assert.ok(Math.abs(MP.deckLift(m, (x0 + x1) / 2, (y0 + y1) / 2) - A.peak) < 2, id + ' deck tops out mid-span ' + d); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) own.add(y * m.w + x); }
+    for (const [x0, y0, x1, y1] of m.arches) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) assert.ok(own.has(y * m.w + x), id + ' arch cell ' + x + ',' + y + ' has no deck'); }
+});

@@ -17,13 +17,11 @@
   const surface = {}, pattern = {};
   for (const name of ['painted_paving', 'painted_grass', 'painted_snow', 'painted_sand', 'painted_lava']) {
     const im = new Image(); im.src = 'assets/environment/' + name + '.webp';
-    im.onload = () => { pattern[name] = null; }; surface[name] = im;
+    im.onload = () => { pattern[name] = null; chunkSig = ''; }; surface[name] = im;   // vân nền vừa tải: dựng lại các khối nền
   }
-  function painted(ctx, name, cam) {
+  function painted(ctx, name) {   // vân nền neo theo toạ độ thế giới (khối nền vẽ trong hệ toạ độ thế giới)
     const im = surface[name]; if (!im || !im.complete || !im.naturalWidth) return null;
-    if (!pattern[name]) pattern[name] = ctx.createPattern(im, 'repeat');
-    if (pattern[name].setTransform)
-      pattern[name].setTransform(new DOMMatrix().translate(-cam.x + cam.w / 2, -cam.y + cam.h / 2).scale(.22, .11));
+    if (!pattern[name]) { pattern[name] = ctx.createPattern(im, 'repeat'); if (pattern[name].setTransform) pattern[name].setTransform(new DOMMatrix().scale(.22, .11)); }
     return pattern[name];
   }
   for (const [key, file] of Object.entries(ART)) {
@@ -151,41 +149,72 @@
     const rx = start + Math.round(3 * Math.sin(y / 5));
     return x >= rx && x < rx + 3;
   }
+  // Nền vẽ theo khối CS×CS px thế giới, dựng một lần rồi giữ (LRU). Mỗi loại nền là một lớp phủ theo hạng (cỏ < nước < đất < đá < ván; ngoài rìa xoá trống),
+  // mặt nạ lớp lấy từ M.groundField + M.groundAlpha: mép nối mềm, gợn tự nhiên, không còn răng cưa theo cạnh ô.
+  const CS = 512, MR = 2, RANK = [0, 2, 3, 1, 4, 5], BY_RANK = [0, 3, 1, 2, 4, 5], chunks = new Map(); let chunkSig = '';
+  const matAt = (m, x, y) => { const inside = x >= 0 && y >= 0 && x < m.w && y < m.h; if (m.ground) return inside ? m.ground[y][x] : m.outer;
+    const t = inside ? m.tiles[y][x] : (m.safe ? 2 : 0); return t === 3 ? (m.safe ? 2 : isRiver(m, x, y) ? 3 : 0) : t; };
+  const diamond = (c, x, y) => { c.beginPath(); c.moveTo(x, y - HH); c.lineTo(x + HW, y); c.lineTo(x, y + HH); c.lineTo(x - HW, y); c.closePath(); };
+  let scratch = null;
+  function buildChunk(m, theme, cx, cy, Q) {
+    const S = Math.round(CS * Q), X0 = cx * CS, Y0 = cy * CS, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const c = cv.getContext('2d'); c.setTransform(Q, 0, 0, Q, -X0 * Q, -Y0 * Q);
+    // ô phủ khối (thêm 2 ô lề cho mặt nạ): x - y theo bề ngang, x + y theo bề dọc
+    const d0 = Math.floor(X0 / HW) - 3, d1 = Math.ceil((X0 + CS) / HW) + 3, s0 = Math.floor(Y0 / HH) - 4, s1 = Math.ceil((Y0 + CS) / HH) + 3;
+    const xs0 = Math.floor((d0 + s0) / 2), xs1 = Math.ceil((d1 + s1) / 2), ys0 = Math.floor((s0 - d1) / 2), ys1 = Math.ceil((s1 - d0) / 2), GW = xs1 - xs0 + 1;
+    const rk = new Uint8Array(GW * (ys1 - ys0 + 1)), cells = [], has = new Set();
+    for (let y = ys0; y <= ys1; y++) for (let x = xs0; x <= xs1; x++) { const r = RANK[matAt(m, x, y)] ?? 0; rk[(y - ys0) * GW + x - xs0] = r;
+      const d = x - y, s = x + y; if (d >= d0 && d <= d1 && s >= s0 && s <= s1) { cells.push(x, y); has.add(r); } }
+    const rankAt = (i, j) => i < xs0 || j < ys0 || i > xs1 || j > ys1 ? rk[0] : rk[(j - ys0) * GW + i - xs0];
+    const ranks = [...has].sort((a, b) => a - b), N = CS / MR, noise = new Float32Array(N * N), tx = new Float32Array(N * N), ty = new Float32Array(N * N);
+    for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) { const wx = X0 + (px + 0.5) * MR, wy = Y0 + (py + 0.5) * MR, a = wx / HW, b = wy / HH - 1, i = py * N + px;
+      tx[i] = (a + b) / 2; ty[i] = (b - a) / 2; noise[i] = M.groundNoise(tx[i], ty[i]); }
+    const mainT = painted(c, 'painted_' + theme), pathT = theme === 'grass' || theme === 'sand' ? painted(c, 'painted_sand') : mainT, stoneT = theme === 'grass' ? painted(c, 'painted_paving') : mainT;
+    const texOf = mat => mat === 0 || mat === 4 ? mainT : mat === 1 ? pathT : mat === 2 ? stoneT : null;
+    const paintLayer = (g, mat) => { for (let n = 0; n < cells.length; n += 2) { const x = cells[n], y = cells[n + 1], X = (x - y) * HW, Y = (x + y + 1) * HH;
+        g.drawImage(tile(theme, mat, Math.floor(hash(x, y, 4) * 4)), X - HW - .35, Y - HH - .35, 2 * HW + .7, 2 * HH + .7); }
+      const t = texOf(mat); if (t) { g.save(); g.globalAlpha = mat === 2 ? .52 : .42; g.fillStyle = t; g.fillRect(X0, Y0, CS, CS); g.restore(); } };
+    if (!scratch) { scratch = document.createElement('canvas'); }
+    const mk = document.createElement('canvas'); mk.width = mk.height = N; const mc = mk.getContext('2d'), img = mc.createImageData(N, N);
+    ranks.forEach((r, idx) => {
+      if (idx === 0 && r !== 5) return paintLayer(c, BY_RANK[r]);   // lớp dưới cùng phủ kín khối
+      for (let i = 0; i < N * N; i++) img.data[i * 4 + 3] = 255 * M.groundAlpha(M.groundField(rankAt, r, tx[i], ty[i]), noise[i]);
+      mc.putImageData(img, 0, 0);
+      if (r === 5) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.imageSmoothingEnabled = true; c.drawImage(mk, 0, 0, S, S); c.restore(); return; }   // ngoài rìa: để trống
+      if (scratch.width !== S) { scratch.width = scratch.height = S; } const g = scratch.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S); g.setTransform(Q, 0, 0, Q, -X0 * Q, -Y0 * Q); paintLayer(g, BY_RANK[r]);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.drawImage(mk, 0, 0, S, S); g.globalCompositeOperation = 'source-over';
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(scratch, 0, 0); c.restore(); });
+    for (let n = 0; n < cells.length; n += 2) { const x = cells[n], y = cells[n + 1], X = (x - y) * HW, Y = (x + y + 1) * HH, inside = x >= 0 && y >= 0 && x < m.w && y < m.h, t = inside ? m.tiles[y][x] : 0;
+      if (m.ground && !inside && matAt(m, x, y) !== 5) { c.fillStyle = 'rgba(8,12,6,.5)'; diamond(c, X, Y); c.fill(); }
+      if (t === 4 && matAt(m, x, y) !== 3) {   // ván lối đi; dưới gầm cầu vòm là nước, không vẽ ván
+        c.strokeStyle = '#4c3729b0'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(X - 22, Y - 9); c.lineTo(X - 22, Y + 1); c.moveTo(X - 12, Y - 8); c.lineTo(X - 12, Y + 6); c.moveTo(X + 2, Y - 6); c.lineTo(X + 2, Y + 12); c.stroke(); } }
+    return cv;
+  }
+  function drawFlat(ctx, m, theme, cam) {
+    const c = [M.toTile(0, 0, cam), M.toTile(cam.w, 0, cam), M.toTile(0, cam.h, cam), M.toTile(cam.w, cam.h, cam)];
+    const x0 = Math.min(...c.map(t => t.x)) - 2, x1 = Math.max(...c.map(t => t.x)) + 2, y0 = Math.min(...c.map(t => t.y)) - 2, y1 = Math.max(...c.map(t => t.y)) + 2;
+    for (let s = x0 + y0; s <= x1 + y1; s++) for (let y = y0; y <= y1; y++) { const x = s - y; if (x < x0 || x > x1) continue;
+      const mat = matAt(m, x, y); if (mat === 5) continue; const p = M.toScreen(x, y, cam);
+      ctx.drawImage(tile(theme, mat, Math.floor(hash(x, y, 4) * 4)), p.x - HW - .35, p.y - HH - .35, 2 * HW + .7, 2 * HH + .7); }
+    if (m.decks) drawDecks(ctx, m, cam, x0, y0, x1, y1);
+  }
+  M.groundChunks = () => chunks.size;
   M.draw = function (ctx, cam) {
     const m = M.current; if (!m) return;
     M.time = performance.now() / 1000;
+    const theme = m.theme || 'grass', dpr = ctx.getTransform ? ctx.getTransform().a : 1, Q = dpr > 1.2 ? 1.5 : 1, sig = m.id + '|' + theme + '|' + Q;
+    if (dpr < 0.6) return drawFlat(ctx, m, theme, cam);   // ảnh toàn cảnh cho bản đồ nhỏ: thu rất nhỏ, vẽ từng ô cho nhanh
+    if (sig !== chunkSig) { chunks.clear(); chunkSig = sig; }
+    const L = cam.x - cam.w / 2, T = cam.y - cam.h / 2, ox = Math.round(-L), oy = Math.round(-T);
+    const cx0 = Math.floor(L / CS), cx1 = Math.floor((L + cam.w) / CS), cy0 = Math.floor(T / CS), cy1 = Math.floor((T + cam.h) / CS);
+    const get = (cx, cy) => { const k = cx + ',' + cy; let cv = chunks.get(k); if (cv) { chunks.delete(k); chunks.set(k, cv); return cv; }
+      cv = buildChunk(m, theme, cx, cy, Q); chunks.set(k, cv); while (chunks.size > 48) chunks.delete(chunks.keys().next().value); return cv; };
+    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) ctx.drawImage(get(cx, cy), cx * CS + ox, cy * CS + oy, CS, CS);
+    // dựng trước một khối ở vành ngoài mỗi khung hình, để khi lia camera khối mới đã sẵn
+    pre: for (let cy = cy0 - 1; cy <= cy1 + 1; cy++) for (let cx = cx0 - 1; cx <= cx1 + 1; cx++) if (!chunks.has(cx + ',' + cy)) { get(cx, cy); break pre; }
     const c = [M.toTile(0, 0, cam), M.toTile(cam.w, 0, cam), M.toTile(0, cam.h, cam), M.toTile(cam.w, cam.h, cam)];
-    const x0 = Math.min(...c.map(t => t.x)) - 2, x1 = Math.max(...c.map(t => t.x)) + 2;
-    const y0 = Math.min(...c.map(t => t.y)) - 2, y1 = Math.max(...c.map(t => t.y)) + 2;
-    const theme = m.theme || 'grass';
-    // World-anchored surface textures continue across diamonds while panning.
-    const mainTexture = painted(ctx, 'painted_' + theme, cam);
-    const pathTexture = theme === 'grass' || theme === 'sand' ? painted(ctx, 'painted_sand', cam) : mainTexture;
-    const stoneTexture = theme === 'grass' ? painted(ctx, 'painted_paving', cam) : mainTexture;
-    for (let s = x0 + y0; s <= x1 + y1; s++) for (let y = y0; y <= y1; y++) {
-      const x = s - y; if (x < x0 || x > x1) continue;
-      const p = M.toScreen(x, y, cam);
-      const inside = x >= 0 && y >= 0 && x < m.w && y < m.h;
-      const t = inside ? m.tiles[y][x] : (m.safe ? 2 : 0);
-      let material = t;
-      if (m.ground) material = inside ? m.ground[y][x] : m.outer;
-      else if (t === 3) material = m.safe ? 2 : isRiver(m, x, y) ? 3 : 0;
-      if (material === 5) continue;   // ngoài rìa bản đồ không vuông: để màn đen
-      ctx.drawImage(tile(theme, material, Math.floor(hash(x, y, 4) * 4)), p.x - HW - .35, p.y - HH - .35, 2 * HW + .7, 2 * HH + .7);
-      const texture = material === 0 ? mainTexture : material === 1 ? pathTexture : material === 2 ? stoneTexture : material === 4 ? mainTexture : null;
-      if (texture) {
-        ctx.save(); ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y);
-        ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath();
-        ctx.globalAlpha = material === 2 ? .52 : .42; ctx.fillStyle = texture; ctx.fill(); ctx.restore();
-      }
-      if (m.ground && !inside) { ctx.fillStyle = 'rgba(8,12,6,.5)'; ctx.beginPath(); ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y); ctx.lineTo(p.x, p.y + HH); ctx.lineTo(p.x - HW, p.y); ctx.closePath(); ctx.fill(); }
-      if (t === 4 && material !== 3) {   // ván lối đi; dưới gầm cầu vòm là nước, không vẽ ván
-        ctx.strokeStyle = '#4c3729b0'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(p.x - 22, p.y - 9); ctx.lineTo(p.x - 22, p.y + 1);
-        ctx.moveTo(p.x - 12, p.y - 8); ctx.lineTo(p.x - 12, p.y + 6);
-        ctx.moveTo(p.x + 2, p.y - 6); ctx.lineTo(p.x + 2, p.y + 12); ctx.stroke();
-      }
-    }
+    const x0 = Math.min(...c.map(t => t.x)) - 2, x1 = Math.max(...c.map(t => t.x)) + 2, y0 = Math.min(...c.map(t => t.y)) - 2, y1 = Math.max(...c.map(t => t.y)) + 2;
     if (m.decks) drawDecks(ctx, m, cam, x0, y0, x1, y1);
   };
   // cầu vòm đá vẽ bằng code (tạm, chờ tranh cầu thật): m.decks = [x0, y0, x1, y1, trục] là các ô nước dưới cầu; mặt cầu gù lên giữa nhịp,
@@ -238,18 +267,29 @@
   function drawProp(ctx, o, cam) {
     const img = propImg(o.kind), b = M.propBox(o, cam); if (!b || !img.complete || !img.naturalWidth) return;
     const { w, h, cx, by } = b;
-    if (!o.ground && !b.anchored && (o.fp || w >= 60)) { ctx.fillStyle = 'rgba(24,25,20,.2)'; ctx.beginPath(); ctx.ellipse(cx, by - 2, w * .3, Math.max(4, w * .08), 0, 0, 7); ctx.fill(); }
     if (o.flip) { ctx.save(); ctx.translate(Math.round(cx), 0); ctx.scale(-1, 1); ctx.drawImage(img, Math.round(b.x - cx), Math.round(b.y), w, h); ctx.restore(); }
     else ctx.drawImage(img, Math.round(b.x), Math.round(b.y), w, h);
   }
+  // bóng đổ của cảnh: hình chính ảnh đó, phần trên mốc chân xiên theo nắng (M.shadowXform), phần dưới giữ nguyên (khuất sau chính vật); vẽ đặc vào lớp bóng chung
+  function castShadow(c, img, b, base, flip) {
+    const iw = img.naturalWidth, ih = img.naturalHeight, f = Math.min(1, Math.max(0, (base - b.y) / b.h)), part = (sy, sh, dy, dh) => { if (sh > 0.5) c.drawImage(img, 0, sy, iw, sh, b.x, dy, b.w, dh); };
+    const fl = () => { if (flip) { c.translate(b.cx, 0); c.scale(-1, 1); c.translate(-b.cx, 0); } };
+    c.save(); M.shadowXform(c, b.cx, base); fl(); part(0, ih * f, b.y, b.h * f); c.restore();
+    c.save(); fl(); part(ih * f, ih * (1 - f), b.y + b.h * f, b.h * (1 - f)); c.restore();
+  }
+  M.sceneryShadow = function (c, o, cam) {
+    if (o.prop) { if (o.ground) return; const img = propImg(o.kind), b = M.propBox(o, cam); if (!b || !img.complete || !img.naturalWidth) return;
+      return castShadow(c, img, b, M.shadowBase(o, b), o.flip); }
+    const dims = SIZE[o.kind], img = images[o.kind]; if (!dims || !img || !img.complete || !img.naturalWidth) return;
+    const p = M.toScreen(o.x, o.y, cam), [w, h] = dims, big = o.kind === 'shop' || o.kind === 'pavilion';
+    castShadow(c, img, { x: Math.round(p.x - w / 2), y: Math.round(p.y - h + 6), w, h, cx: p.x }, big ? p.y - HH : p.y + 3, false);
+  };
   M.drawScenery = function (ctx, o, cam) {
     if (o.prop) return drawProp(ctx, o, cam);
     const p = M.toScreen(o.x, o.y, cam), dims = SIZE[o.kind], img = images[o.kind];
     if (!dims) return;
     const [w, h] = dims;
     ctx.save();
-    ctx.fillStyle = 'rgba(24,25,20,.22)';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, w * (o.kind === 'shop' || o.kind === 'pavilion' ? .37 : .23), o.kind === 'shop' || o.kind === 'pavilion' ? 15 : 7, 0, 0, 7); ctx.fill();
     if (img && img.complete && img.naturalWidth) {
       ctx.drawImage(img, Math.round(p.x - w / 2), Math.round(p.y - h + 6), w, h);
     } else {

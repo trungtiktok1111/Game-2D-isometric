@@ -169,8 +169,9 @@
       else Figure.human(c, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);
       c.restore();
     };
+    if (o.shadow) { const bx = Math.round(p.x + off.x), by = Math.round(p.y + 2 + off.y); ctx.save(); G.Map.shadowXform(ctx, bx, by); ctx.translate(bx, by); body(ctx); ctx.restore(); return; }   // lớp bóng: hình chính nhân vật xiên theo nắng
     ctx.save(); ctx.translate(Math.round(p.x + off.x), Math.round(p.y + 2 + off.y));
-    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, (e.isBoss ? 30 : e.mounted ? 27 : 14) * (st.name === 'die' ? 1 - st.p * 0.5 : 1), (e.isBoss ? 11 : e.mounted ? 7 : 5), 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(0, 0, (e.isBoss ? 22 : e.mounted ? 18 : 9) * (st.name === 'die' ? 1 - st.p * 0.5 : 1), (e.isBoss ? 8 : e.mounted ? 5 : 3.5), 0, 0, 7); ctx.fill();   // vệt tối sát chân (bóng chính do lớp bóng vẽ)
     if (st.name !== 'die') { if (e.isPlayer || o.aura) aura(ctx, 0, 0, e.isPlayer ? 'rgba(255,230,120,.8)' : 'rgba(150,220,255,.7)', t); if (e.isBoss) aura(ctx, 0, 0, 'rgba(255,60,40,.7)', t); }
     if (st.name === 'hit' && flashCv && st.p < 0.7) {
       flashCv.width = 220; flashCv.height = 260; const fc = flashCv.getContext('2d'); fc.setTransform(1, 0, 0, 1, 110, 200); body(fc);
@@ -195,6 +196,18 @@
     ctx.restore();
   };
 
+  // Lớp bóng chung: vẽ đặc hình mọi vật (cảnh + nhân vật) xiên theo nắng vào một tấm riêng, tô một màu, rồi phủ lên nền một lần với độ mờ cố định:
+  // bóng chồng nhau không đậm thêm, bóng nằm trên nền nhưng dưới mọi vật thể.
+  let sbuf = null;
+  R.SHADOW_ALPHA = 0.32;
+  R.drawShadows = function (g, cam, list) {
+    if (typeof document === 'undefined' || !g.getTransform) return; const cv = g.canvas; if (!sbuf) sbuf = document.createElement('canvas');
+    if (sbuf.width !== cv.width || sbuf.height !== cv.height) { sbuf.width = cv.width; sbuf.height = cv.height; }
+    const s = sbuf.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.clearRect(0, 0, cv.width, cv.height); s.setTransform(g.getTransform());
+    for (const e of list) { if (e.scenery) { if (G.Map.sceneryShadow) G.Map.sceneryShadow(s, e.scenery, cam); } else if (!e.isPet) R.drawEntity(s, e, cam, { shadow: true }); }
+    s.setTransform(1, 0, 0, 1, 0, 0); s.globalAlpha = 1; s.globalCompositeOperation = 'source-in'; s.fillStyle = '#101608'; s.fillRect(0, 0, cv.width, cv.height); s.globalCompositeOperation = 'source-over';
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = R.SHADOW_ALPHA; g.drawImage(sbuf, 0, 0); g.restore();
+  };
   let dropStack = {};
   R.beginDrops = () => { dropStack = {}; };   // mỗi khung hình: đếm số món chồng cùng ô để xếp tên lên nhau
   R.drawDrop = function (ctx, d, cam) {

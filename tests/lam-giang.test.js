@@ -12,8 +12,8 @@ test('Lâm Giang river wraps the town on the north, east and south, and the neck
   const ray = (dx, dy) => [-12, 12].flatMap(o => Array.from({ length: 34 }, (_, i) => [dx ? (dx > 0 ? z.x1 : z.x0) + dx * i : CX + o, dy ? (dy > 0 ? z.y1 : z.y0) + dy * i : CY + o]));   // lệch khỏi trục đường (cầu)
   assert.ok(wetOn(ray(0, -1)), 'no river north'); assert.ok(wetOn(ray(1, 0)), 'no river east'); assert.ok(wetOn(ray(0, 1)), 'no river south'); assert.ok(!wetOn(ray(-1, 0)), 'river cuts the west neck');
 });
-test('Lâm Giang river is crossed by exactly three wooden bridges (north, east, south)', () => {
-  const br = M.props.filter(p => p.ground && /cau_go/.test(p.k)); assert.strictEqual(br.length, 3, 'bridges ' + br.length);
+test('Lâm Giang river is crossed by exactly three arch bridges (north, east, south)', () => {
+  const br = M.decks.map(([x0, y0, x1, y1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 })); assert.strictEqual(br.length, 3, 'bridges ' + br.length);
   assert.deepStrictEqual(br.map(b => V.toward(M, b)).sort(), ['E', 'N', 'S']);
 });
 test('Lâm Giang has walkable piers into the river with boats moored beside them', () => {

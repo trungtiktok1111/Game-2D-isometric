@@ -10,9 +10,9 @@ test('Thanh Khê is a long west–east strip of land with void around it, wider 
   let band = 0; for (let x = 20; x < N - 20; x++) { let n = 0; for (let y = 0; y < N; y++) if (M.ground[y][x] !== 5) n++; band += n; } assert.ok(band / (N - 40) < 150, 'strip too deep ' + (band / (N - 40)).toFixed(0));
 });
 test('Thanh Khê exits follow the world map: Thanh Thành west, Đế Đô south, Tịnh Liên Am east', () => V.exits(assert, Maps, M, { thanhthanh: q => V.toward(M, q) === 'W', duongchau: q => V.toward(M, q) === 'S', son_mon_nga_mi: q => V.toward(M, q) === 'E' }));
-test('Thanh Khê stream runs the whole length of the map 4 tiles wide, crossed only on wooden bridges', () => {
+test('Thanh Khê stream runs the whole length of the map 4 tiles wide, crossed only on arch bridges', () => {
   for (let x = 12; x < N - 12; x++) { let land = false, wet = 0; for (let y = 60; y < 230; y++) { const g = M.ground[y][x]; if (g !== 5) land = true; if (g === 3 || g === 4) wet++; } if (land) assert.ok(wet >= 4, 'column ' + x + ' stream ' + wet); }
-  const br = M.props.filter(p => p.ground && /cau_go/.test(p.k)); assert.ok(br.length >= 3 && br.length <= 6, 'bridges ' + br.length);
+  const br = M.decks; assert.ok(br.length >= 3 && br.length <= 6, 'bridges ' + br.length);
 });
 test('Thanh Khê market street: a north–south street crossing the stream with a single line of stalls along its west edge, counters facing the street', () => {
   const s = M.market; assert.ok(s && s.y1 - s.y0 >= 45 && s.x1 - s.x0 <= 7, JSON.stringify(s));

@@ -321,15 +321,16 @@
     g.fillStyle = backdrop; g.fillRect(0, 0, w, h);
     const sh = G.FX.shakeStep(dt); g.save(); g.translate(Math.round(sh.x), Math.round(sh.y));
     G.Map.draw(g, Cam);
+    const pet = G.Pets.entity(p), props = G.Map.visibleScenery ? G.Map.visibleScenery(Cam) : [];
+    const ents = [p].concat(S.bots, S.monsters.length > 60 ? S.monsters.filter(m => Math.abs(m.tile.x - p.tile.x) <= 40 && Math.abs(m.tile.y - p.tile.y) <= 40) : S.monsters, S.npcs, pet ? [pet] : [],
+      props.map(o => ({ scenery: o, pos: o, depth: G.Map.sceneDepth(o) })))
+      .sort((a, b) => (a.depth ?? R.depth(a)) - (b.depth ?? R.depth(b)));
+    R.drawShadows(g, Cam, ents);   // bóng đổ theo nắng nằm trên nền, dưới mọi vật
     for (const pt of md.portals || []) R.drawPortal(g, pt, Cam, G.Data.Maps[pt.to].name);
     if (mark) { const q = G.Map.toScreen(mark.x, mark.y, Cam); g.save(); g.strokeStyle = `rgba(255,230,120,${1 - mark.age / 0.8})`; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 18 - mark.age * 8, 9 - mark.age * 4, 0, 0, 7); g.stroke(); g.restore(); }
     R.beginDrops(); for (const d of S.drops) R.drawDrop(g, d, Cam);
     for (const b of G.PvP.state.active ? G.PvP.state.banners : []) R.drawBanner(g, b, Cam);
     const t = C.state.target; if (t && t.state !== 'dead') { const q = screenOf(t); g.save(); g.strokeStyle = '#ff6a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 22, 11, 0, 0, 7); g.stroke(); g.restore(); }
-    const pet = G.Pets.entity(p), props = G.Map.visibleScenery ? G.Map.visibleScenery(Cam) : [];
-    const ents = [p].concat(S.bots, S.monsters.length > 60 ? S.monsters.filter(m => Math.abs(m.tile.x - p.tile.x) <= 40 && Math.abs(m.tile.y - p.tile.y) <= 40) : S.monsters, S.npcs, pet ? [pet] : [],
-      props.map(o => ({ scenery: o, pos: o, depth: G.Map.sceneDepth(o) })))
-      .sort((a, b) => (a.depth ?? R.depth(a)) - (b.depth ?? R.depth(b)));
     for (const e of ents) {
       if (e.scenery) G.Map.drawScenery(g, e.scenery, Cam);
       else R.drawEntity(g, e, Cam, e.isBot && e.state === 'fight' ? { fight: true } : undefined);
