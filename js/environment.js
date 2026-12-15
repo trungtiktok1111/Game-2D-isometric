@@ -174,22 +174,65 @@
     const paintLayer = (g, mat) => { for (let n = 0; n < cells.length; n += 2) { const x = cells[n], y = cells[n + 1], X = (x - y) * HW, Y = (x + y + 1) * HH;
         g.drawImage(tile(theme, mat, Math.floor(hash(x, y, 4) * 4)), X - HW - .35, Y - HH - .35, 2 * HW + .7, 2 * HH + .7); }
       const t = texOf(mat); if (t) { g.save(); g.globalAlpha = mat === 2 ? .52 : .42; g.fillStyle = t; g.fillRect(X0, Y0, CS, CS); g.restore(); } };
+    // nước thật (trừ dung nham): màu theo độ sâu (khoảng cách tới bờ), bờ đất sẫm ướt; mặt nạ nước và bọt bờ cho lớp sóng động vẽ mỗi khung hình
+    const realWater = theme !== 'lava' && has.has(1); let waterCv = null, fm = null, rip = null;
+    if (realWater) {
+      const wet = (i, j) => rankAt(i, j) === 1, SD = M.shoreDist(wet, xs0, ys0, xs1, ys1, 7), sd = (x, y) => { const i = Math.max(0, Math.min(SD.w - 2, Math.floor(x) - xs0)), j = Math.max(0, Math.min(SD.h - 2, Math.floor(y) - ys0)), u = Math.max(0, Math.min(1, x - xs0 - i)), v = Math.max(0, Math.min(1, y - ys0 - j)), D = SD.d, k = j * SD.w + i;
+        return (D[k] * (1 - u) + D[k + 1] * u) * (1 - v) + (D[k + SD.w] * (1 - u) + D[k + SD.w + 1] * u) * v; };
+      const mkc = () => { const v = document.createElement('canvas'); v.width = v.height = N; return v; };
+      waterCv = mkc(); fm = mkc(); const wet2 = mkc(), WV = new Uint8Array(N * N), DD = new Float32Array(N * N);
+      const W1 = waterCv.getContext('2d').createImageData(N, N), W3 = fm.getContext('2d').createImageData(N, N), W4 = wet2.getContext('2d').createImageData(N, N);
+      for (let i = 0; i < N * N; i++) { const x = tx[i], y = ty[i], dd = sd(x, y), k = Math.max(0, Math.min(1, (dd - 0.6) / 5.5)), col = M.waterTone(k, theme), vn = M.groundNoise(x * 0.3 + 50, y * 0.3) * 7;
+        W1.data.set([col[0] + vn, col[1] + vn, col[2] + vn * 0.6, 255], i * 4);
+        const a1 = ranks[0] === 1 ? 1 : M.groundAlpha(M.groundField(rankAt, 1, x, y), noise[i]), a2 = M.groundAlpha(M.groundField(rankAt, 2, x, y), noise[i]), wv = Math.max(0, a1 - a2);
+        WV[i] = 255 * wv; DD[i] = dd; W3.data.set([244, 251, 248], i * 4); W3.data[i * 4 + 3] = 255 * wv * (1 - Math.max(0, Math.min(1, (dd - 0.45) / 0.6)));
+        const fw = M.groundField(wet, 1, x, y), we = Math.max(0, Math.min(1, (fw - 0.04) / 0.4)) * (1 - wv); W4.data.set([34, 40, 24, 255 * 0.3 * we * we], i * 4); }
+      // gợn sóng rải sẵn ở chỗ nước sâu, xa bờ: [x, y trong khối, kiểu nét, pha, độ sáng]; mỗi khung hình chỉ vẽ các nét nhỏ này
+      let deep = 0; for (let i = 0; i < N * N; i++) if (WV[i] > 247 && DD[i] > 1) deep++;
+      rip = []; const want = Math.round(deep / (N * N) * (CS * CS / (2 * HW * 2 * HH)) * 1.4);
+      for (let n = 0; n < want * 4 && rip.length < want; n++) { const i = Math.floor(hash(cx * 131 + n, cy * 71 + n, 91) * N * N); if (WV[i] <= 247 || DD[i] <= 1) continue;
+        rip.push([(i % N + hash(n, cx, 92)) * CS / N, (((i / N) | 0) + hash(n, cy, 93)) * CS / N, Math.floor(hash(n, cx + cy, 94) * RV), hash(n, 5, 95) * 6.283, 0.45 + hash(n, 6, 96) * 0.55]); }
+      waterCv.getContext('2d').putImageData(W1, 0, 0); fm.getContext('2d').putImageData(W3, 0, 0); wet2.getContext('2d').putImageData(W4, 0, 0); waterCv.wet = wet2;
+    }
+    const paintBase = paintLayer, paintL = (g, mat) => mat === 3 && waterCv ? (g.save(), g.imageSmoothingEnabled = true, g.drawImage(waterCv, X0, Y0, CS, CS), g.restore()) : paintBase(g, mat);
     if (!scratch) { scratch = document.createElement('canvas'); }
     const mk = document.createElement('canvas'); mk.width = mk.height = N; const mc = mk.getContext('2d'), img = mc.createImageData(N, N);
     ranks.forEach((r, idx) => {
-      if (idx === 0 && r !== 5) return paintLayer(c, BY_RANK[r]);   // lớp dưới cùng phủ kín khối
+      if (idx === 0 && r !== 5) return paintL(c, BY_RANK[r]);   // lớp dưới cùng phủ kín khối
       for (let i = 0; i < N * N; i++) img.data[i * 4 + 3] = 255 * M.groundAlpha(M.groundField(rankAt, r, tx[i], ty[i]), noise[i]);
       mc.putImageData(img, 0, 0);
       if (r === 5) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.imageSmoothingEnabled = true; c.drawImage(mk, 0, 0, S, S); c.restore(); return; }   // ngoài rìa: để trống
       if (scratch.width !== S) { scratch.width = scratch.height = S; } const g = scratch.getContext('2d');
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S); g.setTransform(Q, 0, 0, Q, -X0 * Q, -Y0 * Q); paintLayer(g, BY_RANK[r]);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S); g.setTransform(Q, 0, 0, Q, -X0 * Q, -Y0 * Q); paintL(g, BY_RANK[r]);
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.drawImage(mk, 0, 0, S, S); g.globalCompositeOperation = 'source-over';
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(scratch, 0, 0); c.restore(); });
+    if (waterCv) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(waterCv.wet, 0, 0, S, S); c.globalAlpha = 0.24; c.drawImage(fm, 0, 0, S, S); c.restore(); }   // đất ven bờ sẫm ướt, viền bọt sát bờ   // đất ven bờ sẫm ướt
     for (let n = 0; n < cells.length; n += 2) { const x = cells[n], y = cells[n + 1], X = (x - y) * HW, Y = (x + y + 1) * HH, inside = x >= 0 && y >= 0 && x < m.w && y < m.h, t = inside ? m.tiles[y][x] : 0;
       if (m.ground && !inside && matAt(m, x, y) !== 5) { c.fillStyle = 'rgba(8,12,6,.5)'; diamond(c, X, Y); c.fill(); }
       if (t === 4 && matAt(m, x, y) !== 3) {   // ván lối đi; dưới gầm cầu vòm là nước, không vẽ ván
         c.strokeStyle = '#4c3729b0'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(X - 22, Y - 9); c.lineTo(X - 22, Y + 1); c.moveTo(X - 12, Y - 8); c.lineTo(X - 12, Y + 6); c.moveTo(X + 2, Y - 6); c.lineTo(X + 2, Y + 12); c.stroke(); } }
-    return cv;
+    return { cv, rip: rip && rip.length ? rip : null };
+  }
+  // sóng nước động: các nét gợn nhỏ (rãnh sẫm + đỉnh sáng nắng) hiện lên rồi tan theo pha riêng, khẽ trôi; nét sáng nhất lóe nắng
+  const RV = 12; let glyphs = null;
+  function rippleGlyphs() {
+    if (glyphs) return glyphs; glyphs = [];
+    for (let v = 0; v < RV; v++) { const l = 5 + hash(v, 1, 81) * 11, c = (hash(v, 2, 81) - 0.5) * 0.4, cv = document.createElement('canvas'); cv.width = Math.ceil(2 * l + 6); cv.height = 14;
+      const g = cv.getContext('2d'), x = cv.width / 2, y = 6; g.lineCap = 'round';
+      if (v >= RV - 3) { const r = 2 + v - RV + 3; g.fillStyle = 'rgba(255,252,236,.95)'; g.fillRect(x - r, y - 0.5, 2 * r, 1); g.fillRect(x - 0.5, y - r * 0.6, 1, r * 1.2); g.fillRect(x - 1, y - 1, 2, 2); }   // lóe nắng
+      else { g.strokeStyle = 'rgba(10,40,58,.26)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - l, y + 1.4); g.quadraticCurveTo(x, y + 1.4 + l * c, x + l, y + 1.4); g.stroke();   // rãnh sóng sẫm
+        g.strokeStyle = 'rgba(226,244,250,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - l, y); g.quadraticCurveTo(x, y + l * c - 1, x + l, y); g.stroke(); }   // đỉnh sóng hắt sáng
+      glyphs.push(cv); }
+    return glyphs;
+  }
+  function drawWater(ctx, list, cam) {
+    if (!list.length) return; const t = performance.now() / 1000, G = rippleGlyphs();
+    ctx.save();
+    for (const o of list) for (const [rx, ry, v, ph, b] of o.ch.rip) { const s = Math.sin(t * 0.9 + ph), a = s * s * s * s * b; if (a < 0.04) continue;
+      const im = G[v], x = o.x + rx + Math.sin(t * 0.35 + ph * 3) * 3, y = o.y + ry + Math.cos(t * 0.3 + ph) * 1.2;
+      if (x < -40 || y < -20 || x > cam.w + 40 || y > cam.h + 20) continue;
+      ctx.globalAlpha = a; ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - 6)); }
+    ctx.restore();
   }
   function drawFlat(ctx, m, theme, cam) {
     const c = [M.toTile(0, 0, cam), M.toTile(cam.w, 0, cam), M.toTile(0, cam.h, cam), M.toTile(cam.w, cam.h, cam)];
@@ -210,7 +253,8 @@
     const cx0 = Math.floor(L / CS), cx1 = Math.floor((L + cam.w) / CS), cy0 = Math.floor(T / CS), cy1 = Math.floor((T + cam.h) / CS);
     const get = (cx, cy) => { const k = cx + ',' + cy; let cv = chunks.get(k); if (cv) { chunks.delete(k); chunks.set(k, cv); return cv; }
       cv = buildChunk(m, theme, cx, cy, Q); chunks.set(k, cv); while (chunks.size > 48) chunks.delete(chunks.keys().next().value); return cv; };
-    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) ctx.drawImage(get(cx, cy), cx * CS + ox, cy * CS + oy, CS, CS);
+    const wet = []; for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) { const ch = get(cx, cy); ctx.drawImage(ch.cv, cx * CS + ox, cy * CS + oy, CS, CS); if (ch.rip) wet.push({ ch, x: cx * CS + ox, y: cy * CS + oy }); }
+    drawWater(ctx, wet, cam);
     // dựng trước một khối ở vành ngoài mỗi khung hình, để khi lia camera khối mới đã sẵn
     pre: for (let cy = cy0 - 1; cy <= cy1 + 1; cy++) for (let cx = cx0 - 1; cx <= cx1 + 1; cx++) if (!chunks.has(cx + ',' + cy)) { get(cx, cy); break pre; }
     const c = [M.toTile(0, 0, cam), M.toTile(cam.w, 0, cam), M.toTile(0, cam.h, cam), M.toTile(cam.w, cam.h, cam)];

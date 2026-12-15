@@ -41,6 +41,18 @@
     return a + (b - a) * U + (c - a) * V + (a - b - c + d) * U * V; };
   M.groundNoise = (x, y) => vn(x * 1.7, y * 1.7) * 0.7 + vn(x * 4.1 + 31, y * 4.1 + 17) * 0.3;   // gợn mép nền tự nhiên, trong [-1, 1]
   M.groundAlpha = (f, n) => { const t = (f + 0.12 * n - 0.43) / 0.14; return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); };   // mép mềm ~1/7 ô
+  // mặt nước: khoảng cách (ô) từ mỗi ô nước tới bờ gần nhất trong vùng x0..x1 × y0..y1 (ô đất = 0, ô nước sát bờ = 1, tối đa cap); quét hai lượt kiểu chamfer 8 hướng
+  M.shoreDist = function (wet, x0, y0, x1, y1, cap) {
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, d = new Float32Array(w * h), D2 = Math.SQRT2;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d[j * w + i] = wet(x0 + i, y0 + j) ? cap : 0;
+    const relax = (i, j, di, dj, c) => { const u = i + di, v = j + dj; if (u < 0 || v < 0 || u >= w || v >= h) return; const k = j * w + i, q = d[v * w + u] + c; if (q < d[k]) d[k] = q; };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[j * w + i]) { relax(i, j, -1, 0, 1); relax(i, j, 0, -1, 1); relax(i, j, -1, -1, D2); relax(i, j, 1, -1, D2); }
+    for (let j = h - 1; j >= 0; j--) for (let i = w - 1; i >= 0; i--) if (d[j * w + i]) { relax(i, j, 1, 0, 1); relax(i, j, 0, 1, 1); relax(i, j, 1, 1, D2); relax(i, j, -1, 1, D2); }
+    return { d, x0, y0, w, h };
+  };
+  // màu nước theo độ sâu k (0 = sát bờ, 1 = giữa dòng sâu) và khí hậu vùng
+  const WATER = { grass: [[104, 170, 158], [24, 74, 96]], sand: [[110, 196, 182], [26, 104, 122]], snow: [[132, 176, 196], [30, 70, 98]] };
+  M.waterTone = (k, theme) => { const [a, b] = WATER[theme] || WATER.grass, t = Math.max(0, Math.min(1, k)), e = t * t * (3 - 2 * t); return [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * e)); };
   // nắng: một hướng chung cho cả thế giới. Mỗi px chiều cao trên màn hình đổ bóng sang phải kx px, lên ky px = dọc trục ô (−y) của góc chiếu isometric 2:1,
   // tức bóng ngả ra sau, chếch phải so với camera. Bóng là hình của chính vật thể (xiên theo phép biến đổi này), phần dưới mốc chân không xiên.
   const SUN = M.SUN = { kx: 0.6, ky: 0.3 };
