@@ -48,40 +48,60 @@ test('mapedit: placing is allowed on any free tile including roads, never on ano
   assert.equal(ME.canPlace(m, { kind: 'tre', fp: 0, prop: true }, 12, 3).ok, true, 'vết nền (ground) không tính là vật');
   assert.equal(ME.move(m, 'tre@10,10', 6, 6).ok, false); assert.equal(find(m, 'tre')[0].x, 10, 'chỗ đặt không hợp lệ thì không dời');
 });
-test('mapedit: patterns — rows go one or both ways with the chosen spacing and count', () => {
+test('mapedit: patterns — spacing is the number of empty tiles between copies (0 = touching), rows go one or both ways', () => {
   const k = a => a.map(p => p.dx + ',' + p.dy).join(' ');
-  assert.equal(k(ME.pattern({ shape: 'ngang', n: 3, gap: 2 })), '2,-2 4,-4 6,-6');   // ngang trên màn hình = (+1,−1) theo ô
-  assert.equal(k(ME.pattern({ shape: 'doc', n: 2, gap: 3 })), '3,3 6,6');
-  assert.equal(k(ME.pattern({ shape: 'cheo_phai', n: 2, gap: 1 })), '1,0 2,0');
-  assert.equal(k(ME.pattern({ shape: 'cheo_trai', n: 2, gap: 1 })), '0,1 0,2');
-  assert.equal(k(ME.pattern({ shape: 'ngang', n: 4, gap: 2, both: true })), '2,-2 -2,2 4,-4 -4,4');
+  assert.equal(k(ME.pattern({ shape: 'ngang', n: 3, gap: 1 })), '2,-2 4,-4 6,-6');   // ngang trên màn hình = (+1,−1) theo ô
+  assert.equal(k(ME.pattern({ shape: 'ngang', n: 3, gap: 0 })), '1,-1 2,-2 3,-3', 'khoảng cách 0: sát nhau');
+  assert.equal(k(ME.pattern({ shape: 'doc', n: 2, gap: 2 })), '3,3 6,6');
+  assert.equal(k(ME.pattern({ shape: 'cheo_phai', n: 2, gap: 0 })), '1,0 2,0');
+  assert.equal(k(ME.pattern({ shape: 'cheo_trai', n: 2, gap: 0 })), '0,1 0,2');
+  assert.equal(k(ME.pattern({ shape: 'ngang', n: 4, gap: 1, both: true })), '2,-2 -2,2 4,-4 -4,4');
+  assert.equal(k(ME.pattern({ shape: 'cheo_phai', n: 2, gap: 0, size: 2 })), '2,0 4,0', 'vật 2×2 sát nhau: bước 2 ô');
+  assert.equal(k(ME.pattern({ shape: 'cheo_phai', n: 2, gap: 1, size: 3 })), '4,0 8,0');
 });
 test('mapedit: patterns — outline shapes are centred on the object, have the asked count and keep neighbours about `gap` apart', () => {
   for (const [shape, extra] of [['tron'], ['vuong'], ['tamgiac'], ['chunhat', { ratio: 2 }], ['dagiac', { sides: 6 }]]) {
-    const pts = ME.pattern(Object.assign({ shape, n: 12, gap: 3 }, extra));
+    const pts = ME.pattern(Object.assign({ shape, n: 12, gap: 2 }, extra));
     assert.equal(pts.length, 12, shape);
     assert.ok(pts.every(p => Number.isInteger(p.dx) && Number.isInteger(p.dy) && (p.dx || p.dy)), shape + ' ô nguyên, không trùng tâm');
     assert.equal(new Set(pts.map(p => p.dx + ',' + p.dy)).size, 12, shape + ' không trùng nhau');
     const cx = pts.reduce((a, p) => a + p.dx, 0) / 12, cy = pts.reduce((a, p) => a + p.dy, 0) / 12;
     assert.ok(Math.hypot(cx, cy) < 1.6, shape + ' tâm ở vật gốc');
   }
-  const r = ME.pattern({ shape: 'tron', n: 8, gap: 4 }).map(p => Math.hypot(p.dx, p.dy)); assert.ok(Math.max(...r) - Math.min(...r) < 1.5, 'tròn: cách tâm đều');
-  const big = ME.pattern({ shape: 'tron', n: 8, gap: 8 }).map(p => Math.hypot(p.dx, p.dy)); assert.ok(Math.min(...big) > Math.max(...r), 'giãn cách lớn → hình to hơn');
+  const r = ME.pattern({ shape: 'tron', n: 8, gap: 3 }).map(p => Math.hypot(p.dx, p.dy)); assert.ok(Math.max(...r) - Math.min(...r) < 1.5, 'tròn: cách tâm đều');
+  const big = ME.pattern({ shape: 'tron', n: 8, gap: 7 }).map(p => Math.hypot(p.dx, p.dy)); assert.ok(Math.min(...big) > Math.max(...r), 'giãn cách lớn → hình to hơn');
 });
-test('mapedit: patterns — filled clusters pack the nearest grid points around the object', () => {
-  const pts = ME.pattern({ shape: 'vuong', n: 8, gap: 2, fill: true });
-  assert.deepEqual(pts.map(p => p.dx + ',' + p.dy).sort(), ['-2,-2', '-2,0', '-2,2', '0,-2', '0,2', '2,-2', '2,0', '2,2']);
-  const c = ME.pattern({ shape: 'tron', n: 4, gap: 3, fill: true }); assert.ok(c.every(p => Math.hypot(p.dx, p.dy) <= 3.01));
+test('mapedit: patterns — a solid block has a fixed size; spacing decides how many fit, 0 packs it tight with no holes', () => {
+  const key = a => a.map(p => p.dx + ',' + p.dy).sort();
+  // hình vuông bán kính 2, khoảng cách 0 → kín 5×5 quanh vật gốc (24 bản sao)
+  const tight = ME.pattern({ shape: 'vuong', r: 2, gap: 0, fill: true }), all = [];
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x || y) all.push(x + ',' + y);
+  assert.deepEqual(key(tight), all.sort());
+  // cùng cỡ 4, khoảng cách 1 → cách nhau 1 ô trống: toàn ô chẵn trong ±4, viền trùng chế độ Viền 16 vật
+  const sp = ME.pattern({ shape: 'vuong', r: 4, gap: 1, fill: true });
+  assert.equal(sp.length, 24); assert.ok(sp.every(p => p.dx % 2 === 0 && p.dy % 2 === 0 && Math.max(Math.abs(p.dx), Math.abs(p.dy)) <= 4));
+  assert.ok(key(ME.pattern({ shape: 'vuong', n: 16, gap: 1 })).every(k => key(sp).includes(k)), 'giữ viền');
+  for (const [shape, extra, R] of [['tron', {}, 6], ['tamgiac', {}, 6], ['chunhat', { ratio: 2 }, Math.hypot(12, 6)], ['dagiac', { sides: 6 }, 6]]) {
+    const f = ME.pattern(Object.assign({ shape, r: 6, gap: 0, fill: true }, extra)), sparse = ME.pattern(Object.assign({ shape, r: 6, gap: 2, fill: true }, extra));
+    assert.equal(new Set(key(f)).size, f.length, shape + ' không trùng');
+    assert.ok(f.concat(sparse).every(p => Math.hypot(p.dx, p.dy) <= R + 0.75), shape + ' không lấn ra ngoài');
+    assert.ok(sparse.length * 3 < f.length, shape + ' giãn cách lớn → ít vật hơn, cùng cỡ khối');
+  }
+  const disc = new Set(key(ME.pattern({ shape: 'tron', r: 6, gap: 0, fill: true })));
+  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if ((x || y) && Math.hypot(x, y) <= 5) assert.ok(disc.has(x + ',' + y), 'tròn đặc thủng ở ' + x + ',' + y);
+  // vật to 2×2: khối đặc sát nhau không chồng ô
+  const h = ME.pattern({ shape: 'vuong', r: 4, gap: 0, size: 2, fill: true }), cells = new Set(); assert.ok(h.length >= 15);
+  for (const p of h.concat([{ dx: 0, dy: 0 }])) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const c = (p.dx + i) + ',' + (p.dy + j); assert.ok(!cells.has(c), 'chồng ô ' + c); cells.add(c); }
 });
 test('mapedit: copy places valid copies as one undoable step and skips spots that are taken', () => {
   fresh(); const m = mk(); ME.apply(m);
-  const r = ME.copy(m, 'tre@10,10', { shape: 'cheo_phai', n: 3, gap: 2 });
+  const r = ME.copy(m, 'tre@10,10', { shape: 'cheo_phai', n: 3, gap: 1 });
   assert.equal(r.placed, 3); assert.equal(find(m, 'tre').length, 4);
   assert.deepEqual(find(m, 'tre').slice(1).map(o => o.x), [12, 14, 16]);
-  const r2 = ME.copy(m, 'tre@10,10', { shape: 'doc', n: 6, gap: 1 });   // (15,15) là NPC: bỏ qua
+  const r2 = ME.copy(m, 'tre@10,10', { shape: 'doc', n: 6, gap: 0 });   // (15,15) là NPC: bỏ qua
   assert.equal(r2.placed, 5); assert.equal(r2.skipped, 1);
   assert.equal(ME.undo(m), true); assert.equal(find(m, 'tre').length, 4, 'hoàn tác cả lượt sao chép một lần');
-  const h = ME.copy(m, 'nha@5,5', { shape: 'ngang', n: 1, gap: 4 }); assert.equal(h.placed, 1); assert.equal(Map.isWalkable(9, 1), false, 'nhà sao chép cũng chặn đường');
+  const h = ME.copy(m, 'nha@5,5', { shape: 'ngang', n: 1, gap: 2 }); assert.equal(h.placed, 1); assert.equal(Map.isWalkable(9, 1), false, 'nhà sao chép cũng chặn đường');
   const ids = m.scenery.map(o => o.eid); assert.equal(new Set(ids).size, ids.length, 'mỗi bản sao một id riêng');
 });
 test('mapedit: edits are saved per map, survive a reload of the map, and can be exported and reset', () => {
@@ -108,7 +128,7 @@ test('mapedit: every kind of object can be edited — ground patches too; they m
   fresh(); const m = mk(); ME.apply(m);
   assert.equal(ME.move(m, 'vet@12,3', 10, 10).ok, true, 'vết nền nằm dưới bụi tre được');
   assert.equal(ME.move(m, 'vet@12,3', 0, 0).ok, false, 'không đè lên đá tự nhiên');
-  assert.equal(ME.copy(m, 'vet@12,3', { shape: 'ngang', n: 2, gap: 1 }).placed, 2);
+  assert.equal(ME.copy(m, 'vet@12,3', { shape: 'ngang', n: 2, gap: 0 }).placed, 2);
   assert.equal(ME.del(m, 'vet@12,3').ok, true);
-  for (const id of ['nha@5,5', 'tree@20,20']) assert.equal(ME.copy(m, id, { shape: 'cheo_phai', n: 1, gap: 3 }).placed, 1, id);
+  for (const id of ['nha@5,5', 'tree@20,20']) assert.equal(ME.copy(m, id, { shape: 'cheo_phai', n: 1, gap: 1 }).placed, 1, id);
 });

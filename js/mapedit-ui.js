@@ -8,7 +8,7 @@
   const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
   const HW = G.Const.TILE_W / 2, HH = G.Const.TILE_H / 2;
   const say = (t, c) => G.HUD && G.HUD.toast ? G.HUD.toast(t, c) : null;
-  const S = { sel: null, hover: null, mode: null, drag: null, ghost: null, copy: { shape: 'ngang', n: 5, gap: 3, fill: false, both: false, sides: 6, ratio: 2 }, plan: null };
+  const S = { sel: null, hover: null, mode: null, drag: null, ghost: null, copy: { shape: 'ngang', n: 5, gap: 1, r: 4, fill: false, both: false, sides: 6, ratio: 2 }, plan: null };
   let bar = null, menu = null, cpanel = null, canvas = null, lastMap = null;
   const cur = () => M.current;
   const get = id => cur() && cur().scenery.find(o => o.eid === id);
@@ -56,7 +56,7 @@
       cellsAt(g, o, t.x, t.y, ok); ghost(g, o, t.x, t.y, ok); S.ghost = t; return;
     }
     outline(g, o, '#ffd24a'); for (const [i, j] of ME.cells(o)) diamond(g, i, j, 'rgba(255,210,74,.18)', 'rgba(255,210,74,.8)');
-    if (S.mode === 'copy' && S.plan) for (const p of S.plan) { cellsAt(g, o, p.x, p.y, p.ok); ghost(g, o, p.x, p.y, p.ok); }
+    if (S.mode === 'copy' && S.plan) { for (const p of S.plan) cellsAt(g, o, p.x, p.y, p.ok); for (const p of S.plan) ghost(g, o, p.x, p.y, p.ok); }   // vẽ ô nền trước, bóng vật sau, từ xa tới gần
   };
 
   // ---- chuột ----
@@ -111,23 +111,23 @@
 
   // ---- bảng sao chép ----
   const ROWS = ['ngang', 'doc', 'cheo_phai', 'cheo_trai'];
-  function replan() { const m = cur(), o = get(S.sel); S.plan = m && o ? ME.plan(m, o.eid, S.copy) : null; if (cpanel) cpanel.querySelector('.cinfo').textContent = S.plan ? `Đặt được ${S.plan.filter(p => p.ok).length} / ${S.plan.length} (ô đỏ: đã có vật, núi, nước, NPC hoặc cổng — sẽ bỏ qua)` : ''; }
+  function replan() { const m = cur(), o = get(S.sel); S.plan = m && o ? ME.plan(m, o.eid, S.copy).sort((p, q) => p.x + p.y - q.x - q.y) : null; if (cpanel) cpanel.querySelector('.cinfo').textContent = S.plan ? `Đặt được ${S.plan.filter(p => p.ok).length} / ${S.plan.length} (ô đỏ: đã có vật, núi, nước, NPC hoặc cổng — sẽ bỏ qua)` : ''; }
   function openCopy() {
     closeCopy(); S.mode = 'copy'; const o = get(S.sel); if (!o) return;
-    const c = S.copy; if (!c.touched) { c.gap = size(o) + 1; c.touched = true; }
+    const c = S.copy;
     cpanel = el('div', 'medcopy frame', document.body); el('div', 'mt', cpanel, 'Sao chép: ' + NAME(o));
     const row = (label) => { const r = el('div', 'crow', cpanel); el('span', 'cl', r, label); return r; };
     const sel = el('select', '', row('Kiểu xếp')); for (const [k, t] of Object.entries(ME.SHAPES)) { const op = el('option', '', sel, t); op.value = k; } sel.value = c.shape;
-    const shapeRow = row('Dạng'), fill = el('select', '', shapeRow); for (const [v, t] of [['0', 'Viền (xếp theo đường bao)'], ['1', 'Đặc (lấp kín từ trong ra)']]) { const op = el('option', '', fill, t); op.value = v; } fill.value = c.fill ? '1' : '0';
+    const shapeRow = row('Dạng'), fill = el('select', '', shapeRow); for (const [v, t] of [['0', 'Viền (đường bao)'], ['1', 'Khối đặc (phủ kín)']]) { const op = el('option', '', fill, t); op.value = v; } fill.value = c.fill ? '1' : '0';
     const bothRow = row('Hướng'), both = el('select', '', bothRow); for (const [v, t] of [['0', 'Một phía'], ['1', 'Hai phía (vật ở giữa)']]) { const op = el('option', '', both, t); op.value = v; } both.value = c.both ? '1' : '0';
     const num = (label, key, min, max, step) => { const r = row(label), rg = el('input', '', r), nb = el('input', 'cn', r); rg.type = 'range'; nb.type = 'number'; for (const i of [rg, nb]) { i.min = min; i.max = max; i.step = step || 1; i.value = c[key]; }
       const set = v => { v = Math.max(min, Math.min(max, +v || min)); c[key] = v; rg.value = nb.value = v; replan(); }; rg.oninput = () => set(rg.value); nb.onchange = () => set(nb.value); return r; };
     const sidesRow = num('Số cạnh', 'sides', 3, 12), ratioRow = num('Tỉ lệ dài/rộng', 'ratio', 1, 6, 0.5);
-    num('Khoảng cách (ô)', 'gap', 1, 30); num('Số lượng', 'n', 1, 200);
+    const rRow = num('Bán kính khối (ô)', 'r', 1, 40); num('Khoảng cách (ô trống)', 'gap', 0, 30); const nRow = num('Số lượng', 'n', 1, 200);
     el('div', 'cinfo', cpanel);
     const bt = el('div', 'crow cbtn', cpanel), ok = el('button', 'gbtn', bt, 'Đặt'), no = el('button', 'gbtn', bt, 'Hủy');
-    const vis = () => { const isRow = ROWS.includes(c.shape); shapeRow.style.display = isRow ? 'none' : ''; bothRow.style.display = isRow ? '' : 'none'; sidesRow.style.display = c.shape === 'dagiac' ? '' : 'none'; ratioRow.style.display = c.shape === 'chunhat' ? '' : 'none'; };
-    sel.onchange = () => { c.shape = sel.value; vis(); replan(); }; fill.onchange = () => { c.fill = fill.value === '1'; replan(); }; both.onchange = () => { c.both = both.value === '1'; replan(); };
+    const vis = () => { const isRow = ROWS.includes(c.shape); shapeRow.style.display = isRow ? 'none' : ''; bothRow.style.display = isRow ? '' : 'none'; sidesRow.style.display = c.shape === 'dagiac' ? '' : 'none'; ratioRow.style.display = c.shape === 'chunhat' ? '' : 'none'; const solid = !isRow && c.fill; rRow.style.display = solid ? '' : 'none'; nRow.style.display = solid ? 'none' : ''; };
+    sel.onchange = () => { c.shape = sel.value; vis(); replan(); }; fill.onchange = () => { c.fill = fill.value === '1'; vis(); replan(); }; both.onchange = () => { c.both = both.value === '1'; replan(); };
     ok.onclick = () => { const m = cur(), o2 = get(S.sel); if (!o2) return closeCopy(); const r = ME.copy(m, o2.eid, c); say(`Đã đặt ${r.placed} bản sao${r.skipped ? `, bỏ qua ${r.skipped} chỗ bị chiếm` : ''}. Ctrl+Z để hoàn tác.`, r.placed ? '#7be07b' : '#ffd24a'); closeCopy(); updateBar(); };
     no.onclick = closeCopy;
     let drag = null; const t = cpanel.querySelector('.mt'); t.style.cursor = 'move';
