@@ -132,3 +132,35 @@ test('mapedit: every kind of object can be edited — ground patches too; they m
   assert.equal(ME.del(m, 'vet@12,3').ok, true);
   for (const id of ['nha@5,5', 'tree@20,20']) assert.equal(ME.copy(m, id, { shape: 'cheo_phai', n: 1, gap: 1 }).placed, 1, id);
 });
+test('mapedit: the asset catalogue lists every packed sprite and the old scenery kinds, grouped, with a footprint', () => {
+  const cat = ME.catalog(), kinds = new Set(cat.map(c => c.kind));
+  for (const k of Object.keys(G.Data.Props)) assert.ok(kinds.has(k), 'thiếu ' + k);
+  for (const k of ['tree', 'rock', 'pine', 'bamboo', 'pavilion', 'shop']) assert.ok(kinds.has(k), 'thiếu cảnh cũ ' + k);
+  assert.ok(cat.every(c => c.group && c.name && Number.isInteger(c.fp) && c.fp >= 0 && c.src), 'nhóm, tên, nền, ảnh');
+  const house = cat.find(c => c.kind === 'dq_nha_tranh'); assert.equal(house.group, 'b'); assert.equal(house.fp, G.Places.fpOf('dq_nha_tranh'));
+  // tài nguyên đang dùng ở bản đồ này được đánh dấu (giữ khí hậu từng vùng)
+  const m = mk('tcat'); m.scenery.push({ x: 2, y: 2, kind: 'dq_bui_tre', fp: 1, prop: true });
+  const mine = ME.catalog(m); assert.ok(mine.find(c => c.kind === 'dq_bui_tre').here); assert.ok(!mine.find(c => c.kind === 'tl_thong_tuyet').here);
+});
+test('mapedit: placing a new asset from the catalogue — blocks its tiles, refuses taken spots, undoes, and a drag-stroke is one step', () => {
+  fresh(); const m = mk(); ME.apply(m);
+  const fp = G.Places.fpOf('dq_nha_tranh');
+  const r = ME.place(m, 'dq_nha_tranh', 14, 20); assert.ok(r.ok, r.reason);
+  const o = m.scenery.find(s => s.eid === r.id); assert.equal(o.kind, 'dq_nha_tranh'); assert.equal(o.prop, true); assert.equal(o.fp, fp);
+  assert.equal(Map.isWalkable(14 + fp - 1, 20 + fp - 1), false, 'nhà mới chặn đường');
+  assert.equal(ME.place(m, 'dq_bui_tre', 14, 20).ok, false, 'không đè lên nhà');
+  assert.equal(ME.place(m, 'khong_co', 3, 3).ok, false, 'loại không có');
+  ME.undo(m); assert.ok(!m.scenery.some(s => s.kind === 'dq_nha_tranh')); assert.equal(Map.isWalkable(14, 20), true);
+  const n0 = ME.ops(m.id).length;
+  ME.place(m, 'dq_bui_ma_non', 2, 25); ME.place(m, 'dq_bui_ma_non', 3, 25, { join: true }); ME.place(m, 'dq_bui_ma_non', 4, 25, { join: true });
+  assert.equal(ME.ops(m.id).length, n0 + 1, 'một nét kéo = một bước'); assert.equal(m.scenery.filter(s => s.kind === 'dq_bui_ma_non').length, 3);
+  ME.undo(m); assert.equal(m.scenery.filter(s => s.kind === 'dq_bui_ma_non').length, 0);
+  const t = ME.place(m, 'tree', 8, 25); assert.ok(t.ok); assert.equal(Map.isWalkable(8, 25), false, 'cây kiểu cũ chặn 1 ô');
+});
+test('mapedit: flip turns an object to face the other way and can be undone', () => {
+  fresh(); const m = mk(); ME.apply(m);
+  ME.flip(m, 'nha@5,5'); assert.equal(m.scenery.find(s => s.eid === 'nha@5,5').flip, true);
+  ME.flip(m, 'nha@5,5'); assert.equal(m.scenery.find(s => s.eid === 'nha@5,5').flip, false);
+  ME.undo(m); assert.equal(m.scenery.find(s => s.eid === 'nha@5,5').flip, true);
+  const r = ME.place(m, 'dq_bui_tre', 3, 3, { flip: true }); assert.equal(m.scenery.find(s => s.eid === r.id).flip, true);
+});

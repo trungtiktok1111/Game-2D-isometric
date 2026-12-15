@@ -298,3 +298,14 @@ body.hid-mini #minimap .mw{display:none}
 .cbtn{justify-content:flex-end}
 .medexp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:460px;max-width:94vw;padding:10px;pointer-events:auto;color:#e8dcb8}
 .medexp textarea{width:100%;height:160px;background:#100c06;color:#cfe;border:1px solid #6a5328;font:11px monospace;box-sizing:border-box}
+/* kho tài nguyên của trình chỉnh sửa bản đồ */
+.medpal{position:fixed;left:8px;top:130px;z-index:65;width:318px;max-height:calc(100vh - 270px);display:flex;flex-direction:column;padding:8px;color:#e8dcb8;font-size:12px;pointer-events:auto}
+.medpal .mt{color:#ffe9a8;font-size:12px;padding:3px 6px;border-bottom:1px solid #4a3a1c;margin-bottom:4px;text-align:center}.medpal .pn{float:right;color:#a89a74;font-size:11px}
+.medpal .prow{display:flex;align-items:center;gap:6px;margin:3px 0}.medpal .prow input:not([type]),.medpal .prow select{flex:1;min-width:0;background:#1d160c;color:#f1e4c0;border:1px solid #5a4624;border-radius:3px;padding:3px 5px;font-size:12px}
+.medpal .ph{cursor:pointer;color:#cfc09a;font-size:11px}
+.medpal .pgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0;padding-right:2px;min-height:120px}
+.medpal .pc{position:relative;background:rgba(0,0,0,.35);border:1px solid #3d301a;border-radius:4px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;overflow:hidden}
+.medpal .pc img{max-width:66px;max-height:52px;object-fit:contain;flex:1;min-height:0}.medpal .pc span{font-size:9.5px;line-height:11px;color:#d8caa2;text-align:center;padding:0 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.medpal .pc:hover{border-color:#b08a3c;background:rgba(80,60,20,.45)}.medpal .pc.on{border-color:#ffd24a;box-shadow:0 0 6px #ffd24a inset;background:rgba(120,90,20,.5)}
+.medpal .pc.here::after{content:'';position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#6fdc6f}
+.medpal .pflip.on{border-color:#ffd24a;color:#ffd24a}.medpal .pst{color:#bfae84;font-size:11px;min-height:14px}

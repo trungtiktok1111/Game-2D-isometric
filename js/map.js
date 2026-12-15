@@ -2,6 +2,8 @@
   const G = globalThis.Game;
   const { TILE_W, TILE_H } = G.Const;
   const HW = TILE_W / 2, HH = TILE_H / 2;
+  // ảnh cảnh kiểu cũ (kinh thành, rừng): loại → tên file trong assets/environment
+  G.Data.SceneryArt = { shop: 'jiangnan_shop', pavilion: 'jiangnan_pavilion', bamboo: 'bamboo_cluster', tree: 'broadleaf_tree', rock: 'moss_boulder', pine: 'snow_pine', ruin: 'desert_ruin', spire: 'lava_spire' };
   const M = { current: null, time: 0 };
   const Cam = { x: 0, y: 0, w: 800, h: 600,
     resize(w, h) { this.w = w; this.h = h; },

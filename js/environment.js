@@ -3,11 +3,7 @@
   // props enter the same depth sort as actors so feet can pass in front of walls.
   const G = globalThis.Game, M = G.Map;
   const HW = G.Const.TILE_W / 2, HH = G.Const.TILE_H / 2;
-  const ART = {
-    shop: 'jiangnan_shop', pavilion: 'jiangnan_pavilion',
-    bamboo: 'bamboo_cluster', tree: 'broadleaf_tree', rock: 'moss_boulder',
-    pine: 'snow_pine', ruin: 'desert_ruin', spire: 'lava_spire'
-  };
+  const ART = G.Data.SceneryArt;   // ảnh cảnh kiểu cũ (khai báo trong map.js để trình chỉnh sửa bản đồ cũng dùng)
   const SIZE = {
     shop: [170, 140], pavilion: [165, 164], bamboo: [90, 81],
     tree: [104, 57], rock: [84, 65], pine: [99, 108],

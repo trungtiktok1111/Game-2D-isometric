@@ -1,7 +1,7 @@
 (function () {
   // Chỉnh sửa bản đồ ngay trong game (chế độ DEV): xóa / di chuyển / sao chép vật thể (nhà, cây, bụi tre, khóm lúa...).
   // Bản đồ gốc do code sinh ra không bị đụng tới: mỗi bản đồ có một danh sách thao tác (ops) áp lên sau khi dựng cảnh.
-  //   { t: 'del', id }  { t: 'mov', id, x, y }  { t: 'add', id, o }  { t: 'grp', ops: [...] } (một lượt sao chép = một bước hoàn tác)
+  //   { t: 'del', id }  { t: 'mov', id, x, y }  { t: 'flip', id }  { t: 'add', id, o }  { t: 'grp', ops: [...] } (một lượt sao chép = một bước hoàn tác)
   // id của vật gốc = "<loại>@<x>,<y>" theo ô ban đầu (trùng thì thêm #2, #3...), của bản sao = "n<số>".
   // Thao tác lưu trong trình duyệt (localStorage); "Xuất bản đồ" ra file JSON để đưa vào js/data/map-edits.js cho mọi người chơi.
   const G = globalThis.Game, M = G.Map;
@@ -47,6 +47,7 @@
     if (op.t === 'add') { if (op.o && op.id && !list.some(o => o.eid === op.id)) list.push(Object.assign(clone(op.o), { eid: op.id })); return; }
     const i = list.findIndex(o => o.eid === op.id); if (i < 0) return;   // vật không còn (bản đồ gốc đổi): bỏ qua
     if (op.t === 'del') list.splice(i, 1);
+    else if (op.t === 'flip') list[i] = Object.assign(clone(list[i]), { flip: !list[i].flip });
     else if (op.t === 'mov' && Number.isInteger(op.x) && Number.isInteger(op.y)) { list[i] = Object.assign(clone(list[i]), { x: op.x, y: op.y }); }
   }
   ME.apply = function (m) {
@@ -164,15 +165,48 @@
     }
     return res;
   };
+  // mã mới cho vật thêm vào: n1, n2... không trùng vật đang có hay thao tác cũ
+  function idMaker(m) {
+    const used = new Set(m.scenery.map(s => s.eid).concat(ME.ops(m.id).flatMap(function f(op) { return op.t === 'grp' ? op.ops.flatMap(f) : [op.id]; })));
+    let n = 1; return () => { while (used.has('n' + n)) n++; used.add('n' + n); return 'n' + n; };
+  }
   ME.copy = function (m, id, opt) {
     const o = get(m, id); if (!o) return { placed: 0, skipped: 0 };
-    const plan = ME.plan(m, id, opt), ops = [], used = new Set(m.scenery.map(s => s.eid).concat(ME.ops(m.id).flatMap(function f(op) { return op.t === 'grp' ? op.ops.flatMap(f) : [op.id]; })));
-    let n = 1; const nid = () => { while (used.has('n' + n)) n++; used.add('n' + n); return 'n' + n; };
+    const plan = ME.plan(m, id, opt), ops = [], nid = idMaker(m);
     const src = clone(o); delete src.eid;
     for (const p of plan) if (p.ok) ops.push({ t: 'add', id: nid(), o: Object.assign(clone(src), { x: p.x, y: p.y }) });
     if (ops.length) push(m, { t: 'grp', ops });
     return { placed: ops.length, skipped: plan.length - ops.length };
   };
+
+  // ---- kho tài nguyên: mọi sprite đã đóng gói + cảnh kiểu cũ; đặt vật mới, lật ngang ----
+  const GROUPS = { b: 'Công trình', s: 'Sạp hàng', t: 'Cây cỏ', p: 'Đồ vật', f: 'Cảnh nước, sân, cầu', w: 'Tường, cổng', x: 'Cảnh kinh thành, rừng' };
+  ME.GROUPS = GROUPS;
+  const LEGACY_DECOR = { bamboo: 1 };   // bụi tre kiểu cũ chỉ để trang trí, không chặn đường
+  ME.template = function (kind) {
+    const P = G.Data.Props || {};
+    if (P[kind]) return { kind, prop: true, fp: G.Places ? Math.max(0, G.Places.fpOf(kind)) : 1, flip: false };
+    if ((G.Data.SceneryArt || {})[kind]) return LEGACY_DECOR[kind] ? { kind, decorative: true } : { kind };
+    return null;
+  };
+  const prettyName = k => k.replace(/^[a-z]+\d*_/, '').replace(/_/g, ' ');
+  const LEGACY_NAME = { shop: 'cửa hiệu', pavilion: 'lầu gác', bamboo: 'bụi tre', tree: 'cây lá rộng', rock: 'tảng đá rêu', pine: 'thông tuyết', ruin: 'phế tích sa mạc', spire: 'tháp đá dung nham' };
+  ME.catalog = function (m) {
+    const here = new Set(((m && m.scenery) || []).map(o => o.kind)), P = G.Data.Props || {}, out = [];
+    for (const [k, a] of Object.entries(P)) out.push({ kind: k, group: GROUPS[a.tag] ? a.tag : 'p', name: prettyName(k), pack: k.split('_')[0], fp: ME.template(k).fp, w: a.w, h: a.h, src: 'assets/town/' + k + '.webp', here: here.has(k) });
+    for (const [k, f] of Object.entries(G.Data.SceneryArt || {})) out.push({ kind: k, group: 'x', name: LEGACY_NAME[k] || k, pack: 'cu', fp: ME.cells(ME.template(k)).length === 9 ? 3 : (LEGACY_DECOR[k] ? 0 : 1), src: 'assets/environment/' + f + '.webp', here: here.has(k) });
+    return out;
+  };
+  // đặt một vật mới; join: gộp vào bước vừa đặt (một nét kéo chuột = một bước hoàn tác)
+  ME.place = function (m, kind, x, y, opt) {
+    opt = opt || {}; const t = ME.template(kind); if (!t) return { ok: false, reason: 'unknown' };
+    const o = Object.assign(t, { x, y }, opt.flip ? { flip: true } : {}), c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
+    const id = idMaker(m)(), add = { t: 'add', id, o }, ops = ME.ops(m.id), last = ops[ops.length - 1];
+    if (opt.join && last && last.t === 'grp' && last.place && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([Object.assign({}, last, { ops: last.ops.concat([add]) })])); ME.apply(m); }
+    else push(m, { t: 'grp', place: 1, ops: [add] });
+    return { ok: true, id };
+  };
+  ME.flip = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'flip', id }); return { ok: true }; };
 
   // ---- gắn vào bản đồ: áp chỉnh sửa mỗi lần nạp bản đồ; ô đi lại xét lớp chỉnh sửa trước ----
   const prevLoad = M.load;
