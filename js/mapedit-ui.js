@@ -222,7 +222,7 @@
     if (e.key === 'Escape' && S.multi.size && !menu && !S.mode) { S.multi.clear(); updateBar(); return true; }
     if (e.key === 'Escape') { if (rpanel) { closeRot(); return true; } if (menu) closeMenu(); else if (S.mode === 'copy') closeCopy(); else if (S.mode === 'place') stopBrush(); else if (S.mode === 'gcopy' || S.mode === 'gpaste') return stopGround(), true; else if (S.mode === 'sizer') return startSizer(false), true; else if (S.mode) S.mode = null; else S.sel = null; updateBar(); return true; }
     if ((e.code === 'Minus' || e.code === 'Equal') && !e.ctrlKey && !e.metaKey && document.activeElement === document.body && S.brush && S.brush.gnd) { setBs(PF.bs + (e.code === 'Equal' ? 1 : -1)); return true; }
-    if ((e.code === 'Minus' || e.code === 'Equal') && !e.ctrlKey && !e.metaKey && document.activeElement === document.body) { const c = PF.s; setSize(c + (e.code === 'Equal' ? 1 : -1) * (e.shiftKey ? 0.5 : 0.1)); return true; }
+    if ((e.code === 'Minus' || e.code === 'Equal') && !e.ctrlKey && !e.metaKey && document.activeElement === document.body) { const d = (e.code === 'Equal' ? 1 : -1) * (e.shiftKey ? 0.5 : 0.1); if (S.brush) setSize(PF.s + d); else setMapSize(PF.ms + d); return true; }
     if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.ctrlKey && !e.metaKey && document.activeElement === document.body) { turn((e.code === 'KeyE' ? 1 : -1) * (e.shiftKey ? 15 : 1)); return true; }
     if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && document.activeElement === document.body) { if (S.mode === 'place' && S.brush) { S.brush.flip = !S.brush.flip; syncPal(); } else if (S.sel && !S.mode) doFlip(); return true; }
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { doUndo(); e.preventDefault(); return true; }
@@ -240,7 +240,7 @@
   function openMenu(x, y, o) {
     menu = el('div', 'medmenu frame', document.body); el('div', 'mt', menu, NAME(o));
     const item = (t, f) => { const b = el('button', 'mi', menu, t); b.onclick = () => { closeMenu(); f(); }; };
-    item('🗑 Xóa', doDel); item('✥ Di chuyển', () => { S.mode = 'move'; updateBar(); }); item('⧉ Sao chép…', openCopy); if (!isMob(o)) { item('⇋ Lật ngang (F)', doFlip); item('⟳ Xoay… (Q / E)', openRot); } if (o.prop) { item(`⤢ Áp cỡ đã lưu: ${pct()}`, () => bulkScale([o.eid], 'vật')); item(`⤢ Cả loại này thành ${pct()}`, () => { const m = cur(); bulkScale(m.scenery.filter(x => x.kind === o.kind).map(x => x.eid), 'vật cùng loại'); }); } if (o.prop) item('⤢ To / nhỏ… (- / =)', () => { if (!pal) openPal(); const i = pal.querySelector('.psz input.cn'); if (i) { i.focus(); i.select(); } syncPal(); });
+    item('🗑 Xóa', doDel); item('✥ Di chuyển', () => { S.mode = 'move'; updateBar(); }); item('⧉ Sao chép…', openCopy); if (!isMob(o)) { item('⇋ Lật ngang (F)', doFlip); item('⟳ Xoay… (Q / E)', openRot); } if (o.prop) { item(`⤢ Áp cỡ đã lưu: ${pct()}`, () => bulkScale([o.eid], 'vật')); item(`⤢ Cả loại này thành ${pct()}`, () => { const m = cur(); bulkScale(m.scenery.filter(x => x.kind === o.kind).map(x => x.eid), 'vật cùng loại'); }); } if (o.prop) item('⤢ To / nhỏ… (- / =)', () => { if (!spanel) openStats(); const i = spanel.querySelector('.ssz input.cn'); if (i) { i.focus(); i.select(); } });
     menu.style.left = Math.min(x, innerWidth - 170) + 'px'; menu.style.top = Math.min(y, innerHeight - 140) + 'px';
   }
   function closeMenu() { if (menu) { menu.remove(); menu = null; } }
@@ -306,7 +306,7 @@
   function closeCopy() { if (cpanel) { cpanel.remove(); cpanel = null; } if (S.mode === 'copy') S.mode = null; S.plan = null; }
 
   // ---- kho tài nguyên: mọi vật có sẵn trong game, chọn một món rồi nhấp lên bản đồ để đặt ----
-  const PF = { q: '', g: '', here: false, tier: '', band: '', n: 6, r: 4, s: ME.clampS(POS.s || 1), ov: POS.ov !== false, bs: 3 };   // s: cỡ đã lưu (chọn cỡ trước, áp cho mọi vật sau); ov: đổi cỡ hàng loạt cho chồng nhau   // bs: cỡ cọ nền (ô)   // tier / band: lọc quái theo bậc và cấp; n / r: số con và bán kính bãi quái thường
+  const PF = { q: '', g: '', here: false, tier: '', band: '', n: 6, r: 4, s: ME.clampS(POS.s || 1), ms: ME.clampS(POS.ms || 1), ov: POS.ov !== false, bs: 3 };   // s: cỡ đã lưu (chọn cỡ trước, áp cho mọi vật sau); ov: đổi cỡ hàng loạt cho chồng nhau   // bs: cỡ cọ nền (ô)   // tier / band: lọc quái theo bậc và cấp; n / r: số con và bán kính bãi quái thường
   function stopBrush() { S.brush = null; S.paint = null; if (S.mode === 'place') S.mode = null; syncPal(); updateBar(); }
   function syncPal() {
     if (!pal) return; for (const c of pal.querySelectorAll('.pc')) c.classList.toggle('on', !!S.brush && c.dataset.k === S.brush.kind);
@@ -316,8 +316,7 @@
     st.textContent = S.brush && S.brush.gnd ? `Đang cầm nền: ${ME.matName((cur() && cur().theme) || 'grass', S.brush.mat)} · cọ ${PF.bs}×${PF.bs} ô · nhấp / kéo để tô (đè nền cũ) · Alt+nhấp: hút nền` : S.mode === 'gcopy' ? 'Kéo chuột trên bản đồ để khoanh vùng nền cần chép.' : S.mode === 'gpaste' && S.clip ? `Đang dán vùng nền ${S.clip.mats.filter(v => v >= 0).length} ô: nhấp để dán (đè nền cũ) · chuột phải / Esc: thôi.` : S.brush ? 'Đang cầm: ' + (ME.catalog().find(c => c.kind === S.brush.kind) || {}).name + (S.brush.flip ? ' (lật)' : '') + (S.brush.rot ? ` (xoay ${S.brush.rot}°)` : '') : 'Chọn một vật bên trên rồi nhấp lên bản đồ để đặt. Q / E: xoay.';
     const o = !S.brush && get(S.sel), rv = S.brush ? S.brush.rot || 0 : o ? o.rot || 0 : 0; for (const i of pal.querySelectorAll('.prot input')) if (document.activeElement !== i || i.type === 'range') i.value = rv;
     const sv = Math.round(PF.s * 100); for (const i of pal.querySelectorAll('.psz input')) if (document.activeElement !== i || i.type === 'range') i.value = sv;
-    const sz = pal.querySelector('.psm'); if (sz) sz.checked = S.mode === 'sizer'; const so = pal.querySelector('.pso'); if (so) so.checked = PF.ov; for (const b of pal.querySelectorAll('.pszb button')) b.dataset.p = pct();
-    const oi = pal.querySelector('.psi'); if (oi) oi.textContent = o && o.prop ? `Vật đang chọn: ${Math.round((o.s || 1) * 100)}%` : S.multi.size ? `Đang chọn ${S.multi.size} vật` : '';
+    const oi = pal.querySelector('.psi'); if (oi) oi.textContent = 'chỉ cho vật đặt mới';
   }
   function fillPal() {
     if (!pal) return; const grid = pal.querySelector('.pgrid'); grid.textContent = '';
@@ -383,34 +382,29 @@
     const setR = v => { v = ME.deg(v); if (S.brush) S.brush.rot = v; else { const m = cur(), o = get(S.sel); if (o) { ME.rotate(m, o.eid, v); updateBar(); } } syncPal(); };
     pr.oninput = () => setR(pr.value); pn.onchange = () => setR(pn.value); pn.onkeydown = e => e.stopPropagation();
     const r5 = el('div', 'prow prot psz', pal); el('span', '', r5, 'Cỡ %'); const sr = el('input', '', r5), sn = el('input', 'cn', r5); sr.type = 'range'; sn.type = 'number';
-    for (const i of [sr, sn]) { i.min = ME.SMIN * 100; i.max = ME.SMAX * 100; i.step = 5; i.value = 100; } sr.title = sn.title = `Cỡ vật: ${ME.SMIN * 100}%–${ME.SMAX * 100}% (phím - / =). Vật to lên thì chiếm và chặn nhiều ô hơn.`;
+    for (const i of [sr, sn]) { i.min = ME.SMIN * 100; i.max = ME.SMAX * 100; i.step = 5; i.value = 100; } sr.title = sn.title = `Cỡ vật đặt mới từ kho: ${ME.SMIN * 100}%–${ME.SMAX * 100}% (phím - / = khi đang cầm vật). Không đổi vật đã có trên bản đồ (đổi ở bảng Thống kê).`;
     sr.oninput = () => setSize(sr.value / 100); sn.onchange = () => setSize(sn.value / 100); sn.onkeydown = e => e.stopPropagation(); el('small', 'psi', r5);
-    const r6 = el('label', 'prow prot ph', pal), sm = el('input', 'psm', r6); sm.type = 'checkbox'; el('span', '', r6, '🖌 Nhấp vật trên bản đồ để áp cỡ đã lưu'); sm.onchange = () => startSizer(sm.checked);
-    const r7 = el('div', 'prow prot pszb', pal), bb = (t, tip, f) => { const x = el('button', 'gbtn sm', r7, t); x.title = tip; x.onclick = f; };
-    bb('Vật chọn', 'Đổi cỡ vật đang chọn (hoặc các vật đã chọn bằng Ctrl) thành cỡ đã lưu', () => { const o = get(S.sel); if (S.multi.size) bulkScale([...S.multi], 'vật đã chọn'); else if (o) bulkScale([o.eid], o.kind.replace(/^[a-z0-9]+_/, '').replace(/_/g, ' ')); else say('Chưa chọn vật nào: nhấp một vật, hoặc Ctrl+kéo khung để chọn cả cụm.', '#ffd24a'); });
-    bb('Cả loại', 'Đổi cỡ mọi vật cùng loại với vật đang chọn trên bản đồ này', () => { const m = cur(), o = get(S.sel); if (!m || !o || !o.prop) return say('Nhấp chọn một vật để biết loại cần đổi cỡ.', '#ffd24a'); const ids = m.scenery.filter(x => x.kind === o.kind).map(x => x.eid); bulkScale(ids, 'vật loại ' + o.kind.replace(/^[a-z0-9]+_/, '').replace(/_/g, ' ')); });
-    bb('Tất cả', 'Đổi cỡ mọi tài nguyên trên bản đồ này', () => { const m = cur(); if (!m) return; const n = m.scenery.filter(x => x.prop).length; if (confirm(`Đổi cỡ TẤT CẢ ${n} vật trên bản đồ "${m.name}" thành ${pct()}?\nCtrl+Z để hoàn tác.`)) bulkScale(m.scenery.filter(x => x.prop).map(x => x.eid), 'vật'); });
-    const r8 = el('label', 'prow prot ph', pal), ov = el('input', 'pso', r8); ov.type = 'checkbox'; ov.checked = PF.ov; el('span', '', r8, 'Cho vật to ra chồng lên vật bên cạnh (không bao giờ đè NPC, cổng)'); ov.onchange = () => { PF.ov = ov.checked; POS.ov = PF.ov; savePos(); };
     const r3 = el('div', 'prow', pal), fl = el('button', 'gbtn sm pflip', r3, '⇋ Lật ngang (F)'), st = el('button', 'gbtn sm', r3, '✋ Thôi cầm');
     fl.onclick = () => { if (S.brush) { S.brush.flip = !S.brush.flip; syncPal(); } else if (S.sel) doFlip(); }; st.onclick = stopBrush;
     el('div', 'pst', pal);
     dock(pal, 'pal'); fillPal();
   }
-  // cỡ đã lưu: chỉnh một lần, mọi vật đặt mới / nhấp áp cỡ / đổi cỡ hàng loạt đều theo cỡ này; vật đang chọn (nếu có) đổi theo luôn
-  function setSize(v) {
-    v = ME.clampS(v); PF.s = v; POS.s = v; savePos(); syncStatsBtn(); if (S.brush) { S.brush.s = v; syncPal(); updateBar(); return; }
+  // hai cỡ độc lập: PF.s = cỡ vật đặt mới từ Kho tài nguyên (không đụng vật đã có); PF.ms = cỡ áp cho vật đã nằm trên bản đồ (bảng Thống kê, chế độ nhấp áp cỡ, menu chuột phải)
+  function setSize(v) { v = ME.clampS(v); PF.s = v; POS.s = v; savePos(); if (S.brush) S.brush.s = v; syncPal(); updateBar(); }
+  function setMapSize(v) {
+    v = ME.clampS(v); PF.ms = v; POS.ms = v; savePos(); syncStatsBtn();
     const m = cur(), o = S.mode ? null : get(S.sel);
     if (m && o && o.prop) { const r = ME.scale(m, o.eid, v); if (!r.ok) say('Không đủ chỗ: to ra sẽ đè lên vật, NPC, cổng hoặc núi bên cạnh.', '#ff6a5a'); }
     else if (m && S.multi.size && !S.mode) bulkScale([...S.multi], 'vật đã chọn');
-    syncPal(); updateBar();
+    syncPal(); updateBar(); syncStatsBtn();
   }
-  const pct = () => Math.round(PF.s * 100) + '%';
+  const pct = () => Math.round(PF.ms * 100) + '%';
   function bulkScale(ids, label) {
-    const m = cur(); if (!m) return; const r = ME.scaleMany(m, ids, PF.s, { overlap: PF.ov });
+    const m = cur(); if (!m) return; const r = ME.scaleMany(m, ids, PF.ms, { overlap: PF.ov });
     say(r.scaled ? `Đã đổi ${r.scaled} ${label} thành cỡ ${pct()}${r.skipped ? ` · bỏ qua ${r.skipped} chỗ không đủ chỗ` : ''}. Ctrl+Z để hoàn tác.` : r.skipped ? `Không đổi được: ${r.skipped} chỗ không đủ chỗ (bật "Cho chồng nhau" hoặc chọn cỡ nhỏ hơn).` : `Đã đúng cỡ ${pct()} rồi (quái và cảnh kiểu cũ không đổi cỡ).`, r.scaled ? '#7be07b' : '#ffd24a');
     syncPal(); updateBar(); syncStatsBtn(); return r;
   }
-  function startSizer(on) { if (on) { stopBrush(); closeCopy(); S.sel = null; S.mode = 'sizer'; say(`Nhấp vào vật để đổi cỡ thành ${pct()} · kéo khung để đổi cả cụm.`, '#7be07b'); } else if (S.mode === 'sizer') S.mode = null; syncPal(); updateBar(); }
+  function startSizer(on) { if (on) { stopBrush(); closeCopy(); S.sel = null; S.mode = 'sizer'; if (!spanel) openStats(); say(`Nhấp vào vật để đổi cỡ thành ${pct()} · kéo khung để đổi cả cụm.`, '#7be07b'); } else if (S.mode === 'sizer') S.mode = null; syncPal(); updateBar(); syncStatsBtn(); }
   function setBs(v) { PF.bs = Math.max(1, Math.min(25, Math.round(+v || 1))); syncPal(); }
   function closePal() { if (pal) { pal.remove(); pal = null; } S.brush = null; S.paint = null; if (S.mode === 'place') S.mode = null; }
   function togglePal() { if (pal) closePal(); else openPal(); updateBar(); }
@@ -480,14 +474,14 @@
       if (s.mob) { const cv = el('canvas', '', ic); cv.width = 132; cv.height = 104; thumbs.push([cv, { mob: s.mob, tier: s.tier }]); } else if (s.src) { const im = el('img', '', ic); im.loading = 'lazy'; im.src = s.src; im.draggable = false; }
       const nm = el('div', 'snm', r); const t = el('span', '', nm, s.name); if (s.mob && G.MobTier) t.style.color = G.MobTier.TIERS[s.tier].color; let szt = ''; if (s.ids.length && !s.mob && s.group !== 'spawn') { let lo = Infinity, hi = 0; for (const id of s.ids) { const o = ME.get(m, id); if (o && o.prop) { const v = o.s || 1; if (v < lo) lo = v; if (v > hi) hi = v; } } if (hi) szt = ' · cỡ ' + (lo === hi ? Math.round(lo * 100) + '%' : Math.round(lo * 100) + '–' + Math.round(hi * 100) + '%'); } el('small', '', nm, (gl[s.group] || s.group) + szt);
       el('b', 'scn', r, s.count.toLocaleString('vi-VN'));
-      if (s.ids.length && !s.mob && s.group !== 'spawn') { const z = el('button', 'gbtn sm sdel szb', r, '⤢'); z.title = `Đổi cỡ cả ${s.count} ${s.name} thành cỡ đã lưu (${pct()}, chỉnh ở Kho tài nguyên)`; z.onclick = e => { e.stopPropagation(); bulkScale(s.ids, s.name); }; }
+      if (s.ids.length && !s.mob && s.group !== 'spawn') { const z = el('button', 'gbtn sm sdel szb', r, '⤢'); z.title = `Đổi cỡ cả ${s.count} ${s.name} thành ${pct()} (cỡ ở dòng Cỡ % bên dưới)`; z.onclick = e => { e.stopPropagation(); bulkScale(s.ids, s.name); }; }
       const d = el('button', 'gbtn sm sdel', r, '🗑'); d.title = `Xóa hết ${s.count} ${s.name} trên bản đồ này`; d.onclick = e => { e.stopPropagation(); if (s.count < 20 || confirm(`Xóa hết ${s.count} "${s.name}" trên bản đồ "${m.name}"?`)) delKinds([s]); };
       r.title = 'Nhấp để xem các chỗ có loại này trên bản đồ'; r.onclick = () => flashKind(s);
     }
     if (!list.length) el('div', 'note', box, q ? 'Không có loại nào khớp.' : 'Bản đồ này không còn tài nguyên nào.');
     box.scrollTop = top; syncStatsBtn(); drawThumbs(thumbs);
   }
-  function syncStatsBtn() { if (!spanel) return; const b = spanel.querySelector('.sdk'); b.textContent = `🗑 Xóa các loại đã chọn (${SF.checked.size})`; b.disabled = !SF.checked.size; const z = spanel.querySelector('.szk'); z.textContent = `⤢ Loại đã chọn (${SF.checked.size}) → ${pct()}`; z.disabled = !SF.checked.size; spanel.querySelector('.sza').textContent = `⤢ Tất cả → ${pct()}`; for (const i of spanel.querySelectorAll('.ssz input')) if (document.activeElement !== i || i.type === 'range') i.value = Math.round(PF.s * 100); for (const b of spanel.querySelectorAll('.srow .szb')) b.title = b.title.replace(/\(\d+%/, '(' + pct()); }
+  function syncStatsBtn() { if (!spanel) return; const b = spanel.querySelector('.sdk'); b.textContent = `🗑 Xóa các loại đã chọn (${SF.checked.size})`; b.disabled = !SF.checked.size; const z = spanel.querySelector('.szk'); z.textContent = `⤢ Loại đã chọn (${SF.checked.size}) → ${pct()}`; z.disabled = !SF.checked.size; spanel.querySelector('.sza').textContent = `⤢ Tất cả → ${pct()}`; for (const i of spanel.querySelectorAll('.ssz input')) if (document.activeElement !== i || i.type === 'range') i.value = Math.round(PF.ms * 100); const sz = spanel.querySelector('.psm'); if (sz) sz.checked = S.mode === 'sizer'; const so = spanel.querySelector('.pso'); if (so) so.checked = PF.ov; for (const b of spanel.querySelectorAll('.srow .szb')) b.title = b.title.replace(/\(\d+%/, '(' + pct()); }
   function openStats() {
     if (spanel) return; spanel = el('div', 'medstat frame', document.body);
     const t = el('div', 'mt', spanel, 'Thống kê tài nguyên bản đồ'); el('span', 'pn', t);
@@ -496,13 +490,18 @@
     el('div', 'slist', spanel);
     const r2 = el('div', 'prow sbtns', spanel), dk = el('button', 'gbtn sm sdk', r2, ''), da = el('button', 'gbtn sm sda', r2, '⚠ Xóa tất cả tài nguyên bản đồ');
     const rz = el('div', 'prow ssz', spanel); el('span', '', rz, 'Cỡ %'); const zr = el('input', '', rz), zn = el('input', 'cn', rz); zr.type = 'range'; zn.type = 'number';
-    for (const i of [zr, zn]) { i.min = ME.SMIN * 100; i.max = ME.SMAX * 100; i.step = 5; i.value = Math.round(PF.s * 100); } zr.title = zn.title = 'Cỡ đã lưu (dùng chung với Kho tài nguyên): nút ⤢ ở mỗi dòng đổi cả loại thành cỡ này';
-    zr.oninput = () => setSize(zr.value / 100); zn.onchange = () => setSize(zn.value / 100); zn.onkeydown = e => e.stopPropagation();
+    for (const i of [zr, zn]) { i.min = ME.SMIN * 100; i.max = ME.SMAX * 100; i.step = 5; i.value = Math.round(PF.ms * 100); } zr.title = zn.title = 'Cỡ cho vật đã có trên bản đồ (riêng với cỡ ở Kho tài nguyên): nút ⤢ ở mỗi dòng đổi cả loại thành cỡ này; vật đang chọn đổi theo luôn';
+    zr.oninput = () => setMapSize(zr.value / 100); zn.onchange = () => setMapSize(zn.value / 100); zn.onkeydown = e => e.stopPropagation();
+    const r6 = el('label', 'prow ph', spanel), sm = el('input', 'psm', r6); sm.type = 'checkbox'; el('span', '', r6, '🖌 Nhấp / kéo khung trên bản đồ để áp cỡ này'); sm.onchange = () => startSizer(sm.checked);
+    const r7 = el('div', 'prow pszb', spanel), bb = (t, tip, f) => { const x = el('button', 'gbtn sm', r7, t); x.title = tip; x.onclick = f; };
+    bb('Vật chọn', 'Đổi cỡ vật đang chọn (hoặc các vật đã chọn bằng Ctrl) thành cỡ ở bảng này', () => { const o = get(S.sel); if (S.multi.size) bulkScale([...S.multi], 'vật đã chọn'); else if (o) bulkScale([o.eid], o.kind.replace(/^[a-z0-9]+_/, '').replace(/_/g, ' ')); else say('Chưa chọn vật nào: nhấp một vật, hoặc Ctrl+kéo khung để chọn cả cụm.', '#ffd24a'); });
+    bb('Cả loại', 'Đổi cỡ mọi vật cùng loại với vật đang chọn trên bản đồ này', () => { const m = cur(), o = get(S.sel); if (!m || !o || !o.prop) return say('Nhấp chọn một vật để biết loại cần đổi cỡ.', '#ffd24a'); const ids = m.scenery.filter(x => x.kind === o.kind).map(x => x.eid); bulkScale(ids, 'vật loại ' + o.kind.replace(/^[a-z0-9]+_/, '').replace(/_/g, ' ')); });
+    const r8 = el('label', 'prow ph', spanel), ov = el('input', 'pso', r8); ov.type = 'checkbox'; ov.checked = PF.ov; el('span', '', r8, 'Cho vật to ra chồng lên vật bên cạnh (không bao giờ đè NPC, cổng)'); ov.onchange = () => { PF.ov = ov.checked; POS.ov = PF.ov; savePos(); };
     const r3 = el('div', 'prow sbtns', spanel), zk = el('button', 'gbtn sm szk', r3, ''), za = el('button', 'gbtn sm sza', r3, '');
     za.onclick = () => { const m = cur(); if (!m) return; const ids = m.scenery.filter(x => x.prop).map(x => x.eid); if (ids.length && confirm(`Đổi cỡ TẤT CẢ ${ids.length} vật trên bản đồ "${m.name}" thành ${pct()}?\nQuái và bãi quái giữ nguyên. Ctrl+Z để hoàn tác.`)) bulkScale(ids, 'vật'); }; zk.onclick = () => { const m = cur(); if (!m) return; const list = ME.stats(m).filter(x => SF.checked.has(x.kind) && !x.mob && x.group !== 'spawn'); if (list.length) bulkScale(list.flatMap(x => x.ids), 'vật thuộc ' + list.length + ' loại đã chọn'); };
     dk.onclick = () => { const m = cur(); if (!m) return; const list = ME.stats(m).filter(s => SF.checked.has(s.kind)); if (!list.length) return; const n = list.reduce((a, s) => a + s.count, 0); if (confirm(`Xóa ${n} vật / bãi quái thuộc ${list.length} loại đã chọn?`)) delKinds(list); };
     da.onclick = () => { const m = cur(); if (!m) return; const st = ME.stats(m), n = st.reduce((a, s) => a + s.count, 0); if (!n) return; if (!confirm(`Xóa TẤT CẢ ${n} vật, quái và bãi quái trên bản đồ "${m.name}"?\nNPC, cổng và địa hình (núi, sông) giữ nguyên. Ctrl+Z để hoàn tác.`)) return; delKinds(st); };
-    el('div', 'note', spanel, 'Nhấp một dòng: các chỗ có loại đó nháy hồng trên bản đồ. ⤢: đổi cả loại thành cỡ đã lưu · 🗑: xóa cả loại. Bãi quái có sẵn là chỗ quái của game tự sinh.');
+    el('div', 'note', spanel, 'Nhấp một dòng: các chỗ có loại đó nháy hồng trên bản đồ. Cỡ % ở bảng này chỉ dành cho vật đã có trên bản đồ (cỡ ở Kho chỉ cho vật đặt mới). ⤢: đổi cả loại thành cỡ này · 🗑: xóa cả loại. Bãi quái có sẵn là chỗ quái của game tự sinh.');
     dock(spanel, 'stat'); fillStats();
   }
   function closeStats() { if (spanel) { spanel.remove(); spanel = null; } }
@@ -592,7 +591,7 @@
       : S.mode === 'move' ? 'Di chuyển: nhấp chuột trái vào chỗ muốn thả · chuột phải / Esc để hủy'
       : S.mode === 'copy' ? 'Sao chép: chỉnh trong bảng, xem trước mờ trên bản đồ (xanh = đặt được, đỏ = bỏ qua)'
       : S.multi.size ? `Đang chọn ${S.multi.size} vật · Ctrl+nhấp: thêm / bớt · Ctrl+kéo: khung chọn thêm · Delete hoặc chuột phải: xóa cả nhóm · Esc: bỏ chọn`
-      : S.mode === 'sizer' ? `Áp cỡ ${Math.round(PF.s * 100)}%: nhấp vào vật để đổi cỡ · kéo khung: đổi cỡ mọi vật trong khung · chuột phải / Esc: thôi`
+      : S.mode === 'sizer' ? `Áp cỡ ${Math.round(PF.ms * 100)}%: nhấp vào vật để đổi cỡ · kéo khung: đổi cỡ mọi vật trong khung · chuột phải / Esc: thôi`
       : !POS.help ? '' : 'Chuột trái: chọn vật · Ctrl+nhấp / Ctrl+kéo khung: chọn nhiều · chuột phải vào vật: Xóa / Di chuyển / Sao chép · Q / E: xoay · - / =: nhỏ / to · F: lật · Delete: xóa · Ctrl+Z: hoàn tác · Lăn chuột: phóng to / thu nhỏ · giữ Space hoặc nút giữa chuột rồi kéo: dời khung nhìn';
     const bh = bar.querySelector('.bh'); bh.style.display = bh.textContent ? '' : 'none';
   }
