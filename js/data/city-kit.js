@@ -48,7 +48,7 @@
       else if (c === 'b' || c === 'k') { p.ground[y][x] = M.grass; p.occ[y][x] = 0; } }
   };
   // hình tường: mảnh ht_ phóng 2 lần, mỗi mảnh 2 ô; tháp ở bốn góc và hai bên cổng; cổng thành ht_cong_thanh_u/v (lối đi xuyên dưới vòm)
-  const S = 2, WP = (k, x, y, o) => Object.assign({ k, x, y, fp: 0, flip: false, pass: true, s: S }, o);
+  const S = 2, WP = (k, x, y, o) => Object.assign(Object.assign({ k, x, y, fp: 2, flip: false, s: S }, /^ht_cong/.test(k) ? { pass: true } : {}), o);
   CK.walls = function (p, P, box) { const [x0, y0, x1, y1] = box, has = k => !!D.Props[k];
     if (!has('ht_tuong_u')) return;
     for (const yy of [y0 - 2, y1 + 1]) for (let x = x0; x <= x1; x += 2) if (P.C[yy][x] === '#' && P.C[yy][x + 1] === '#') p.props.push(WP('ht_tuong_u', x, yy));

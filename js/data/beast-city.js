@@ -6,7 +6,7 @@
   const G = globalThis.Game, PL = G.Places, K = PL && PL.Kit, CK = PL && PL.CityKit, D = G.Data; if (!CK) return;
   const M = PL.MAT, ok = K.ok, LET = 'ABCDEFGH', WALK = c => !'.TRXw#'.includes(c);
   const unrle = (s, N) => { const A = new Uint8Array(N * N); s.split(';').forEach((r, y) => { if (r) for (const t of r.split(',')) { const [a, n] = t.split('.').map(v => parseInt(v, 36)); A.fill(1, y * N + a, y * N + a + n); } }); return A; };
-  const WP = (k, x, y) => ({ k, x, y, fp: 0, flip: false, pass: true, s: 2 });
+  const WP = (k, x, y) => Object.assign({ k, x, y, fp: 2, flip: false, s: 2 }, /^ht_cong/.test(k) ? { pass: true } : {});   // tường, tháp: hình đặt đúng lên khối 2×2 ô chặn (chiếm ô thật, to lên chiếm thêm); cổng: cùng mốc, lối đi dưới vòm
   const COMPASS = ['Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc', 'Bắc', 'Đông Bắc'];   // x tăng = đông, y tăng = nam
 
   PL.BeastCity = function (cfg) {

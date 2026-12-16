@@ -67,7 +67,7 @@
     const a = G.Data.Props[o.kind]; if (!a) return null;
     const sc = (G.Places ? G.Places.scaleOf(o.kind) : 1) * (o.s || 1), w = a.w * sc, h = a.h * sc, c = M.toScreen(o.x, o.y, cam);
     if (a.anchor) return { x: c.x - a.anchor[0] * w, y: c.y - a.anchor[1] * h, w, h, cx: c.x, by: c.y, anchored: true };
-    const n = Math.max(1, o.fp), cy = c.y + (n - 1) * HH, by = cy + (o.fp ? w * 0.2 : 4);
+    const n = Math.max(1, o.fp), cy = c.y + (n - 1) * HH, by = cy + (o.fp ? (a.tag === 'w' ? n * HH - 4 : w * 0.2) : 4);   // tường, tháp: đáy hình ở đỉnh trước khối n×n ô
     return { x: c.x - w / 2, y: by - h, w, h, cx: c.x, by };
   };
   // Mặt đế theo hình. Đường đáy (G.Data.PropFeet: điểm thấp nhất còn đặc của 32 dải dọc) là viền trước của mặt đế; viền sau lấy đối xứng
