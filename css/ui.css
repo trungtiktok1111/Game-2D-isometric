@@ -339,3 +339,11 @@ body.hid-mini #minimap .mw{display:none}
 .medpal .psz span{width:40px}
 .medpal .pc.gnd canvas{width:64px;height:32px;margin:auto 0 4px}.medpal .pgnd span{width:44px;flex:none;color:#cfc09a}.medpal .pgnd input[type=range]{flex:1;min-width:0}
 .medpal .pgc.on{border-color:#5ad0ff;color:#5ad0ff}.medpal .pnote{color:#a89a74;font-size:10.5px;line-height:13px;display:block}
+.medbar{top:44px;padding:4px 8px 6px;max-width:min(620px,94vw);text-align:left}.medbar .mt{display:flex;align-items:center;gap:6px;padding:2px 4px 4px;margin-bottom:4px;border-bottom:1px solid #4a3a1c}
+.medbar .bt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}.medbar .bh{font-size:11px;line-height:14px;margin:0 2px 5px;text-align:center}.medbar .bb{gap:4px}.medbar .bb .gbtn{padding:2px 7px}
+.dhd{cursor:move;user-select:none;position:relative}.dmin{float:right;background:rgba(0,0,0,.35);border:1px solid #6a5328;color:#e8d29a;border-radius:3px;font-size:11px;line-height:14px;min-width:20px;padding:0 4px;margin-left:4px;cursor:pointer}
+.dmin:hover{border-color:#ffd24a;color:#ffd24a}.dmin.on{border-color:#ffd24a;color:#ffd24a;background:rgba(120,90,20,.5)}.medbar .mt .dmin{float:none;flex:none}
+.dmini>:not(.mt){display:none!important}.dmini{max-height:none!important;min-height:0!important;width:auto!important;min-width:180px}
+.medpal .psi{flex:none;color:#9cd39c;font-size:10px;white-space:nowrap}.medpal .pszb button{flex:1;padding:2px 4px}.medpal .ph span{font-size:11px}
+.medpal .prot.ph span{width:auto;flex:1}
+.medstat .ssz span{width:40px;flex:none;color:#cfc09a}.medstat .ssz input[type=range]{flex:1;min-width:0}.medstat .ssz .cn{width:56px;flex:none}

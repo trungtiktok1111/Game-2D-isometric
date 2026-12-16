@@ -47,6 +47,7 @@
   function run(list, op, m) {
     if (op.t === 'grp') { for (const o of op.ops || []) run(list, o, m); return; }
     if (op.t === 'dels') { const ids = new Set(op.ids || []); for (let i = list.length - 1; i >= 0; i--) if (ids.has(list[i].eid)) list.splice(i, 1); return; }   // xóa nhiều vật một lần
+    if (op.t === 'scales') { if (Number.isFinite(op.s) && Array.isArray(op.ids)) { const ids = new Set(op.ids); for (let i = 0; i < list.length; i++) if (list[i].prop && ids.has(list[i].eid)) list[i] = scaled(list[i], op.s); } return; }   // đổi cỡ nhiều vật một lần
     if (op.t === 'add') { if (op.o && op.id && !list.some(o => o.eid === op.id)) list.push(Object.assign(clone(op.o), { eid: op.id })); return; }
     const i = list.findIndex(o => o.eid === op.id); if (i < 0) return;   // vật không còn (bản đồ gốc đổi): bỏ qua
     if (op.t === 'del') list.splice(i, 1);
@@ -299,6 +300,19 @@
     else push(m, { t: 'scale', id, s: n.s });
     return { ok: true, s: n.s };
   };
+  // đổi cỡ hàng loạt (một cụm, một loại, tất cả): một bước hoàn tác. overlap: cho vật to ra chồng lên vật bên cạnh (vẫn không đè NPC, cổng, ra ngoài bản đồ)
+  function fitsLoose(m, n) {
+    return ME.cells(n).every(([i, j]) => inb(m, i, j) && !(m.npcs || []).some(p => p.x === i && p.y === j) && !(m.portals || []).some(p => Math.abs(p.x - i) <= 1 && Math.abs(p.y - j) <= 1));
+  }
+  ME.scaleMany = function (m, ids, sv, opt) {
+    opt = opt || {}; const s = ME.clampS(sv), ok = [], seen = new Set(); let skipped = 0;
+    for (const id of ids || []) { if (seen.has(id)) continue; seen.add(id); const o = get(m, id); if (!o || !o.prop) continue; if ((o.s || 1) === s) continue;
+      const n = scaled(o, s); if (opt.overlap ? fitsLoose(m, n) : ME.canPlace(m, n, n.x, n.y, id).ok) ok.push(id); else skipped++; }
+    if (ok.length) push(m, { t: 'scales', ids: ok, s });
+    return { scaled: ok.length, skipped, s };
+  };
+  ME.scaleKinds = (m, kinds, s, opt) => { const ks = new Set(kinds); return ME.scaleMany(m, m.scenery.filter(o => o.prop && ks.has(o.kind)).map(o => o.eid), s, opt); };
+  ME.scaleAll = (m, s, opt) => ME.scaleMany(m, m.scenery.filter(o => o.prop).map(o => o.eid), s, opt);
   ME.flip = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'flip', id }); return { ok: true }; };
 
   // ---- lớp bản đồ: tên, cỡ (dời mọi tọa độ theo hướng giữ), bãi quái có sẵn đã xóa. Áp thẳng vào G.Data.Maps để cổng, đường đi, máy chủ, nhiệm vụ cùng thấy ----
@@ -454,8 +468,8 @@
   ME.delAll = function (m) { const st = ME.stats(m); return ME.delMany(m, st.flatMap(s => s.ids), st.flatMap(s => s.sp)); };
 
   // ---- nhập file chỉnh sửa (map-edits.json): áp ngay trong trình duyệt này ----
-  const OPS = new Set(['del', 'mov', 'flip', 'rot', 'scale', 'add', 'grp', 'name', 'size', 'dels', 'gnd']);
-  const okOp = o => o && OPS.has(o.t) && (o.t !== 'gnd' || (Array.isArray(o.c) && o.c.length % 3 === 0 && o.c.every((v, i) => Number.isInteger(v) && (i % 3 !== 2 || ME.MATS.includes(v)))));
+  const OPS = new Set(['del', 'mov', 'flip', 'rot', 'scale', 'add', 'grp', 'name', 'size', 'dels', 'gnd', 'scales']);
+  const okOp = o => o && OPS.has(o.t) && (o.t !== 'scales' || (Array.isArray(o.ids) && o.ids.every(i => typeof i === 'string') && Number.isFinite(o.s))) && (o.t !== 'gnd' || (Array.isArray(o.c) && o.c.length % 3 === 0 && o.c.every((v, i) => Number.isInteger(v) && (i % 3 !== 2 || ME.MATS.includes(v)))));
   const prefix = (a, b) => a.length <= b.length && JSON.stringify(b.slice(0, a.length)) === JSON.stringify(a);
   ME.importJSON = function (txt) {
     let d; try { d = JSON.parse(txt); } catch (e) { return { ok: false, error: 'File không phải dữ liệu bản đồ (JSON hỏng).' }; }
