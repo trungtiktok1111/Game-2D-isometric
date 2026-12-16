@@ -53,7 +53,7 @@
   for (const s of SIDE) K.block(p, s.box, s.f, { rows: s.rows, edge: !s.lanes });
   // góc tây bắc: giếng đá và vườn dừa
   for (let y = CY - 39; y <= CY - 23; y++) for (let x = CX - 39; x <= CX - 23; x++) p.occ[y][x] = 0;
-  K.spot(p, 'kt1_gieng_da', CX - 31, CY - 31);
+  K.spot(p, 'kn_gieng_can', CX - 31, CY - 31);
   // --- hàng dừa và khóm hoa quanh hồ (giữa bờ hồ và đường vòng trong)
   const PALM = ok(['m17_cum_co'])[0], FLOW = ok(['m17_cum_hoa_duong'])[0];
   for (let y = CY - 19; y <= CY + 19; y++) for (let x = CX - 19; x <= CX + 19; x++) { const r2 = (x - CX) ** 2 + (y - CY) ** 2; if (r2 > 272 && p.occ[y][x] === 0 && (x + 2 * y) % 3 === 0 && !P.near(x, y, 1, c => c === 'r')) p.put(rs() < 0.75 ? PALM : FLOW, x, y, rs() < 0.5); }

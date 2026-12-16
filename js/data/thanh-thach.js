@@ -56,7 +56,7 @@
   for (let y = AH[1] + 1; y <= SAFE.y1 - 3; y++) for (let x = AV[0] - 8; x < AV[0]; x++) if (p.occ[y][x] === 0) p.occ[y][x] = 2;
   // sân đình: đình giữa sân, đèn đá bốn góc, giếng
   K.spot(p, 'm21_dinh_nghi', CX - 1, PQ.y0 + 5);
-  for (const [k, x, y] of [['m22_den_da', PQ.x0 + 1, PQ.y0 + 1], ['m22_den_da', PQ.x1 - 1, PQ.y0 + 1], ['m22_den_da', PQ.x0 + 1, PQ.y1 - 1], ['m22_den_da', PQ.x1 - 1, PQ.y1 - 1], ['kt1_gieng_da', PQ.x1 - 6, PQ.y1 - 6]]) K.spot(p, k, x, y);
+  for (const [k, x, y] of [['m22_den_da', PQ.x0 + 1, PQ.y0 + 1], ['m22_den_da', PQ.x1 - 1, PQ.y0 + 1], ['m22_den_da', PQ.x0 + 1, PQ.y1 - 1], ['m22_den_da', PQ.x1 - 1, PQ.y1 - 1], ['kn_gieng_can', PQ.x1 - 6, PQ.y1 - 6]]) K.spot(p, k, x, y);
   // ao làng: bèo, sen, liễu bờ ao
   for (let i = 0; i < 18; i++) K.raw(p, 'm23_luc_binh', 225 + Math.floor(rs() * 13), 159 + Math.floor(rs() * 13), { fp: 0 });
   p.npc('chuong_quay', AV[1] + 1, AH[1] + 6); p.npc('thuong_nhan', AV[1] + 1, AH[1] + 16); p.npc('tho_ren', AV[1] + 1, SAFE.y1 - 6); p.npc('ruong_chua_do', PQ.x0 + 4, PQ.y1 - 3);
@@ -68,7 +68,7 @@
     for (let j = by; j < by + 5; j++) for (let i = bx; i < bx + 7; i++) p.put(RICE, i, j, (i + j) % 2 === 0);
     for (let i = bx - 1; i <= bx + 7; i++) for (const j of [by - 1, by + 5]) { p.ground[j][i] = M.dirt; p.occ[j][i] = 2; }
     for (let j = by - 1; j <= by + 5; j++) for (const i of [bx - 1, bx + 7]) { p.ground[j][i] = M.dirt; p.occ[j][i] = 2; } fields.push([bx, by]); }
-  for (const [i, [bx, by]] of fields.entries()) if (i % 7 === 3) { const k = ok(i % 2 ? ['dq_choi_canh_ruong'] : ['dq_choi_canh_ruong', 'dq_chuong_trau'])[(i >> 1) % 2] || ok(['dq_choi_canh_ruong'])[0]; if (k) p.put(k, bx + 8, by + 6, false); }
+  for (const [i, [bx, by]] of fields.entries()) if (i % 7 === 3) { const k = ok(['dq_choi_canh_ruong'])[0]; if (k) p.put(k, bx + 8, by + 6, false); }
   // --- cổng, bãi quái, cây
   const back = to => old.portals.find(q => q.to === to) || {};
   p.portal(12, 58, 'phuong_tuong', 8, 144);

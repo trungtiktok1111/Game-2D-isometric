@@ -113,7 +113,7 @@
     const m = previousLoad(id);
     m.scenery = [];
     if (m.props) {
-      for (const p of m.props) { propImg(p.k); m.scenery.push({ x: p.x, y: p.y, kind: p.k, fp: p.fp, flip: p.flip, prop: true, s: p.s, ground: p.ground }); }
+      for (const p of m.props) { propImg(p.k); m.scenery.push(M.propScenery(p)); }
     } else if (m.safe) {
       for (const x of [8, 15, 32, 39]) for (const y of [8, 15, 32, 39]) {
         if ([0, 1, 2].every(dy => [0, 1, 2].every(dx => m.tiles[y + dy][x + dx] === 3)))
@@ -295,6 +295,8 @@
       ctx.fillStyle = rgb(side, 1.12); ctx.fillRect(Math.round(x - 3), Math.round(y - ARC.rail - 7), 6, ARC.rail + 7); ctx.fillStyle = '#e2d6ba'; ctx.fillRect(Math.round(x - 4), Math.round(y - ARC.rail - 9), 8, 3); }
     ctx.restore();
   }
+  // mục vẽ của một vật: vật có mặt đế (không xoay, không phải vết nền) tách thành các dải dọc, mỗi dải một độ sâu; còn lại một mục
+  M.drawItems = o => { const sl = o.prop && !o.rot && !o.ground && o.fp > 0 && M.propSlices ? M.propSlices(o) : null; return sl ? sl.map((s, i) => ({ scenery: o, slice: s, first: i === 0, pos: o, depth: s.depth })) : [{ scenery: o, first: true, pos: o, depth: M.sceneDepth(o) }]; };
   M.sceneDepth = o => o.ground ? -1e9 : o.prop ? o.x + o.y + (o.fp ? o.fp - 0.25 : 0.55) : o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? 0.75 : 0);
   M.visibleScenery = function (cam) {
     const m = M.current; if (!m || !m.scenery) return [];
@@ -306,10 +308,17 @@
   // công trình dựng từ sprite lẻ: tâm chân = giữa nền chiếm (fp×fp ô), đáy ảnh nằm ngay trước góc nền
   // xoay ảnh vật (o.rot độ) quanh chân đế (cx, by)
   const spin = (c, o, b) => { if (o.rot) { c.translate(b.cx, b.by); c.rotate(o.rot * Math.PI / 180); c.translate(-b.cx, -b.by); } };
-  function drawProp(ctx, o, cam) {
+  function drawProp(ctx, o, cam, sl) {
     const img = propImg(o.kind), b = M.propBox(o, cam); if (!b || !img.complete || !img.naturalWidth) return;
     const { w, h, cx, by } = b;
     if (o.rot) { ctx.save(); spin(ctx, o, b); drawProp(ctx, Object.assign({}, o, { rot: 0 }), cam); ctx.restore(); return; }
+    if (sl) {   // một dải dọc của hình (xếp lớp riêng theo đáy dải): cắt đúng phần ảnh, mép dải làm tròn theo điểm ảnh để các dải khít nhau
+      const iw = img.naturalWidth, k = o.flip ? [sl.n - sl.i1, sl.n - sl.i0] : [sl.i0, sl.i1], X0 = Math.round(b.x + w * sl.i0 / sl.n), X1 = Math.round(b.x + w * sl.i1 / sl.n);
+      const s0 = iw * k[0] / sl.n, s1 = iw * k[1] / sl.n, Y = Math.round(b.y);
+      if (o.flip) { ctx.save(); ctx.translate(X0 + X1, 0); ctx.scale(-1, 1); ctx.drawImage(img, s0, 0, s1 - s0, img.naturalHeight, X0, Y, X1 - X0, h); ctx.restore(); }
+      else ctx.drawImage(img, s0, 0, s1 - s0, img.naturalHeight, X0, Y, X1 - X0, h);
+      return;
+    }
     if (o.flip) { ctx.save(); ctx.translate(Math.round(cx), 0); ctx.scale(-1, 1); ctx.drawImage(img, Math.round(b.x - cx), Math.round(b.y), w, h); ctx.restore(); }
     else ctx.drawImage(img, Math.round(b.x), Math.round(b.y), w, h);
   }
@@ -337,8 +346,8 @@
     return { x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0, cx: b.cx, by: b.by, inner: b, rot: o.rot };
   };
   M.sceneryImage = o => o.prop ? propImg(o.kind) : images[o.kind];
-  M.drawScenery = function (ctx, o, cam) {
-    if (o.prop) return drawProp(ctx, o, cam);
+  M.drawScenery = function (ctx, o, cam, sl) {
+    if (o.prop) return drawProp(ctx, o, cam, sl);
     const p = M.toScreen(o.x, o.y, cam), dims = SIZE[o.kind], img = images[o.kind];
     if (!dims) return;
     const [w, h] = dims;

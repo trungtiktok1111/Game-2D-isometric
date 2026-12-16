@@ -201,7 +201,7 @@
     if (typeof document === 'undefined' || !g.getTransform) return; const cv = g.canvas; if (!sbuf) sbuf = document.createElement('canvas');
     if (sbuf.width !== cv.width || sbuf.height !== cv.height) { sbuf.width = cv.width; sbuf.height = cv.height; }
     const s = sbuf.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.clearRect(0, 0, cv.width, cv.height); s.setTransform(g.getTransform());
-    for (const e of list) { if (e.scenery) { if (G.Map.sceneryShadow) G.Map.sceneryShadow(s, e.scenery, cam); } else if (!e.isPet) R.drawEntity(s, e, cam, { shadow: true }); }
+    for (const e of list) { if (e.scenery) { if (G.Map.sceneryShadow && e.first !== false) G.Map.sceneryShadow(s, e.scenery, cam); } else if (!e.isPet) R.drawEntity(s, e, cam, { shadow: true }); }
     s.setTransform(1, 0, 0, 1, 0, 0); s.globalAlpha = 1; s.globalCompositeOperation = 'source-in'; s.fillStyle = '#101608'; s.fillRect(0, 0, cv.width, cv.height); s.globalCompositeOperation = 'source-over';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = R.SHADOW_ALPHA; g.drawImage(sbuf, 0, 0); g.restore();
   };

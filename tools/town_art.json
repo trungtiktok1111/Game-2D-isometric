@@ -1,25 +1,7 @@
 {
-"dq_nha_tranh": [
-"dq",
-"nha-tranh",
-130,
-"b"
-],
 "dq_kho_lua": [
 "dq",
 "kho-lua",
-100,
-"b"
-],
-"dq_chuong_trau": [
-"dq",
-"chuong-trau",
-110,
-"b"
-],
-"dq_coi_xay_lua": [
-"dq",
-"coi-xay-lua",
 100,
 "b"
 ],
@@ -617,12 +599,6 @@
 100,
 "t"
 ],
-"kt1_gieng_da": [
-"kt1",
-"gieng-da",
-70,
-"f"
-],
 "kt1_thung_va_bao_hang": [
 "kt1",
 "thung-va-bao-hang",
@@ -851,41 +827,11 @@
 70,
 "p"
 ],
-"tl_cong_son_mon": [
-"tl",
-"Cong-son-mon",
-150,
-"w"
-],
-"tl_gac_chuong": [
-"tl",
-"Gac-chuong",
-120,
-"b"
-],
-"tl_lo_ren": [
-"tl",
-"Lo-ren",
-140,
-"b"
-],
-"tl_vo_duong": [
-"tl",
-"Vo-duong",
-220,
-"b"
-],
 "tl_de_ren": [
 "tl",
 "De-ren",
 50,
 "p"
-],
-"tl_san_hac_bat_giac": [
-"tl",
-"San-hac-bat-giac",
-150,
-"f"
 ],
 "tl_den_da": [
 "tl",
@@ -893,23 +839,11 @@
 40,
 "p"
 ],
-"tl_san_da_tuyet": [
-"tl",
-"San-da-tuyet",
-200,
-"f"
-],
 "tl_thong_tuyet": [
 "tl",
 "Thong-tuyet",
 130,
 "t"
-],
-"tl_thac_dong_bang": [
-"tl",
-"Thac-dong-bang",
-150,
-"f"
 ],
 "tl_ho_bang": [
 "tl",
@@ -1094,24 +1028,6 @@
 "ht_nha_pho": [
 "ht",
 "nha-pho",
-"x0.5",
-"b"
-],
-"ht_phu_de": [
-"ht",
-"phu-de",
-"x0.5",
-"b"
-],
-"ht_dien_chau": [
-"ht",
-"dien-chau",
-"x0.5",
-"b"
-],
-"ht_cua_cung": [
-"ht",
-"cua-cung",
 "x0.5",
 "b"
 ],

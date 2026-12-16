@@ -324,7 +324,7 @@
     G.Map.draw(g, Cam);
     const pet = G.Pets.entity(p), props = G.Map.visibleScenery ? G.Map.visibleScenery(Cam) : [];
     const ents = [p].concat(S.bots, S.monsters.length > 60 ? S.monsters.filter(m => Math.abs(m.tile.x - p.tile.x) <= 40 && Math.abs(m.tile.y - p.tile.y) <= 40) : S.monsters, S.npcs, pet ? [pet] : [],
-      props.map(o => ({ scenery: o, pos: o, depth: G.Map.sceneDepth(o) })))
+      G.Map.drawItems ? props.flatMap(G.Map.drawItems) : props.map(o => ({ scenery: o, first: true, pos: o, depth: G.Map.sceneDepth(o) })))
       .sort((a, b) => (a.depth ?? R.depth(a)) - (b.depth ?? R.depth(b)));
     R.drawShadows(g, Cam, ents);   // bóng đổ theo nắng nằm trên nền, dưới mọi vật
     for (const pt of md.portals || []) R.drawPortal(g, pt, Cam, G.Data.Maps[pt.to].name);
@@ -333,7 +333,7 @@
     for (const b of G.PvP.state.active ? G.PvP.state.banners : []) R.drawBanner(g, b, Cam);
     const t = C.state.target; if (t && t.state !== 'dead') { const q = screenOf(t); g.save(); g.strokeStyle = '#ff6a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 22, 11, 0, 0, 7); g.stroke(); g.restore(); }
     for (const e of ents) {
-      if (e.scenery) G.Map.drawScenery(g, e.scenery, Cam);
+      if (e.scenery) G.Map.drawScenery(g, e.scenery, Cam, e.slice);
       else R.drawEntity(g, e, Cam, e.isBot && e.state === 'fight' ? { fight: true } : undefined);
     }
     if (G.MapEdit.on) G.MapEdit.draw(g);   // khung chọn, ô nền chiếm, vật mờ xem trước

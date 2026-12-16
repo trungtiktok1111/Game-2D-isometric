@@ -70,6 +70,56 @@
     const n = Math.max(1, o.fp), cy = c.y + (n - 1) * HH, by = cy + (o.fp ? w * 0.2 : 4);
     return { x: c.x - w / 2, y: by - h, w, h, cx: c.x, by };
   };
+  // Mặt đế theo hình. Đường đáy (G.Data.PropFeet: điểm thấp nhất còn đặc của 32 dải dọc) là viền trước của mặt đế; viền sau lấy đối xứng
+  // tâm qua trung điểm hai mút trái/phải (đúng với mọi nền hình bình hành a×b của góc chiếu isometric). Ô có tâm nằm giữa hai viền thì bị chặn.
+  // Chỉ lấy phần chạm đất (thân, rễ, chân, nền nhà: dải có đáy không cao hơn chữ V dốc ±½ qua điểm thấp nhất), bỏ mái hiên và tán lá chìa ra: người đi dưới được.
+  // Hình vẽ cũng chia dải dọc (rộng ≥ 16px), mỗi dải xếp lớp theo đáy của chính nó (M.propSlices) để người đứng sát mép trước được vẽ đè lên vật.
+  const BASE = new Map(), Z = { x: 0, y: 0, w: 0, h: 0 }, NS = 32, SLICE_PX = 16, SOLID = { b: 1, s: 1, w: 1, f: 1 }, DEEP = 0.3;
+  M.propScenery = p => ({ x: p.x, y: p.y, kind: p.k, fp: p.fp, flip: p.flip, prop: true, s: p.s, ground: p.ground, pass: p.pass });
+  function baseOf(o) {
+    const f = G.Data.PropFeet && G.Data.PropFeet[o.kind], a = G.Data.Props[o.kind]; if (!f || !a) return null;
+    const ck = [o.kind, o.s || 1, o.flip ? 1 : 0, o.fp || 0].join('|'); if (BASE.has(ck)) return BASE.get(ck);
+    const b = M.propBox(Object.assign({}, o, { x: 0, y: 0 }), Z), sw = b.w / NS, by = b.y + b.h, g = i => f[o.flip ? NS - 1 - i : i];
+    const on = []; for (let i = 0; i < NS; i++) if (g(i) >= 0) on.push(i);
+    let r = null;
+    if (on.length) {
+      const raw = new Float64Array(NS).fill(NaN); for (const i of on) raw[i] = by - g(i) / 1000 * b.h;
+      const fill = (arr, lo, hi) => { let last = -1; for (let i = lo; i <= hi; i++) if (!isNaN(arr[i])) { if (last >= 0) for (let k = last + 1; k < i; k++) arr[k] = arr[last] + (arr[i] - arr[last]) * (k - last) / (i - last); last = i; } return arr; };
+      fill(raw, on[0], on[on.length - 1]);
+      let c0 = on[0], c1 = on[on.length - 1];
+      {   // phần chạm đất: dải có đáy không cao hơn chữ V dốc ±½ qua điểm thấp nhất quá 8px (bỏ mái hiên, tán lá chìa ra hai bên)
+        const lo = Math.max(...on.map(i => raw[i])), low = on.filter(i => raw[i] === lo), xb = (low[0] + low[low.length - 1] + 1) / 2 * sw;
+        const near = i => !isNaN(raw[i]) && raw[i] >= lo - Math.abs((i + 0.5) * sw - xb) * 0.5 - 8;
+        const nr = on.filter(near); c0 = nr[0]; c1 = nr[nr.length - 1];   // mọi dải chạm đất, kể cả chân trụ hai bên cổng vòm
+        for (let i = c0; i <= c1; i++) if (!near(i)) raw[i] = NaN; fill(raw, c0, c1);   // chỗ hở giữa (lỗ vòm, gầm sàn) nối thẳng qua các điểm chạm đất hai bên
+      }
+      const xL = b.x + c0 * sw, xR = b.x + (c1 + 1) * sw, Cx = (xL + xR) / 2, Cy = (raw[c0] + raw[c1]) / 2;
+      const tp = G.Data.PropTop && G.Data.PropTop[o.kind], roof = i => { const v = tp ? tp[o.flip ? NS - 1 - i : i] : -1; return v >= 0 ? by - v / 1000 * b.h : b.y; };
+      const deep = SOLID[a.tag] ? DEEP * b.h : 0, strip = X => Math.floor((X - b.x) / sw);
+      const front = X => { const i = strip(X); return i < c0 || i > c1 ? NaN : raw[i]; };
+      // viền sau: đối xứng tâm của viền trước; nhà, sạp, tường, cảnh lớn lùi ít nhất DEEP chiều cao hình (nét vẽ gói không đúng tỉ lệ 2:1 nên đối xứng hay mỏng quá), nhưng không cao hơn đỉnh hình
+      const back = X => { const F = front(X); return Math.max(roof(strip(X)) + 8, Math.min(2 * Cy - front(Math.min(xR - 0.01, Math.max(xL, 2 * Cx - X))), F - deep)); };
+      const cells = []; let y0 = Infinity, y1 = -Infinity; for (let i = c0; i <= c1; i++) { const X = b.x + (i + 0.5) * sw; y1 = Math.max(y1, raw[i]); y0 = Math.min(y0, back(X)); }
+      for (let d = Math.ceil(y0 / HH - 1); d <= Math.floor(y1 / HH - 1); d++) for (let e = Math.ceil(xL / HW); e <= Math.floor(xR / HW); e++) {
+        if ((d + e) & 1) continue; const X = e * HW, Y = (d + 1) * HH, F = front(X), B = back(X);
+        if (X >= xL && X < xR && Y <= F && Y >= B) cells.push([(d + e) / 2, (d - e) / 2]);
+      }
+      // dải vẽ: độ sâu = đáy cao nhất (xa nhất) trong dải; ngoài phần chạm đất (tán lá, mái hiên) lấy đáy của mép chạm đất gần nhất
+      const k = Math.max(1, Math.round(SLICE_PX / sw)), slices = [];
+      for (let i = 0; i < NS; i += k) {
+        let y = Infinity; for (let t = i; t < Math.min(NS, i + k); t++) { const q = Math.min(c1, Math.max(c0, t)), v = raw[q]; if (!isNaN(v)) y = Math.min(y, v); }
+        slices.push({ i0: i, i1: Math.min(NS, i + k), x0: b.x + i * sw, x1: b.x + Math.min(NS, i + k) * sw, depth: (isFinite(y) ? y : by) / HH - 1 });
+      }
+      r = { cells, raw, bx: b.x, sw, slices, shape: { xL, xR, front, back } };
+    }
+    BASE.set(ck, r); return r;
+  }
+  M.baseCells = o => { const r = baseOf(o); return r ? r.cells.map(([i, j]) => [o.x + i, o.y + j]) : []; };
+  M.feetCells = M.baseCells;
+  M.baseShape = o => { const r = baseOf(o); return r ? r.shape : null; };   // viền trước/sau của mặt đế (tọa độ thế giới khi vật ở ô 0,0): công cụ đo và kiểm thử
+  // đáy của hình tại hoành độ X (tọa độ thế giới, camera gốc): dùng cho kiểm thử và xếp lớp
+  M.bottomAt = (o, X) => { const r = baseOf(o); if (!r) return NaN; const ox = (o.x - o.y) * HW, oy = (o.x + o.y) * HH, i = Math.max(0, Math.min(NS - 1, Math.floor((X - ox - r.bx) / r.sw))); return r.raw[i] + oy; };
+  M.propSlices = o => { const r = baseOf(o); if (!r) return null; const ox = (o.x - o.y) * HW, d = o.x + o.y; return r.slices.map(s => ({ i0: s.i0, i1: s.i1, n: NS, x0: s.x0 + ox, x1: s.x1 + ox, depth: s.depth + d })); };
   M.toTile = (sx, sy, cam) => {
     const wx = sx + cam.x - cam.w / 2, wy = sy + cam.y - cam.h / 2;
     return { x: Math.floor((wx / HW + wy / HH) / 2), y: Math.floor((wy / HH - wx / HW) / 2) };

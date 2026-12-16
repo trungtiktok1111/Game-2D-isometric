@@ -2,7 +2,7 @@
 // nhận ổ cắm {send(str), close()} và chuỗi tin nhắn, nên kiểm thử đồng bộ được bằng ổ cắm giả và đồng hồ giả.
 // Nguyên tắc: không tin client. Mọi thứ client gửi (tên, vị trí, chat, bản lưu) đều bị kiểm tra; vị trí chỉ được nhích theo tốc độ thật.
 const { hashPassword, verifyPassword, newToken } = require('./auth');
-const GD = require('./gamedata').load(), Maps = GD.Data.Maps;
+const GDM = require('./gamedata'), GD = GDM.load(), Maps = GD.Data.Maps;
 
 const LIM = {
   MAX_RAW: 600000, MAX_SMALL: 4096, MAX_SAVE: 400000,
@@ -21,7 +21,7 @@ const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const clean = (s, n) => String(s).replace(CTRL, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const isInstanceMap = id => !!(Maps[id] && (Maps[id].dungeon || Maps[id].battleground));
-const walkable = (mapId, x, y) => { const m = Maps[mapId]; return !!m && Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3; };
+const walkable = (mapId, x, y) => GDM.walkable(GD, mapId, x, y);   // cùng mặt đế vật như client
 
 function createHub(opts) {
   const store = opts.store, db = store.db, now = opts.now || Date.now, log = opts.log || (() => {});

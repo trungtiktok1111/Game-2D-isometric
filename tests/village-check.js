@@ -1,6 +1,6 @@
 // Kiểm tra chung cho các thôn dựng theo quy hoạch (không phải tệp test; các tệp *.test.js gọi vào).
 // DOOR: hình đã đo đúng isometric 2:1 và mặt tiền của ảnh gốc: L = mặt trái-dưới (+y), R = mặt phải-dưới (+x). Sạp/quầy đều quay quầy về R.
-const DOOR = { m21_nha_dan: 'R', m20_nha_tho_gom: 'R', pc_01: 'R', m22_nha_khach: 'R', m21_xuong_den: 'R', m20_xuong_det: 'R', m21_xuong_ep: 'R', m20_lo_gom: 'R', m20_kho_dat_soi: 'R', m17_choi_mai_la: 'R',
+const DOOR = { m21_nha_dan: 'R', m20_nha_tho_gom: 'R', pc_01: 'R', pc_02: 'L', m22_nha_khach: 'R', m21_xuong_den: 'R', m20_xuong_det: 'R', m21_xuong_ep: 'R', m20_lo_gom: 'R', m20_kho_dat_soi: 'R', m17_choi_mai_la: 'R',
   m19_nha_dan: 'R', m19_khach_diem: 'R', m19_kho_cui: 'R', m19_chuong_thu: 'R', m21_khach_diem: 'L', m20_quan_com: 'L', m20_nha_phoi_gom: 'L', m19_nha_tam_khoang: 'L',
   m21_sap_tra: 'R', m20_sap_bat_dia: 'R', m20_sap_tra_kho: 'R', m21_sap_dau: 'R', m21_sap_do_ngot: 'R', m21_sap_long_den: 'R', m21_quan_mi: 'R', m20_sap_do_an: 'R',
   m19_sap_duoc_thao: 'R', m19_sap_rau_cu: 'R', m19_sap_tra_am: 'R', m19_sap_vai: 'R', m19_quan_mi: 'R',

@@ -10,7 +10,7 @@ test('settlement: a communal hall (đình) with a well and a big tree stands in 
     const hall = m.props.find(p => p.k === o.hall); assert.ok(hall, m.id + ' has no hall ' + o.hall);
     assert.ok(Math.abs(hall.x + hall.fp / 2 - cx) <= 3, m.id + ' hall not centred on the axis'); assert.ok(hall.y < cy - 4 && hall.y > cy - 14, m.id + ' hall at north of plaza');
     assert.equal(hall.flip, PL.FACE[o.hall] === 'R', m.id + ' hall shows its front to the south');
-    assert.ok(m.props.some(p => p.k === 'kt1_gieng_da' && Math.abs(p.x - cx) < 14 && Math.abs(p.y - cy) < 14), m.id + ' well in the plaza');
+    assert.ok(m.props.some(p => p.k === 'kn_gieng_can' && Math.abs(p.x - cx) < 14 && Math.abs(p.y - cy) < 14), m.id + ' well in the plaza');
     assert.ok(m.props.some(p => p.k === (o.big || o.trees[0]) && Math.abs(p.x - cx) < 14 && Math.abs(p.y - cy) < 14), m.id + ' big shade tree in the plaza');
   }
 });

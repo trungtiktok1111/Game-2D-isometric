@@ -6,7 +6,9 @@
   const NON_ISO = ['dq_banh_guong_roi', 'dq_cau_da_doc', 'dq_cau_tre', 'dq_gia_do_guong', 'dq_goc_hang_rao_tre', 'dq_hang_rao_tre_thang', 'dq_guong_nuoc', 'dq_nha_vach_dat', 'dq_bu_nhin',
     'kn_tru_da_nut', 'kt1_den_long_pho', 'm17_den_cam_tay', 'm17_co_hieu', 'm17_cot_neo', 'm17_thung_troi', 'm18_co_rach', 'm18_long_den_sat', 'm19_den_va_bien_go', 'm19_khung_phoi_thao_duoc',
     'm20_gia_phoi_vai', 'm21_den_tru_do', 'm21_den_xanh_ngoc', 'm21_gia_treo_den', 'm22_gia_con_tap', 'm22_trong_chua', 'm22_tru_go_tap', 'm22_xe_day', 'm23_cot_co_vai', 'm23_gia_luoi',
-    'm23_hang_rao_tre', 'm23_gia_gay_tap', 'tl_co_hac', 'tl_coc_tap_vo', 'tl_gia_binh_khi', 'tl_bang_trang_khuyet'];
+    'm23_hang_rao_tre', 'm23_gia_gay_tap', 'tl_co_hac', 'tl_coc_tap_vo', 'tl_gia_binh_khi', 'tl_bang_trang_khuyet',
+    'ht_cua_cung', 'ht_phu_de', 'ht_dien_chau', 'tl_cong_son_mon', 'tl_gac_chuong', 'tl_lo_ren', 'tl_vo_duong', 'tl_san_da_tuyet', 'tl_thac_dong_bang', 'tl_san_hac_bat_giac',
+    'dq_chuong_trau', 'dq_coi_xay_lua', 'dq_nha_tranh', 'kt1_gieng_da'];
   for (const k of NON_ISO) delete P[k];   // ảnh và khai báo của các hình này đã xóa khỏi kho; danh sách giữ lại làm hàng rào kiểm thử
   const grid = (w, h, v) => Array.from({ length: h }, () => Array(w).fill(v));
   const rngf = seed => { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223) >>> 0; return s / 4294967296; }; };
@@ -27,8 +29,8 @@
   }
   // Mặt tiền (cửa, bậc thềm, quầy) của ảnh gốc quay về góc dưới-trái ('L', hướng Tây Nam = +y) hay dưới-phải ('R', hướng Đông Nam = +x). Ảnh không ghi ở đây là mặt tiền nhìn thẳng, lật thế nào cũng được.
   // Camera chỉ thấy hai mặt này, nên lật ngang là cách duy nhất xoay mặt tiền cho hợp đường.
-  const FACE = { dq_kho_lua: 'L', dq_choi_canh_ruong: 'L', m23_nha_nghi: 'L', m23_tong_da: 'L', m19_nha_tam_khoang: 'L', m20_tra_quan: 'L', tl_lo_ren: 'L', m22_vo_duong: 'L', vs_dinh_thien: 'L', m18_lo_ren: 'L', kn_dien_do: 'L',
-    pc_01: 'R', m17_choi_mai_la: 'R', ht_nha_pho: 'R', m22_nha_kho: 'R' };
+  const FACE = { dq_kho_lua: 'L', dq_choi_canh_ruong: 'L', m23_nha_nghi: 'L', m23_tong_da: 'L', m19_nha_tam_khoang: 'L', m20_tra_quan: 'L', m22_vo_duong: 'L', vs_dinh_thien: 'L', m18_lo_ren: 'L', kn_dien_do: 'L',
+    pc_01: 'R', pc_02: 'L', m17_choi_mai_la: 'R', ht_nha_pho: 'R', m22_nha_kho: 'R' };
   const flipFor = (k, want, r) => FACE[k] && want ? FACE[k] !== want : r() < 0.5;   // want: 'L' | 'R' | undefined (không ưu tiên)
   const MAT = { grass: 0, dirt: 1, stone: 2, water: 3, plank: 4 };
   class Place {

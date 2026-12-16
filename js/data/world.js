@@ -16,7 +16,7 @@
     if (hall) { p.put(hall, hx, hy, fl(hall)); p.rect(C - 5, hy + H, 11, 3, M.stone); }   // thềm đá trước đình
     const flank = (dir, x) => { for (let i = 0; i < 2; i++) { const k = p.pick(stalls), fp = Math.max(1, PL.fpOf(k)); if (dir < 0) x -= fp + 1; if (p.put(k, x, hy, fl(k))) { if (dir > 0) x += fp + 1; } else if (dir > 0) x += 1; } };
     flank(-1, hx - 1); flank(1, hx + H + 1);   // quầy hai bên đình, quay mặt về nam
-    p.put('kt1_gieng_da', X1 - 2, Y0 + 6, false); p.put(o.big || trees[0], X0 + 1, Y0 + 6, p.r() < .5);
+    p.put('kn_gieng_can', X1 - 2, Y0 + 6, false); p.put(o.big || trees[0], X0 + 1, Y0 + 6, p.r() < .5);
     for (const x of [X0 + 1, X1 - 2]) { const k = p.pick(stalls); p.put(k, x, C + 2, fl(k)); }   // hai quầy bên bờ ao, quay mặt về nam
     // đường: đường chính từ cổng vào sân, bốn ngõ ngang, hai ngõ dọc ôm hai bên sân
     const LANES = [24, 35, 58, 69], ALLEY = [C - 12, C + 12];
@@ -44,7 +44,7 @@
   }
   const VOPT = [
     { id: 'lang_hoa_binh', name: 'Thanh Thạch Thôn', kind: 'thon', seed: 101, hall: 'm21_dinh_nghi', from: 'huongthuy', fx: 6, fy: 6,
-      houses: ['dq_nha_tranh', 'dq_nha_tranh', 'dq_kho_lua', 'dq_chuong_trau', 'dq_coi_xay_lua'],
+      houses: ['m17_choi_mai_la', 'dq_kho_lua', 'm17_choi_mai_la', 'dq_choi_canh_ruong', 'dq_kho_lua'],
       stalls: ['m20_sap_do_an', 'm20_sap_tra_kho', 'dq_choi_canh_ruong'], forest: FR.plain, trees: ['dq_cay_da', 'dq_bui_tre', 'dq_bui_tre', 'kt2_cay_lieu'],
       decor: ['dq_dong_rom', 'dq_xe_keo_thoc', 'dq_sap_phoi_lua', 'dq_bao_thoc', 'dq_bo_co_hoa_dai', 'dq_cum_lau_say', 'dq_coi_gia_gao'],
       field: [60, 60, 26, 22, 'dq_khom_lua_chin'], river: [20, 2, 4, 92] },
@@ -62,7 +62,7 @@
       stalls: ['m19_sap_duoc_thao', 'm19_sap_rau_cu', 'm19_sap_tra_am', 'm19_sap_vai'], forest: FR.snow, trees: ['m19_cum_tung_tuyet', 'm19_mai_trang', 'm19_tre_moc_tuyet'],
       decor: ['m19_xe_keo_hang', 'm19_khom_cu_cai', 'm19_luong_sam', 'm19_bon_ngam_go'] },
     { id: 'lang_oc_dao', name: 'Lạc Nhật Thôn', kind: 'thon', seed: 105, theme: 'sand', hall: 'm21_dinh_nghi', big: 'm17_cum_hoa_duong', from: 'sa_mac', fx: 6, fy: 6,
-      houses: ['m17_choi_mai_la', 'dq_nha_tranh', 'dq_kho_lua', 'm17_choi_mai_la'],
+      houses: ['m17_choi_mai_la', 'dq_kho_lua', 'm17_choi_mai_la'],
       stalls: ['m23_sap_dan', 'm23_quay_chao', 'm23_sap_do_kho'], forest: ['m17_cum_co', 'm17_cum_da_ngam', 'm17_vach_da', 'm17_cum_co'], trees: ['m17_cum_co', 'm17_cum_hoa_duong', 'm17_da_ven_bo'],
       decor: ['m17_hang_hoa', 'm17_rao_day'], river: [20, 2, 4, 92] },
   ];
@@ -91,11 +91,11 @@
     { id: 'thanh_do', name: 'Phượng Hoàng Thành', seed: 201, canal: 43,
       houses: ['m20_nha_phoi_gom', 'm20_nha_tho_gom', 'm20_quan_com', 'm20_tra_quan', 'm21_khach_diem', 'm21_nha_dan', 'm21_quan_mi', 'm20_xuong_det', 'm21_xuong_den', 'm21_dinh_nghi'],
       stalls: ['m20_sap_bat_dia', 'm20_sap_do_an', 'm21_sap_dau', 'm21_sap_long_den', 'm21_sap_do_ngot'], forest: FR.plain, trees: ['m21_cay_lieu', 'kt2_cay_lieu', 'kt2_cay_moc_lan', 'm20_moc_huong', 'm21_cay_dau_qua'],
-      decor: ['kt2_chau_mau_don', 'm20_cay_canh_chau', 'kt1_gieng_da'] },
-    { id: 'bien_kinh', name: 'Huyền Vũ Thành', seed: 202, landmark: 'ht_dien_chau',
-      houses: ['ht_phu_de', 'ht_nha_pho', 'pc_01', 'pc_02', 'ht_nha_pho', 'pc_01', 'ht_phu_de'],
+      decor: ['kt2_chau_mau_don', 'm20_cay_canh_chau', 'kn_gieng_can'] },
+    { id: 'bien_kinh', name: 'Huyền Vũ Thành', seed: 202, landmark: 'pc_02',
+      houses: ['pc_02', 'ht_nha_pho', 'pc_01', 'pc_02', 'ht_nha_pho', 'pc_01', 'pc_02'],
       stalls: ['pc_05', 'kt1_sap_rau', 'kt1_sap_gom'], forest: FR.plain, trees: ['kt2_cay_lieu', 'kt2_cay_moc_lan', 'kt2_bui_truc', 'dq_cay_da'],
-      decor: ['kt2_chau_mau_don', 'kt2_bon_sen', 'kt1_gieng_da', 'kt1_thung_va_bao_hang', 'kt1_bien_hieu_go'] },
+      decor: ['kt2_chau_mau_don', 'kt2_bon_sen', 'kn_gieng_can', 'kt1_thung_va_bao_hang', 'kt1_bien_hieu_go'] },
     { id: 'lam_an', name: 'Chu Tước Thành', seed: 203, canal: 92,
       houses: ['m23_nha_nghi', 'm23_tong_da', 'pc_01', 'pc_02', 'm21_khach_diem', 'm21_nha_dan', 'm23_kho_chung', 'pc_01', 'm21_xuong_ep'],
       stalls: ['m23_sap_ca', 'm23_quay_chao', 'pc_05', 'm21_sap_tra'], forest: FR.plain, trees: ['m21_cay_lieu', 'm23_lieu_bo_song', 'm17_cum_co', 'kt2_cay_lieu'],
@@ -159,7 +159,7 @@
       hall: 'm18_den_da', gate_: 'm18_ngoai_mon_song', halls: ['m18_lo_ren', 'm18_den_da', 'm18_lo_ren'], yard: ['m18_dung_cu_ren', 'm18_thung_quang'], deco: ['m18_ban_tho_thap', 'm18_bia_da', 'm18_cum_tinh_the'],
       stalls: ['m18_thung_quang'], forest: ['m18_cum_hac_diem', 'm18_tung_kho', 'm18_vach_bazan', 'm18_cum_tinh_the'], trees: ['m18_tung_kho', 'm18_cum_hac_diem'] },
     { id: 'son_mon_con_lon', name: 'Thiên Trì Tuyết Đỉnh', seed: 310, sectId: 'conlon', sectReq: 'conlon', city: 'phuong_tuong', gate: 's', theme: 'snow',
-      hall: 'tl_vo_duong', gate_: 'tl_cong_son_mon', tower: 'tl_gac_chuong', halls: ['tl_lo_ren', 'tl_vo_duong', 'tl_lo_ren'], yard: ['tl_de_ren'], deco: ['tl_den_da', 'tl_co_kho_va_da_tuyet'],
+      hall: 'm19_nha_tam_khoang', gate_: 'm19_cong_thi_tran', halls: ['m19_nha_dan', 'm19_kho_cui', 'm19_nha_dan'], yard: ['tl_de_ren'], deco: ['tl_den_da', 'tl_co_kho_va_da_tuyet'],
       stalls: ['m19_sap_tra_am', 'm19_sap_duoc_thao'], forest: FR.snow, trees: ['tl_thong_tuyet', 'm19_cum_tung_tuyet', 'tl_co_kho_va_da_tuyet'], pond: true },
   ];
 

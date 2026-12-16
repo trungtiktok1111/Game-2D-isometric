@@ -58,7 +58,7 @@
   const SK = ok(['m21_sap_tra', 'm20_sap_tra_kho', 'm21_sap_dau', 'm20_sap_bat_dia', 'm21_sap_do_ngot', 'm21_quan_mi']);
   for (const [e, a] of [[PQ.x0 + 4, 0], [AV[0] - 1, 2]]) { for (let y = PQ.y1 + 2; y <= SAFE.y1 - 3; y++) { for (let x = e - 5; x <= e; x++) { p.ground[y][x] = M.dirt; p.occ[y][x] = 0; } for (let x = e + 1; x <= e + 3; x++) { p.ground[y][x] = M.dirt; p.occ[y][x] = 2; } } K.stalls(p, SK.slice(a).concat(SK.slice(0, a)), e, PQ.y1 + 3, SAFE.y1 - 4); }
   for (let y = PQ.y1 + 2; y <= SAFE.y1 - 3; y++) for (let x = PQ.x0 - 1; x < AV[0]; x++) if (p.occ[y][x] === 0) p.occ[y][x] = 2;
-  for (const [k, x, y] of [['kt1_gieng_da', CX + 6, CY - 8], ['m22_su_tu_da', CX - 4, PQ.y0 + 1], ['m22_su_tu_da', CX + 4, PQ.y0 + 1], ['m22_den_da', PQ.x0 + 1, PQ.y0 + 1], ['m22_den_da', PQ.x1 - 1, PQ.y0 + 1], ['m22_den_da', PQ.x0 + 1, PQ.y1 - 1], ['m22_den_da', PQ.x1 - 1, PQ.y1 - 1]]) K.spot(p, k, x, y);
+  for (const [k, x, y] of [['kn_gieng_can', CX + 6, CY - 8], ['m22_su_tu_da', CX - 4, PQ.y0 + 1], ['m22_su_tu_da', CX + 4, PQ.y0 + 1], ['m22_den_da', PQ.x0 + 1, PQ.y0 + 1], ['m22_den_da', PQ.x1 - 1, PQ.y0 + 1], ['m22_den_da', PQ.x0 + 1, PQ.y1 - 1], ['m22_den_da', PQ.x1 - 1, PQ.y1 - 1]]) K.spot(p, k, x, y);
   p.npc('chuong_quay', AV[1] + 2, PQ.y1 + 6); p.npc('thuong_nhan', PQ.x0 + 6, PQ.y1 + 4); p.npc('tho_ren', SAFE.x1 - 5, AH[1] + 2); p.npc('ruong_chua_do', CX - 8, PQ.y0 + 4);
   // --- cổng, bãi quái, cây
   const back = to => old.portals.find(q => q.to === to) || {};

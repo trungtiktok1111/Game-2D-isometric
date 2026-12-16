@@ -23,8 +23,8 @@ test('Thanh Vân town is walled by a ring of rock and snow pine, opened only whe
   for (let y = z.y0 - 4; y <= z.y1 + 4; y++) for (const x of [z.x0 - 4, z.x1 + 4]) { n++; if (M.tiles[y][x] !== 3) open++; }
   assert.ok(open >= 8 && open <= 40, 'gaps in the wall ' + open + '/' + n);
 });
-test('Thanh Vân centre: the snow-stone court sits on the crossing of two avenues that run through the town', () => {
-  const z = M.plaza, c = M.props.find(p => p.k === 'tl_san_da_tuyet'); assert.ok(c && c.ground && c.x >= z.x0 && c.x <= z.x1 && c.y >= z.y0 && c.y <= z.y1, 'court');
+test('Thanh Vân centre: two avenues run through the town across the square', () => {
+  const z = M.plaza;
   const s = M.safeZone, mx = (z.x0 + z.x1) >> 1, my = (z.y0 + z.y1) >> 1;
   for (let y = s.y0; y <= s.y1; y++) assert.notStrictEqual(M.tiles[y][mx], 3, 'north–south avenue blocked at ' + y);
   for (let x = s.x0; x <= s.x1; x++) assert.notStrictEqual(M.tiles[my][x], 3, 'east–west avenue blocked at ' + x);

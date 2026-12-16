@@ -37,7 +37,7 @@
   K.block(p, [SAFE.x0 + 3, SAFE.y0 + 3, ST.x0 - 7, SY[0] - 5], 'R', { rows: [ok(['pc_01']), ok(['m22_nha_khach', 'pc_01'])] });
   K.spot(p, 'm21_khach_diem', PQ.x0 + 3, PQ.y0 + 1); K.spot(p, 'm21_khach_diem', PQ.x0 + 12, PQ.y0 + 1);
   K.block(p, [PQ.x1 + 2, SAFE.y0 + 3, SAFE.x1 - 3, SY[0] - 5], 'R', { rows: [ok(['m21_xuong_den']), ok(['m21_xuong_ep', 'm22_nha_khach'])], gap: 4 });
-  for (const [k, x, y] of [['kt1_gieng_da', PQ.x1 - 4, PQ.y1 - 4], ['m22_den_da', PQ.x0 + 1, PQ.y1 - 1], ['m22_den_da', PQ.x1 - 1, PQ.y1 - 1]]) K.spot(p, k, x, y);
+  for (const [k, x, y] of [['kn_gieng_can', PQ.x1 - 4, PQ.y1 - 4], ['m22_den_da', PQ.x0 + 1, PQ.y1 - 1], ['m22_den_da', PQ.x1 - 1, PQ.y1 - 1]]) K.spot(p, k, x, y);
   // --- bờ nam: phố nhà, lò gốm (rèn), xưởng; ao sen có đình trà và chòi tre
   K.block(p, [SAFE.x0 + 3, SY[1] + 5, ST.x0 - 7, SAFE.y1 - 3], 'R', { rows: [ok(['m22_nha_khach']), ok(['pc_01', 'm22_nha_khach'])] });
   K.block(p, [ST.x1 + 3, SY[1] + 5, 184, SAFE.y1 - 3], 'R', { rows: [ok(['m20_lo_gom', 'm21_xuong_ep']), ok(['m21_xuong_den', 'm22_nha_khach'])], gap: 4 });

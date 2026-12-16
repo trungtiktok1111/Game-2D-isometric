@@ -5,7 +5,7 @@ const { loadGame } = require('./load');
 const V = require('./village-check');
 const G = loadGame(), Maps = G.Data.Maps, Mon = G.Data.Monsters, PL = G.Places, BP = G.Data.BeastPlans;
 const CITY = {
-  bien_kinh:    { name: 'Huyền Vũ Thành',    beast: 'huyen_vu',     sign: ['ht_dien_chau'],                    ban: /bui_tre|khom_truc|bui_truc|^dq_cay_da$|luc_binh|^m18_|^m17_|hang_che/ },
+  bien_kinh:    { name: 'Huyền Vũ Thành',    beast: 'huyen_vu',     sign: ['pc_02'],                          ban: /bui_tre|khom_truc|bui_truc|^dq_cay_da$|luc_binh|^m18_|^m17_|hang_che/ },
   lam_an:       { name: 'Chu Tước Thành',    beast: 'chu_tuoc',     sign: ['m17_thuyen_nho', 'm23_luc_binh'],  ban: /^m18_|thong_nui|tung_nui|tung_kho|bach_qua/ },
   thanh_do:     { name: 'Phượng Hoàng Thành', beast: 'phuong_hoang', sign: ['m20_hang_che', 'm20_lo_gom'],      ban: /^m18_|^m17_|thong_nui|luc_binh|bach_qua/ },
   phuong_tuong: { name: 'Bạch Hổ Thành',     beast: 'bach_ho',      sign: ['m22_vo_duong', 'm18_tung_kho'],    ban: /truc|bui_tre|lieu|luc_binh|cay_da|hang_che|moc_lan|^m23_|^m20_/ },

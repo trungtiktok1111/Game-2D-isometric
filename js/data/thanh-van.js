@@ -33,8 +33,6 @@
   K.wild(P, { chars: 'A', th: (x, y) => (x < 150 ? 2 : 0.55), sc: 11, seed: 7404, trail: 0.03, tsc: 19, clear: 3 });   // rừng tùng ở thùy đông và hai nhánh, có đường mòn
   K.rim(P, 3);
   K.paint(p, P); K.paintWild(p, P);
-  // --- sân đá tuyết giữa ngã tư (hình nền, đi xuyên được)
-  K.raw(p, 'tl_san_da_tuyet', CX - 1, CY - 1, { pass: true, ground: true, fp: 2, s: 1.15 });
   for (const [k, x, y] of [['m19_xe_keo_hang', PQ.x0 + 2, PQ.y0 + 2], ['m19_bon_ngam_go', PQ.x1 - 2, PQ.y0 + 2], ['m19_luong_sam', PQ.x0 + 2, PQ.y1 - 2], ['m19_xe_keo_hang', PQ.x1 - 2, PQ.y1 - 2]]) K.spot(p, k, x, y);
   // --- dải sạp phía tây đại lộ bắc–nam, quầy nhìn ra đại lộ
   const strip = (y0, y1, kinds) => { for (let y = y0; y <= y1; y++) for (let x = AV[0] - 6; x <= AV[0] - 1; x++) { p.ground[y][x] = M.grass; p.occ[y][x] = 0; } K.stalls(p, kinds, AV[0] - 1, y0 + 1, y1 - 1); for (let y = y0; y <= y1; y++) for (let x = AV[0] - 6; x <= AV[0] - 1; x++) if (p.occ[y][x] === 0) p.occ[y][x] = 2; };
@@ -61,7 +59,6 @@
   const spawns = K.packs(p, P, { safe: SAFE, reach, chars: 'Aqr', sp: 11, clear: 3, gap: 12, rs, count: [5, 8] });
   const region = (x, y) => (x < 146 ? (y < 146 ? 'Vách băng bắc' : 'Vách băng nam') : x < 172 ? 'Đèo cổ ngựa' : y > SAFE.y1 && x < 205 ? 'Đường về Đế Đô' : y < SAFE.y0 ? (x > 240 ? 'Rừng tùng đông bắc' : 'Lối lên Tuyết Sơn') : y > SAFE.y1 ? 'Hồ băng đông nam' : x > SAFE.x1 ? 'Khe tùng đông' : 'Đèo cổ ngựa');
   for (const [x0, y0] of [[236, 206], [258, 230], [250, 70]]) K.raw(p, 'tl_ho_bang', x0, y0, { pass: true, ground: true, fp: 0 });
-  for (const x of [214, 232]) K.raw(p, 'tl_thac_dong_bang', x, 8, { fp: 0 });   // thác băng hai bên lối lên Tuyết Sơn
   K.dress(p, P, (c, x) => (c === 'R' ? ROCK.concat(x < 150 ? ROCK : PINE) : PINE), { edge: 0.8, core: 0.4 });
   K.scatter(p, P, 'A', 0.014, (x) => (x < 150 ? ROCK.concat(ok(['m19_mai_trang'])) : ok(['m19_mai_trang', 'm19_tre_moc_tuyet'])));
   const m = p.finish({ safe: false, town: true, organic: true, safeZone: SAFE, monsterSpawns: spawns, spawn: p.spawn, plan: 'thanh-van-20261215', layout: 'hai-thuy-me-lo',

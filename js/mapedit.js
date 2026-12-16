@@ -25,12 +25,14 @@
 
   // ---- nền chiếm và chặn đường ----
   const BIG = { shop: 1, pavilion: 1 };   // nhà kiểu cũ ở kinh thành: đứng giữa khối 3×3
-  ME.cells = function (o) {
+  ME.square = function (o) {   // ô vuông fp×fp do bộ dựng bản đồ đánh dấu chặn sẵn (tiles = 3)
     const out = [];
     if (o.prop) { const n = Math.max(1, o.fp || 0); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out.push([o.x + i, o.y + j]); return out; }
     if (BIG[o.kind]) { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) out.push([o.x + i, o.y + j]); return out; }
     return [[o.x, o.y]];
   };
+  // nền chiếm thật = mặt đế đo từ hình (G.Map.baseCells); hình không có mặt đế (thân quá mảnh, loại cũ) giữ ô vuông
+  ME.cells = function (o) { if (o.prop && M.baseCells && o.fp > 0) { const c = M.baseCells(o); if (c.length) return c; } return ME.square(o); };
   ME.blocks = o => o.prop ? !!(o.fp > 0 && !o.pass && !o.ground) : !o.decorative;
   const solid = o => !o.ground;   // vết nền (đường lát, thảm cỏ) không tính là vật khi xét chồng lấn
   const clone = o => Object.assign({}, o);
@@ -39,7 +41,7 @@
   function base(m) {
     if (m._edBase) return m._edBase;
     const seen = {}, list = (m.scenery || []).map(o => { const k = `${o.kind}@${o.x},${o.y}`; seen[k] = (seen[k] || 0) + 1; return Object.assign(clone(o), { eid: seen[k] > 1 ? k + '#' + seen[k] : k }); });
-    const covered = new Set(); for (const o of list) if (ME.blocks(o)) for (const [x, y] of ME.cells(o)) covered.add(y * m.w + x);
+    const covered = new Set(); for (const o of list) if (ME.blocks(o)) for (const [x, y] of ME.square(o)) covered.add(y * m.w + x);   // ô vuông bộ dựng đã chặn (tiles = 3): mở hết, rồi vật đang có chặn lại đúng mặt đế của nó
     return (m._edBase = { list, covered });
   }
   function run(list, op, m) {
@@ -56,15 +58,44 @@
     const b = base(m), list = b.list.map(clone);
     for (const op of ME.ops(m.id)) run(list, op, m);
     m.scenery = list;
-    // ô đi lại: ô vật gốc từng chặn thì mở (trừ nước), ô vật hiện tại chặn thì đóng
-    const walk = new Map(), water = (x, y) => m.ground && G.Places && m.ground[y] && m.ground[y][x] === 3;
-    for (const k of b.covered) { const x = k % m.w, y = (k - x) / m.w; if (!water(x, y)) walk.set(k, true); }
-    for (const o of list) if (ME.blocks(o)) for (const [x, y] of ME.cells(o)) if (x >= 0 && y >= 0 && x < m.w && y < m.h) walk.set(y * m.w + x, false);
+    // ô đi lại: ô vuông vật gốc từng chặn thì mở (trừ nước), mặt đế vật hiện tại thì chặn
+    // bảng ô đi lại của lớp chỉnh sửa: 2 = không đụng tới (theo nền gốc), 1 = đi được, 0 = chặn
+    const W = m.w, walk = new Uint8Array(W * m.h).fill(2), water = (x, y) => m.ground && G.Places && m.ground[y] && m.ground[y][x] === 3;
+    for (const k of b.covered) { const x = k % W, y = (k - x) / W; if (!water(x, y)) walk[k] = 1; }
+    const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < m.h, blockers = list.filter(ME.blocks);
+    // ô mặt đế: chặn (trừ ô NPC, cổng, điểm xuất hiện, tâm bãi quái). Ô nào trước đó đi được thì đánh dấu để có thể mở lối nếu vây kín
+    const keep = new Set([...(m.npcs || []), ...(m.portals || []), ...(m.spawn ? [m.spawn] : []), ...(m.monsterSpawns || [])].map(p => p.y * W + p.x)), feet = new Uint8Array(W * m.h);
+    let nf = 0;
+    for (const o of blockers) for (const [x, y] of ME.cells(o)) { const k = y * W + x; if (!inb(x, y) || keep.has(k)) continue; if (walkable(m, walk, k) && !feet[k]) { feet[k] = 1; nf++; } walk[k] = 0; }
+    if (nf) openWays(m, walk, feet);
     m.edWalk = walk; m._edOcc = null;
     if (M.current === m) M.minimapCache = null;
     return m;
   };
   const inb = (m, x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h;
+  const walkable = (m, walk, k) => { const v = walk[k]; if (v !== 2) return v === 1; const x = k % m.w; return m.tiles[(k - x) / m.w][x] !== 3; };
+  // phần chân chặn thêm không được vây kín NPC, cổng hay bãi quái: loang từ điểm xuất hiện; chỗ nào không tới được thì tìm đường tốn ít ô chân nhất
+  // (loang theo tầng: bước lên ô chân tốn 1, ô trống tốn 0) và mở lại các ô chân trên đường đó
+  function openWays(m, walk, feet) {
+    if (!m.spawn) return;
+    const W = m.w, N = W * m.h, S = m.spawn.y * W + m.spawn.x, D4 = [1, -1, W, -W];
+    const step = (k, d) => { const x = k % W; if ((d === 1 && x === W - 1) || (d === -1 && x === 0)) return -1; const n = k + d; return n < 0 || n >= N ? -1 : n; };
+    const goals = [...(m.npcs || []), ...(m.portals || []), ...(m.monsterSpawns || [])].map(p => p.y * W + p.x).filter(k => k >= 0 && k < N), isGoal = new Uint8Array(N); for (const g of goals) isGoal[g] = 1;
+    // một lần loang theo tầng từ điểm xuất hiện cho cả bản đồ: cost = số ô chân ít nhất phải mở để tới ô đó
+    const cost = new Int32Array(N).fill(-1), from = new Int32Array(N).fill(-1); cost[S] = 0;
+    const pass = n => feet[n] || isGoal[n] || walkable(m, walk, n);
+    for (let lv = 0, cur = [S]; cur.length; lv++) {
+      const next = [];
+      for (let i = 0; i < cur.length; i++) { const k = cur[i]; if (cost[k] !== lv) continue; for (const d of D4) { const n = step(k, d); if (n < 0 || !pass(n)) continue; const w = feet[n] && !walkable(m, walk, n) ? 1 : 0; if (cost[n] >= 0 && cost[n] <= lv + w) continue; cost[n] = lv + w; from[n] = k; (w ? next : cur).push(n); } }
+      cur = next;
+    }
+    // mục tiêu nào phải mở ô chân mới tới (cả ô kề nó cũng vậy) thì mở các ô chân trên đường tốn ít nhất; mục tiêu vốn không tới được thì để nguyên
+    for (const g of goals) {
+      let best = -1; for (const n of [g, ...D4.map(d => step(g, d))]) if (n >= 0 && cost[n] >= 0 && (best < 0 || cost[n] < cost[best])) best = n;
+      if (best < 0 || cost[best] === 0) continue;
+      for (let k = best; k >= 0 && k !== S; k = from[k]) if (feet[k]) walk[k] = 1;
+    }
+  }
   function occ(m) {   // ô → vật đang đứng (chỉ vật thật, không tính vết nền)
     if (m._edOcc) return m._edOcc;
     const o = new Map(); for (const s of m.scenery) if (solid(s)) for (const [x, y] of ME.cells(s)) o.set(y * m.w + x, s);
@@ -233,6 +264,6 @@
   const prevLoad = M.load;
   M.load = function (id) { const m = prevLoad(id); ME.apply(m); return m; };
   const prevWalk = M.isWalkable;
-  M.isWalkable = (x, y) => { const m = M.current; if (m && m.edWalk && x >= 0 && y >= 0 && x < m.w && y < m.h) { const v = m.edWalk.get(y * m.w + x); if (v !== undefined) return v; } return prevWalk(x, y); };
+  M.isWalkable = (x, y) => { const m = M.current; if (m && m.edWalk && x >= 0 && y >= 0 && x < m.w && y < m.h) { const v = m.edWalk[y * m.w + x]; if (v !== 2) return v === 1; } return prevWalk(x, y); };
   ME.reset();
 })();
