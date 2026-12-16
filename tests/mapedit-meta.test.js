@@ -100,3 +100,13 @@ test('máy chủ dùng cùng dữ liệu: bản đồ đã đổi cỡ trong fil
   const gd = require('../server/gamedata'); const SG = gd.load(); const ids = Object.keys(SG.Data.Maps);
   assert.ok(ids.length > 10); for (const id of ids.slice(0, 3)) { const m = SG.Data.Maps[id]; assert.equal(m.tiles.length, m.h); }
 });
+test('đổi cỡ Sơn Hà Đế Đô (cảnh dựng theo vị trí cố định): lầu gác, cửa hiệu dời theo, không mất', () => {
+  // environment.js (dựng cảnh lúc nạp bản đồ) chạy trên một bản sao của G.Map để không đổi cách nạp bản đồ của các bài kiểm thử khác
+  const EM = Object.create(Map), src = require('fs').readFileSync(require('path').join(__dirname, '../js/environment.js'), 'utf8');
+  new Function('globalThis', src)({ Game: Object.assign(Object.create(G), { Map: EM }) });
+  const ld = id => { const m = EM.load(id); m._edBase = null; ME.apply(m); return m; };
+  fresh(); const m0 = ld('duongchau'), n0 = m0.scenery.length; assert.ok(n0 > 10);
+  ME.resize(m0, 120, 120, 'tam'); const m = ld('duongchau');
+  assert.equal(m.scenery.length, n0); const sh = ME.shiftOf(m); assert.ok(m.scenery.some(o => o.kind === 'pavilion' && o.x >= sh.dx && o.y >= sh.dy));
+  ME.undo(m); assert.equal(ld('duongchau').w, 50); assert.equal(Map.current.scenery.length, n0);
+});

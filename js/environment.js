@@ -115,16 +115,17 @@
     if (m.props) {
       for (const p of m.props) { propImg(p.k); m.scenery.push(M.propScenery(p)); }
     } else if (m.safe) {
+      const sh = G.MapEdit && G.MapEdit.shiftOf ? G.MapEdit.shiftOf(m) : { dx: 0, dy: 0 }, T = (x, y) => (m.tiles[y + sh.dy] || [])[x + sh.dx];   // vị trí ghi theo bản đồ gốc: bản đồ đã đổi cỡ thì dời theo
       for (const x of [8, 15, 32, 39]) for (const y of [8, 15, 32, 39]) {
-        if ([0, 1, 2].every(dy => [0, 1, 2].every(dx => m.tiles[y + dy][x + dx] === 3)))
-          m.scenery.push({ x: x + 1, y: y + 1, kind: hash(x, y) < .35 ? 'pavilion' : 'shop' });
+        if ([0, 1, 2].every(dy => [0, 1, 2].every(dx => T(x + dx, y + dy) === 3)))
+          m.scenery.push({ x: x + 1 + sh.dx, y: y + 1 + sh.dy, kind: hash(x, y) < .35 ? 'pavilion' : 'shop' });
       }
       for (const [x, y] of [[13, 23], [34, 23], [23, 13], [23, 34]]) {
-        if ([0, 1, 2].every(dy => [0, 1, 2].every(dx => m.tiles[y + dy][x + dx] === 3)))
-          m.scenery.push({ x: x + 1, y: y + 1, kind: 'pavilion' });
+        if ([0, 1, 2].every(dy => [0, 1, 2].every(dx => T(x + dx, y + dy) === 3)))
+          m.scenery.push({ x: x + 1 + sh.dx, y: y + 1 + sh.dy, kind: 'pavilion' });
       }
       for (const [x, y] of [[13, 17], [17, 13], [32, 17], [17, 32], [32, 32], [36, 29], [12, 30]]) {
-        if (m.tiles[y][x] !== 3) m.scenery.push({ x, y, kind: 'bamboo', decorative: true });
+        if (T(x, y) !== undefined && T(x, y) !== 3) m.scenery.push({ x: x + sh.dx, y: y + sh.dy, kind: 'bamboo', decorative: true });
       }
     } else {
       for (let y = 1; y < m.h - 1; y++) for (let x = 1; x < m.w - 1; x++) {

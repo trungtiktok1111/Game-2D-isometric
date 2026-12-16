@@ -51,6 +51,7 @@
     const i = list.findIndex(o => o.eid === op.id); if (i < 0) return;   // vật không còn (bản đồ gốc đổi): bỏ qua
     if (op.t === 'del') list.splice(i, 1);
     else if (op.t === 'rot' && Number.isFinite(op.deg)) list[i] = Object.assign(clone(list[i]), { rot: op.deg });
+    else if (op.t === 'scale' && Number.isFinite(op.s) && list[i].prop) list[i] = scaled(list[i], op.s);
     else if (op.t === 'flip') list[i] = Object.assign(clone(list[i]), { flip: !list[i].flip });
     else if (op.t === 'mov' && Number.isInteger(op.x) && Number.isInteger(op.y)) { list[i] = Object.assign(clone(list[i]), { x: op.x, y: op.y }); }
   }
@@ -212,10 +213,11 @@
     return out;
   };
   // chỗ đặt các bản sao (kể cả chỗ hỏng) để xem trước; chỗ đã có bản sao trước trong cùng lượt cũng tính là bị chiếm
+  const extent = o => { const c = ME.cells(o); if (!c.length) return 1; const xs = c.map(p => p[0]), ys = c.map(p => p[1]); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 1; };   // bề ngang mặt đế (ô): khoảng cách giữa các bản sao tính từ đó
   ME.plan = function (m, id, opt) {
     const o = get(m, id); if (!o) return [];
     const taken = new Set(), res = [];
-    for (const { dx, dy } of ME.pattern(Object.assign({ size: Math.round(Math.sqrt(ME.cells(o).length)) }, opt))) {
+    for (const { dx, dy } of ME.pattern(Object.assign({ size: extent(o) }, opt))) {
       const x = o.x + dx, y = o.y + dy, c = ME.canPlace(m, o, x, y), mine = c.cells.map(([i, j]) => j * m.w + i), clash = solid(o) && mine.some(k => taken.has(k));
       const ok = c.ok && !clash; if (ok && solid(o)) mine.forEach(k => taken.add(k)); res.push({ x, y, ok });
     }
@@ -264,7 +266,7 @@
   ME.place = function (m, kind, x, y, opt) {
     opt = opt || {}; const t = ME.template(kind); if (!t) return { ok: false, reason: 'unknown' };
     if (t.mob && t.tier === 'thuong') { t.n = Math.max(1, Math.min(40, Math.floor(opt.n || 6))); t.r = Math.max(0, Math.min(20, Math.floor(opt.r == null ? 4 : opt.r))); }   // bãi quái thường: số con, bán kính
-    const o = Object.assign(t, { x, y }, !t.mob && opt.flip ? { flip: true } : {}, !t.mob && opt.rot ? { rot: ME.deg(opt.rot) } : {}), c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
+    const o0 = Object.assign(t, { x, y }, !t.mob && opt.flip ? { flip: true } : {}, !t.mob && opt.rot ? { rot: ME.deg(opt.rot) } : {}), o = t.prop && opt.s && opt.s !== 1 ? scaled(o0, opt.s) : o0, c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
     const sh = shiftOf(m), id = idMaker(m)(), add = { t: 'add', id, o: Object.assign(clone(o), { x: x - sh.dx, y: y - sh.dy }) }, ops = ME.ops(m.id), last = ops[ops.length - 1];
     if (opt.join && last && last.t === 'grp' && last.place && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([Object.assign({}, last, { ops: last.ops.concat([add]) })])); ME.apply(m); }
     else push(m, { t: 'grp', place: 1, ops: [add] });
@@ -277,6 +279,22 @@
     if (last && last.t === 'rot' && last.id === id && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([{ t: 'rot', id, deg }])); ME.apply(m); }
     else push(m, { t: 'rot', id, deg });
     return { ok: true, deg };
+  };
+  // ---- cỡ vật: 25%–400%; mặt đế (ô chặn đường) to / nhỏ theo ----
+  ME.SMIN = 0.25; ME.SMAX = 4;
+  ME.clampS = v => Math.round(Math.max(ME.SMIN, Math.min(ME.SMAX, +v || 1)) * 100) / 100;
+  function scaled(o, sv) {   // fpu: số ô nền của vật ở cỡ 1 (nhớ lại để to / nhỏ nhiều lần không lệch)
+    const fpu = o.fpu != null ? o.fpu : (o.fp || 0) / (o.s || 1), s = ME.clampS(sv);
+    return Object.assign(clone(o), { s, fpu, fp: fpu > 0 ? Math.max(1, Math.round(fpu * s)) : 0 });
+  }
+  ME.scaled = scaled;
+  ME.scale = function (m, id, sv) {
+    const o = get(m, id); if (!o || !o.prop) return { ok: false, reason: 'kind' };
+    const n = scaled(o, sv); if (!ME.canPlace(m, n, n.x, n.y, id).ok) return { ok: false, reason: 'blocked' };
+    const ops = ME.ops(m.id), last = ops[ops.length - 1];
+    if (last && last.t === 'scale' && last.id === id && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([{ t: 'scale', id, s: n.s }])); ME.apply(m); }
+    else push(m, { t: 'scale', id, s: n.s });
+    return { ok: true, s: n.s };
   };
   ME.flip = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'flip', id }); return { ok: true }; };
 
@@ -385,6 +403,77 @@
   };
   ME.delKinds = function (m, kinds) { const ks = new Set(kinds), st = ME.stats(m).filter(s => ks.has(s.kind)); return ME.delMany(m, st.flatMap(s => s.ids), st.flatMap(s => s.sp)); };
   ME.delAll = function (m) { const st = ME.stats(m); return ME.delMany(m, st.flatMap(s => s.ids), st.flatMap(s => s.sp)); };
+
+  // ---- nhập file chỉnh sửa (map-edits.json): áp ngay trong trình duyệt này ----
+  const OPS = new Set(['del', 'mov', 'flip', 'rot', 'scale', 'add', 'grp', 'name', 'size', 'dels']);
+  const prefix = (a, b) => a.length <= b.length && JSON.stringify(b.slice(0, a.length)) === JSON.stringify(a);
+  ME.importJSON = function (txt) {
+    let d; try { d = JSON.parse(txt); } catch (e) { return { ok: false, error: 'File không phải dữ liệu bản đồ (JSON hỏng).' }; }
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return { ok: false, error: 'File không đúng định dạng chỉnh sửa bản đồ.' };
+    for (const [id, ops] of Object.entries(d)) if (!Array.isArray(ops) || !ops.every(o => o && OPS.has(o.t))) return { ok: false, error: `Phần "${id}" trong file không đúng định dạng.` };
+    const res = { ok: true, maps: [], old: [], conflict: [] };
+    for (const [id, ops] of Object.entries(d)) {
+      const b = baked(id);
+      if (prefix(b, ops) && ops.length > b.length) { local[id] = ops; res.maps.push(id); }
+      else if (prefix(ops, b)) res.old.push(id);   // trong game đã có đủ (hoặc mới hơn)
+      else res.conflict.push(id);   // khác hẳn bản trong game: không đè, báo để người dùng tự xem
+    }
+    persist(); ME.applyMeta(); return res;
+  };
+  // ---- md5 (dấu phiên bản ?v= trong index.html, giống tools/stamp.js) ----
+  ME.md5 = function (bytes) {
+    const K = [], S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21]; for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0;
+    const n = bytes.length, len = ((n + 8) >> 6) + 1 << 4, w = new Uint32Array(len); for (let i = 0; i < n; i++) w[i >> 2] |= bytes[i] << (i % 4 * 8);
+    w[n >> 2] |= 0x80 << (n % 4 * 8); w[len - 2] = (n * 8) >>> 0; w[len - 1] = Math.floor(n / 0x20000000);
+    let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    for (let o = 0; o < len; o += 16) {
+      let a = a0, b = b0, c = c0, d = d0;
+      for (let i = 0; i < 64; i++) {
+        const r = i >> 4; let f, g;
+        if (r === 0) { f = (b & c) | (~b & d); g = i; } else if (r === 1) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; } else if (r === 2) { f = b ^ c ^ d; g = (3 * i + 5) % 16; } else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+        const t = d; d = c; c = b; const x = (a + f + K[i] + w[o + g]) >>> 0, sft = S[r * 4 + i % 4]; b = (b + ((x << sft) | (x >>> (32 - sft)))) >>> 0; a = t;
+      }
+      a0 = (a0 + a) >>> 0; b0 = (b0 + b) >>> 0; c0 = (c0 + c) >>> 0; d0 = (d0 + d) >>> 0;
+    }
+    return [a0, b0, c0, d0].map(v => [0, 8, 16, 24].map(s => ((v >>> s) & 255).toString(16).padStart(2, '0')).join('')).join('');
+  };
+  // ---- đưa vào game cho mọi người: ghi js/data/map-edits.js (và dấu phiên bản trong index.html) lên GitHub bằng một commit ----
+  //   cần mã truy cập GitHub (fine-grained token, chỉ repo này, quyền Contents: Read and write); GitHub Pages tự dựng lại trang trong 1–2 phút
+  ME.REPO = 'trungtiktok1111/game-2d-isometric'; ME.BRANCH = 'main';
+  ME.fileJS = function (obj) {
+    return '(function () {\n  // Chỉnh sửa bản đồ đã duyệt, áp cho mọi người chơi (DEV → Chỉnh sửa bản đồ → Đưa vào game, hoặc Xuất bản đồ). Định dạng: xem js/mapedit.js\n  globalThis.Game.Data.MapEdits = ' + JSON.stringify(obj) + ';\n})();\n';
+  };
+  const b64 = str => { const u = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return (typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'binary').toString('base64')); };
+  const unb64 = s => { s = s.replace(/\s/g, ''); const bin = typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary'), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); };
+  ME.publish = async function (opt) {
+    opt = opt || {}; const token = String(opt.token || '').trim(), repo = opt.repo || ME.REPO, branch = opt.branch || ME.BRANCH, f = opt.fetch || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+    if (!token) return { ok: false, error: 'Chưa nhập mã truy cập GitHub.' }; if (!f) return { ok: false, error: 'Trình duyệt không gửi được yêu cầu.' };
+    const api = 'https://api.github.com/repos/' + repo + '/', hd = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+    const call = async (method, path, body) => {
+      let r; try { r = await f(api + path, { method, headers: hd, body: body ? JSON.stringify(body) : undefined }); } catch (e) { r = null; }
+      if (!r) throw { msg: 'Không kết nối được GitHub (mạng?).' };
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) throw { msg: 'Mã truy cập GitHub sai hoặc đã hết hạn.' };
+      if (r.status === 403 || r.status === 404) throw { msg: 'Mã truy cập không có quyền ghi vào repo ' + repo + ' (cần quyền Contents: Read and write).' };
+      if (r.status === 422 && method === 'PATCH') throw { retry: true };
+      if (!r.ok) throw { msg: 'GitHub báo lỗi ' + r.status + (j.message ? ': ' + j.message : '') };
+      return j;
+    };
+    const data = JSON.parse(ME.exportJSON()), js = ME.fileJS(data), hash = ME.md5(new TextEncoder().encode(js)).slice(0, 8);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const head = (await call('GET', 'git/ref/heads/' + branch)).object.sha, tree = (await call('GET', 'git/commits/' + head)).tree.sha;
+        const html = unb64((await call('GET', 'contents/index.html?ref=' + head)).content), html2 = html.replace(/(js\/data\/map-edits\.js)(?:\?v=[^"]*)?"/, '$1?v=' + hash + '"');
+        const bj = (await call('POST', 'git/blobs', { content: b64(js), encoding: 'base64' })).sha, bh = (await call('POST', 'git/blobs', { content: b64(html2), encoding: 'base64' })).sha;
+        const nt = (await call('POST', 'git/trees', { base_tree: tree, tree: [{ path: 'js/data/map-edits.js', mode: '100644', type: 'blob', sha: bj }, { path: 'index.html', mode: '100644', type: 'blob', sha: bh }] })).sha;
+        const nc = (await call('POST', 'git/commits', { message: 'Bản đồ: chỉnh sửa từ trình chỉnh sửa trong game (' + Object.keys(data).join(', ') + ')', tree: nt, parents: [head] })).sha;
+        await call('PATCH', 'git/refs/heads/' + branch, { sha: nc });
+        G.Data.MapEdits = data; local = {}; persist();   // từ giờ các chỉnh sửa này là phần "đã đưa vào game"
+        return { ok: true, commit: nc, maps: Object.keys(data) };
+      } catch (e) { if (e && e.retry) continue; return { ok: false, error: (e && e.msg) || String(e) }; }
+    }
+    return { ok: false, error: 'Có người vừa cập nhật repo cùng lúc, thử lại sau ít giây.' };
+  };
 
   // quái đã đặt của một bản đồ bất kỳ (không cần nạp bản đồ): chạy thao tác trên danh sách rỗng, chỉ giữ quái
   ME.mobsOf = function (id) { const list = [], m = G.Data.Maps[id], sh = m ? shiftOf(m) : { dx: 0, dy: 0 }; for (const op of ME.ops(id)) run(list, op, null); return list.filter(o => o.mob).map(o => Object.assign(o, { x: o.x + sh.dx, y: o.y + sh.dy })); };
