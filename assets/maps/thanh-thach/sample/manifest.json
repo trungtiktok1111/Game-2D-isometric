@@ -1,0 +1,882 @@
+{
+  "projection": {
+    "tileWidth": 64,
+    "tileHeight": 32,
+    "sourceScale": 3,
+    "axisX": [
+      32,
+      16
+    ],
+    "axisY": [
+      -32,
+      16
+    ]
+  },
+  "status": "sample-unapproved",
+  "assets": {
+    "TT_G01_00": {
+      "file": "TT_G01_00.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G01_01": {
+      "file": "TT_G01_01.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G01_02": {
+      "file": "TT_G01_02.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G01_03": {
+      "file": "TT_G01_03.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G06_00": {
+      "file": "TT_G06_00.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G06_01": {
+      "file": "TT_G06_01.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G06_02": {
+      "file": "TT_G06_02.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G06_03": {
+      "file": "TT_G06_03.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G08_00": {
+      "file": "TT_G08_00.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G08_01": {
+      "file": "TT_G08_01.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G08_02": {
+      "file": "TT_G08_02.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G08_03": {
+      "file": "TT_G08_03.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G08_04": {
+      "file": "TT_G08_04.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G08_05": {
+      "file": "TT_G08_05.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_W01_00": {
+      "file": "TT_W01_00.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_W01_01": {
+      "file": "TT_W01_01.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_W01_02": {
+      "file": "TT_W01_02.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground"
+    },
+    "TT_G09_grass_road_00": {
+      "file": "TT_G09_grass_road_00.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_01": {
+      "file": "TT_G09_grass_road_01.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_02": {
+      "file": "TT_G09_grass_road_02.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_03": {
+      "file": "TT_G09_grass_road_03.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_04": {
+      "file": "TT_G09_grass_road_04.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_05": {
+      "file": "TT_G09_grass_road_05.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_06": {
+      "file": "TT_G09_grass_road_06.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_07": {
+      "file": "TT_G09_grass_road_07.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_08": {
+      "file": "TT_G09_grass_road_08.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_09": {
+      "file": "TT_G09_grass_road_09.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_10": {
+      "file": "TT_G09_grass_road_10.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_11": {
+      "file": "TT_G09_grass_road_11.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_12": {
+      "file": "TT_G09_grass_road_12.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_13": {
+      "file": "TT_G09_grass_road_13.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_14": {
+      "file": "TT_G09_grass_road_14.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G09_grass_road_15": {
+      "file": "TT_G09_grass_road_15.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_00": {
+      "file": "TT_G11_plaza_road_00.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_01": {
+      "file": "TT_G11_plaza_road_01.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_02": {
+      "file": "TT_G11_plaza_road_02.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_03": {
+      "file": "TT_G11_plaza_road_03.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_04": {
+      "file": "TT_G11_plaza_road_04.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_05": {
+      "file": "TT_G11_plaza_road_05.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_06": {
+      "file": "TT_G11_plaza_road_06.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_07": {
+      "file": "TT_G11_plaza_road_07.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_08": {
+      "file": "TT_G11_plaza_road_08.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_09": {
+      "file": "TT_G11_plaza_road_09.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_10": {
+      "file": "TT_G11_plaza_road_10.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_11": {
+      "file": "TT_G11_plaza_road_11.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_12": {
+      "file": "TT_G11_plaza_road_12.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_13": {
+      "file": "TT_G11_plaza_road_13.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_14": {
+      "file": "TT_G11_plaza_road_14.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_G11_plaza_road_15": {
+      "file": "TT_G11_plaza_road_15.png",
+      "sourceSize": [
+        192,
+        96
+      ],
+      "anchor": [
+        96,
+        48
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "layer": "ground-edge"
+    },
+    "TT_A01_body": {
+      "file": "TT_A01_body.png",
+      "sourceSize": [
+        1080,
+        900
+      ],
+      "anchor": [
+        576,
+        786
+      ],
+      "footprint": [
+        4,
+        3
+      ],
+      "layer": "body"
+    },
+    "TT_A01_roof": {
+      "file": "TT_A01_roof.png",
+      "sourceSize": [
+        1080,
+        900
+      ],
+      "anchor": [
+        576,
+        786
+      ],
+      "footprint": [
+        4,
+        3
+      ],
+      "layer": "overhead"
+    },
+    "TT_B01_deck": {
+      "file": "TT_B01_deck.png",
+      "sourceSize": [
+        1140,
+        780
+      ],
+      "anchor": [
+        342,
+        552
+      ],
+      "footprint": [
+        3,
+        6
+      ],
+      "layer": "walkable"
+    },
+    "TT_B01_rail_rear": {
+      "file": "TT_B01_rail_rear.png",
+      "sourceSize": [
+        1140,
+        780
+      ],
+      "anchor": [
+        342,
+        552
+      ],
+      "footprint": [
+        3,
+        6
+      ],
+      "layer": "back-occluder"
+    },
+    "TT_B01_rail_front": {
+      "file": "TT_B01_rail_front.png",
+      "sourceSize": [
+        1140,
+        780
+      ],
+      "anchor": [
+        342,
+        552
+      ],
+      "footprint": [
+        3,
+        6
+      ],
+      "layer": "front-occluder"
+    }
+  }
+}
