@@ -323,8 +323,9 @@
     const sh = G.FX.shakeStep(dt); g.save(); g.translate(Math.round(sh.x), Math.round(sh.y));
     G.Map.draw(g, Cam);
     const pet = G.Pets.entity(p), props = G.Map.visibleScenery ? G.Map.visibleScenery(Cam) : [];
-    const ents = [p].concat(S.bots, S.monsters.length > 60 ? S.monsters.filter(m => Math.abs(m.tile.x - p.tile.x) <= 40 && Math.abs(m.tile.y - p.tile.y) <= 40) : S.monsters, S.npcs, pet ? [pet] : [],
-      G.Map.drawItems ? props.flatMap(G.Map.drawItems) : props.map(o => ({ scenery: o, first: true, pos: o, depth: G.Map.sceneDepth(o) })))
+    const movers = [p].concat(S.bots, S.monsters.length > 60 ? S.monsters.filter(m => Math.abs(m.tile.x - p.tile.x) <= 40 && Math.abs(m.tile.y - p.tile.y) <= 40) : S.monsters, S.npcs, pet ? [pet] : []);
+    const near = movers.map(e => screenOf(e));   // chân người/quái trên màn hình: vật nào có người đứng gần mới tách dải xếp lớp
+    const ents = movers.concat(G.Map.drawItems ? props.flatMap(o => G.Map.drawItems(o, near, Cam)) : props.map(o => ({ scenery: o, first: true, pos: o, depth: G.Map.sceneDepth(o) })))
       .sort((a, b) => (a.depth ?? R.depth(a)) - (b.depth ?? R.depth(b)));
     R.drawShadows(g, Cam, ents);   // bóng đổ theo nắng nằm trên nền, dưới mọi vật
     for (const pt of md.portals || []) R.drawPortal(g, pt, Cam, G.Data.Maps[pt.to].name);

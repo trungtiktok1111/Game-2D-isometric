@@ -198,12 +198,13 @@
   let sbuf = null;
   R.SHADOW_ALPHA = 0.32;
   R.drawShadows = function (g, cam, list) {
+    // lớp bóng vẽ ở nửa độ phân giải (bóng vốn mờ): ít điểm ảnh phải xóa, tô, dán mỗi khung hình
     if (typeof document === 'undefined' || !g.getTransform) return; const cv = g.canvas; if (!sbuf) sbuf = document.createElement('canvas');
-    if (sbuf.width !== cv.width || sbuf.height !== cv.height) { sbuf.width = cv.width; sbuf.height = cv.height; }
-    const s = sbuf.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.clearRect(0, 0, cv.width, cv.height); s.setTransform(g.getTransform());
+    const SW = Math.ceil(cv.width / 2), SH = Math.ceil(cv.height / 2); if (sbuf.width !== SW || sbuf.height !== SH) { sbuf.width = SW; sbuf.height = SH; }
+    const s = sbuf.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.clearRect(0, 0, SW, SH); s.setTransform(new DOMMatrix([0.5, 0, 0, 0.5, 0, 0]).multiply(g.getTransform()));
     for (const e of list) { if (e.scenery) { if (G.Map.sceneryShadow && e.first !== false) G.Map.sceneryShadow(s, e.scenery, cam); } else if (!e.isPet) R.drawEntity(s, e, cam, { shadow: true }); }
-    s.setTransform(1, 0, 0, 1, 0, 0); s.globalAlpha = 1; s.globalCompositeOperation = 'source-in'; s.fillStyle = '#101608'; s.fillRect(0, 0, cv.width, cv.height); s.globalCompositeOperation = 'source-over';
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = R.SHADOW_ALPHA; g.drawImage(sbuf, 0, 0); g.restore();
+    s.setTransform(1, 0, 0, 1, 0, 0); s.globalAlpha = 1; s.globalCompositeOperation = 'source-in'; s.fillStyle = '#101608'; s.fillRect(0, 0, SW, SH); s.globalCompositeOperation = 'source-over';
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = R.SHADOW_ALPHA; g.drawImage(sbuf, 0, 0, SW, SH, 0, 0, SW * 2, SH * 2); g.restore();
   };
   let dropStack = {};
   R.beginDrops = () => { dropStack = {}; };   // mỗi khung hình: đếm số món chồng cùng ô để xếp tên lên nhau

@@ -296,7 +296,11 @@
     ctx.restore();
   }
   // mục vẽ của một vật: vật có mặt đế (không xoay, không phải vết nền) tách thành các dải dọc, mỗi dải một độ sâu; còn lại một mục
-  M.drawItems = o => { const sl = o.prop && !o.rot && !o.ground && o.fp > 0 && M.propSlices ? M.propSlices(o) : null; return sl ? sl.map((s, i) => ({ scenery: o, slice: s, first: i === 0, pos: o, depth: s.depth })) : [{ scenery: o, first: true, pos: o, depth: M.sceneDepth(o) }]; };
+  // chỉ tách dải khi có người/quái đứng trong khung hình của vật (near: danh sách điểm chân trên màn hình); không ai gần thì vẽ cả hình một lần cho nhẹ
+  M.drawItems = (o, near, cam) => {
+    let sl = o.prop && !o.rot && !o.ground && o.fp > 0 && M.propSlices ? M.propSlices(o) : null;
+    if (sl && near && cam) { const b = M.propBox(o, cam), x0 = b.x - HW, x1 = b.x + b.w + HW, y0 = b.y, y1 = b.by + 2 * HH; if (!near.some(q => q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1)) sl = null; }
+    return sl ? sl.map((s, i) => ({ scenery: o, slice: s, first: i === 0, pos: o, depth: s.depth })) : [{ scenery: o, first: true, pos: o, depth: M.sceneDepth(o) }]; };
   M.sceneDepth = o => o.ground ? -1e9 : o.prop ? o.x + o.y + (o.fp ? o.fp - 0.25 : 0.55) : o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? 0.75 : 0);
   M.visibleScenery = function (cam) {
     const m = M.current; if (!m || !m.scenery) return [];
@@ -329,9 +333,19 @@
     c.save(); M.shadowXform(c, b.cx, base); fl(); part(0, ih * f, b.y, b.h * f); c.restore();
     c.save(); fl(); part(ih * f, ih * (1 - f), b.y + b.h * f, b.h * (1 - f)); c.restore();
   }
+  // bóng của mỗi loại hình (cỡ, lật, xoay) vẽ sẵn một lần vào tấm riêng; mỗi khung hình chỉ dán tấm đó (nắng cố định nên bóng không đổi theo vị trí)
+  const SHC = new Map();
+  function shadowCard(o, img, b, base) {
+    const k = [o.kind, o.s || 1, o.flip ? 1 : 0, o.rot || 0, o.fp || 0, M.SUN.kx, M.SUN.ky].join('|'); let e = SHC.get(k); if (e) return e;
+    // khung vừa khít bóng: nắng xiên phần trên sang ngang kx·h; vật xoay thì chừa rộng theo đường chéo
+    const kx = M.SUN.kx, r = o.rot ? Math.hypot(b.w, b.h) / 2 : 0, L = Math.ceil(Math.max(0, -kx * b.h) + r + 4), Rr = Math.ceil(Math.max(0, kx * b.h) + r + 4), T = Math.ceil(r + 4), cv = document.createElement('canvas');
+    cv.width = Math.ceil(b.w + L + Rr); cv.height = Math.ceil(b.h + 2 * T); const x = cv.getContext('2d');
+    x.translate(L - b.x, T - b.y); castShadow(x, img, b, base, o.flip, o.rot); e = { cv, dx: -L, dy: -T }; SHC.set(k, e); return e;
+  }
   M.sceneryShadow = function (c, o, cam) {
     if (o.prop) { if (o.ground) return; const img = propImg(o.kind), b = M.propBox(o, cam); if (!b || !img.complete || !img.naturalWidth) return;
-      return castShadow(c, img, b, M.shadowBase(o, b), o.flip, o.rot); }
+      if (typeof document === 'undefined') return castShadow(c, img, b, M.shadowBase(o, b), o.flip, o.rot);
+      const e = shadowCard(o, img, b, M.shadowBase(o, b)); return c.drawImage(e.cv, Math.round(b.x + e.dx), Math.round(b.y + e.dy)); }
     const dims = SIZE[o.kind], img = images[o.kind]; if (!dims || !img || !img.complete || !img.naturalWidth) return;
     const p = M.toScreen(o.x, o.y, cam), [w, h] = dims, big = o.kind === 'shop' || o.kind === 'pavilion';
     castShadow(c, img, { x: Math.round(p.x - w / 2), y: Math.round(p.y - h + 6), w, h, cx: p.x, by: p.y }, big ? p.y - HH : p.y + 3, o.flip, o.rot);
