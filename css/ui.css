@@ -337,3 +337,5 @@ body.hid-mini #minimap .mw{display:none}
 .medexp .mname{flex:1;min-width:0;background:#1d160c;color:#f1e4c0;border:1px solid #5a4624;border-radius:3px;padding:4px 6px;font-size:12px}.medexp .ph{cursor:pointer;font-size:11px}
 .medexp details{margin:4px 0;color:#bfae84;font-size:11px;line-height:1.5}.medexp summary{cursor:pointer;color:#ffd24a}.medexp .pst{min-height:16px;margin-top:6px}.medexp button:disabled{opacity:.45}
 .medpal .psz span{width:40px}
+.medpal .pc.gnd canvas{width:64px;height:32px;margin:auto 0 4px}.medpal .pgnd span{width:44px;flex:none;color:#cfc09a}.medpal .pgnd input[type=range]{flex:1;min-width:0}
+.medpal .pgc.on{border-color:#5ad0ff;color:#5ad0ff}.medpal .pnote{color:#a89a74;font-size:10.5px;line-height:13px;display:block}

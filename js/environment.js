@@ -240,6 +240,21 @@
     if (m.decks) drawDecks(ctx, m, cam, x0, y0, x1, y1);
   }
   M.groundChunks = () => chunks.size;
+  // tô nền trong chế độ chỉnh sửa: bỏ các khối nền quanh ô vừa đổi (lề 8 ô cho mép trộn và độ sâu nước), khung sau dựng lại
+  M.groundDirty = function (m, cells) {
+    if (m !== M.current || !cells.length) return; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of cells) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    x0 -= 8; y0 -= 8; x1 += 8; y1 += 8; const L = (x0 - y1) * HW - HW, R = (x1 - y0) * HW + HW, T = (x0 + y0) * HH, B = (x1 + y1 + 2) * HH;
+    for (const k of [...chunks.keys()]) { const [cx, cy] = k.split(',').map(Number); if ((cx + 1) * CS > L && cx * CS < R && (cy + 1) * CS > T && cy * CS < B) chunks.delete(k); }
+  };
+  M.groundTile = (theme, mat) => mat === 5 ? null : tile(THEMES[theme] ? theme : 'grass', mat, 0);   // ô nền mẫu (ảnh 128×64) cho kho tài nguyên và bóng dán
+  M.groundSwatch = function (cv, theme, mat) {   // ảnh mẫu một loại nền: ô hình thoi phủ vân vẽ tay như trên bản đồ
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H); c.save(); c.beginPath(); c.moveTo(W / 2, 4); c.lineTo(W - 4, H / 2); c.lineTo(W / 2, H - 4); c.lineTo(4, H / 2); c.closePath(); c.clip();
+    if (mat === 5) { c.fillStyle = '#0b0d0a'; c.fillRect(0, 0, W, H); c.strokeStyle = '#3a3a34'; c.lineWidth = 2; for (let i = -H; i < W; i += 10) { c.beginPath(); c.moveTo(i, H); c.lineTo(i + H, 0); c.stroke(); } c.restore(); return; }
+    const th = THEMES[theme] ? theme : 'grass'; c.drawImage(tile(th, mat, 0), 0, 0, W, H);
+    const mainT = painted(c, 'painted_' + th), t = mat === 0 || mat === 4 ? mainT : mat === 1 ? (th === 'grass' || th === 'sand' ? painted(c, 'painted_sand') : mainT) : mat === 2 ? (th === 'grass' ? painted(c, 'painted_paving') : mainT) : null;
+    if (t) { c.globalAlpha = mat === 2 ? .52 : .42; c.fillStyle = t; c.fillRect(0, 0, W, H); } c.restore();
+  };
   M.draw = function (ctx, cam) {
     const m = M.current; if (!m) return;
     M.time = performance.now() / 1000;

@@ -129,7 +129,7 @@
   };
   const get = (m, id) => m.scenery.find(o => o.eid === id) || (m.edMobs || []).find(o => o.eid === id);
   ME.get = get;
-  const isMeta = op => op && (op.t === 'size' || op.t === 'name' || (op.t === 'dels' && op.sp && op.sp.length));
+  const isMeta = op => op && (op.t === 'size' || op.t === 'name' || op.t === 'gnd' || (op.t === 'dels' && op.sp && op.sp.length));
   const push = (m, op) => { setOps(m.id, ME.ops(m.id).concat([op])); if (isMeta(op)) { ME.applyMeta(m.id); if (!refresh(m)) return; } ME.apply(m); };
   ME.del = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'del', id }); return { ok: true }; };
   ME.move = function (m, id, x, y) {
@@ -140,6 +140,7 @@
   };
   ME.undo = function (m) { const ops = ME.ops(m.id); if (ops.length <= baked(m.id).length) return false; const last = ops[ops.length - 1]; setOps(m.id, ops.slice(0, -1)); if (isMeta(last)) { ME.applyMeta(m.id); if (!refresh(m)) return true; } ME.apply(m); return true; };
   ME.lastIsMeta = m => { const ops = ME.ops(m.id); return isMeta(ops[ops.length - 1]); };
+  ME.lastIsGround = m => { const ops = ME.ops(m.id), l = ops[ops.length - 1]; return !!l && l.t === 'gnd'; };   // hoàn tác bước tô nền: bản đồ có danh sách vật thì không cần nạp lại
   ME.resetMap = function (m) { delete local[m.id]; persist(); if (m._orig) { ME.applyMeta(m.id); if (!refresh(m)) return; } ME.apply(m); };
   ME.exportJSON = function () {
     const out = {}; for (const id of new Set(Object.keys(G.Data.MapEdits).concat(Object.keys(local)))) { const o = ME.ops(id); if (o.length) out[id] = o; }
@@ -238,10 +239,11 @@
   };
 
   // ---- kho tài nguyên: mọi sprite đã đóng gói + cảnh kiểu cũ; đặt vật mới, lật ngang ----
-  const GROUPS = { m: 'Quái', b: 'Công trình', s: 'Sạp hàng', t: 'Cây cỏ', p: 'Đồ vật', f: 'Cảnh nước, sân, cầu', w: 'Tường, cổng', x: 'Cảnh kinh thành, rừng' };
+  const GROUPS = { n: 'Nền (cỏ, đất, đá, nước…)', m: 'Quái', b: 'Công trình', s: 'Sạp hàng', t: 'Cây cỏ', p: 'Đồ vật', f: 'Cảnh nước, sân, cầu', w: 'Tường, cổng', x: 'Cảnh kinh thành, rừng' };
   ME.GROUPS = GROUPS;
   const LEGACY_DECOR = { bamboo: 1 };   // bụi tre kiểu cũ chỉ để trang trí, không chặn đường
   ME.template = function (kind) {
+    const gm = /^gnd:(\d)$/.exec(kind || ''); if (gm) return ME.MATS.includes(+gm[1]) ? { kind, gnd: true, mat: +gm[1] } : null;
     const mk = /^mob:([a-z0-9_]+):(thuong|boss|tg)$/.exec(kind || '');
     if (mk) return G.MobTier && G.MobTier.def(mk[1], mk[2]) ? { kind, mob: mk[1], tier: mk[2], n: 1, r: 0 } : null;
     const P = G.Data.Props || {};
@@ -254,6 +256,7 @@
   ME.catalog = function (m) {
     const here = new Set(((m && m.scenery) || []).map(o => o.kind)), P = G.Data.Props || {}, out = [];
     for (const [k, a] of Object.entries(P)) out.push({ kind: k, group: GROUPS[a.tag] ? a.tag : 'p', name: prettyName(k), pack: k.split('_')[0], fp: ME.template(k).fp, w: a.w, h: a.h, src: 'assets/town/' + k + '.webp', here: here.has(k) });
+    const th = (m && m.theme) || 'grass', mh = m ? ME.matsHere(m) : new Set(); for (const v of ME.MATS) out.push({ kind: 'gnd:' + v, group: 'n', gnd: true, mat: v, theme: th, name: ME.matName(th, v), fp: 0, here: mh.has(v) });
     const T = G.MobTier, mobHere = new Set(((m && m.edMobs) || []).map(o => o.kind));
     if (T) for (const [tier, src] of [['thuong', G.Data.Monsters], ['boss', G.Data.Monsters], ['tg', G.Data.WorldBosses]]) for (const d of Object.values(src || {})) {
       const K = T.TIERS[tier], kind = 'mob:' + d.id + ':' + tier;
@@ -303,8 +306,8 @@
   ME.MIN_SIZE = 40; ME.MAX_SIZE = 900;
   const flat = ops => ops.flatMap(function f(o) { return o.t === 'grp' ? (o.ops || []).flatMap(f) : [o]; });
   ME.meta = function (id) {
-    const r = { name: null, size: null, sp: new Set() };
-    for (const o of flat(ME.ops(id))) { if (o.t === 'name' && typeof o.name === 'string') r.name = o.name; else if (o.t === 'size' && o.w > 0 && o.h > 0) r.size = o; else if (o.t === 'dels' && o.sp) for (const k of o.sp) r.sp.add(k); }
+    const r = { name: null, size: null, sp: new Set(), gnd: [] };
+    for (const o of flat(ME.ops(id))) { if (o.t === 'name' && typeof o.name === 'string') r.name = o.name; else if (o.t === 'size' && o.w > 0 && o.h > 0) r.size = o; else if (o.t === 'dels' && o.sp) for (const k of o.sp) r.sp.add(k); else if (o.t === 'gnd' && Array.isArray(o.c)) r.gnd.push(o.c); }
     return r;
   };
   function shiftOf(m) { const z = m && m._meta && m._meta.size; return z ? { dx: z.dx | 0, dy: z.dy | 0 } : { dx: 0, dy: 0 }; }
@@ -345,7 +348,8 @@
       for (let oy = 0; oy < o.h; oy++) for (let ox = 0; ox < o.w; ox++) if (band(ox, oy)) { const x = ox + dx, y = oy + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; if (Gd && Gd[y][x] === 5) q.push([x, y]); else if (T[y][x] === 3 && !(Gd && Gd[y][x] === 3)) T[y][x] = 0; }
       if (Gd) while (q.length) { const [x, y] = q.pop(); if (x < 0 || y < 0 || x >= W || y >= H || Gd[y][x] !== 5) continue; Gd[y][x] = dom; T[y][x] = 0; q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
       m.tiles = T; if (Gd) m.ground = Gd;
-    } else { m.tiles = o.tiles.map(r => r.slice()); if (o.ground) m.ground = o.ground.map(r => r.slice()); }
+    } else { m.tiles = o.tiles.map(r => r.slice()); if (o.ground) m.ground = o.ground.map(r => r.slice()); else delete m.ground; }
+    if (meta.gnd.length) { ensureGround(m); for (const c of meta.gnd) for (let i = 0; i + 2 < c.length; i += 3) setCell(m, c[i] + dx, c[i + 1] + dy, c[i + 2]); }   // nền đã tô: đè lên nền gốc
     const inW = (x, y) => x >= 0 && y >= 0 && x < W && y < H, pt = p => { if (!p) return p; const q = nearestOpen(m, p.x + dx, p.y + dy); return Object.assign(p, q); };
     const rect = r => { if (!r) return r; r.x0 += dx; r.x1 += dx; r.y0 += dy; r.y1 += dy; return r; };
     for (const k of SHIFT) { if (o[k] === undefined) continue; m[k] = deep(o[k]); }
@@ -367,7 +371,7 @@
   ME.applyMeta = function (only) {
     const maps = G.Data.Maps || {}, ids = only ? [only] : Object.keys(maps);
     for (const id of ids) {
-      const m = maps[id]; if (!m || !m.tiles) continue; const meta = ME.meta(id), any = meta.name || meta.size || meta.sp.size;
+      const m = maps[id]; if (!m || !m.tiles) continue; const meta = ME.meta(id), any = meta.name || meta.size || meta.sp.size || meta.gnd.length;
       if (!any && !m._orig) { const k = spKeys(m.monsterSpawns); (m.monsterSpawns || []).forEach((s, i) => { s._k = k[i]; }); continue; }
       const prevName = m.name; snap(m); build(m, meta); renameText(prevName, m.name);
     }
@@ -377,6 +381,51 @@
     }
   };
   const refresh = m => { m._edBase = null; if (m.props) { m.scenery = m.props.map(M.propScenery); return true; } return false; };   // bản đồ không có danh sách vật (cảnh sinh theo ô): nạp lại bản đồ để sinh cảnh theo cỡ mới
+  // ---- nền ô: { t: 'gnd', c: [x, y, loại, ...] } (tọa độ gốc trước khi đổi cỡ); nền mới đè thay nền cũ. Nước / bỏ trống chặn đường ----
+  ME.MATS = [0, 1, 2, 3, 4, 5]; ME.CLIP_MAX = 120;
+  const MAT_NAMES = { grass: ['Cỏ', 'Đất lối đi', 'Đá lát', 'Nước', 'Ván gỗ'], snow: ['Tuyết', 'Đường tuyết nén', 'Đá lát phủ tuyết', 'Nước băng', 'Ván gỗ'],
+    sand: ['Cát', 'Đất cát lối đi', 'Đá sa thạch', 'Nước ốc đảo', 'Ván gỗ'], lava: ['Đá núi lửa', 'Lối đá đen', 'Đá lát', 'Dung nham', 'Ván gỗ cháy sém'] };
+  ME.matName = (theme, v) => v === 5 ? 'Bỏ trống (ngoài rìa)' : (MAT_NAMES[theme] || MAT_NAMES.grass)[v];
+  ME.matOf = (m, x, y) => m.ground ? m.ground[y][x] : m.tiles[y][x] === 3 ? (m.safe ? 2 : 0) : m.tiles[y][x];   // bản đồ chưa có lớp nền: nền suy từ ô như lúc vẽ
+  ME.matsHere = m => { const s = new Set(); if (!m.tiles) return s; for (let y = 0; y < m.h; y += 3) for (let x = 0; x < m.w; x += 3) s.add(ME.matOf(m, x, y)); return s; };
+  function ensureGround(m) { if (m.ground) return; m.ground = m.tiles.map((r, y) => Array.from(r, (t, x) => ME.matOf(m, x, y))); if (m.outer === undefined) m.outer = m.safe ? 2 : 0; }
+  function setCell(m, x, y, v) {   // đổi nền một ô; ô đi lại theo nền mới (nước, bỏ trống chặn; ván là lối gỗ); núi, tường vẫn chặn
+    if (!(x >= 0 && y >= 0 && x < m.w && y < m.h) || !ME.MATS.includes(v)) return false; const g = m.ground[y][x]; if (g === v) return false; m.ground[y][x] = v; const t = m.tiles[y][x];
+    if (v === 3 || v === 5) m.tiles[y][x] = 3; else if (g === 3 || g === 5) m.tiles[y][x] = v === 4 ? 4 : 0; else if (v === 4) { if (t !== 3) m.tiles[y][x] = 4; } else if (t === 4) m.tiles[y][x] = 0;
+    return true;
+  }
+  // cells: [[x, y, loại], ...] tọa độ hiện tại; join: gộp vào bước nền vừa làm (một nét kéo chuột = một bước hoàn tác)
+  ME.setGround = function (m, cells, opt) {
+    opt = opt || {}; if (!m || !m.tiles) return { changed: 0 }; snap(m); ensureGround(m); const sh = shiftOf(m), c = [], ch = [];
+    for (const [x, y, v] of cells) if (setCell(m, x, y, v)) { c.push(x - sh.dx, y - sh.dy, v); ch.push([x, y]); }
+    if (!c.length) return { changed: 0 };
+    const ops = ME.ops(m.id), last = ops[ops.length - 1];
+    if (opt.join && last && last.t === 'gnd' && ops.length > baked(m.id).length) setOps(m.id, ops.slice(0, -1).concat([{ t: 'gnd', c: last.c.concat(c) }])); else setOps(m.id, ops.concat([{ t: 'gnd', c }]));
+    m.edWalk = null; if (M.current === m) M.minimapCache = null; if (M.groundDirty) M.groundDirty(m, ch); else m.metaRev = (m.metaRev || 0) + 1;   // chỉ dựng lại các khối nền quanh chỗ tô
+    return { changed: ch.length };
+  };
+  ME.paintGround = (m, cells, v, opt) => ME.setGround(m, cells.map(([x, y]) => [x, y, v]), opt);
+  ME.brushCells = (x, y, n) => { const out = [], k = Math.floor((n - 1) / 2); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out.push([x - k + i, y - k + j]); return out; };
+  // chép vùng nền (hai góc bất kỳ, tối đa CLIP_MAX ô mỗi chiều); dán: góc trên (x, y), nền mới đè thay nền cũ
+  ME.copyGround = function (m, ax, ay, bx, by) {
+    const x0 = Math.max(0, Math.min(ax, bx)), y0 = Math.max(0, Math.min(ay, by)), x1 = Math.min(m.w - 1, Math.max(ax, bx), x0 + ME.CLIP_MAX - 1), y1 = Math.min(m.h - 1, Math.max(ay, by), y0 + ME.CLIP_MAX - 1);
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, mats = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) mats.push(ME.matOf(m, x, y));
+    return { w, h, mats };
+  };
+  // chép các ô bất kỳ (khung kéo trên màn hình): ô ngoài vùng chép ghi -1, lúc dán bỏ qua (giữ nền cũ chỗ đó)
+  ME.copyGroundCells = function (m, cells) {
+    const ok = cells.filter(([x, y]) => x >= 0 && y >= 0 && x < m.w && y < m.h); if (!ok.length) return null;
+    const x0 = Math.min(...ok.map(c => c[0])), y0 = Math.min(...ok.map(c => c[1])), w = Math.min(ME.CLIP_MAX, Math.max(...ok.map(c => c[0])) - x0 + 1), h = Math.min(ME.CLIP_MAX, Math.max(...ok.map(c => c[1])) - y0 + 1), mats = new Array(w * h).fill(-1);
+    for (const [x, y] of ok) if (x - x0 < w && y - y0 < h) mats[(y - y0) * w + x - x0] = ME.matOf(m, x, y);
+    return { w, h, mats };
+  };
+  ME.pasteGround = function (m, clip, x, y, opt) { const cells = []; for (let j = 0; j < clip.h; j++) for (let i = 0; i < clip.w; i++) { const v = clip.mats[j * clip.w + i]; if (v >= 0) cells.push([x + i, y + j, v]); } return ME.setGround(m, cells, opt); };
+  // tâm bản đồ: hình thoi (rộng = cao) lấy tâm hình học; không thì trọng tâm vùng có nền (bỏ rìa trống), dời ra ô đi được gần nhất
+  ME.center = function (m) {
+    if (m.w === m.h) return { x: (m.w - 1) / 2, y: (m.h - 1) / 2, kind: 'thoi' };
+    let sx = 0, sy = 0, n = 0; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (!m.ground || m.ground[y][x] !== 5) { sx += x; sy += y; n++; }
+    const p = n ? nearestOpen(m, Math.round(sx / n), Math.round(sy / n)) : { x: m.w >> 1, y: m.h >> 1 }; return { x: p.x, y: p.y, kind: 'tudong' };
+  };
   ME.rename = function (m, name) { name = String(name || '').trim().slice(0, 40); if (!name) return { ok: false, reason: 'empty' }; if (name === m.name) return { ok: true }; push(m, { t: 'name', name }); return { ok: true }; };
   // đổi cỡ; giữ: 'tam' (giữa), 'tren' / 'duoi' / 'trai' / 'phai' (giữ góc trên / dưới / trái / phải của hình thoi bản đồ, phần thêm bớt ở phía đối diện)
   ME.ANCHORS = { tam: 'Giữ tâm (thêm / bớt đều các phía)', tren: 'Giữ phía trên (thêm / bớt ở phía dưới)', duoi: 'Giữ phía dưới (thêm / bớt ở phía trên)', trai: 'Giữ phía trái (thêm / bớt ở phía phải)', phai: 'Giữ phía phải (thêm / bớt ở phía trái)' };
@@ -405,12 +454,13 @@
   ME.delAll = function (m) { const st = ME.stats(m); return ME.delMany(m, st.flatMap(s => s.ids), st.flatMap(s => s.sp)); };
 
   // ---- nhập file chỉnh sửa (map-edits.json): áp ngay trong trình duyệt này ----
-  const OPS = new Set(['del', 'mov', 'flip', 'rot', 'scale', 'add', 'grp', 'name', 'size', 'dels']);
+  const OPS = new Set(['del', 'mov', 'flip', 'rot', 'scale', 'add', 'grp', 'name', 'size', 'dels', 'gnd']);
+  const okOp = o => o && OPS.has(o.t) && (o.t !== 'gnd' || (Array.isArray(o.c) && o.c.length % 3 === 0 && o.c.every((v, i) => Number.isInteger(v) && (i % 3 !== 2 || ME.MATS.includes(v)))));
   const prefix = (a, b) => a.length <= b.length && JSON.stringify(b.slice(0, a.length)) === JSON.stringify(a);
   ME.importJSON = function (txt) {
     let d; try { d = JSON.parse(txt); } catch (e) { return { ok: false, error: 'File không phải dữ liệu bản đồ (JSON hỏng).' }; }
     if (!d || typeof d !== 'object' || Array.isArray(d)) return { ok: false, error: 'File không đúng định dạng chỉnh sửa bản đồ.' };
-    for (const [id, ops] of Object.entries(d)) if (!Array.isArray(ops) || !ops.every(o => o && OPS.has(o.t))) return { ok: false, error: `Phần "${id}" trong file không đúng định dạng.` };
+    for (const [id, ops] of Object.entries(d)) if (!Array.isArray(ops) || !ops.every(okOp)) return { ok: false, error: `Phần "${id}" trong file không đúng định dạng.` };
     const res = { ok: true, maps: [], old: [], conflict: [] };
     for (const [id, ops] of Object.entries(d)) {
       const b = baked(id);
