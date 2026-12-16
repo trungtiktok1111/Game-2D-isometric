@@ -47,6 +47,7 @@
     const md = G.Data.Maps[id], p = S.player; if (!md) { if (done) done(); return; }
     if (M.online && !granted) return changeOnline(id, tile, done);
     if (G.PvP.state.active) G.PvP.stop(true); // rời chiến trường giữa chừng = bỏ cuộc
+    if (tile && !(tile.x >= 0 && tile.y >= 0 && tile.x < md.w && tile.y < md.h)) tile = null;   // chỗ đứng đã lưu nằm ngoài bản đồ (bản đồ bị thu nhỏ): về điểm vào
     G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
     if (G.AnimalSprites) G.AnimalSprites.preloadMap(md);
     S.drops = []; S.monsters = spawnMonsters(md); S.edRev = md.edRev; S.npcs = (md.npcs || []).map(mkNpc);
@@ -57,6 +58,12 @@
     P.refreshAll(); if (done) done();
   }
   S.changeMap = id => loadMap(id);
+  // chỉnh sửa bản đồ: đổi cỡ / đổi tên / xóa bãi quái có sẵn → nạp lại bản đồ đang đứng, nhân vật dời theo phần nới / cắt (ra ngoài thì về chỗ đi được gần nhất)
+  M.reloadForEdit = function (old) {
+    const md = G.Data.Maps[S.mapId], p = S.player; if (!md || !p) return; const sh = G.MapEdit.shiftOf(md), t = p.tile;
+    const q = G.MapEdit.nearestOpen(md, t.x + sh.dx - (old ? old.dx : 0), t.y + sh.dy - (old ? old.dy : 0));
+    const keep = G.MapEdit.view; loadMap(S.mapId, q, null, true); G.MapEdit.view = keep; if (G.HUD && G.HUD.refreshMapName) G.HUD.refreshMapName();
+  };
   function travelTo(id, tile) {
     if (M.loading || !G.Data.Maps[id]) return;
     if (id === S.mapId && !tile && !(G.Data.Maps[id].safeZone && !G.Map.safeAt(S.player.tile))) { say('Bạn đang ở bản đồ này rồi.', '#ffd24a'); return; }

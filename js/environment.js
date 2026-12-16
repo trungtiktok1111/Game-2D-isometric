@@ -242,7 +242,7 @@
   M.draw = function (ctx, cam) {
     const m = M.current; if (!m) return;
     M.time = performance.now() / 1000;
-    const theme = m.theme || 'grass', dpr = ctx.getTransform ? ctx.getTransform().a : 1, Q = dpr > 1.2 ? 1.5 : 1, sig = m.id + '|' + theme + '|' + Q;
+    const theme = m.theme || 'grass', dpr = ctx.getTransform ? ctx.getTransform().a : 1, Q = dpr > 1.2 ? 1.5 : 1, sig = m.id + '|' + theme + '|' + Q + '|' + m.w + 'x' + m.h + '|' + (m.metaRev || 0);   // đổi cỡ bản đồ trong chế độ chỉnh sửa: dựng lại nền
     if (dpr < 0.6) return drawFlat(ctx, m, theme, cam);   // ảnh toàn cảnh cho bản đồ nhỏ: thu rất nhỏ, vẽ từng ô cho nhanh
     if (sig !== chunkSig) { chunks.clear(); chunkSig = sig; }
     const L = cam.x - cam.w / 2, T = cam.y - cam.h / 2, ox = Math.round(-L), oy = Math.round(-T);

@@ -318,3 +318,18 @@ body.hid-mini #minimap .mw{display:none}
 .ovw .ovc{color:#9be09b;min-width:180px;flex:1}.ovw .ovcv{flex:1;width:100%;min-height:0;border:1px solid #5a4624;border-radius:4px;cursor:crosshair;background:#050403}
 .medpal .pc.mob canvas{width:66px;height:52px;flex:1;min-height:0}.medpal .pc.mob .pt{position:absolute;top:2px;left:3px;font-size:8.5px;letter-spacing:.3px;text-shadow:0 0 3px #000,0 0 2px #000}
 .medpal .pmob span{flex:none;color:#cfc09a;font-size:11px}
+/* chỉnh sửa bản đồ: thống kê tài nguyên, tên / cỡ bản đồ */
+.medstat,.medmeta{position:fixed;z-index:65;padding:8px;color:#e8dcb8;font-size:12px;pointer-events:auto;display:flex;flex-direction:column}
+.medstat{right:8px;top:130px;width:340px;max-height:calc(100vh - 270px)}
+.medmeta{right:356px;top:130px;width:330px}
+.medstat .mt,.medmeta .mt{color:#ffe9a8;font-size:12px;padding:3px 6px;border-bottom:1px solid #4a3a1c;margin-bottom:4px;text-align:center}.medstat .pn{float:right;color:#a89a74;font-size:11px}
+.medstat .prow,.medmeta .prow{display:flex;align-items:center;gap:6px;margin:3px 0}
+.medstat .prow input,.medstat .prow select,.medmeta .prow select,.medmeta .mname{flex:1;min-width:0;background:#1d160c;color:#f1e4c0;border:1px solid #5a4624;border-radius:3px;padding:3px 5px;font-size:12px}
+.medmeta .cn{width:62px;background:#1a140a;color:#f3e3b5;border:1px solid #6a5328;padding:2px 4px}.medmeta .prow span{color:#cfc09a}.medmeta .msz{color:#a89a74;font-size:11px}
+.medstat .slist{flex:1;overflow-y:auto;margin:4px 0;min-height:120px;padding-right:2px}
+.medstat .srow{display:flex;align-items:center;gap:6px;padding:3px 4px;border-bottom:1px solid rgba(90,70,36,.35);cursor:pointer}.medstat .srow:hover{background:rgba(201,162,74,.18)}
+.medstat .sic{width:40px;height:32px;flex:none;display:flex;align-items:center;justify-content:center}.medstat .sic img{max-width:40px;max-height:32px;object-fit:contain}.medstat .sic canvas{width:40px;height:32px}
+.medstat .snm{flex:1;min-width:0;display:flex;flex-direction:column}.medstat .snm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1e4c0}.medstat .snm small{color:#9c8d66;font-size:10px}
+.medstat .scn{color:#ffd24a;min-width:38px;text-align:right}.medstat .sdel{padding:1px 6px}
+.medstat .sbtns{flex-wrap:wrap}.medstat .sbtns button{flex:1}.medstat .sda{color:#ff8a7a}.medstat button:disabled{opacity:.45;cursor:default}
+.medstat .note,.medmeta .note{color:#a89a74;font-size:10.5px;margin-top:3px}

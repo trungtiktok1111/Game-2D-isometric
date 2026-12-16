@@ -38,14 +38,15 @@
   const clone = o => Object.assign({}, o);
 
   // ---- dựng lại cảnh từ bản gốc + thao tác ----
-  function base(m) {
+  function base(m) {   // mã vật theo ô gốc (trước khi đổi cỡ bản đồ)
     if (m._edBase) return m._edBase;
-    const seen = {}, list = (m.scenery || []).map(o => { const k = `${o.kind}@${o.x},${o.y}`; seen[k] = (seen[k] || 0) + 1; return Object.assign(clone(o), { eid: seen[k] > 1 ? k + '#' + seen[k] : k }); });
+    const sh = shiftOf(m), seen = {}, list = (m.scenery || []).map(o => { const k = `${o.kind}@${o.x - sh.dx},${o.y - sh.dy}`; seen[k] = (seen[k] || 0) + 1; return Object.assign(clone(o), { eid: seen[k] > 1 ? k + '#' + seen[k] : k }); });
     const covered = new Set(); for (const o of list) if (ME.blocks(o)) for (const [x, y] of ME.square(o)) covered.add(y * m.w + x);   // ô vuông bộ dựng đã chặn (tiles = 3): mở hết, rồi vật đang có chặn lại đúng mặt đế của nó
     return (m._edBase = { list, covered });
   }
   function run(list, op, m) {
     if (op.t === 'grp') { for (const o of op.ops || []) run(list, o, m); return; }
+    if (op.t === 'dels') { const ids = new Set(op.ids || []); for (let i = list.length - 1; i >= 0; i--) if (ids.has(list[i].eid)) list.splice(i, 1); return; }   // xóa nhiều vật một lần
     if (op.t === 'add') { if (op.o && op.id && !list.some(o => o.eid === op.id)) list.push(Object.assign(clone(op.o), { eid: op.id })); return; }
     const i = list.findIndex(o => o.eid === op.id); if (i < 0) return;   // vật không còn (bản đồ gốc đổi): bỏ qua
     if (op.t === 'del') list.splice(i, 1);
@@ -55,8 +56,10 @@
   }
   ME.apply = function (m) {
     if (!m || !m.scenery) return m;
-    const b = base(m), all = b.list.map(clone);
+    const b = base(m), sh = shiftOf(m), all = b.list.map(o => Object.assign(clone(o), { x: o.x - sh.dx, y: o.y - sh.dy }));   // thao tác ghi theo ô gốc: lùi về khung gốc, chạy, rồi dời lại theo cỡ mới
     for (const op of ME.ops(m.id)) run(all, op, m);
+    for (const o of all) { o.x += sh.dx; o.y += sh.dy; }
+    for (let i = all.length - 1; i >= 0; i--) if (!(all[i].x >= 0 && all[i].y >= 0 && all[i].x < m.w && all[i].y < m.h)) all.splice(i, 1);   // bản đồ thu nhỏ: vật ngoài phần cắt bỏ
     const list = m.scenery = all.filter(o => !o.mob); m.edMobs = all.filter(o => o.mob);   // quái đặt từ kho: danh sách riêng (js/mobtier.js dựng quái), không vẽ như cảnh
     const ms = JSON.stringify(m.edMobs); if (ms !== m._mobSig) { m._mobSig = ms; m.edRev = (m.edRev || 0) + 1; }   // đổi quái → main dựng lại quái trên bản đồ
     // ô đi lại: ô vuông vật gốc từng chặn thì mở (trừ nước), mặt đế vật hiện tại thì chặn
@@ -125,16 +128,18 @@
   };
   const get = (m, id) => m.scenery.find(o => o.eid === id) || (m.edMobs || []).find(o => o.eid === id);
   ME.get = get;
-  const push = (m, op) => { setOps(m.id, ME.ops(m.id).concat([op])); ME.apply(m); };
+  const isMeta = op => op && (op.t === 'size' || op.t === 'name' || (op.t === 'dels' && op.sp && op.sp.length));
+  const push = (m, op) => { setOps(m.id, ME.ops(m.id).concat([op])); if (isMeta(op)) { ME.applyMeta(m.id); if (!refresh(m)) return; } ME.apply(m); };
   ME.del = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'del', id }); return { ok: true }; };
   ME.move = function (m, id, x, y) {
     const o = get(m, id); if (!o) return { ok: false, reason: 'missing' };
     if (o.x === x && o.y === y) return { ok: true };
     const c = ME.canPlace(m, o, x, y, id); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
-    push(m, { t: 'mov', id, x, y }); return { ok: true };
+    const sh = shiftOf(m); push(m, { t: 'mov', id, x: x - sh.dx, y: y - sh.dy }); return { ok: true };
   };
-  ME.undo = function (m) { const ops = ME.ops(m.id); if (ops.length <= baked(m.id).length) return false; setOps(m.id, ops.slice(0, -1)); ME.apply(m); return true; };
-  ME.resetMap = function (m) { delete local[m.id]; persist(); ME.apply(m); };
+  ME.undo = function (m) { const ops = ME.ops(m.id); if (ops.length <= baked(m.id).length) return false; const last = ops[ops.length - 1]; setOps(m.id, ops.slice(0, -1)); if (isMeta(last)) { ME.applyMeta(m.id); if (!refresh(m)) return true; } ME.apply(m); return true; };
+  ME.lastIsMeta = m => { const ops = ME.ops(m.id); return isMeta(ops[ops.length - 1]); };
+  ME.resetMap = function (m) { delete local[m.id]; persist(); if (m._orig) { ME.applyMeta(m.id); if (!refresh(m)) return; } ME.apply(m); };
   ME.exportJSON = function () {
     const out = {}; for (const id of new Set(Object.keys(G.Data.MapEdits).concat(Object.keys(local)))) { const o = ME.ops(id); if (o.length) out[id] = o; }
     return JSON.stringify(out);
@@ -225,7 +230,7 @@
     const o = get(m, id); if (!o) return { placed: 0, skipped: 0 };
     const plan = ME.plan(m, id, opt), ops = [], nid = idMaker(m);
     const src = clone(o); delete src.eid;
-    for (const p of plan) if (p.ok) ops.push({ t: 'add', id: nid(), o: Object.assign(clone(src), { x: p.x, y: p.y }) });
+    const sh = shiftOf(m); for (const p of plan) if (p.ok) ops.push({ t: 'add', id: nid(), o: Object.assign(clone(src), { x: p.x - sh.dx, y: p.y - sh.dy }) });
     if (ops.length) push(m, { t: 'grp', ops });
     return { placed: ops.length, skipped: plan.length - ops.length };
   };
@@ -260,7 +265,7 @@
     opt = opt || {}; const t = ME.template(kind); if (!t) return { ok: false, reason: 'unknown' };
     if (t.mob && t.tier === 'thuong') { t.n = Math.max(1, Math.min(40, Math.floor(opt.n || 6))); t.r = Math.max(0, Math.min(20, Math.floor(opt.r == null ? 4 : opt.r))); }   // bãi quái thường: số con, bán kính
     const o = Object.assign(t, { x, y }, !t.mob && opt.flip ? { flip: true } : {}, !t.mob && opt.rot ? { rot: ME.deg(opt.rot) } : {}), c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
-    const id = idMaker(m)(), add = { t: 'add', id, o }, ops = ME.ops(m.id), last = ops[ops.length - 1];
+    const sh = shiftOf(m), id = idMaker(m)(), add = { t: 'add', id, o: Object.assign(clone(o), { x: x - sh.dx, y: y - sh.dy }) }, ops = ME.ops(m.id), last = ops[ops.length - 1];
     if (opt.join && last && last.t === 'grp' && last.place && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([Object.assign({}, last, { ops: last.ops.concat([add]) })])); ME.apply(m); }
     else push(m, { t: 'grp', place: 1, ops: [add] });
     return { ok: true, id };
@@ -275,8 +280,114 @@
   };
   ME.flip = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'flip', id }); return { ok: true }; };
 
+  // ---- lớp bản đồ: tên, cỡ (dời mọi tọa độ theo hướng giữ), bãi quái có sẵn đã xóa. Áp thẳng vào G.Data.Maps để cổng, đường đi, máy chủ, nhiệm vụ cùng thấy ----
+  //   { t: 'name', name }  { t: 'size', w, h, dx, dy } (dx, dy: ô gốc (0,0) nằm ở đâu trên bản đồ mới)  { t: 'dels', ids, sp: [khóa bãi quái có sẵn] }
+  ME.MIN_SIZE = 40; ME.MAX_SIZE = 900;
+  const flat = ops => ops.flatMap(function f(o) { return o.t === 'grp' ? (o.ops || []).flatMap(f) : [o]; });
+  ME.meta = function (id) {
+    const r = { name: null, size: null, sp: new Set() };
+    for (const o of flat(ME.ops(id))) { if (o.t === 'name' && typeof o.name === 'string') r.name = o.name; else if (o.t === 'size' && o.w > 0 && o.h > 0) r.size = o; else if (o.t === 'dels' && o.sp) for (const k of o.sp) r.sp.add(k); }
+    return r;
+  };
+  function shiftOf(m) { const z = m && m._meta && m._meta.size; return z ? { dx: z.dx | 0, dy: z.dy | 0 } : { dx: 0, dy: 0 }; }
+  ME.shiftOf = shiftOf; ME.nearestOpen = (m, x, y) => nearestOpen(m, x, y);
+  const SHIFT = ['spawn', 'bossSpawn', 'npcs', 'portals', 'monsterSpawns', 'labels', 'zones', 'plaza', 'pond', 'market', 'maze', 'oasis', 'safeZone', 'decks', 'arches', 'markets', 'palace', 'river', 'gates', 'props'];
+  const deep = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  function snap(m) {
+    if (m._orig) return m._orig;
+    const o = { w: m.w, h: m.h, name: m.name, outer: m.outer, tiles: m.tiles && m.tiles.map(r => Array.from(r)), ground: m.ground && m.ground.map(r => Array.from(r)) };
+    for (const k of SHIFT) if (m[k] !== undefined) o[k] = deep(m[k]);
+    return (m._orig = o);
+  }
+  // khóa bãi quái có sẵn: loài@ô gốc (trùng thì #2, #3…)
+  const spKeys = list => { const seen = {}; return (list || []).map(s => { const k = `${s.monster}@${s.x},${s.y}`; seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? k + '#' + seen[k] : k; }); };
+  // chữ trong nhiệm vụ / lời NPC nhắc tên bản đồ: đổi theo tên mới
+  function renameText(from, to) {
+    if (!from || !to || from === to) return;
+    const walk = v => { if (!v || typeof v !== 'object') return; for (const k of Object.keys(v)) { const x = v[k]; if (typeof x === 'string') { if (x.includes(from)) v[k] = x.split(from).join(to); } else walk(x); } };
+    walk(G.Data.Quests); walk(G.Data.Npcs);
+  }
+  const dominant = g => { const c = {}; for (const r of g || []) for (const v of r) if (v !== 5) c[v] = (c[v] || 0) + 1; let b = 0, n = -1; for (const [k, v] of Object.entries(c)) if (v > n) { n = v; b = +k; } return b; };
+  function nearestOpen(m, x, y) {
+    x = Math.max(Math.min(2, m.w - 1), Math.min(m.w - 3, x)); y = Math.max(Math.min(2, m.h - 1), Math.min(m.h - 3, y));   // không để sát mép bản đồ
+    const ok = (i, j) => i >= 0 && j >= 0 && i < m.w && j < m.h && m.tiles[j][i] !== 3 && !(m.ground && (m.ground[j][i] === 5 || m.ground[j][i] === 3));
+    for (let r = 0; r < 60; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if ((Math.abs(dx) === r || Math.abs(dy) === r) && ok(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+    return { x, y };
+  }
+  // dựng lại một bản đồ từ bản gốc + lớp bản đồ
+  function build(m, meta) {
+    const o = m._orig, z = meta.size, W = z ? z.w : o.w, H = z ? z.h : o.h, dx = z ? z.dx | 0 : 0, dy = z ? z.dy | 0 : 0;
+    m.w = W; m.h = H; m.name = meta.name || o.name;
+    if (z) {
+      const dom = dominant(o.ground), T = [], Gd = o.ground ? [] : null;
+      for (let y = 0; y < H; y++) { const tr = new Array(W), gr = Gd ? new Array(W) : null; for (let x = 0; x < W; x++) { const ox = x - dx, oy = y - dy, inside = ox >= 0 && oy >= 0 && ox < o.w && oy < o.h; tr[x] = inside ? o.tiles[oy][ox] : 0; if (gr) gr[x] = inside ? o.ground[oy][ox] : dom; } T.push(tr); if (Gd) Gd.push(gr); }
+      // cạnh được nới: mở dải đá viền cũ (2 ô) và vùng rìa trống (nền 5) nối ra cạnh đó, lát nền chính của vùng
+      const grow = { l: dx > 0, t: dy > 0, r: dx + o.w < W, b: dy + o.h < H }, band = (ox, oy) => (grow.l && ox < 2) || (grow.r && ox >= o.w - 2) || (grow.t && oy < 2) || (grow.b && oy >= o.h - 2);
+      const q = [];
+      for (let oy = 0; oy < o.h; oy++) for (let ox = 0; ox < o.w; ox++) if (band(ox, oy)) { const x = ox + dx, y = oy + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; if (Gd && Gd[y][x] === 5) q.push([x, y]); else if (T[y][x] === 3 && !(Gd && Gd[y][x] === 3)) T[y][x] = 0; }
+      if (Gd) while (q.length) { const [x, y] = q.pop(); if (x < 0 || y < 0 || x >= W || y >= H || Gd[y][x] !== 5) continue; Gd[y][x] = dom; T[y][x] = 0; q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+      m.tiles = T; if (Gd) m.ground = Gd;
+    } else { m.tiles = o.tiles.map(r => r.slice()); if (o.ground) m.ground = o.ground.map(r => r.slice()); }
+    const inW = (x, y) => x >= 0 && y >= 0 && x < W && y < H, pt = p => { if (!p) return p; const q = nearestOpen(m, p.x + dx, p.y + dy); return Object.assign(p, q); };
+    const rect = r => { if (!r) return r; r.x0 += dx; r.x1 += dx; r.y0 += dy; r.y1 += dy; return r; };
+    for (const k of SHIFT) { if (o[k] === undefined) continue; m[k] = deep(o[k]); }
+    if (m.spawn) pt(m.spawn); if (m.bossSpawn) pt(m.bossSpawn);
+    for (const k of ['npcs', 'portals']) for (const p of m[k] || []) pt(p);
+    const keys = spKeys(o.monsterSpawns); if (m.monsterSpawns) { m.monsterSpawns.forEach((s, i) => { s._k = keys[i]; }); m.monsterSpawns = m.monsterSpawns.filter(s => !meta.sp.has(s._k)); for (const s of m.monsterSpawns) pt(s); }
+    for (const l of m.labels || []) { l.x += dx; l.y += dy; } if (m.labels) m.labels = m.labels.filter(l => inW(l.x, l.y));
+    for (const zz of m.zones || []) rect(zz); for (const k of ['plaza', 'pond', 'market']) rect(m[k]); if (m.maze) { rect(m.maze); if (m.maze.gate) { m.maze.gate.x += dx; m.maze.gate.y += dy; } }
+    if (m.oasis) { m.oasis.x += dx; m.oasis.y += dy; }
+    for (const k of ['decks', 'arches', 'markets']) if (m[k]) m[k] = m[k].map(a => { const b = a.slice(); b[0] += dx; b[1] += dy; b[2] += dx; b[3] += dy; return b; }).filter(a => inW(a[0], a[1]) && inW(a[2], a[3]));
+    if (m.palace) { m.palace[0] += dx; m.palace[1] += dy; } if (m.river) m.river = m.river.map(([x, y]) => [x + dx, y + dy]);
+    for (const g of m.gates || []) { g.cells = (g.cells || []).map(([x, y]) => [x + dx, y + dy]).filter(([x, y]) => inW(x, y)); if (g.in) g.in = [g.in[0] + dx, g.in[1] + dy]; if (g.out) g.out = [g.out[0] + dx, g.out[1] + dy]; }
+    if (m.props) m.props = m.props.map(p => Object.assign(p, { x: p.x + dx, y: p.y + dy })).filter(p => inW(p.x, p.y));
+    const sz = m.safeZone; if (sz) { rect(sz); if (sz.cells && sz.g) { const g = sz.g, on = o.safeZone, n2 = Math.ceil(W / g), r2 = Math.ceil(H / g), gx = Math.round(dx / g), gy = Math.round(dy / g); let c = '';
+      for (let j = 0; j < r2; j++) for (let i = 0; i < n2; i++) { const oi = i - gx, oj = j - gy; c += oi >= 0 && oj >= 0 && oi < on.n ? (on.cells[oj * on.n + oi] || '0') : '0'; } sz.cells = c; sz.n = n2; } }
+    m._edBase = null; m._edOcc = null; m.edWalk = null; m._meta = meta; m.metaRev = (m.metaRev || 0) + 1; if (M.current === m) M.minimapCache = null;
+  }
+  // áp lớp bản đồ cho một bản đồ (hoặc tất cả lúc nạp game); cổng ở bản đồ khác trỏ tới bản đồ đổi cỡ dời theo
+  ME.applyMeta = function (only) {
+    const maps = G.Data.Maps || {}, ids = only ? [only] : Object.keys(maps);
+    for (const id of ids) {
+      const m = maps[id]; if (!m || !m.tiles) continue; const meta = ME.meta(id), any = meta.name || meta.size || meta.sp.size;
+      if (!any && !m._orig) { const k = spKeys(m.monsterSpawns); (m.monsterSpawns || []).forEach((s, i) => { s._k = k[i]; }); continue; }
+      const prevName = m.name; snap(m); build(m, meta); renameText(prevName, m.name);
+    }
+    for (const src of Object.values(maps)) for (const p of src.portals || []) {
+      const t = maps[p.to]; if (!t || !(t._orig || p._oto)) continue; if (only && p.to !== only) continue;
+      if (!p._oto) p._oto = [p.toX, p.toY]; const sh = shiftOf(t), q = nearestOpen(t, p._oto[0] + sh.dx, p._oto[1] + sh.dy); p.toX = q.x; p.toY = q.y;
+    }
+  };
+  const refresh = m => { m._edBase = null; if (m.props) { m.scenery = m.props.map(M.propScenery); return true; } return false; };   // bản đồ không có danh sách vật (cảnh sinh theo ô): nạp lại bản đồ để sinh cảnh theo cỡ mới
+  ME.rename = function (m, name) { name = String(name || '').trim().slice(0, 40); if (!name) return { ok: false, reason: 'empty' }; if (name === m.name) return { ok: true }; push(m, { t: 'name', name }); return { ok: true }; };
+  // đổi cỡ; giữ: 'tam' (giữa), 'tren' / 'duoi' / 'trai' / 'phai' (giữ góc trên / dưới / trái / phải của hình thoi bản đồ, phần thêm bớt ở phía đối diện)
+  ME.ANCHORS = { tam: 'Giữ tâm (thêm / bớt đều các phía)', tren: 'Giữ phía trên (thêm / bớt ở phía dưới)', duoi: 'Giữ phía dưới (thêm / bớt ở phía trên)', trai: 'Giữ phía trái (thêm / bớt ở phía phải)', phai: 'Giữ phía phải (thêm / bớt ở phía trái)' };
+  ME.resize = function (m, W, H, anchor) {
+    W = Math.floor(+W); H = Math.floor(+H); if (!(W >= ME.MIN_SIZE && H >= ME.MIN_SIZE && W <= ME.MAX_SIZE && H <= ME.MAX_SIZE)) return { ok: false, reason: 'range' };
+    if (W === m.w && H === m.h) return { ok: true };
+    const sh = shiftOf(m), a = { tam: [Math.floor((W - m.w) / 2), Math.floor((H - m.h) / 2)], tren: [0, 0], duoi: [W - m.w, H - m.h], trai: [0, H - m.h], phai: [W - m.w, 0] }[anchor] || [0, 0];
+    let dx = sh.dx + a[0], dy = sh.dy + a[1]; const g = m.safeZone && m.safeZone.cells && m.safeZone.g; if (g) { dx = Math.round(dx / g) * g; dy = Math.round(dy / g) * g; }   // khu an toàn chia lưới g ô: dời đúng bội số lưới
+    push(m, { t: 'size', w: W, h: H, dx, dy }); return { ok: true };
+  };
+  // ---- thống kê và xóa hàng loạt ----
+  ME.stats = function (m) {
+    const by = {}, add = (kind, o) => (by[kind] = by[kind] || Object.assign({ kind, count: 0, ids: [], sp: [] }, o));
+    for (const o of m.scenery || []) { const a = G.Data.Props && G.Data.Props[o.kind], e = add(o.kind, { group: o.ground ? 'nen' : a ? (GROUPS[a.tag] ? a.tag : 'p') : 'x', name: a ? prettyName(o.kind) : LEGACY_NAME[o.kind] || o.kind, src: a ? 'assets/town/' + o.kind + '.webp' : (G.Data.SceneryArt || {})[o.kind] ? 'assets/environment/' + G.Data.SceneryArt[o.kind] + '.webp' : null }); e.count++; e.ids.push(o.eid); }
+    for (const e of Object.values(by)) if (e.group === 'nen') e.name = 'Mảng nền · ' + e.name;
+    for (const o of m.edMobs || []) { const T = G.MobTier, e = add(o.kind, { group: 'm', name: (T ? T.nameOf(o.mob, o.tier) + ' · ' + T.TIERS[o.tier].label : o.mob), mob: o.mob, tier: o.tier }); e.count++; e.ids.push(o.eid); }
+    const mm = G.Data.Maps[m.id] || m; for (const s of mm.monsterSpawns || []) { const d = (G.Data.Monsters || {})[s.monster], e = add('spawn:' + s.monster, { group: 'spawn', name: d ? d.name + ' Lv' + d.level : s.monster, mob: s.monster, tier: 'thuong' }); e.count++; e.sp.push(s._k || `${s.monster}@${s.x},${s.y}`); }
+    return Object.values(by).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  };
+  ME.delMany = function (m, ids, sp) {
+    const have = new Set((m.scenery || []).concat(m.edMobs || []).map(o => o.eid)), list = (ids || []).filter(i => have.has(i)), spl = sp || [];
+    if (!list.length && !spl.length) return { removed: 0 };
+    push(m, { t: 'dels', ids: list, sp: spl }); return { removed: list.length + spl.length };
+  };
+  ME.delKinds = function (m, kinds) { const ks = new Set(kinds), st = ME.stats(m).filter(s => ks.has(s.kind)); return ME.delMany(m, st.flatMap(s => s.ids), st.flatMap(s => s.sp)); };
+  ME.delAll = function (m) { const st = ME.stats(m); return ME.delMany(m, st.flatMap(s => s.ids), st.flatMap(s => s.sp)); };
+
   // quái đã đặt của một bản đồ bất kỳ (không cần nạp bản đồ): chạy thao tác trên danh sách rỗng, chỉ giữ quái
-  ME.mobsOf = function (id) { const list = []; for (const op of ME.ops(id)) run(list, op, null); return list.filter(o => o.mob); };
+  ME.mobsOf = function (id) { const list = [], m = G.Data.Maps[id], sh = m ? shiftOf(m) : { dx: 0, dy: 0 }; for (const op of ME.ops(id)) run(list, op, null); return list.filter(o => o.mob).map(o => Object.assign(o, { x: o.x + sh.dx, y: o.y + sh.dy })); };
 
   // ---- thu phóng khung nhìn lúc chỉnh sửa: view = { z, x, y } (tâm khung nhìn theo tọa độ thế giới, chưa nhân z) ----
   const HW = G.Const.TILE_W / 2, HH = G.Const.TILE_H / 2;
@@ -294,5 +405,5 @@
   M.load = function (id) { const m = prevLoad(id); ME.apply(m); return m; };
   const prevWalk = M.isWalkable;
   M.isWalkable = (x, y) => { const m = M.current; if (m && m.edWalk && x >= 0 && y >= 0 && x < m.w && y < m.h) { const v = m.edWalk[y * m.w + x]; if (v !== 2) return v === 1; } return prevWalk(x, y); };
-  ME.reset();
+  ME.reset(); ME.applyMeta();   // tên / cỡ / bãi quái đã xóa (trong file chỉnh sửa và trình duyệt) áp ngay khi nạp game
 })();
