@@ -145,7 +145,7 @@ test('mapedit: the asset catalogue lists every packed sprite and the old scenery
   const cat = ME.catalog(), kinds = new Set(cat.map(c => c.kind));
   for (const k of Object.keys(G.Data.Props)) assert.ok(kinds.has(k), 'thiếu ' + k);
   for (const k of ['tree', 'rock', 'pine', 'bamboo', 'pavilion', 'shop']) assert.ok(kinds.has(k), 'thiếu cảnh cũ ' + k);
-  assert.ok(cat.every(c => c.group && c.name && Number.isInteger(c.fp) && c.fp >= 0 && c.src), 'nhóm, tên, nền, ảnh');
+  assert.ok(cat.every(c => c.group && c.name && Number.isInteger(c.fp) && c.fp >= 0 && (c.src || c.mob)), 'nhóm, tên, nền, ảnh (quái vẽ bằng hình nhân vật, không có file ảnh)');
   const house = cat.find(c => c.kind === 'm20_nha_tho_gom'); assert.equal(house.group, 'b'); assert.equal(house.fp, G.Places.fpOf('m20_nha_tho_gom'));
   // tài nguyên đang dùng ở bản đồ này được đánh dấu (giữ khí hậu từng vùng)
   const m = mk('tcat'); m.scenery.push({ x: 2, y: 2, kind: 'dq_bui_tre', fp: 1, prop: true });

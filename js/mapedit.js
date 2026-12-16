@@ -33,8 +33,8 @@
   };
   // nền chiếm thật = mặt đế đo từ hình (G.Map.baseCells); hình không có mặt đế (thân quá mảnh, loại cũ) giữ ô vuông
   ME.cells = function (o) { if (o.prop && M.baseCells && o.fp > 0) { const c = M.baseCells(o); if (c.length) return c; } return ME.square(o); };
-  ME.blocks = o => o.prop ? !!(o.fp > 0 && !o.pass && !o.ground) : !o.decorative;
-  const solid = o => !o.ground;   // vết nền (đường lát, thảm cỏ) không tính là vật khi xét chồng lấn
+  ME.blocks = o => o.mob ? false : o.prop ? !!(o.fp > 0 && !o.pass && !o.ground) : !o.decorative;   // quái (o.mob) không chặn đường
+  const solid = o => !o.ground && !o.mob;   // vết nền (đường lát, thảm cỏ) không tính là vật khi xét chồng lấn
   const clone = o => Object.assign({}, o);
 
   // ---- dựng lại cảnh từ bản gốc + thao tác ----
@@ -55,9 +55,10 @@
   }
   ME.apply = function (m) {
     if (!m || !m.scenery) return m;
-    const b = base(m), list = b.list.map(clone);
-    for (const op of ME.ops(m.id)) run(list, op, m);
-    m.scenery = list;
+    const b = base(m), all = b.list.map(clone);
+    for (const op of ME.ops(m.id)) run(all, op, m);
+    const list = m.scenery = all.filter(o => !o.mob); m.edMobs = all.filter(o => o.mob);   // quái đặt từ kho: danh sách riêng (js/mobtier.js dựng quái), không vẽ như cảnh
+    const ms = JSON.stringify(m.edMobs); if (ms !== m._mobSig) { m._mobSig = ms; m.edRev = (m.edRev || 0) + 1; }   // đổi quái → main dựng lại quái trên bản đồ
     // ô đi lại: ô vuông vật gốc từng chặn thì mở (trừ nước), mặt đế vật hiện tại thì chặn
     // bảng ô đi lại của lớp chỉnh sửa: 2 = không đụng tới (theo nền gốc), 1 = đi được, 0 = chặn
     const W = m.w, walk = new Uint8Array(W * m.h).fill(2), water = (x, y) => m.ground && G.Places && m.ground[y] && m.ground[y][x] === 3;
@@ -103,6 +104,11 @@
   }
   // đặt được: trong bản đồ, không phải đá/núi/nước tự nhiên, không chồng vật khác (trừ chính nó), không đè NPC hay cổng. Đường đi thì được.
   ME.canPlace = function (m, o, x, y, ignore) {
+    if (o.mob) {   // quái: đứng trên ô đi được (không núi, nước, chân nhà), ngoài khu an toàn
+      const k = y * m.w + x, z = m.safeZone, w = m.edWalk ? m.edWalk[k] : 2;
+      const ok = inb(m, x, y) && (w === 2 ? m.tiles[y][x] !== 3 : w === 1) && !(m.ground && m.ground[y] && m.ground[y][x] === 3) && !(z ? G.Places && G.Places.inSafe(z, x, y) : m.safe);
+      return { ok, cells: [[x, y]], bad: ok ? [] : [[x, y]] };
+    }
     const b = base(m), oc = occ(m), cells = ME.cells(Object.assign(clone(o), { x, y })), bad = [];
     for (const [i, j] of cells) {
       const k = j * m.w + i;
@@ -117,7 +123,8 @@
     }
     return { ok: !bad.length, cells, bad };
   };
-  const get = (m, id) => m.scenery.find(o => o.eid === id);
+  const get = (m, id) => m.scenery.find(o => o.eid === id) || (m.edMobs || []).find(o => o.eid === id);
+  ME.get = get;
   const push = (m, op) => { setOps(m.id, ME.ops(m.id).concat([op])); ME.apply(m); };
   ME.del = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'del', id }); return { ok: true }; };
   ME.move = function (m, id, x, y) {
@@ -211,7 +218,7 @@
   };
   // mã mới cho vật thêm vào: n1, n2... không trùng vật đang có hay thao tác cũ
   function idMaker(m) {
-    const used = new Set(m.scenery.map(s => s.eid).concat(ME.ops(m.id).flatMap(function f(op) { return op.t === 'grp' ? op.ops.flatMap(f) : [op.id]; })));
+    const used = new Set(m.scenery.concat(m.edMobs || []).map(s => s.eid).concat(ME.ops(m.id).flatMap(function f(op) { return op.t === 'grp' ? op.ops.flatMap(f) : [op.id]; })));
     let n = 1; return () => { while (used.has('n' + n)) n++; used.add('n' + n); return 'n' + n; };
   }
   ME.copy = function (m, id, opt) {
@@ -224,10 +231,12 @@
   };
 
   // ---- kho tài nguyên: mọi sprite đã đóng gói + cảnh kiểu cũ; đặt vật mới, lật ngang ----
-  const GROUPS = { b: 'Công trình', s: 'Sạp hàng', t: 'Cây cỏ', p: 'Đồ vật', f: 'Cảnh nước, sân, cầu', w: 'Tường, cổng', x: 'Cảnh kinh thành, rừng' };
+  const GROUPS = { m: 'Quái', b: 'Công trình', s: 'Sạp hàng', t: 'Cây cỏ', p: 'Đồ vật', f: 'Cảnh nước, sân, cầu', w: 'Tường, cổng', x: 'Cảnh kinh thành, rừng' };
   ME.GROUPS = GROUPS;
   const LEGACY_DECOR = { bamboo: 1 };   // bụi tre kiểu cũ chỉ để trang trí, không chặn đường
   ME.template = function (kind) {
+    const mk = /^mob:([a-z0-9_]+):(thuong|boss|tg)$/.exec(kind || '');
+    if (mk) return G.MobTier && G.MobTier.def(mk[1], mk[2]) ? { kind, mob: mk[1], tier: mk[2], n: 1, r: 0 } : null;
     const P = G.Data.Props || {};
     if (P[kind]) return { kind, prop: true, fp: G.Places ? Math.max(0, G.Places.fpOf(kind)) : 1, flip: false };
     if ((G.Data.SceneryArt || {})[kind]) return LEGACY_DECOR[kind] ? { kind, decorative: true } : { kind };
@@ -238,13 +247,19 @@
   ME.catalog = function (m) {
     const here = new Set(((m && m.scenery) || []).map(o => o.kind)), P = G.Data.Props || {}, out = [];
     for (const [k, a] of Object.entries(P)) out.push({ kind: k, group: GROUPS[a.tag] ? a.tag : 'p', name: prettyName(k), pack: k.split('_')[0], fp: ME.template(k).fp, w: a.w, h: a.h, src: 'assets/town/' + k + '.webp', here: here.has(k) });
+    const T = G.MobTier, mobHere = new Set(((m && m.edMobs) || []).map(o => o.kind));
+    if (T) for (const [tier, src] of [['thuong', G.Data.Monsters], ['boss', G.Data.Monsters], ['tg', G.Data.WorldBosses]]) for (const d of Object.values(src || {})) {
+      const K = T.TIERS[tier], kind = 'mob:' + d.id + ':' + tier;
+      out.push({ kind, group: 'm', mob: d.id, tier, level: d.level, band: T.band(d.level), element: d.element, color: K.color, name: d.name + ' Lv' + d.level, tierLabel: K.label, fp: 0, here: mobHere.has(kind) });
+    }
     for (const [k, f] of Object.entries(G.Data.SceneryArt || {})) out.push({ kind: k, group: 'x', name: LEGACY_NAME[k] || k, pack: 'cu', fp: ME.cells(ME.template(k)).length === 9 ? 3 : (LEGACY_DECOR[k] ? 0 : 1), src: 'assets/environment/' + f + '.webp', here: here.has(k) });
     return out;
   };
   // đặt một vật mới; join: gộp vào bước vừa đặt (một nét kéo chuột = một bước hoàn tác)
   ME.place = function (m, kind, x, y, opt) {
     opt = opt || {}; const t = ME.template(kind); if (!t) return { ok: false, reason: 'unknown' };
-    const o = Object.assign(t, { x, y }, opt.flip ? { flip: true } : {}, opt.rot ? { rot: ME.deg(opt.rot) } : {}), c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
+    if (t.mob && t.tier === 'thuong') { t.n = Math.max(1, Math.min(40, Math.floor(opt.n || 6))); t.r = Math.max(0, Math.min(20, Math.floor(opt.r == null ? 4 : opt.r))); }   // bãi quái thường: số con, bán kính
+    const o = Object.assign(t, { x, y }, !t.mob && opt.flip ? { flip: true } : {}, !t.mob && opt.rot ? { rot: ME.deg(opt.rot) } : {}), c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
     const id = idMaker(m)(), add = { t: 'add', id, o }, ops = ME.ops(m.id), last = ops[ops.length - 1];
     if (opt.join && last && last.t === 'grp' && last.place && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([Object.assign({}, last, { ops: last.ops.concat([add]) })])); ME.apply(m); }
     else push(m, { t: 'grp', place: 1, ops: [add] });
@@ -259,6 +274,20 @@
     return { ok: true, deg };
   };
   ME.flip = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'flip', id }); return { ok: true }; };
+
+  // quái đã đặt của một bản đồ bất kỳ (không cần nạp bản đồ): chạy thao tác trên danh sách rỗng, chỉ giữ quái
+  ME.mobsOf = function (id) { const list = []; for (const op of ME.ops(id)) run(list, op, null); return list.filter(o => o.mob); };
+
+  // ---- thu phóng khung nhìn lúc chỉnh sửa: view = { z, x, y } (tâm khung nhìn theo tọa độ thế giới, chưa nhân z) ----
+  const HW = G.Const.TILE_W / 2, HH = G.Const.TILE_H / 2;
+  ME.view = null; ME.ZMAX = 2;
+  ME.fitZoom = (m, vw, vh) => Math.min(vw / ((m.w + m.h) * HW), vh / ((m.w + m.h) * HH)) * 0.95;
+  ME.fitView = (m, vw, vh) => ({ z: ME.fitZoom(m, vw, vh), x: (m.w - m.h) * HW / 2, y: (m.w + m.h) * HH / 2 });
+  ME.viewToWorld = (v, sx, sy, vw, vh) => ({ x: v.x + (sx - vw / 2) / v.z, y: v.y + (sy - vh / 2) / v.z });
+  ME.zoomAbout = function (v, f, sx, sy, vw, vh, zmin, zmax) {
+    const z = Math.max(zmin, Math.min(zmax, v.z * f)), p = ME.viewToWorld(v, sx, sy, vw, vh);
+    return { z, x: p.x - (sx - vw / 2) / z, y: p.y - (sy - vh / 2) / z };
+  };
 
   // ---- gắn vào bản đồ: áp chỉnh sửa mỗi lần nạp bản đồ; ô đi lại xét lớp chỉnh sửa trước ----
   const prevLoad = M.load;

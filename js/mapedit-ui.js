@@ -12,9 +12,12 @@
   let bar = null, menu = null, cpanel = null, pal = null, canvas = null, lastMap = null;
   S.brush = null; S.paint = null;   // brush: { kind, flip } đang cầm từ kho tài nguyên; paint: đang giữ chuột vẽ liền
   const cur = () => M.current;
-  const get = id => cur() && cur().scenery.find(o => o.eid === id);
+  const get = id => cur() && ME.get(cur(), id);
   const mouse = { x: 0, y: 0 };
-  const local = ev => { const r = canvas.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+  const zoom = () => ME.view ? ME.view.z : 1;
+  const local = ev => { const r = canvas.getBoundingClientRect(), z = zoom(); return { x: (ev.clientX - r.left) / z, y: (ev.clientY - r.top) / z }; };   // tọa độ theo khung nhìn đã thu phóng (Cam.w = rộng màn / z)
+  const mobs = () => (cur() && cur().edMobs) || [];
+  const isMob = o => !!(o && o.mob);
 
   // ---- chọn vật dưới chuột: vật đứng trước (sâu hơn) được ưu tiên; bỏ qua phần trong suốt của ảnh nếu đọc được điểm ảnh ----
   const alphaCv = {};
@@ -27,8 +30,14 @@
       return c.getContext('2d').getImageData(Math.floor(u * c.width), Math.floor((sy - b.y) / b.h * c.height), 1, 1).data[3] > 30;
     } catch (e) { return true; }   // mở bằng file:// thì không đọc được điểm ảnh: dùng khung chữ nhật
   }
+  function pickMob(sx, sy) {   // quái đã đặt: dấu tròn ở chân, tên phía trên
+    const k = 1 / Math.min(1, zoom()); let best = null, bd = Infinity;
+    for (const e of mobs()) { const c = M.toScreen(e.x, e.y, Cam), dx = Math.abs(sx - c.x), dy = sy - c.y; if (dx <= 20 * k && dy >= -46 * k && dy <= 12 * k) { const d = dx + Math.abs(dy + 16 * k); if (d < bd) { bd = d; best = e; } } }
+    return best;
+  }
   function pick(sx, sy) {
     const m = cur(); if (!m || !m.scenery) return null;
+    const mob = pickMob(sx, sy); if (mob) return mob;
     const list = (M.visibleScenery ? M.visibleScenery(Cam) : m.scenery).sort((a, b) => M.sceneDepth(b) - M.sceneDepth(a));
     let box = null;
     for (const o of list) { const b = M.sceneryBox(o, Cam); if (!b || sx < b.x || sx > b.x + b.w || sy < b.y || sy > b.y + b.h) continue; if (opaque(o, b, sx, sy)) return o; box = box || o; }
@@ -43,14 +52,27 @@
     g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke();
   }
   function cellsAt(g, o, x, y, ok) { for (const [i, j] of ME.cells(Object.assign({}, o, { x, y }))) diamond(g, i, j, ok ? 'rgba(90,220,120,.28)' : 'rgba(255,70,60,.35)', ok ? 'rgba(120,255,150,.9)' : 'rgba(255,90,80,.95)'); }
+  // dấu quái trên bản đồ lúc chỉnh sửa: vòng bãi (bán kính), chấm chân, tên theo màu bậc; thu nhỏ bản đồ thì dấu giữ cỡ trên màn hình
+  function mobMark(g, e, alpha, ring) {
+    const K = G.MobTier ? G.MobTier.TIERS[e.tier] : null, col = K ? K.color : '#fff', c = M.toScreen(e.x, e.y, Cam), k = 1 / Math.min(1, zoom());
+    g.save(); g.globalAlpha = alpha == null ? 1 : alpha;
+    if (e.r > 0) { g.beginPath(); g.ellipse(c.x, c.y, (e.r + 0.5) * HW * 2, (e.r + 0.5) * HH * 2, 0, 0, 7); g.fillStyle = e.tier === 'thuong' ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.1)'; g.fill(); g.setLineDash([6 * k, 5 * k]); g.lineWidth = 1.5 * k; g.strokeStyle = col; g.stroke(); g.setLineDash([]); }
+    g.beginPath(); g.ellipse(c.x, c.y, 12 * k, 6 * k, 0, 0, 7); g.fillStyle = col; g.globalAlpha *= 0.55; g.fill(); g.globalAlpha = alpha == null ? 1 : alpha;
+    g.lineWidth = (ring ? 3 : 1.5) * k; g.strokeStyle = ring || 'rgba(0,0,0,.8)'; g.stroke();
+    g.font = `bold ${Math.round(12 * k)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineWidth = 3 * k; g.strokeStyle = 'rgba(0,0,0,.9)';
+    const t = G.MobTier ? G.MobTier.nameOf(e.mob, e.tier) + (e.tier === 'thuong' && e.n > 1 ? ' ×' + e.n : '') : e.mob; g.strokeText(t, c.x, c.y - 10 * k); g.fillStyle = col; g.fillText(t, c.x, c.y - 10 * k);
+    g.restore();
+  }
   function ghost(g, o, x, y, ok) {
+    if (isMob(o)) { mobMark(g, Object.assign({}, o, { x, y }), 0.6, ok ? null : '#ff5a4a'); return; }
     g.save(); g.globalAlpha = 0.55; M.drawScenery(g, Object.assign({}, o, { x, y }), Cam); g.restore();
     if (!ok) { const b = M.sceneryBox(Object.assign({}, o, { x, y }), Cam); if (b) { g.save(); g.strokeStyle = 'rgba(255,80,70,.9)'; g.setLineDash([5, 4]); g.lineWidth = 2; g.strokeRect(b.x, b.y, b.w, b.h); g.restore(); } }
   }
-  function outline(g, o, color) { const b = M.sceneryBox(o, Cam); if (!b) return; g.save(); g.strokeStyle = color; g.lineWidth = 2; g.shadowColor = color; g.shadowBlur = 8; g.strokeRect(b.x, b.y, b.w, b.h); g.restore(); }
+  function outline(g, o, color) { if (isMob(o)) { mobMark(g, o, 1, color); return; } const b = M.sceneryBox(o, Cam); if (!b) return; g.save(); g.strokeStyle = color; g.lineWidth = 2; g.shadowColor = color; g.shadowBlur = 8; g.strokeRect(b.x, b.y, b.w, b.h); g.restore(); }
   ME.draw = function (g) {
     const m = cur(); if (!m) return;
-    if (m !== lastMap) { lastMap = m; S.sel = null; if (S.mode !== 'place') S.mode = null; closeMenu(); closeCopy(); if (pal) fillPal(); updateBar(); }
+    if (m !== lastMap) { lastMap = m; ME.view = null; S.sel = null; if (S.mode !== 'place') S.mode = null; closeMenu(); closeCopy(); if (pal) fillPal(); updateBar(); }
+    for (const e of mobs()) mobMark(g, e, 0.95);
     if (S.mode === 'place' && S.brush) { const t0 = ME.template(S.brush.kind); if (t0) { const o = Object.assign(t0, { flip: S.brush.flip, rot: S.brush.rot || 0 }), t = anchorAt(o, mouse.x, mouse.y), ok = ME.canPlace(m, o, t.x, t.y).ok; cellsAt(g, o, t.x, t.y, ok); ghost(g, o, t.x, t.y, ok); } return; }
     if (S.hover && S.hover !== S.sel && !S.mode) outline(g, S.hover, 'rgba(255,240,170,.7)');
     const o = S.sel && get(S.sel); if (!o) return;
@@ -66,6 +88,7 @@
   ME.mouseDown = function (ev) {
     if (!canvas) canvas = document.getElementById('game');
     closeMenu(); const q = local(ev); mouse.x = q.x; mouse.y = q.y; const m = cur(); if (!m) return;
+    if (ev.button === 1 || (ev.button === 0 && space)) { const v = ME.view || (ME.view = { z: 1, x: Cam.x, y: Cam.y }); pan = { sx: ev.clientX, sy: ev.clientY, x: v.x, y: v.y }; ev.preventDefault(); return; }   // dời khung nhìn
     if (ev.button !== 0) return;
     if (S.mode === 'move') { const o = get(S.sel), t = anchorAt(o, q.x, q.y), r = ME.move(m, o.eid, t.x, t.y); if (r.ok) { S.mode = null; say('Đã dời vật.', '#7be07b'); updateBar(); } else say('Không đặt được: chỗ đó đã có vật hoặc là núi, nước, NPC, cổng.', '#ff6a5a'); return; }
     if (S.mode === 'copy') return;
@@ -74,7 +97,9 @@
     if (o) { const t = M.toTile(q.x, q.y, Cam); S.drag = { sx: q.x, sy: q.y, ox: t.x - o.x, oy: t.y - o.y, moving: false }; }
   };
   function onMove(ev) {
-    if (!ME.on || !canvas) return; const q = local(ev); mouse.x = q.x; mouse.y = q.y;
+    if (!ME.on || !canvas) return;
+    if (pan && ME.view) { const z = ME.view.z; ME.view.x = pan.x - (ev.clientX - pan.sx) / z; ME.view.y = pan.y - (ev.clientY - pan.sy) / z; return; }
+    const q = local(ev); mouse.x = q.x; mouse.y = q.y;
     if (S.paint && S.mode === 'place') { paintAt(q.x, q.y); return; }
     if (S.drag) { if (!S.drag.moving && Math.hypot(q.x - S.drag.sx, q.y - S.drag.sy) > 6) S.drag.moving = true;
       if (S.drag.moving) { const t = M.toTile(q.x, q.y, Cam); S.drag.tx = t.x - S.drag.ox; S.drag.ty = t.y - S.drag.oy; } return; }
@@ -83,10 +108,12 @@
   // đặt vật đang cầm tại chỗ chuột; giữ chuột kéo thì đặt liền theo nét (cả nét là một bước hoàn tác)
   function paintAt(sx, sy) {
     const m = cur(), p = S.paint, b = S.brush; if (!m || !p || !b) return; const t0 = ME.template(b.kind); if (!t0) return;
+    if (t0.mob && p.n > 0) return;   // quái: mỗi lần nhấp đặt một chỗ (một bãi / một boss)
     const t = anchorAt(t0, sx, sy), k = t.x + ',' + t.y; if (p.last === k) return; p.last = k;
-    const r = ME.place(m, b.kind, t.x, t.y, { flip: b.flip, rot: b.rot, join: p.n > 0 }); if (r.ok) { p.n++; updateBar(); } else if (!p.n && !p.warned) { p.warned = true; say('Không đặt được: chỗ đó đã có vật hoặc là núi, nước, NPC, cổng.', '#ff6a5a'); }
+    const r = ME.place(m, b.kind, t.x, t.y, { flip: b.flip, rot: b.rot, join: p.n > 0 && !t0.mob, n: PF.n, r: PF.r }); if (r.ok) { p.n++; updateBar(); } else if (!p.n && !p.warned) { p.warned = true; say(t0.mob ? 'Không đặt quái được: chỗ đó là núi, nước, chân nhà hoặc trong khu an toàn.' : 'Không đặt được: chỗ đó đã có vật hoặc là núi, nước, NPC, cổng.', '#ff6a5a'); }
   }
   function onUp() {
+    if (pan) { pan = null; return; }
     if (S.paint) { S.paint = null; return; }
     const d = S.drag; S.drag = null; if (!d || !d.moving || !ME.on) return;
     const m = cur(), o = get(S.sel); if (!o) return;
@@ -102,6 +129,8 @@
     S.sel = o.eid; updateBar(); openMenu(ev.clientX, ev.clientY, o);
   };
   ME.key = function (e) {
+    if (e.code === 'Space' && document.activeElement === document.body) { space = true; if (canvas) canvas.style.cursor = 'grab'; e.preventDefault(); return true; }   // giữ Space + kéo: dời khung nhìn
+    if (e.code === 'Digit0' && !e.ctrlKey && document.activeElement === document.body) { ME.view = null; updateBar(); return true; }
     if (e.key === 'Escape') { if (rpanel) { closeRot(); return true; } if (menu) closeMenu(); else if (S.mode === 'copy') closeCopy(); else if (S.mode === 'place') stopBrush(); else if (S.mode) S.mode = null; else S.sel = null; updateBar(); return true; }
     if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.ctrlKey && !e.metaKey && document.activeElement === document.body) { turn((e.code === 'KeyE' ? 1 : -1) * (e.shiftKey ? 15 : 1)); return true; }
     if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && document.activeElement === document.body) { if (S.mode === 'place' && S.brush) { S.brush.flip = !S.brush.flip; syncPal(); } else if (S.sel && !S.mode) doFlip(); return true; }
@@ -113,21 +142,22 @@
   // ---- menu chuột phải ----
   // dữ liệu vật chỉ có mã không dấu: ghi nhóm (theo tag) kèm mã cho dễ nhận
   const GROUP = { b: 'Công trình', t: 'Cây cỏ', p: 'Đồ vật', f: 'Cảnh nước', w: 'Tường', g: 'Cổng' };
-  const NAME = o => { const a = G.Data.Props && G.Data.Props[o.kind], grp = o.ground ? 'Mảng nền' : a ? GROUP[a.tag] || 'Vật' : 'Cảnh'; return grp + ' · ' + o.kind.replace(/^[a-z0-9]+_/, '').replace(/_/g, ' '); };
+  const NAME = o => { if (isMob(o)) { const K = G.MobTier.TIERS[o.tier]; return K.label + ' · ' + G.MobTier.nameOf(o.mob, o.tier) + (o.tier === 'thuong' ? ` · ${o.n} con, bán kính ${o.r} ô` : ''); } const a = G.Data.Props && G.Data.Props[o.kind], grp = o.ground ? 'Mảng nền' : a ? GROUP[a.tag] || 'Vật' : 'Cảnh'; return grp + ' · ' + o.kind.replace(/^[a-z0-9]+_/, '').replace(/_/g, ' '); };
   function openMenu(x, y, o) {
     menu = el('div', 'medmenu frame', document.body); el('div', 'mt', menu, NAME(o));
     const item = (t, f) => { const b = el('button', 'mi', menu, t); b.onclick = () => { closeMenu(); f(); }; };
-    item('🗑 Xóa', doDel); item('✥ Di chuyển', () => { S.mode = 'move'; updateBar(); }); item('⧉ Sao chép…', openCopy); item('⇋ Lật ngang (F)', doFlip); item('⟳ Xoay… (Q / E)', openRot);
+    item('🗑 Xóa', doDel); item('✥ Di chuyển', () => { S.mode = 'move'; updateBar(); }); item('⧉ Sao chép…', openCopy); if (!isMob(o)) { item('⇋ Lật ngang (F)', doFlip); item('⟳ Xoay… (Q / E)', openRot); }
     menu.style.left = Math.min(x, innerWidth - 170) + 'px'; menu.style.top = Math.min(y, innerHeight - 140) + 'px';
   }
   function closeMenu() { if (menu) { menu.remove(); menu = null; } }
   function doDel() { const m = cur(), o = get(S.sel); if (!o) return; ME.del(m, o.eid); S.sel = null; say('Đã xóa. Ctrl+Z để hoàn tác.', '#ffd24a'); updateBar(); }
   // xoay: vật đang cầm (kho tài nguyên) hoặc vật đang chọn; Q/E từng 1°, giữ Shift 15°
   function turn(d) {
+    if ((S.mode === 'place' && S.brush && /^mob:/.test(S.brush.kind)) || isMob(get(S.sel))) return;
     if (S.mode === 'place' && S.brush) { S.brush.rot = ME.deg((S.brush.rot || 0) + d); syncPal(); return; }
     const m = cur(), o = get(S.sel); if (!o || S.mode) return; ME.rotate(m, o.eid, (o.rot || 0) + d); syncRot(); updateBar();
   }
-  let rpanel = null;
+  let rpanel = null, space = false, pan = null;
   function syncRot() { if (!rpanel) return; const o = get(S.sel); if (!o) return closeRot(); const v = o.rot || 0; for (const i of rpanel.querySelectorAll('input')) if (document.activeElement !== i || i.type === 'range') i.value = v; }
   function closeRot() { if (rpanel) { rpanel.remove(); rpanel = null; } }
   function openRot() {
@@ -140,7 +170,7 @@
     const z = el('button', 'gbtn sm', bt, '0°'), x = el('button', 'gbtn sm', bt, 'Xong'); z.onclick = () => set(0); x.onclick = closeRot;
     el('div', 'note', rpanel, 'Xoay ảnh vật quanh chân đế. Ô nền chiếm không đổi. Q / E: xoay 1°, giữ Shift: 15°.');
   }
-  function doFlip() { const m = cur(), o = get(S.sel); if (!o) return; ME.flip(m, o.eid); updateBar(); }
+  function doFlip() { const m = cur(), o = get(S.sel); if (!o || isMob(o)) return; ME.flip(m, o.eid); updateBar(); }
   function doUndo() { const m = cur(); if (m && ME.undo(m)) { if (S.sel && !get(S.sel)) S.sel = null; if (S.mode === 'copy') replan(); say('Đã hoàn tác.', '#7be07b'); } else say('Không còn gì để hoàn tác.', '#ffd24a'); updateBar(); }
 
   // ---- bảng sao chép ----
@@ -182,7 +212,7 @@
   function closeCopy() { if (cpanel) { cpanel.remove(); cpanel = null; } if (S.mode === 'copy') S.mode = null; S.plan = null; }
 
   // ---- kho tài nguyên: mọi vật có sẵn trong game, chọn một món rồi nhấp lên bản đồ để đặt ----
-  const PF = { q: '', g: '', here: false };
+  const PF = { q: '', g: '', here: false, tier: '', band: '', n: 6, r: 4 };   // tier / band: lọc quái theo bậc và cấp; n / r: số con và bán kính bãi quái thường
   function stopBrush() { S.brush = null; S.paint = null; if (S.mode === 'place') S.mode = null; syncPal(); updateBar(); }
   function syncPal() {
     if (!pal) return; for (const c of pal.querySelectorAll('.pc')) c.classList.toggle('on', !!S.brush && c.dataset.k === S.brush.kind);
@@ -192,14 +222,38 @@
   }
   function fillPal() {
     if (!pal) return; const grid = pal.querySelector('.pgrid'); grid.textContent = '';
-    const q = PF.q.trim().toLowerCase(), list = ME.catalog(cur()).filter(c => (!PF.g || c.group === PF.g) && (!PF.here || c.here) && (!q || (c.name + ' ' + c.kind).toLowerCase().includes(q)));
-    list.sort((a, b) => (b.here - a.here) || a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+    const q = PF.q.trim().toLowerCase(), list = ME.catalog(cur()).filter(c => (!PF.g || c.group === PF.g) && (!PF.here || c.here) && (!q || (c.name + ' ' + c.kind).toLowerCase().includes(q))
+      && (!c.mob || ((!PF.tier || c.tier === PF.tier) && (!PF.band || c.band === PF.band))));
+    const TO = { thuong: 0, boss: 1, tg: 2 };
+    list.sort((a, b) => (b.here - a.here) || (!!a.mob - !!b.mob) || (a.mob ? TO[a.tier] - TO[b.tier] || a.level - b.level : 0) || a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+    for (const r of pal.querySelectorAll('.pmob')) r.style.display = PF.g === 'm' ? '' : 'none';
+    const thumbs = [];
     for (const c of list) {
+      if (c.mob) {   // quái: hình nhân vật vẽ thẳng lên ô, tên màu theo bậc
+        const d = el('div', 'pc mob' + (c.here ? ' here' : ''), grid); d.dataset.k = c.kind; d.title = `${c.tierLabel} · ${c.name} · hệ ${c.element}${c.tier === 'tg' ? ' · dùng chiêu ' + ((G.Data.Sects[G.Data.WorldBosses[c.mob].sect] || {}).name || '') : ''}`;
+        const cv = el('canvas', '', d); cv.width = 132; cv.height = 104; thumbs.push([cv, c]); const sp = el('span', '', d, c.name); sp.style.color = c.color;
+        if (c.tier !== 'thuong') el('b', 'pt', d, c.tier === 'tg' ? 'BOSS TG' : 'BOSS').style.color = c.color;
+        d.onclick = () => { if (S.brush && S.brush.kind === c.kind) return stopBrush(); closeCopy(); S.sel = null; S.brush = { kind: c.kind, flip: false, rot: 0 }; S.mode = 'place'; syncPal(); updateBar(); };
+        continue;
+      }
       const d = el('div', 'pc' + (c.here ? ' here' : ''), grid); d.dataset.k = c.kind; d.title = `${c.name} — ${ME.GROUPS[c.group]} · nền ${c.fp ? c.fp + '×' + c.fp + ' ô (chặn đường)' : 'không chặn'}${c.here ? ' · có ở bản đồ này' : ''}`;
       const im = el('img', '', d); im.loading = 'lazy'; im.src = c.src; im.draggable = false; el('span', '', d, c.name);
       d.onclick = () => { if (S.brush && S.brush.kind === c.kind) return stopBrush(); closeCopy(); S.sel = null; S.brush = { kind: c.kind, flip: false, rot: S.brush ? S.brush.rot || 0 : 0 }; S.mode = 'place'; syncPal(); updateBar(); };
     }
     pal.querySelector('.pn').textContent = list.length + ' vật'; syncPal();
+    drawThumbs(thumbs); if (thumbs.length) setTimeout(() => { if (pal && pal.isConnected) drawThumbs(thumbs); }, 1500);   // ảnh quái tải xong thì vẽ lại
+  }
+  // hình quái trong kho: dựng một con quái giả rồi vẽ bằng chính hàm vẽ của game
+  function drawThumbs(list) {
+    const R = G.Render, T = G.MobTier; if (!R || !T) return;
+    for (const [cv, c] of list) {
+      if (!cv.isConnected) continue; const def = T.def(c.mob, c.tier); if (!def) continue;
+      if (G.AnimalSprites && G.AnimalSprites.load) try { G.AnimalSprites.load(c.mob); } catch (e) { /* bỏ qua */ }
+      const e = new G.Entities.Monster(def, 0, 0); e.tier = c.tier; if (c.tier === 'tg') e.isWorldBoss = true; e.facing = Math.PI / 4;
+      const k = (c.tier === 'tg' ? 0.9 : 1.15) / T.TIERS[c.tier].scale, g = cv.getContext('2d'), cw = cv.width / k, ch = cv.height / k;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(k, 0, 0, k, 0, 0);
+      try { R.drawEntity(g, e, { x: 0, y: HH - ch / 2 + 9 / k, w: cw, h: ch }, { noPlate: true }); } catch (err) { /* vẽ hỏng thì để trống */ }   // chân quái ở giữa, sát đáy ô
+    }
   }
   function openPal() {
     if (pal) return; pal = el('div', 'medpal frame', document.body);
@@ -207,6 +261,11 @@
     const r1 = el('div', 'prow', pal), qi = el('input', '', r1); qi.placeholder = 'Tìm: nha, tre, den da, cay...'; qi.value = PF.q; qi.oninput = () => { PF.q = qi.value; fillPal(); };
     qi.onkeydown = e => e.stopPropagation();
     const gs = el('select', '', r1); for (const [k, v] of [['', 'Mọi nhóm']].concat(Object.entries(ME.GROUPS))) { const o = el('option', '', gs, v); o.value = k; } gs.value = PF.g; gs.onchange = () => { PF.g = gs.value; fillPal(); };
+    const rm = el('div', 'prow pmob', pal), ts = el('select', '', rm), bs = el('select', '', rm);   // lọc quái: bậc, cấp; số con và bán kính bãi quái thường
+    for (const [k, v] of [['', 'Mọi loại'], ['thuong', 'Quái thường'], ['boss', 'Boss'], ['tg', 'Boss thế giới']]) { const o = el('option', '', ts, v); o.value = k; } ts.value = PF.tier; ts.onchange = () => { PF.tier = ts.value; fillPal(); };
+    for (const [k, v] of [['', 'Mọi cấp']].concat(G.MobTier ? G.MobTier.BANDS.map(b => [b, 'Cấp ' + b]) : [])) { const o = el('option', '', bs, v); o.value = k; } bs.value = PF.band; bs.onchange = () => { PF.band = bs.value; fillPal(); };
+    const rn = el('div', 'prow pmob', pal); el('span', '', rn, 'Bãi quái thường: số con'); const ni = el('input', 'cn', rn); el('span', '', rn, 'bán kính'); const ri = el('input', 'cn', rn);
+    for (const [i, key, lo, hi] of [[ni, 'n', 1, 40], [ri, 'r', 0, 20]]) { i.type = 'number'; i.min = lo; i.max = hi; i.value = PF[key]; i.onchange = () => { PF[key] = Math.max(lo, Math.min(hi, Math.floor(+i.value || lo))); i.value = PF[key]; }; i.onkeydown = e => e.stopPropagation(); }
     const r2 = el('label', 'prow ph', pal), cb = el('input', '', r2); cb.type = 'checkbox'; cb.checked = PF.here; el('span', '', r2, 'Chỉ vật có ở bản đồ này (hợp khí hậu vùng)'); cb.onchange = () => { PF.here = cb.checked; fillPal(); };
     el('div', 'pgrid', pal);
     const r4 = el('div', 'prow prot', pal); el('span', '', r4, 'Xoay'); const pr = el('input', '', r4), pn = el('input', 'cn', r4); pr.type = 'range'; pn.type = 'number';
@@ -228,11 +287,11 @@
   // ---- thanh công cụ ----
   function updateBar() {
     if (!bar) return; const m = cur(), n = m ? ME.ops(m.id).length : 0;
-    bar.querySelector('.bt').textContent = `✏️ Chỉnh sửa bản đồ: ${m ? m.name : ''}` + (n ? ` · ${n} thay đổi` : '');
+    bar.querySelector('.bt').textContent = `✏️ Chỉnh sửa bản đồ: ${m ? m.name : ''}` + (n ? ` · ${n} thay đổi` : '') + ` · thu phóng ${Math.round(zoom() * 1000) / 10}%`;
     bar.querySelector('.bh').textContent = S.mode === 'place' ? 'Đặt vật: nhấp chuột trái để đặt · giữ và kéo để đặt liền nhiều vật · F: lật ngang · Q / E: xoay (Shift: 15°) · chuột phải / Esc: thôi cầm'
       : S.mode === 'move' ? 'Di chuyển: nhấp chuột trái vào chỗ muốn thả · chuột phải / Esc để hủy'
       : S.mode === 'copy' ? 'Sao chép: chỉnh trong bảng, xem trước mờ trên bản đồ (xanh = đặt được, đỏ = bỏ qua)'
-      : 'Chuột trái: chọn vật · giữ và kéo: dời vật · chuột phải vào vật: Xóa / Di chuyển / Sao chép · Q / E: xoay · F: lật · Delete: xóa · Ctrl+Z: hoàn tác';
+      : 'Chuột trái: chọn vật · giữ và kéo: dời vật · chuột phải vào vật: Xóa / Di chuyển / Sao chép · Q / E: xoay · F: lật · Delete: xóa · Ctrl+Z: hoàn tác · Lăn chuột: phóng to / thu nhỏ · giữ Space hoặc nút giữa chuột rồi kéo: dời khung nhìn';
   }
   function exportFile() {
     const txt = ME.exportJSON(), w = el('div', 'medexp frame', document.body);
@@ -248,12 +307,22 @@
     if (ME.on) {
       bar = el('div', 'medbar frame', document.body); el('div', 'bt', bar); el('div', 'bh', bar);
       const bs = el('div', 'bb', bar), b = (t, f, tip) => { const x = el('button', 'gbtn sm', bs, t); x.onclick = f; if (tip) x.title = tip; };
-      b('🧱 Kho tài nguyên', togglePal, 'Chọn vật có sẵn trong game để đặt lên bản đồ'); b('🗺 Toàn cảnh', () => G.Overview.toggle(), 'Xem cả bản đồ (N)'); b('↶ Hoàn tác', doUndo, 'Ctrl+Z'); b('⇩ Xuất bản đồ', exportFile, 'Tải file chỉnh sửa để đưa vào game cho mọi người');
+      b('🧱 Kho tài nguyên', togglePal, 'Chọn vật có sẵn trong game để đặt lên bản đồ'); b('🗺 Toàn cảnh', () => { const m = cur(); if (m) { ME.view = ME.fitView(m, innerWidth, innerHeight); updateBar(); } }, 'Thu nhỏ vừa cả bản đồ, vẫn sửa được (lăn chuột để phóng to lại)'); b('🎯 Về nhân vật', () => { ME.view = null; updateBar(); }, 'Cỡ thật, khung nhìn theo nhân vật (phím 0)'); b('↶ Hoàn tác', doUndo, 'Ctrl+Z'); b('⇩ Xuất bản đồ', exportFile, 'Tải file chỉnh sửa để đưa vào game cho mọi người');
       b('⟲ Khôi phục bản đồ này', () => { const m = cur(); if (m && confirm(`Bỏ mọi chỉnh sửa chưa đưa vào game của "${m.name}"?`)) { ME.resetMap(m); S.sel = null; updateBar(); say('Đã khôi phục bản đồ.', '#7be07b'); } });
       b('✕ Thoát', () => ME.toggle());
       lastMap = cur(); openPal(); updateBar(); say('Bật chỉnh sửa bản đồ.', '#7be07b');
-    } else { closeMenu(); closeCopy(); closePal(); closeRot(); if (bar) bar.remove(); bar = null; S.sel = S.hover = S.mode = S.drag = null; }
+    } else { closeMenu(); closeCopy(); closePal(); closeRot(); if (bar) bar.remove(); bar = null; S.sel = S.hover = S.mode = S.drag = null; ME.view = null; pan = null; space = false; }
   };
+  // lăn chuột: phóng to / thu nhỏ quanh điểm dưới chuột, nhỏ nhất là thấy cả bản đồ
+  function onWheel(ev) {
+    if (!ME.on || ev.target !== canvas) return; ev.preventDefault(); const m = cur(); if (!m) return;
+    const r = canvas.getBoundingClientRect(), v = ME.view || { z: 1, x: Cam.x, y: Cam.y }, zmin = Math.min(0.9, ME.fitZoom(m, r.width, r.height));
+    let nv = ME.zoomAbout(v, ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX - r.left, ev.clientY - r.top, r.width, r.height, zmin, ME.ZMAX);
+    if (Math.abs(nv.z - 1) < 0.04) nv = Object.assign(nv, { z: 1 });
+    ME.view = nv; updateBar();
+  }
+  window.addEventListener('keyup', e => { if (e.code === 'Space' && space) { space = false; if (canvas) canvas.style.cursor = ''; } });
+  window.addEventListener('wheel', e => { if (!canvas) canvas = document.getElementById('game'); onWheel(e); }, { passive: false });
   window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
   document.addEventListener('mousedown', e => { if (menu && !menu.contains(e.target)) closeMenu(); }, true);
 })();

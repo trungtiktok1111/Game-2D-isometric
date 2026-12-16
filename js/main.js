@@ -19,8 +19,11 @@
       const def = G.Data.Monsters[sp.monster]; if (!def) continue;
       for (let i = 0; i < sp.count; i++) { const t = walkableNear(sp.x + U.randInt(-4, 4), sp.y + U.randInt(-4, 4)); out.push(new G.Entities.Monster(def, t.x, t.y)); }
     }
+    if (G.MobTier) for (const e of md.edMobs || []) for (const m of G.MobTier.spawn(e, md.id)) out.push(m);   // quái đặt từ kho tài nguyên (thường / Boss / Boss thế giới)
     return out;
   }
+  // chỉnh sửa bản đồ vừa thêm / xóa / dời quái: dựng lại riêng phần quái đặt từ kho trên bản đồ đang đứng
+  M.syncEditMobs = function () { const md = G.Map.current; if (!md || md.id !== S.mapId || !G.MobTier) return; S.monsters = S.monsters.filter(m => !m.edKey); for (const e of md.edMobs || []) for (const m of G.MobTier.spawn(e, md.id)) S.monsters.push(m); };
   function mkNpc(n) {
     return { isNpc: true, npcId: n.id, name: NPCNAME[n.id] || n.id, level: 99, hp: 1, maxHp: 1, tile: { x: n.x, y: n.y }, pos: { x: n.x, y: n.y }, path: [], facing: 2, mounted: false, faction: 'Tong' };
   }
@@ -46,7 +49,7 @@
     if (G.PvP.state.active) G.PvP.stop(true); // rời chiến trường giữa chừng = bỏ cuộc
     G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
     if (G.AnimalSprites) G.AnimalSprites.preloadMap(md);
-    S.drops = []; S.monsters = spawnMonsters(md); S.npcs = (md.npcs || []).map(mkNpc);
+    S.drops = []; S.monsters = spawnMonsters(md); S.edRev = md.edRev; S.npcs = (md.npcs || []).map(mkNpc);
     G.Boss.spawn(id, true); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
     S.bots = M.online ? G.Online.remotes : md.dungeon ? [] : G.Guild.spawnBots(22, id, G.Party.members(p).map(m => m.name)); G.Party.onMapLoad(p, S); G.Chat.bind(p, S.bots, id);
     Object.assign(C.state, { target: null, wpIndex: 0, waypoints: [], deadWait: 0 }); C.ctx = S;
@@ -264,7 +267,7 @@
   }
   function resize() {
     dpr = Math.min(2, globalThis.devicePixelRatio || 1); const w = innerWidth, h = innerHeight;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; Cam.resize(w, h);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; Cam.resize(w, h); M.vw = w; M.vh = h;
   }
 
   // ---------- chiến trường HUD ----------
@@ -303,16 +306,20 @@
     if (M.online) G.Online.tickPos(dt, p);
     G.Nav.tick(dt, S); G.Party.tick(dt, S); G.Auto.tick(dt, S); G.Move.tick(p, dt, sprintOn || keysDown.has('ShiftLeft') || keysDown.has('ShiftRight')); driveByKeys(p); C.tick(dt, S); p.step(dt); C.updateMonsters(dt, S);
     if (!G.PvP.state.active) for (const b of S.bots) b.update(dt);
-    G.Boss.tick(dt, S); if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
+    G.Boss.tick(dt, S); if (G.MobTier) { if (G.Map.current.edRev !== S.edRev) { S.edRev = G.Map.current.edRev; M.syncEditMobs(); } G.MobTier.tick(dt, S); } if (G.PvP.state.active) G.PvP.tick(dt, S.bots, p);
     if (G.Map.current.battleground && !G.PvP.state.active) { bgIdle += dt; if (bgIdle >= BG_RETURN) { bgIdle = 0; loadMap('duongchau'); } } else bgIdle = 0; // hết trận: xem kết quả vài giây rồi tự về Sơn Hà Đế Đô
     G.Pets.tick(dt, S); G.Dungeon.tick(dt, S); achCheck -= dt; if (achCheck <= 0) { achCheck = 2; G.Achievements.check(p); } G.Chat.tick(dt); G.Economy.Market.tickBots(dt, p); updateAutoChip(dt); G.Skills.tick(dt, p); p.regen(dt);
     if (portalCd <= 0 && G.Map.current.portals && !(G.Map.current.dungeon && C.state.auto)) for (const pt of G.Map.current.portals) if (cheb(p.tile, pt) <= 1) { const g = G.Travel.gate(p, pt.to); if (!g.ok) { portalCd = 4; p.path = []; say(g.reason === 'level' ? `Cổng ${G.Data.Maps[pt.to].name}: cần đạt cấp ${g.need}.` : `${G.Data.Maps[pt.to].name} chỉ dành cho đệ tử ${(G.Data.Sects[g.need] || {}).name || 'môn phái'}.`, '#ffd24a'); break; } travelTo(pt.to, { x: pt.toX, y: pt.toY }); break; }
     if (mark) { mark.age += dt; if (mark.age > 0.8 || !p.path.length) mark = null; }
-    Cam.follow(p.pos, dt); H.update(p, dt, S); updateSiege(); updateDungeon(); updateCursor();
+    if (!(G.MapEdit.on && G.MapEdit.view)) Cam.follow(p.pos, dt); H.update(p, dt, S);   // chỉnh sửa bản đồ đã thu phóng / dời khung nhìn: camera đứng theo khung nhìn updateSiege(); updateDungeon(); updateCursor();
   }
+  M.ZLOW = 0.4;   // thu nhỏ hơn mức này: vẽ ảnh toàn cảnh dựng sẵn (bản đồ 900×900 có hàng chục nghìn vật, vẽ từng cái không nổi)
   function render(dt) {
+    const v = G.MapEdit.on && G.MapEdit.view, z = v ? v.z : 1;
+    Cam.w = (M.vw || Cam.w) / z; Cam.h = (M.vh || Cam.h) / z; if (v) { Cam.x = v.x; Cam.y = v.y; }
     const w = Cam.w, h = Cam.h, p = S.player, md = G.Map.current;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.setTransform(dpr * z, 0, 0, dpr * z, 0, 0);
+    if (z < M.ZLOW) return renderFar(g, w, h, p, md);
     const sky = md.theme === 'sand' ? ['#dec796', '#b69b71']
       : md.theme === 'snow' ? ['#e2ebeb', '#9cb6c5']
       : md.theme === 'lava' ? ['#514445', '#2b282e']
@@ -338,7 +345,16 @@
       else R.drawEntity(g, e, Cam, e.isBot && e.state === 'fight' ? { fight: true } : undefined);
     }
     if (G.MapEdit.on) G.MapEdit.draw(g);   // khung chọn, ô nền chiếm, vật mờ xem trước
-    G.FX.draw(g, Cam, dt); R.drawFx(g, Cam, dt); g.restore(); R.drawPetals(g, w, h, dt, G.Map.safeAt(p.tile));
+    G.FX.draw(g, Cam, dt); R.drawFx(g, Cam, dt); g.restore(); if (z === 1) R.drawPetals(g, w, h, dt, G.Map.safeAt(p.tile));
+  }
+  function renderFar(g, w, h, p, md) {
+    g.fillStyle = '#0b0906'; g.fillRect(0, 0, w, h);
+    const sc = G.Map.sceneBitmap(); if (sc) { g.imageSmoothingEnabled = true; g.drawImage(sc.cv, sc.minX - Cam.x + w / 2, -Cam.y + h / 2, sc.cv.width / sc.S, sc.cv.height / sc.S); }
+    const k = w / (M.vw || w), dot = (x, y, r, col) => { const q = G.Map.toScreen(x, y, Cam); g.beginPath(); g.arc(q.x, q.y, r * k, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 1.5 * k; g.strokeStyle = '#000'; g.stroke(); };
+    for (const pt of md.portals || []) dot(pt.x, pt.y, 6, '#6ab0ff');
+    for (const n of S.npcs) dot(n.tile.x, n.tile.y, 3.5, '#ffe14a');
+    if (G.MapEdit.on) G.MapEdit.draw(g);
+    dot(p.pos.x - 0.5, p.pos.y - 0.5, 6, '#e8281c');
   }
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;

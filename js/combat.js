@@ -176,7 +176,7 @@
       if (near) { approach(p, near.tile, s); return; }
     }
     if (!s.waypoints.length) { // không có waypoint: tự đi tìm con quái còn sống gần nhất trên bản đồ
-      const ign = s.ignore || {}, inDungeon = !!(G.Map.current && G.Map.current.dungeon), live = ctx.monsters.filter(m => m.state !== 'dead' && (!m.isBoss || inDungeon) && !ign[m.def && m.def.id]); // trong phó bản, trùm là mục tiêu cuối nên tự đi tìm; boss thế giới thì không
+      const ign = s.ignore || {}, inDungeon = !!(G.Map.current && G.Map.current.dungeon), live = ctx.monsters.filter(m => m.state !== 'dead' && (!m.isBoss || inDungeon) && !m.isWorldBoss && !ign[m.def && m.def.id]); // trong phó bản, trùm là mục tiêu cuối nên tự đi tìm; boss thế giới thì không
       if (live.length) { const near = live.reduce((a, b) => dist(a.tile, p.tile) <= dist(b.tile, p.tile) ? a : b); approach(p, near.tile, s); }
       return;
     }

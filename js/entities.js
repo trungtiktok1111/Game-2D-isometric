@@ -68,7 +68,7 @@
     takeDamage(n) {
       if (this.state === 'dead') return false;
       this.hp -= n; this.provoked = true;
-      if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; this.respawnIn = G.Balance.RESPAWN_MOB; this.path = []; return true; }
+      if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; this.respawnIn = this.respawnSec || G.Balance.RESPAWN_MOB; this.path = []; return true; }
       return false;
     }
     update(dt, playerTile) {

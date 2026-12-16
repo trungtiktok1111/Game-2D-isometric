@@ -13,7 +13,7 @@
     const mx = maxHpOf(e) || 1, hpRatio = clamp(e.hp / mx, 0, 1);
     let color = '#7be07b', title = '';
     if (e.isPlayer) { color = '#d98bff'; title = (G.Guild.titleFor(e) || 'Tự Do'); }
-    else if (e.isMonster) { color = e.isBoss ? '#ff6a5a' : '#e8e8e8'; title = e.isBoss ? 'Thủ Lĩnh' : 'Quái'; }
+    else if (e.isMonster) { const K = e.tier && G.MobTier && G.MobTier.TIERS[e.tier]; color = e.isBoss ? '#ff6a5a' : K ? K.color : '#e8e8e8'; title = e.isBoss ? 'Thủ Lĩnh' : K ? K.title : 'Quái'; }   // quái đặt từ kho: thường trắng, Boss xanh lục, Boss thế giới vàng kim
     else if (e.isNpc) { color = '#ffd24a'; title = 'NPC'; }
     else {
       title = G.Guild.titleFor(e) || (e.faction === 'Kim' ? 'Kim Quốc' : 'Tống Quốc');
@@ -96,10 +96,10 @@
       ctx.restore();
       if (painted) return;
     }
-    const look = m.isBoss ? (R.BOSSLOOKS[m.def.id] || BOSSLOOK) : R.HUMAN_MONSTERS[m.def.id];
+    const look = m.isBoss ? (R.BOSSLOOKS[m.def.id] || BOSSLOOK) : R.HUMAN_MONSTERS[m.def.id] || m.def.look;   // def.look: Boss thế giới (js/mobtier.js)
     if (look) {
       Figure.human(ctx, look, V, st.name === 'die' ? { name: 'idle', p: 0 } : st, t);
-      if (m.isBoss) { ctx.fillStyle = look.glow || '#ff6a2a'; ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(-9, -46); ctx.lineTo(-3, -40); ctx.lineTo(0, -48); ctx.lineTo(3, -40); ctx.lineTo(9, -46); ctx.lineTo(6, -38); ctx.closePath(); ctx.fill(); }
+      if (m.isBoss || m.isWorldBoss) { ctx.fillStyle = look.glow || '#ff6a2a'; ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(-9, -46); ctx.lineTo(-3, -40); ctx.lineTo(0, -48); ctx.lineTo(3, -40); ctx.lineTo(9, -46); ctx.lineTo(6, -38); ctx.closePath(); ctx.fill(); }
       return;
     }
     Figure.beast(ctx, m.def.id, V, st, t);
@@ -118,7 +118,8 @@
   // Độ cao của khối bảng tên (tính từ chân): tên nằm HẲN TRÊN ĐẦU, không che nhân vật. Khối cao ~20 px tính xuống từ mốc này, nên mốc = chiều cao thân + 24.
   R.nameTop = function (e, sprite) {
     if (e.isBoss) return 200;
-    if (e.isMonster) return G.AnimalSprites && G.AnimalSprites.has(e.def.id) ? 92 : (R.HUMAN_MONSTERS && R.HUMAN_MONSTERS[e.def.id] ? 96 : 70);
+    if (e.isWorldBoss) return 132;   // Boss thế giới: hình người phóng to, tên ngay trên đầu
+    if (e.isMonster) { const h = G.AnimalSprites && G.AnimalSprites.has(e.def.id) ? 92 : ((R.HUMAN_MONSTERS && R.HUMAN_MONSTERS[e.def.id]) || e.def.look ? 96 : 70), k = e.tier && G.MobTier ? G.MobTier.TIERS[e.tier].scale : 1; return Math.round((h - 24) * k + 24); }   // Boss / Boss thế giới to hơn: tên nâng theo
     if (e.isNpc) return sprite ? 100 : 82;
     return sprite ? (e.mounted ? 106 : 100) : (e.mounted ? 105 : 82);
   };
@@ -142,12 +143,12 @@
     // Người chơi, bot, quái và thú cưỡi vẫn dùng hướng di chuyển thật.
     const dir = e.isNpc ? 2 : Anim.dirOf(e.facing), V = Anim.view(dir), off = Anim.offset(e);
     const skin = G.Sprites.skinFor(e), sprite = skin && (G.Sprites.ready(skin) || (G.Sprites.load(skin), false)) ? skin : null;
-    const sc = e.isBoss ? 2.2 : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
+    const sc = e.isBoss ? 2.2 : e.tier && G.MobTier ? G.MobTier.TIERS[e.tier].scale : 1, look = e.isMonster ? null : Anim.look(e), seed = (e.name ? Anim.strHash(e.name) % 7 : 0), lung = Anim.lunge(st), lv = Anim.dirVec(dir);
     const body = c => {
       c.save(); c.translate(lv.x * lung, lv.y * lung * 0.5 - (e.leapH || 0)); c.scale(V.flip * sc, sc);
       const animalSkin = e.isMonster && G.AnimalSprites && G.AnimalSprites.has(e.def.id);
       const animalRun = animalSkin && st.name === 'walk';
-      const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !animalRun && (animalSkin || !(e.isBoss || R.HUMAN_MONSTERS[e.def.id])) ? Figure.bodyXform(c, st, dir, t, seed) : 1);
+      const alpha = st.name === 'die' ? Figure.bodyXform(c, st, dir, t, seed) : (e.isMonster && !animalRun && (animalSkin || !(e.isBoss || R.HUMAN_MONSTERS[e.def.id] || e.def.look)) ? Figure.bodyXform(c, st, dir, t, seed) : 1);
       if (alpha < 1) c.globalAlpha = alpha;
       if (e.isNpc && e.npcId === 'ruong_chua_do') drawChest(c, t);
       else if (e.isMonster) drawMonster(c, e, st, V, dir, t);
@@ -175,7 +176,7 @@
       fc.globalCompositeOperation = 'source-atop'; fc.fillStyle = `rgba(255,255,255,${0.8 * (1 - st.p / 0.7)})`; fc.fillRect(-110, -200, 220, 260); ctx.drawImage(flashCv, -110, -200);
     } else body(ctx);
     ctx.restore();
-    if (st.name === 'die') return;
+    if (st.name === 'die' || o.noPlate) return;   // noPlate: hình quái trong kho tài nguyên (không tên)
     // Keep the scene readable in crowded towns and monster fields.
     // Distant actors still render; only their floating two-line labels disappear.
     const viewer = G.Main && G.Main.state && G.Main.state.player;
