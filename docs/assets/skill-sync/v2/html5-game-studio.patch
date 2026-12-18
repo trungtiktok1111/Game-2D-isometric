@@ -1,0 +1,77 @@
+diff --git a/SKILL.md b/SKILL.md
+index 57c879c..2850e57 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -106,6 +106,12 @@ Không được tuyên bố "đã đọc toàn bộ Studio" nếu chỉ đọc m
+ - **Quyết định lớn** (luật chính, kiểu điều khiển, phong cách hình, cách thưởng, nơi phát hành): đưa 2 đến 4 phương án, mỗi phương án một dòng ưu một dòng nhược, nêu phương án đề xuất, để người dùng chọn. Việc nhỏ tự quyết và báo lại.
+ - Luật trong GDD và code lệch nhau thì sửa cho khớp và báo rõ.
+ 
++## Hợp đồng tích hợp tài nguyên isometric/2.5D — V2
++
++- Khi dự án dùng sprite isometric/2.5D, đọc bắt buộc [references/isometric-asset-integration-v2.md](references/isometric-asset-integration-v2.md) và phối hợp skill Isometric Game Asset Artist nếu sử dụng. Đọc AGENTS.md, manifest và chuẩn asset/collision trong repo dự án (ASSET-COLLISION-V2 nếu dự án có); project quyết định lưới, camera, tỷ lệ, lớp và dữ liệu, không nhập game-specific defaults vào Studio.
++- Giữ ảnh và hình học độc lập: đo pivot/footprint/shape trong tọa độ mặt đất; explicit geometry đã duyệt ưu tiên hơn suy từ alpha. Không đục vùng chặn để mở đường đến NPC/cổng/spawn, không tự nối tường. Cùng transform/state/layer và dữ liệu cho editor/runtime/overlay; không xoay ảnh phẳng để giả hướng isometric. Chỉ xác nhận runtime sau test. Phân biệt nguồn 3×, kích thước đích và runtime zoom; không giả độ nét bằng upscale.
++- Kiểm va chạm toàn đoạn dịch chuyển, clearance từng loại tác nhân, đường đi dự phòng đã kiểm an toàn, cửa động, nhiều tầng có surface/connection rõ ràng; không tự mở chặn hoặc xuyên vật nếu path/refinement lỗi. Không tuyên bố có chức năng vì tài liệu đã cập nhật. Lập Test ID và evidence theo chuẩn mới, giữ adapter dữ liệu cũ và chạy hồi quy trước sửa trực tiếp game đang chạy.
++
+ ## Chuẩn di chuyển và va chạm theo mặt đường
+ 
+ Áp dụng phần tương ứng cho game có nhân vật đi tự do trên bản đồ. Quy tắc làn phải áp dụng cho chế độ bấm để tự đi trên đường có tim và hai lề. Với địa hình mở, lối một người hoặc thể loại không có cơ chế này, dùng quy tắc điều hướng phù hợp và ghi lý do trong GDD.
+diff --git a/references/asset-animation/README_VI.md b/references/asset-animation/README_VI.md
+index 53c2a32..3a420af 100644
+--- a/references/asset-animation/README_VI.md
++++ b/references/asset-animation/README_VI.md
+@@ -2,6 +2,8 @@
+ 
+ Lớp xuyên SYS-01/03/05/06/07/10/11/12. Kế thừa Asset Manifest, Art Bible, GDD Master, Content Depth và CGCP; không thay thế chúng. Không đưa roster, hình, chỉ số hay mã gameplay đặc thù vào Studio. Chỉ kích hoạt các clip và hướng mà GDD/camera cần; game tĩnh không bắt buộc có nhân vật, rig hoặc hoạt ảnh di chuyển.
+ 
++Với thế giới sprite isometric/2.5D, đọc thêm [hợp đồng tích hợp V2](../isometric-asset-integration-v2.md) trước sản xuất/duyệt: khóa hình học chân trước khi vẽ, explicit collision và pivot đã đo, master và export theo render bounds, lớp/tầng, state và evidence runtime. V2 không thay ngân sách, GDD, ledger hoặc cổng nghiệm thu hiện có.
++
+ ## 1. Khóa phạm vi và nhận diện
+ Từ GDD/Spec Register lấy danh sách chủ thể, hành động, trạng thái, hướng cần thiết, đích hiển thị, ngân sách, điều kiện nghiệm thu. Tạo `01_PROJECT_MANAGEMENT/ASSET_PRODUCTION_PLAN.json` từ mẫu. Mỗi task là một tổ hợp subject/state/direction duy nhất; nếu một lần tạo nhiều clip, quy định task sở hữu lượt trước khi gọi và dùng bằng chứng liên kết cho task còn lại. Tạo reference riêng cho từng chủ thể (hình chiếu/mesh/lớp nguồn/brief, ID phiên bản, hash, quyền sử dụng). Ghi silhouette, cấu trúc chi, màu, trang phục, vật liệu, tỷ lệ, điểm neo, hướng gốc, chi tiết bắt buộc và chi tiết cấm. Không dùng ảnh của chủ thể trước làm reference mặc định. Trước khi gọi công cụ kiểm tra đầu vào thật, không chỉ tên prompt. Sau khi tạo so với reference và danh sách các chủ thể đã duyệt; nếu trùng hình thái hoặc sai chi, cách ly bản lỗi. Hash chỉ phát hiện trùng byte; hình khác byte vẫn có thể trùng nhận diện. Không tự thay redesign để chữa lỗi.
+ 
+diff --git a/references/di-chuyen-chien-dau.md b/references/di-chuyen-chien-dau.md
+index 30c6ff6..d08a7fe 100644
+--- a/references/di-chuyen-chien-dau.md
++++ b/references/di-chuyen-chien-dau.md
+@@ -6,6 +6,8 @@ Phân công: file này lo **luật và số liệu** (đi thế nào, trúng th
+ 
+ Mọi con số dưới đây là **khởi điểm**, ghi vào Bảng chỉ số gốc, chỉnh bằng chơi thử (quy tắc con số trong `ho-so-game.md`).
+ 
++Với game isometric/2.5D, áp dụng thêm [hợp đồng tích hợp V2](isometric-asset-integration-v2.md): geometry local đã đo, không đục collider để tới mục tiêu, kiểm swept segment/clearance, transform/state, layer và replan đã kiểm an toàn. Phép chiếu và đơn vị thuộc dự án.
++
+ ## 1. Chọn kiểu di chuyển trước
+ 
+ | Kiểu | Hợp với | Điều khiển cảm ứng | Rủi ro |
+diff --git a/references/isometric-asset-integration-v2.md b/references/isometric-asset-integration-v2.md
+new file mode 100644
+index 0000000..29ac247
+--- /dev/null
++++ b/references/isometric-asset-integration-v2.md
+@@ -0,0 +1,28 @@
++# Hợp đồng tích hợp tài nguyên 2D isometric/2.5D — V2
++
++Áp dụng cho game có thế giới sprite isometric/2.5D. Dùng cùng định nghĩa với Isometric Game Asset Artist; game-specific data và quy chuẩn chính thức nằm trong repository game, không sao chép một game's số liệu vào Studio. Đọc AGENTS.md, chuẩn camera/asset/collision và GDD đang duyệt (với dự án có ASSET-COLLISION-V2 thì lấy bản mới nhất làm project contract). Giữ ID, save/map đang có và adapter tương thích. Đây là tiêu chuẩn, không phải code runtime đã được triển khai.
++
++## 1. Hợp đồng ảnh và hình học
++- Khóa hệ trục, đơn vị ô thế giới, phép chiếu trực giao, camera và tỷ lệ theo dự án; 2:1 là tỷ lệ hình thoi, cạnh ±26,565° trên ảnh, không phải pitch camera; giá trị 45°/30° là góc dựng hình tương đương. Không đổi runtime grid để khớp ảnh. Dựng khu mẫu cạnh nhân vật, đường, nhà, cầu/bậc, cây, tường, cổng, đạo cụ; đo chân/cửa/mốc đứng tương tác; duyệt art đồng nhất trước sản xuất hàng loạt.
++- Manifest theo ID/version: quyền nguồn/reference, master/export/hash, kích thước nguồn/canvas/visible bounds/render 1×, anchor pixel/crop offset, footprint/units/facing, hình học va chạm, mặt đỡ/support surface/cao độ, occlusion, vùng tương tác, socket, state, test/evidence và approval. Unknown = null, không tự suy đoán. Tách artwork với physics/navigation/interaction. Không kết luận đã tích hợp chỉ vì thấy ảnh đẹp hoặc có file metadata.
++- Giữ master độ phân giải đáp ứng mức zoom tối đa thiết kế (nếu 3× thì >=3× render bounds tại 1×, lưu nguồn thực, kiểm DPR nếu có); không đổi camera đang khóa, không coi upscale là ảnh chi tiết mới. Duyệt mép alpha, đường ráp, loại đế sa bàn giả, không bake bóng thừa nếu engine có bóng, đúng ánh sáng/vật liệu. Giữ ảnh hoàn chỉnh riêng và lớp chức năng (thân/mái, trụ/vòm/cửa, mặt/thành cầu, bậc, thân/tán, đèn/glow) với pivot chung/offset đo khi cần.
++- Geometry trong tọa độ **ground local**, relative placement pivot, không phải pixel màn hình. Ghi đơn vị, chiều trục, shape, layer/height/state. Ảnh có native anchor pixel; tính transform từ world sang image. Explicit geometry đã duyệt ưu tiên hơn alpha/đường đáy; alpha estimate chỉ là gợi ý hoặc adapter cũ. Circle, ellipse, rectangle, polygon lồi/lõm, nhiều shape rời, none, state-dependent; cho phép hở thực giữa trụ cổng, dưới mái, quanh rễ. Không chặn cả bounding box hay toàn alpha. Tường dài theo chân thật, không auto-join nếu thiết kế không cho phép; cây theo gốc, đá theo chân, bàn/kệ/đèn/tượng theo đế, hoa cỏ trang trí không chặn nếu luật không yêu cầu.
++
++## 2. Không đục vùng chặn để bảo đảm đường đi (P0)
++- Nền vách/nước và vùng chặn vật thể là dữ liệu độc lập; hợp shape/occupancy đúng theo layer; khi xóa/move một vật không xóa vùng địa hình hoặc vật chồng khác. Không miễn trừ ô NPC/portal/spawn/mục tiêu chỉ để tới được; mục tiêu đứng trên ô hợp lệ hoặc có điểm tương tác truy cập được. Nếu đường bị vây, Editor chỉ báo ID, tọa độ/tầng, nguy cơ và gợi ý thay đổi, chủ game quyết định chỉnh bố cục, không tự đục collider. Không tự tạo lối xuyên vật thể.
++- Ghi collider bằng shape độc lập, chuyển đổi cùng biến đổi ground local như sprite; move/scale/flip, heading variant, crop, xóa, undo/redo, save/load giữ đồng nhất. Xoay ảnh 2D không phải biến đổi mặt phẳng isometric; dùng variant vẽ đúng và geometry tương ứng; từ chối thao tác không hợp lệ. Cache key gồm shape/version, transform, layer và state; invalidation khi thay đổi, editor/runtime/overlay/minimap và server dùng cùng nguồn dữ liệu.
++- Cửa/động vật thể chuyển trạng thái theo một cập nhật nhất quán giữa sprite, collider, nav cache, layer, tương tác và path đang dùng. Cửa mở để hở, đóng chặn; nếu actor trong vùng sắp chặn thì xử lý theo luật GDD (chờ vùng trống hoặc dịch chuyển hợp lệ), không teleport xuyên vật. Đồ chơi/hoạt cảnh/skill vượt vật cản chỉ theo ngoại lệ thiết kế riêng, có điều kiện về cao độ, loại chướng ngại và điểm đáp.
++
++## 3. Tìm đường và thực thi (P1)
++- Tách broad-phase (lưới/vi ô/index spatial, A* theo 4/8 hướng như dự án) và narrow-phase kiểm liên tục shape/clearance; giữ A* và vi ô nếu hiệu quả, không tăng độ phân giải toàn map vô điều kiện. Raster hóa bảo thủ theo intersection/clearance và kiểm đoạn thực; không mặc định trống chỉ vì tâm ô không nằm trong shape. Dung sai được duyệt qua cảnh, tránh chặn lối trống và xuyên cạnh.
++- Bề rộng tác nhân từ footprint đã đo và luật đi bộ/cưỡi/phương tiện/quái nhỏ/lớn/boss; tính clearance riêng theo lớp và khả năng xoay, không chỉ tâm chân. Kiểm đường đến đích có thể tới được; nếu nhấn trong collider, đến điểm hợp lệ gần nhất có thể tiếp cận. Không chạy đường thô chưa xác minh sau khi refine path thất bại: chỉ trả lộ trình đã kiểm hoặc fail rõ.
++- Mọi frame/đoạn thực thi: kiểm swept movement toàn đoạn, cả bước nhanh/dt dài, đi chéo và góc kẹp, keyboard/click/AI/dash theo luật; geometry mới phải cập nhật ngay. Nếu không còn đường, dừng chỗ hợp lệ, tìm lại hoặc báo lỗi; phục hồi kẹt không xuyên/teleport qua cản. Không giao riêng kiểm path ban đầu thay cho kiểm actor thực thi. Đồng bộ với server nếu multiplayer sử dụng map chung.
++
++## 4. Cao độ, tầng, che khuất (P1)
++- Bề mặt đỡ là graph geometry: layer/surface ID, biên đi, cao độ/độ dốc, blocker đúng tầng, kết nối rõ hai đầu. Cùng x/y có thể nhiều tầng; chọn layer đang đứng, chỉ chuyển qua transition cho phép. Người đi trên cầu, thuyền dưới cầu (nếu luật/khoảng hở cho phép), bậc thềm nối đỉnh, đường đồi, qua cổng/hiên. Thành cầu/vách chặn, mặt cầu/bậc đi được; không lấy hình chiếu đáy làm mặt đỡ. Tầng hình ảnh không đồng nghĩa với surface.
++- Sắp xếp theo chân/độ sâu/tầng; bóng trên mặt đỡ; mái/tán/vòm/lan can che đúng vùng, tách hoặc mờ theo luật; không lộ chân dưới cầu thang, không dùng mái làm collider; minimap và overlay chọn layer đúng. Giữ UI không dính vào ảnh môi trường.
++
++## 5. Cổng nghiệm thu và kế hoạch
++- P0: data contract và adapter, shape/transform/state, overlay, cấm auto-carve; test hồi quy trước sửa. P1: continuous motion + per-actor clearance + safe replanning + surface graph/occlusion và sample chạy. P2: pipeline art master, export và ngân sách hiệu năng, library/import/QA. Không đổi hàng loạt asset/map/ID đã duyệt. Lập Spec Register/GDD change và Test ID tương ứng; giữ ref/commit đã duyệt.
++- Các nhóm test tối thiểu: ART-01 (góc/axes/tỷ lệ/8 hướng nếu áp dụng), ART-02 (alpha/master/1×/3×/tile/lớp), ASSET-01 (metadata/ID/hash/pivot/units), COL-01 (tròn/chữ nhật/lõm/nhiều vùng, cổng/trụ/gốc cây/tường), COL-02 (NPC/portal/spawn kín không đục collider, overlap/xóa không mở nước/tường, overlay chính xác), COL-03 (transform/variant/state/undo/load/cache), NAV-01 (mọi đầu vào và loại actor, cạnh/góc, dt lớn, refine fail, cửa đóng giữa đường, thoát kẹt và kỹ năng đặc thù), Z-01 (cầu, bậc, đường dốc, lớp/nước dưới, mái/tán/che khuất), MAP-01 (liên thông hai chiều/save/editor/runtime/server/minimap), PERF-01 (map lớn/nhiều actor, tải CPU/GPU/ảnh/bộ nhớ). Không áp các tình huống không thuộc GDD; đánh dấu N/A có lý do.
++- Chứng cứ từng bước: PASS/FAIL/NOT_CHECKED/N/A với lý do, build/commit, artifact/ảnh screenshot overlay + gameplay, ca thử thực tế; phân biệt validation schema, unit test và browser/native playthrough. Không tự ký người duyệt hay tuyên bố game đã sửa/đạt khi mới cập nhật doc hoặc test chưa chạy. Tài nguyên chưa đo/duyệt không tự nhập map chính.
