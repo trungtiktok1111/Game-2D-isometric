@@ -23,7 +23,7 @@
   M.areaLabel = t => { const m = M.current, a = M.areaAt(t); if (a) return m.name + ' · ' + a.name + ' (Lv' + a.lo + '–' + a.hi + ')'; return m.safeZone && t && !M.safeAt(t) ? m.name + ' · Bãi săn' : m.name; };
   M.areaAt = t => { const m = M.current, i = t ? M.areaIndex(m, t.x, t.y) : -1; return i >= 0 ? m.areas[i] : null; };
   M.safeAt = t => { const m = M.current; if (!m || !t) return false; const z = m.safeZone; return z ? G.Places.inSafe(z, t.x, t.y) : !!m.safe; };
-  M.isWalkable = (x, y) => { const m = M.current; return !!m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3; };
+  M.isWalkable = (x, y) => { const m = M.current; return !!m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.tiles[y][x] !== 3 && !(m.ground && [3,5].includes(m.ground[y][x]) && m.tiles[y][x]!==4); };
   const ARC = M.ARC = { thick: 9, rail: 10, ramp: 1 };
   M.bridgeArc = d => { const L = (d[4] === 'u' ? d[2] - d[0] : d[3] - d[1]) + 1, peak = Math.min(60, 16 + 10 * L); return { L, peak, clear: peak - ARC.thick }; };
   const arcSpan = M.arcSpan = d => { const u = d[4] === 'u'; return { u, s0: (u ? d[0] : d[1]) - 0.5 - ARC.ramp, s1: (u ? d[2] : d[3]) + 0.5 + ARC.ramp, w0: (u ? d[1] : d[0]) - 0.5, w1: (u ? d[3] : d[2]) + 0.5 }; };
@@ -67,7 +67,7 @@
   M.propBox = function (o, cam) {
     const a = G.Data.Props[o.kind]; if (!a) return null;
     const sc = (G.Places ? G.Places.scaleOf(o.kind) : 1) * (o.s || 1), w = a.w * sc, h = a.h * sc, c = M.toScreen(o.x, o.y, cam);
-    if (a.anchor) return { x: c.x - a.anchor[0] * w, y: c.y - a.anchor[1] * h, w, h, cx: c.x, by: c.y, anchored: true };
+    if (a.anchor) return { x: c.x - (o.flip ? 1-a.anchor[0] : a.anchor[0]) * w, y: c.y - a.anchor[1] * h, w, h, cx: c.x, by: c.y, anchored: true };
     const n = Math.max(1, o.fp), cy = c.y + (n - 1) * HH; let by = cy + (o.fp ? (a.tag === 'w' ? n * HH - 4 : w * 0.2) : 4), x = c.x - w / 2, dx = 0;   // tường, tháp: đáy hình ở đỉnh trước khối n×n ô
     // nhà, sạp, tượng: dịch hình (tối đa nửa ô) cho điểm thấp nhất của đáy rơi đúng một đỉnh ô lưới → mép đáy chạy theo đường lưới, ô chặn khít mặt đáy
     const f = SNAP[a.tag] && G.Data.PropFeet && G.Data.PropFeet[o.kind];
@@ -82,7 +82,7 @@
   // Chỉ lấy phần chạm đất (thân, rễ, chân, nền nhà: dải có đáy không cao hơn chữ V dốc ±½ qua điểm thấp nhất), bỏ mái hiên và tán lá chìa ra: người đi dưới được.
   // Hình vẽ cũng chia dải dọc (rộng ≥ 16px), mỗi dải xếp lớp theo đáy của chính nó (M.propSlices) để người đứng sát mép trước được vẽ đè lên vật.
   const BASE = new Map(), Z = { x: 0, y: 0, w: 0, h: 0 }, NS = 32, SLICE_PX = 16, SOLID = { b: 1, s: 1, w: 1, f: 1 }, DEEP = 0.3;
-  M.propScenery = p => ({ x: p.x, y: p.y, kind: p.k, fp: p.fp, flip: p.flip, prop: true, s: p.s, ground: p.ground, pass: p.pass });
+  M.propScenery = p => ({ x: p.x, y: p.y, kind: p.k, fp: p.fp, flip: p.flip, prop: true, s: p.s, ground: p.ground, pass: p.pass, collisionState: p.collisionState });
   function baseOf(o) {
     const f = G.Data.PropFeet && G.Data.PropFeet[o.kind], a = G.Data.Props[o.kind]; if (!f || !a) return null;
     const ck = [o.kind, o.s || 1, o.flip ? 1 : 0, o.fp || 0].join('|'); if (BASE.has(ck)) return BASE.get(ck);
@@ -144,6 +144,52 @@
     }
     BASE.set(ck, r); return r;
   }
+  // Authored ground geometry overrides the raster estimate; an intentionally empty state is valid.
+  // Shape coordinates are tile units relative to the placement anchor, after the asset's standard size.
+  G.Data.PropCollision = G.Data.PropCollision || {};
+  // Calibrated on the actual gate sprites (two separate ground contacts, not the roof or the passage).
+  // Coordinates are normalized to the sprite. Kept separate from the authored tile-unit shapes.
+  const GATE_FEET = {
+    ht_cong_thanh_v: [[[0,.87],[.19,.98],[.36,.88],[.36,.77],[.19,.69],[0,.78]],[[.64,.59],[.83,.69],[1,.59],[1,.49],[.82,.39],[.64,.49]]],
+    ht_cong_thanh_u: [[[0,.59],[.17,.69],[.36,.59],[.36,.49],[.18,.39],[0,.49]],[[.64,.88],[.81,.98],[1,.87],[1,.78],[.81,.69],[.64,.77]]],
+    m22_son_mon: [[[.01,.89],[.17,.98],[.46,.91],[.46,.85],[.27,.77],[.01,.85]],[[.57,.81],[.72,.90],[.98,.79],[.98,.72],[.81,.67],[.57,.75]]],
+    vs_son_mon: [[[.03,.91],[.12,.99],[.43,.92],[.43,.85],[.30,.81],[.03,.88]],[[.62,.77],[.74,.86],[.99,.78],[.99,.69],[.84,.63],[.62,.70]]],
+    m23_cong_ben: [[[.03,.88],[.18,.98],[.43,.91],[.43,.79],[.20,.73],[.03,.79]],[[.63,.75],[.72,.87],[.98,.78],[.98,.71],[.82,.65],[.63,.66]]],
+    kn_cong_do: [[[.01,.90],[.13,.99],[.43,.90],[.43,.79],[.29,.73],[.01,.84]],[[.60,.70],[.72,.80],[.98,.70],[.98,.62],[.82,.55],[.60,.63]]],
+    m18_ngoai_mon_song: [[[0,.91],[.12,.99],[.46,.91],[.46,.84],[.33,.77],[0,.84]],[[.62,.72],[.73,.80],[.99,.68],[.99,.62],[.84,.53],[.62,.65]]],
+    m19_cong_thi_tran: [[[0,.91],[.13,.99],[.43,.94],[.43,.84],[.28,.80],[0,.85]],[[.64,.77],[.75,.85],[.99,.75],[.99,.66],[.83,.60],[.64,.69]]],
+    kit_tt_cong_x: [[[.05,.94],[.13,1],[.48,1],[.48,.89],[.34,.83],[.05,.87]],[[.65,.90],[.73,.97],[.95,.84],[.95,.77],[.82,.70],[.65,.80]]],
+    kit_tt_cong_y: [[[.04,.79],[.13,.86],[.35,.98],[.35,.89],[.19,.76],[.04,.71]],[[.54,.91],[.67,1],[.95,1],[.95,.91],[.78,.81],[.54,.83]]]
+  };
+  M.gateFeet = GATE_FEET;
+  const collisionCache = new Map();
+  M.collisionMicro = o => {
+    if(!o.prop)return null;const d = G.Data.PropCollision[o.kind], gate=GATE_FEET[o.kind]; if ((!d || d.status !== 'verified')&&!gate) return null;
+    const box=gate && M.propBox({...o,x:0,y:0},Z);
+    const shapes = d && d.status==='verified' ? (d.states && d.states[o.collisionState || d.defaultState] || d.shapes) : gate.map(points=>({type:'polygon',points:points.map(([u,v])=>{const X=box.x+(o.flip?1-u:u)*box.w,Y=box.y+v*box.h;return [(X/HW+Y/HH-1)/2,(Y/HH-1-X/HW)/2];})}));
+
+    if (!Array.isArray(shapes)) return null;
+    const authored=d&&d.status==='verified', scale = authored ? (o.s || 1) : 1, cacheKey=JSON.stringify([o.kind,scale,!!o.flip,o.fp,shapes]);
+    if(collisionCache.has(cacheKey)) return collisionCache.get(cacheKey);
+    const out=new Map(), tr=(x,y)=>authored&&o.flip?[y*scale,x*scale]:[x*scale,y*scale];
+    const clip=(points,axis,v,side)=>{const r=[];for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],A=(a[axis]-v)*side,B=(b[axis]-v)*side;if(A>=0)r.push(a);if((A<0&&B>0)||(A>0&&B<0)){const t=A/(A-B);r.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}return r;};
+    for(const shape of shapes){
+      let bounds, hit;
+      if(shape.type==='circle'||shape.type==='ellipse'){
+        const [x,y]=tr(shape.x,shape.y),r=shape.type==='circle'?shape.r:shape.rx,t=shape.type==='circle'?shape.r:shape.ry,rx=(o.flip?t:r)*scale,ry=(o.flip?r:t)*scale;
+        if(!(rx>0&&ry>0))continue; bounds=[x-rx,y-ry,x+rx,y+ry];
+        hit=(a,b,c,e)=>((Math.max(a-x,0,x-c)/rx)**2+(Math.max(b-y,0,y-e)/ry)**2)<1;
+      }else{
+        const {x,y,w,h}=shape, p=shape.type==='rect'?[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]:shape.type==='polygon'?shape.points:null;
+        if(!Array.isArray(p)||p.length<3)continue;const pts=p.map(([u,v])=>tr(u,v));
+        bounds=[Math.min(...pts.map(v=>v[0])),Math.min(...pts.map(v=>v[1])),Math.max(...pts.map(v=>v[0])),Math.max(...pts.map(v=>v[1]))];
+        hit=(a,b,c,e)=>{const q=clip(clip(clip(clip(pts,0,a,1),0,c,-1),1,b,1),1,e,-1);let area=0;for(let k=0;k<q.length;k++){const v=q[k],w=q[(k+1)%q.length];area+=v[0]*w[1]-v[1]*w[0];}return Math.abs(area)>1e-10;};
+      }
+      if(!bounds.every(Number.isFinite))continue;
+      for(let i=Math.floor((bounds[0]+.5)*Q);i<Math.ceil((bounds[2]+.5)*Q);i++)for(let j=Math.floor((bounds[1]+.5)*Q);j<Math.ceil((bounds[3]+.5)*Q);j++){const x=i/Q-.5,y=j/Q-.5;if(hit(x,y,x+1/Q,y+1/Q))out.set(i+','+j,[i,j]);}
+    }
+    const r=[...out.values()];collisionCache.set(cacheKey,r);if(collisionCache.size>4096)collisionCache.delete(collisionCache.keys().next().value);return r;
+  };
   M.baseCells = o => { const r = baseOf(o); return r ? r.cells.map(([i, j]) => [o.x + i, o.y + j]) : []; };
   M.feetCells = M.baseCells;
   M.baseMicro = o => { const r = baseOf(o); return r ? r.micro : null; };   // vi ô chặn (tương đối: vi ô 0..3 là ô của vật)
@@ -204,48 +250,65 @@
   }
 
   // ---- vi ô: chặn và đi lại mịn tới 16×8 px. m.subMask: ô → 16 bit (bit = vi ô bị chặn), chỉ cho ô có vật chặn một phần; ô khác theo ô đi lại thường ----
-  M.microFree = (i, j) => { const m = M.current; if (!m) return false; const x = i >> 2, y = j >> 2; if (x < 0 || y < 0 || x >= m.w || y >= m.h) return false; const sm = m.subMask, k = y * m.w + x; if (sm && sm.has(k)) return !((sm.get(k) >> ((j & 3) * 4 + (i & 3))) & 1); return M.isWalkable(x, y); };
-  const mc = v => (v + 0.5) / Q - 0.5, mi = v => Math.floor((v + 0.5) * Q);   // tâm vi ô ↔ tọa độ ô
+  M.microFreeAt = (m,i,j) => { if(!m)return false;const x=i>>2,y=j>>2;if(x<0||y<0||x>=m.w||y>=m.h)return false;if(m.ground&&[3,5].includes(m.ground[y][x])&&m.tiles[y][x]!==4)return false;const k=y*m.w+x,sm=m.subMask;if(sm&&sm.has(k))return !(sm.get(k)&(1<<((j&3)*4+(i&3))));const w=m.edWalk?m.edWalk[k]:2;return w===2?m.tiles[y][x]!==3:w===1; };
+  M.microFree = (i,j) => M.microFreeAt(M.current,i,j);
+  const mc = v => (v + 0.5) / Q - 0.5, mi = v => Math.floor((v + 0.5) * Q);
+  M.positionFreeOnMap = (m,p) => !!p && Number.isFinite(p.x)&&Number.isFinite(p.y)&&M.microFreeAt(m,mi(p.x),mi(p.y));
+  // Exact supercover traversal: no skipped micro-cells, including the two sides of a diagonal corner.
+  M.segmentFreeOnMap = (m,a,b) => {
+    if(!m||!a||!b||![a.x,a.y,b.x,b.y].every(Number.isFinite))return false;
+    let x=mi(a.x),y=mi(a.y);const ex=mi(b.x),ey=mi(b.y),dx=(b.x-a.x)*Q,dy=(b.y-a.y)*Q,sx=Math.sign(dx),sy=Math.sign(dy),ax=(a.x+.5)*Q,ay=(a.y+.5)*Q;
+    let tx=sx?((sx>0?x+1:x)-ax)/dx:Infinity,ty=sy?((sy>0?y+1:y)-ay)/dy:Infinity;
+    if(!M.microFreeAt(m,x,y))return false;
+    while(x!==ex||y!==ey){
+      const xx=x===ex?Infinity:tx, yy=y===ey?Infinity:ty;
+      if(Math.abs(xx-yy)<1e-10){if(!M.microFreeAt(m,x+sx,y)||!M.microFreeAt(m,x,y+sy))return false;x+=sx;y+=sy;tx+=1/Math.abs(dx);ty+=1/Math.abs(dy);}
+      else if(xx<yy){x+=sx;tx+=1/Math.abs(dx);}else{y+=sy;ty+=1/Math.abs(dy);}
+      if(!M.microFreeAt(m,x,y))return false;
+    }return true;
+  };
+  M.segmentFree=(a,b)=>M.segmentFreeOnMap(M.current,a,b);
+  const safePrefix=(from,path)=>{const out=[];let a=from;for(const b of path){if(!M.segmentFree(a,b))break;out.push(b);a=b;}return out;};
   // đường đi theo ô → đường đi theo vi ô trong dải ô quanh nó: đi sát mép vật, không cắt qua vi ô chặn; goal = điểm bấm chính xác (tọa độ ô, có lẻ)
   M.refinePath = function (from, path, goal) {
-    const m = M.current; if (!m || !m.subMask || !m.subMask.size) return path;
+    const m = M.current; if (!m) return path; if (!m.subMask || !m.subMask.size) return safePrefix(from,path);
     const W = m.w, H = m.h, all = [from, ...path]; if (goal) all.push(goal);
     let tx0 = Infinity, ty0 = Infinity, tx1 = -Infinity, ty1 = -Infinity; for (const p of all) { const x = Math.round(p.x), y = Math.round(p.y); tx0 = Math.min(tx0, x); ty0 = Math.min(ty0, y); tx1 = Math.max(tx1, x); ty1 = Math.max(ty1, y); }
     tx0 = Math.max(0, tx0 - 1); ty0 = Math.max(0, ty0 - 1); tx1 = Math.min(W - 1, tx1 + 1); ty1 = Math.min(H - 1, ty1 + 1);
     const TW = tx1 - tx0 + 1, TH = ty1 - ty0 + 1, band = new Uint8Array(TW * TH); let touch = false;   // dải ô quanh đường đi (mỗi ô trên đường và 8 ô kề)
     const add = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const a = x + dx - tx0, b = y + dy - ty0; if (a >= 0 && b >= 0 && a < TW && b < TH && !band[b * TW + a]) { band[b * TW + a] = 1; if (!touch && m.subMask.has((b + ty0) * W + a + tx0)) touch = true; } } };
     let prev = null; for (const p of all) { const x = Math.round(p.x), y = Math.round(p.y); add(x, y); if (prev && Math.max(Math.abs(prev.x - x), Math.abs(prev.y - y)) > 1) { const k = Math.max(Math.abs(prev.x - x), Math.abs(prev.y - y)); for (let t = 1; t < k; t++) add(Math.round(prev.x + (x - prev.x) * t / k), Math.round(prev.y + (y - prev.y) * t / k)); } prev = { x, y }; }
-    if (!touch) return path;   // đồng trống: giữ đường theo ô, không tốn thêm
-    const tgt = goal || path[path.length - 1]; if (!tgt) return path;
+    if (!touch) return safePrefix(from,path);   // đồng trống: giữ đường theo ô, không tốn thêm
+    const tgt = goal || path[path.length - 1]; if (!tgt) return safePrefix(from,path);
     const MX = tx0 * Q, MY = ty0 * Q, MW = TW * Q, MH = TH * Q, N = MW * MH, okc = new Int8Array(N), si = mi(from.x), sj = mi(from.y);
     const ok = (i, j) => { if (i === si && j === sj) return true; const a = i - MX, b = j - MY; if (a < 0 || b < 0 || a >= MW || b >= MH) return false; const c = b * MW + a; let v = okc[c]; if (!v) { v = okc[c] = band[(b >> 2) * TW + (a >> 2)] && M.microFree(i, j) ? 1 : -1; } return v > 0; };
     let gi = -1, gj = -1, bd = Infinity; const ti = mi(tgt.x), tj = mi(tgt.y), R = goal ? 8 : 3;
     for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) { const i = ti + di, j = tj + dj; if (!ok(i, j)) continue; const d = Math.hypot(mc(i) - tgt.x, mc(j) - tgt.y); if (d < bd) { bd = d; gi = i; gj = j; } }
-    if (gi < 0 || si < MX || sj < MY || si >= MX + MW || sj >= MY + MH) return path;
+    if (gi < 0 || si < MX || sj < MY || si >= MX + MW || sj >= MY + MH) return safePrefix(from,path);
     const key = (i, j) => (j - MY) * MW + (i - MX), g = new Float32Array(N).fill(Infinity), par = new Int32Array(N).fill(-1), closed = new Uint8Array(N), open = [];
     const hh = (i, j) => { const a = Math.abs(i - gi), b = Math.abs(j - gj); return Math.max(a, b) + 0.414 * Math.min(a, b); };
     const push = e => { open.push(e); let x = open.length - 1; while (x > 0) { const q = (x - 1) >> 1; if (open[q][0] <= open[x][0]) break; [open[q], open[x]] = [open[x], open[q]]; x = q; } };
     const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let x = 0; for (;;) { const l = 2 * x + 1, r = l + 1; let s = x; if (l < open.length && open[l][0] < open[s][0]) s = l; if (r < open.length && open[r][0] < open[s][0]) s = r; if (s === x) break; [open[s], open[x]] = [open[x], open[s]]; x = s; } } return top; };
-    g[key(si, sj)] = 0; push([hh(si, sj), si, sj]); let found = false, n = 0;
+    g[key(si, sj)] = 0; push([hh(si, sj), si, sj]); let found = false, n = 0, best=key(si,sj), bestH=hh(si,sj);
     while (open.length && n++ < 80000) {
       const [, i, j] = pop(), ck = key(i, j); if (closed[ck]) continue; closed[ck] = 1;
-      if (i === gi && j === gj) { found = true; break; }
+      const h=hh(i,j);if(h<bestH){bestH=h;best=ck;} if (i === gi && j === gj) { found = true; break; }
       for (const [dx, dy] of DIRS) { const a = i + dx, b = j + dy; if (!ok(a, b) || (dx && dy && !(ok(i + dx, j) && ok(i, j + dy)))) continue; const nk = key(a, b); if (closed[nk]) continue; const ng = g[ck] + (dx && dy ? 1.414 : 1); if (ng < g[nk]) { g[nk] = ng; par[nk] = ck; push([ng + hh(a, b), a, b]); } }
     }
-    if (!found) return path;
-    const cells = []; for (let c = key(gi, gj); c >= 0; c = par[c]) cells.push(c); cells.reverse();
+    if (!found && best===key(si,sj)) return safePrefix(from,path);
+    const cells = []; for (let c = found?key(gi, gj):best; c >= 0; c = par[c]) cells.push(c); cells.reverse();
     const pts = cells.map(c => ({ x: mc(MX + c % MW), y: mc(MY + Math.floor(c / MW)) })); pts[0] = { x: from.x, y: from.y };
-    if (goal && mi(goal.x) === gi && mi(goal.y) === gj) pts[pts.length - 1] = { x: goal.x, y: goal.y };
-    const E = 0.03, los = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), k = Math.max(1, Math.ceil(d / 0.03)); for (let t = 1; t <= k; t++) { const x = a.x + (b.x - a.x) * t / k, y = a.y + (b.y - a.y) * t / k; if (!ok(mi(x), mi(y)) || !ok(mi(x + E), mi(y)) || !ok(mi(x - E), mi(y)) || !ok(mi(x), mi(y + E)) || !ok(mi(x), mi(y - E))) return false; } return true; };   // kiểm dày, chừa khe nhỏ: không cắt góc vi ô
+    if (found && goal && mi(goal.x) === gi && mi(goal.y) === gj) pts[pts.length - 1] = { x: goal.x, y: goal.y };
+    const los = M.segmentFree;
     const out = []; for (let a = 0; a < pts.length - 1;) { let b = a + 1; while (b + 1 < pts.length && b - a < 24 && los(pts[a], pts[b + 1])) b++; out.push(pts[b]); a = b; }   // kéo thẳng đường: bỏ các điểm gãy thừa
-    return out;
+    return safePrefix(from,out);
   };
 
   // đi bằng phím: bước tới (tối đa 1 ô) theo hướng ô, trượt dọc mép vật theo vi ô; null nếu quanh đó không có vật chặn một phần (dùng bước theo ô thường)
   M.microStep = function (base, dx, dy) {
     const m = M.current; if (!m || !m.subMask || !m.subMask.size) return null; const bx = Math.round(base.x), by = Math.round(base.y); let near = false;
     for (let j = -2; j <= 2 && !near; j++) for (let i = -2; i <= 2; i++) if (m.subMask.has((by + j) * m.w + bx + i)) { near = true; break; } if (!near) return null;
-    const free = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), k = Math.max(1, Math.ceil(d / 0.06)); for (let t = 1; t <= k; t++) if (!M.microFree(mi(a.x + (b.x - a.x) * t / k), mi(a.y + (b.y - a.y) * t / k))) return false; return true; };
+    const free = M.segmentFree;
     for (const [ux, uy] of [[dx, dy], [dx, 0], [0, dy]]) { if (!ux && !uy) continue; for (let k = Q; k >= 1; k--) { const t = { x: base.x + ux * k / Q, y: base.y + uy * k / Q }; if (free(base, t)) return t; } }
     return false;
   };

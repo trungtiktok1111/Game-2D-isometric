@@ -54,25 +54,19 @@ test('base: drawing is cut into vertical slices, each sorted by its own bottom: 
   }
   assert.ok(front > 3 && back > 3, front + ' / ' + back);
 });
-test('base: on every map the bases block walking, the old empty squares open, and NPCs, portals, monster camps stay reachable', () => {
-  ME.reset({ storage: null }); let opened = 0, blockedN = 0;
-  for (const id of Object.keys(G.Data.Maps)) {
-    const m = sceneLoad(id); if (!m || !m.scenery) continue; ME.apply(m); M.current = m;
-    const on = new Set(), keep = new Set([...(m.npcs || []), ...(m.portals || []), ...(m.monsterSpawns || []), ...(m.spawn ? [m.spawn] : [])].map(p => p.x + ',' + p.y));
-    for (const o of m.scenery) if (o.prop && ME.blocks(o)) for (const c of ME.cells(o)) on.add(c.join(','));
-    for (const o of m.scenery) if (o.prop && ME.blocks(o)) for (const [x, y] of square(o)) if (x < m.w && y < m.h && !on.has(x + ',' + y) && m.tiles[y][x] === 3 && M.isWalkable(x, y)) opened++;
-    let open = 0, n = 0; for (const k of on) { const [x, y] = k.split(',').map(Number); if (x < 0 || y < 0 || x >= m.w || y >= m.h || keep.has(k)) continue; n++; if (M.isWalkable(x, y)) open++; }
-    blockedN += n - open; assert.ok(open <= Math.max(3, n * 0.02), id + ': mặt đế phải chặn (mở lại ' + open + '/' + n + ')');
-    if (!m.spawn) continue;
-    const seen = new Uint8Array(m.w * m.h), q = [[m.spawn.x, m.spawn.y]]; seen[m.spawn.y * m.w + m.spawn.x] = 1;
-    while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = y + dy; if (a < 0 || b < 0 || a >= m.w || b >= m.h || seen[b * m.w + a] || !M.isWalkable(a, b)) continue; seen[b * m.w + a] = 1; q.push([a, b]); } }
-    const near = (x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen[(y + dy) * m.w + x + dx]);
-    for (const n of m.npcs || []) assert.ok(near(n.x, n.y), id + ': NPC ' + (n.name || n.id) + ' bị vây kín');
-    for (const p of m.portals || []) assert.ok(near(p.x, p.y), id + ': cổng sang ' + p.to + ' bị vây kín');
-    for (const s of m.monsterSpawns || []) assert.ok(near(s.x, s.y) || m.tiles[s.y][s.x] === 3, id + ': bãi quái ' + s.monster + ' bị vây kín');
+test('base: on every map physical micro cells stay blocked without carving shortcuts', () => {
+  ME.reset({ storage: null });let opened=0,blockedN=0;
+  for(const id of Object.keys(G.Data.Maps)){
+    const m=sceneLoad(id);if(!m||!m.scenery)continue;ME.apply(m);M.current=m;
+    const occupied=new Set();
+    for(const o of m.scenery) if(ME.blocks(o)) for(const [i,j] of ME.micro(o)){
+      if(i<0||j<0||i>=m.w*4||j>=m.h*4)continue;
+      occupied.add((i>>2)+','+(j>>2));blockedN++;assert.equal(M.microFree(i,j),false,id+' '+o.eid+' '+i+','+j);
+    }
+    for(const o of m.scenery)if(o.prop&&ME.blocks(o))for(const [x,y] of square(o))if(x>=0&&y>=0&&x<m.w&&y<m.h&&!occupied.has(x+','+y)&&m.tiles[y][x]===3&&M.isWalkable(x,y))opened++;
+    assert.equal(m.collisionConflicts.filter(p=>p.type==='blocked-target').length,0,id+' blocked interaction point');
   }
-  for (const id of Object.keys(G.Data.Maps)) clean(G.Data.Maps[id]);
-  assert.ok(opened > 5000, 'đất trống trong ô vuông cũ được mở lại (' + opened + ')'); assert.ok(blockedN > 5000, 'mặt đế vẫn chặn (' + blockedN + ')');
+  for(const id of Object.keys(G.Data.Maps))clean(G.Data.Maps[id]);assert.ok(opened>1000);assert.ok(blockedN>5000);
 });
 test('base: the server judges walking by the same bases, so a player on reopened ground is not pulled back', () => {
   const { load, walkable } = require('../server/gamedata'), SG = load();

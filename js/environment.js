@@ -231,13 +231,13 @@
       ctx.globalAlpha = a; ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - 6)); }
     ctx.restore();
   }
-  function drawFlat(ctx, m, theme, cam) {
+  function drawFlat(ctx, m, theme, cam, foreground) {
     const c = [M.toTile(0, 0, cam), M.toTile(cam.w, 0, cam), M.toTile(0, cam.h, cam), M.toTile(cam.w, cam.h, cam)];
     const x0 = Math.min(...c.map(t => t.x)) - 2, x1 = Math.max(...c.map(t => t.x)) + 2, y0 = Math.min(...c.map(t => t.y)) - 2, y1 = Math.max(...c.map(t => t.y)) + 2;
     for (let s = x0 + y0; s <= x1 + y1; s++) for (let y = y0; y <= y1; y++) { const x = s - y; if (x < x0 || x > x1) continue;
       const mat = matAt(m, x, y); if (mat === 5) continue; const p = M.toScreen(x, y, cam);
       ctx.drawImage(tile(theme, mat, Math.floor(hash(x, y, 4) * 4)), p.x - HW - .35, p.y - HH - .35, 2 * HW + .7, 2 * HH + .7); }
-    if (m.decks) drawDecks(ctx, m, cam, x0, y0, x1, y1);
+    if (m.decks) drawDecks(ctx, m, cam, x0, y0, x1, y1, foreground);
   }
   M.groundChunks = () => chunks.size;
   // tô nền trong chế độ chỉnh sửa: bỏ các khối nền quanh ô vừa đổi (lề 8 ô cho mép trộn và độ sâu nước), khung sau dựng lại
@@ -255,11 +255,11 @@
     const mainT = painted(c, 'painted_' + th), t = mat === 0 || mat === 4 ? mainT : mat === 1 ? (th === 'grass' || th === 'sand' ? painted(c, 'painted_sand') : mainT) : mat === 2 ? (th === 'grass' ? painted(c, 'painted_paving') : mainT) : null;
     if (t) { c.globalAlpha = mat === 2 ? .52 : .42; c.fillStyle = t; c.fillRect(0, 0, W, H); } c.restore();
   };
-  M.draw = function (ctx, cam) {
+  M.draw = function (ctx, cam, foreground) {
     const m = M.current; if (!m) return;
     M.time = performance.now() / 1000;
     const theme = m.theme || 'grass', dpr = ctx.getTransform ? ctx.getTransform().a : 1, Q = dpr > 1.2 ? 1.5 : 1, sig = m.id + '|' + theme + '|' + Q + '|' + m.w + 'x' + m.h + '|' + (m.metaRev || 0);   // đổi cỡ bản đồ trong chế độ chỉnh sửa: dựng lại nền
-    if (dpr < 0.6) return drawFlat(ctx, m, theme, cam);   // ảnh toàn cảnh cho bản đồ nhỏ: thu rất nhỏ, vẽ từng ô cho nhanh
+    if (dpr < 0.6) return drawFlat(ctx, m, theme, cam, foreground);   // ảnh toàn cảnh cho bản đồ nhỏ: thu rất nhỏ, vẽ từng ô cho nhanh
     if (sig !== chunkSig) { chunks.clear(); chunkSig = sig; }
     const L = cam.x - cam.w / 2, T = cam.y - cam.h / 2, ox = Math.round(-L), oy = Math.round(-T);
     const cx0 = Math.floor(L / CS), cx1 = Math.floor((L + cam.w) / CS), cy0 = Math.floor(T / CS), cy1 = Math.floor((T + cam.h) / CS);
@@ -271,16 +271,16 @@
     pre: for (let cy = cy0 - 1; cy <= cy1 + 1; cy++) for (let cx = cx0 - 1; cx <= cx1 + 1; cx++) if (!chunks.has(cx + ',' + cy)) { get(cx, cy); break pre; }
     const c = [M.toTile(0, 0, cam), M.toTile(cam.w, 0, cam), M.toTile(0, cam.h, cam), M.toTile(cam.w, cam.h, cam)];
     const x0 = Math.min(...c.map(t => t.x)) - 2, x1 = Math.max(...c.map(t => t.x)) + 2, y0 = Math.min(...c.map(t => t.y)) - 2, y1 = Math.max(...c.map(t => t.y)) + 2;
-    if (m.decks) drawDecks(ctx, m, cam, x0, y0, x1, y1);
+    if (m.decks) drawDecks(ctx, m, cam, x0, y0, x1, y1, foreground);
   };
   // cầu vòm đá vẽ bằng code (tạm, chờ tranh cầu thật): m.decks = [x0, y0, x1, y1, trục] là các ô nước dưới cầu; mặt cầu gù lên giữa nhịp,
   // dốc lấn 1 ô lên bờ mỗi đầu; dưới là vòm hở, nước chảy liền cho thuyền qua. Đỉnh mặt cầu peak px, gầm vòm giữa nhịp clear px.
   const ARC = M.ARC, arcSpan = M.arcSpan, arcH = M.arcH;
-  function drawDecks(ctx, m, cam, x0, y0, x1, y1) {
+  function drawDecks(ctx, m, cam, x0, y0, x1, y1, foreground) {
     const ds = m.decks.filter(d => !(d[2] + 3 < x0 || d[0] - 3 > x1 || d[3] + 3 < y0 || d[1] - 3 > y1)).sort((p, q) => p[0] + p[1] - q[0] - q[1]);
-    for (const d of ds) drawArch(ctx, d, cam);
+    for (const d of ds) drawArch(ctx, d, cam, foreground);
   }
-  function drawArch(ctx, d, cam) {
+  function drawArch(ctx, d, cam, foreground) {
     const A = M.bridgeArc(d), S = arcSpan(d), N = Math.ceil((S.s1 - S.s0) * 8), ws0 = S.s0 + ARC.ramp, ws1 = S.s1 - ARC.ramp;
     const P = (s, w, z) => { const p = S.u ? M.toScreen(s, w, cam) : M.toScreen(w, s, cam); return [p.x, p.y - z]; };   // cùng hệ toạ độ ô với nền (tâm ô = số nguyên, mép ô ±0,5)
     const ss = [...Array(N + 1)].map((_, i) => S.s0 + (S.s1 - S.s0) * i / N), h = s => arcH(A, S, s);
@@ -306,21 +306,37 @@
       const g = ctx.createLinearGradient(0, R[0][1] - A.clear, 0, R[0][1]); g.addColorStop(0, 'rgba(10,14,18,.55)'); g.addColorStop(1, 'rgba(10,14,18,0)');
       ctx.beginPath(); R.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); }
     ctx.beginPath(); top.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = 'rgba(50,40,30,.6)'; ctx.stroke();
-    wall(near, h, 1.08, '#ddd0b2');
-    for (const s of [S.s0 + 0.35, ws0, ws1, S.s1 - 0.35]) for (const w of [far, near]) { const [x, y] = P(s, w, h(s));   // trụ đá đầu cầu
+    if (!foreground) wall(near, h, 1.08, '#ddd0b2');
+    for (const s of [S.s0 + 0.35, ws0, ws1, S.s1 - 0.35]) for (const w of foreground ? [far] : [far, near]) { const [x, y] = P(s, w, h(s));   // trụ đá đầu cầu
       ctx.fillStyle = rgb(side, 1.12); ctx.fillRect(Math.round(x - 3), Math.round(y - ARC.rail - 7), 6, ARC.rail + 7); ctx.fillStyle = '#e2d6ba'; ctx.fillRect(Math.round(x - 4), Math.round(y - ARC.rail - 9), 8, 3); }
     ctx.restore();
   }
+  // Foreground rails enter the same depth queue as actors. Individual segments
+  // prevent the whole bridge from masking somebody in front of its far end.
+  M.bridgeForegroundItems = (m,cam) => {
+    const out=[]; if(!m||!m.decks)return out;
+    for(const d of m.decks){const S=arcSpan(d),A=M.bridgeArc(d), N=Math.ceil((S.s1-S.s0)*8),P=(s)=>{const p=S.u?M.toScreen(s,S.w1,cam):M.toScreen(S.w1,s,cam);p.y-=arcH(A,S,s);return p;};
+      const p0=P(S.s0),p1=P(S.s1);if(Math.max(p0.x,p1.x)<-60||Math.min(p0.x,p1.x)>cam.w+60||Math.max(p0.y,p1.y)<-20||Math.min(p0.y,p1.y)-A.peak>cam.h+60)continue;
+      for(let i=0;i<N;i++){const a=S.s0+(S.s1-S.s0)*i/N,b=S.s0+(S.s1-S.s0)*(i+1)/N;out.push({bridgeRail:true,depth:(a+b)/2+S.w1,points:[P(a),P(b)],u:S.u});}
+      for(const s of [S.s0+.35,S.s0+ARC.ramp,S.s1-ARC.ramp,S.s1-.35])out.push({bridgeRail:true,post:true,depth:s+S.w1,points:[P(s)],u:S.u});
+    }return out;
+  };
+  M.drawBridgeRail = (ctx,item) => {
+    const [a,b]=item.points,side=item.u?[118,108,94]:[138,127,111],rgb=k=>'rgb('+side.map(v=>Math.round(v*k)).join(',')+')';
+    ctx.save();if(item.post){ctx.fillStyle=rgb(1.12);ctx.fillRect(Math.round(a.x-3), Math.round(a.y-ARC.rail-7),6,ARC.rail+7);ctx.fillStyle='#e2d6ba';ctx.fillRect(Math.round(a.x-4),Math.round(a.y-ARC.rail-9),8,3);}
+    else {ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(b.x,b.y-ARC.rail);ctx.lineTo(a.x,a.y-ARC.rail);ctx.closePath();ctx.fillStyle=rgb(1.08);ctx.fill();ctx.beginPath();ctx.moveTo(a.x,a.y-ARC.rail);ctx.lineTo(b.x,b.y-ARC.rail);ctx.lineWidth=2;ctx.strokeStyle='#ddd0b2';ctx.stroke();}ctx.restore();
+  };
   // mục vẽ của một vật: vật có mặt đế (không xoay, không phải vết nền) tách thành các dải dọc, mỗi dải một độ sâu; còn lại một mục
   // chỉ tách dải khi có người/quái đứng trong khung hình của vật (near: danh sách điểm chân trên màn hình); không ai gần thì vẽ cả hình một lần cho nhẹ
   M.drawItems = (o, near, cam) => {
-    let sl = o.prop && !o.rot && !o.ground && o.fp > 0 && M.propSlices ? M.propSlices(o) : null;
+    let sl = o.prop && !o.rot && !o.ground && M.propSlices ? M.propSlices(o) : null;
     if (sl && near && cam) { const b = M.propBox(o, cam), x0 = b.x - HW, x1 = b.x + b.w + HW, y0 = b.y, y1 = b.by + 2 * HH; if (!near.some(q => q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1)) sl = null; }
     return sl ? sl.map((s, i) => ({ scenery: o, slice: s, first: i === 0, pos: o, depth: s.depth })) : [{ scenery: o, first: true, pos: o, depth: M.sceneDepth(o) }]; };
   M.sceneDepth = o => o.ground ? -1e9 : o.prop ? o.x + o.y + (o.fp ? o.fp - 0.25 : 0.55) : o.x + o.y + (o.kind === 'shop' || o.kind === 'pavilion' ? 0.75 : 0);
   M.visibleScenery = function (cam) {
     const m = M.current; if (!m || !m.scenery) return [];
     return m.scenery.filter(o => {
+      if(o.prop){const b=M.propBox(o,cam);if(b)return b.x+b.w>=-32&&b.x<=cam.w+32&&b.y+b.h>=-32&&b.y<=cam.h+32;}
       const p = M.toScreen(o.x, o.y, cam);
       return p.x > -260 && p.x < cam.w + 260 && p.y > -120 && p.y < cam.h + 300;
     });
@@ -339,13 +355,13 @@
       else ctx.drawImage(img, s0, 0, s1 - s0, img.naturalHeight, X0, Y, X1 - X0, h);
       return;
     }
-    if (o.flip) { ctx.save(); ctx.translate(Math.round(cx), 0); ctx.scale(-1, 1); ctx.drawImage(img, Math.round(b.x - cx), Math.round(b.y), w, h); ctx.restore(); }
+    if (o.flip) { ctx.save(); ctx.translate(Math.round(b.x + w), 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, Math.round(b.y), w, h); ctx.restore(); }
     else ctx.drawImage(img, Math.round(b.x), Math.round(b.y), w, h);
   }
   // bóng đổ của cảnh: hình chính ảnh đó, phần trên mốc chân xiên theo nắng (M.shadowXform), phần dưới giữ nguyên (khuất sau chính vật); vẽ đặc vào lớp bóng chung
   function castShadow(c, img, b, base, flip, rot) {
     const iw = img.naturalWidth, ih = img.naturalHeight, f = Math.min(1, Math.max(0, (base - b.y) / b.h)), part = (sy, sh, dy, dh) => { if (sh > 0.5) c.drawImage(img, 0, sy, iw, sh, b.x, dy, b.w, dh); };
-    const fl = () => { if (rot) spin(c, { rot }, b); if (flip) { c.translate(b.cx, 0); c.scale(-1, 1); c.translate(-b.cx, 0); } };
+    const fl = () => { if (rot) spin(c, { rot }, b); if (flip) { c.translate(2*b.x+b.w, 0); c.scale(-1, 1); } };
     c.save(); M.shadowXform(c, b.cx, base); fl(); part(0, ih * f, b.y, b.h * f); c.restore();
     c.save(); fl(); part(ih * f, ih * (1 - f), b.y + b.h * f, b.h * (1 - f)); c.restore();
   }

@@ -19,10 +19,11 @@ test('player starts with default wallet and 9 skill slots', () => {
   const p = new E.Player(); assert.deepEqual(p.wallet, { luong: 58130, xu: 17, kimBinh: 40 }); assert.equal(p.skillBar.length, 9); assert.equal(p.inventory.length, 36);
 });
 test('player follows path', () => {
-  G.Map.load('huongthuy'); const p = new E.Player(); p.tile = { x: 6, y: 25 }; p.pos = { x: 6, y: 25 };
-  p.setPath([{ x: 7, y: 25 }, { x: 8, y: 25 }]);
+  G.Map.load('huongthuy'); const p = new E.Player(); const m=G.Map.current;
+  let start;for(let y=4;y<m.h-4&&!start;y++)for(let x=4;x<m.w-4;x++)if(G.Map.segmentFree({x,y},{x:x+2,y})){start={x,y};break;}assert.ok(start);
+  p.teleport(start);p.setPath([{x:start.x+1,y:start.y},{x:start.x+2,y:start.y}]);
   for (let i = 0; i < 100; i++) p.step(0.05);
-  assert.deepEqual(p.tile, { x: 8, y: 25 }); assert.equal(p.path.length, 0);
+  assert.deepEqual(p.tile, { x: start.x+2, y:start.y }); assert.equal(p.path.length, 0);
 });
 test('monster aggro, chase, attack', () => {
   G.Map.load('huongthuy'); const def = G.Data.Monsters.heo_trang; const m = new E.Monster(def, 10, 20);

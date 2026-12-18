@@ -34,11 +34,11 @@
   // nền chiếm thật = mặt đế đo từ hình (G.Map.baseCells); hình không có mặt đế (thân quá mảnh, loại cũ) giữ ô vuông
   const WALLK = k => { const a = G.Data.Props[k]; return !!a && a.tag === 'w'; };   // tường, tháp: chiếm trọn khối n×n (khít với ô chặn của tường, không hở)
   const SOLO = o => o.prop && !(o.fp > 0) && !o.pass && !o.ground && (G.Data.Props[o.kind] || {}).tag === 'p';   // tượng, đèn đá… bộ dựng ghi fp 0: vẫn chặn đúng đế đo từ hình
-  ME.cells = function (o) { if (o.prop && WALLK(o.kind)) return ME.square(o); if (o.prop && M.baseCells && (o.fp > 0 || SOLO(o))) { const c = M.baseCells(o); if (c.length) return c; } return ME.square(o); };
-  const microRel = o => o.prop && !WALLK(o.kind) && M.baseMicro && (o.fp > 0 || SOLO(o)) ? M.baseMicro(o) : null;
+  ME.cells = function (o) { const explicit = M.collisionMicro(o); if (explicit !== null) return [...new Set(explicit.map(([i,j]) => (i >> 2) + ',' + (j >> 2)))].map(k => k.split(',').map(Number)).map(([i,j]) => [o.x+i,o.y+j]); if (o.prop && WALLK(o.kind)) return ME.square(o); if (o.prop && M.baseCells && (o.fp > 0 || SOLO(o))) { const c = M.baseCells(o); if (c.length) return c; } return ME.square(o); };
+  const microRel = o => M.collisionMicro(o) ?? (o.prop && !WALLK(o.kind) && M.baseMicro && (o.fp > 0 || SOLO(o)) ? M.baseMicro(o) : null);
   // vi ô vật chặn (tọa độ vi ô tuyệt đối, 4 vi ô mỗi chiều một ô): mặt đáy đo từ hình, vật không có thì cả các ô của nó
   ME.micro = function (o) { if (!ME.blocks(o)) return []; const mic = microRel(o); if (mic && mic.length) return mic.map(([i, j]) => [o.x * 4 + i, o.y * 4 + j]); const out = []; for (const [x, y] of ME.cells(o)) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) out.push([x * 4 + i, y * 4 + j]); return out; };
-  ME.blocks = o => o.mob ? false : o.prop ? !!((o.fp > 0 || SOLO(o)) && !o.pass && !o.ground) : !o.decorative;   // quái (o.mob) không chặn đường
+  ME.blocks = o => o.mob || o.ground ? false : M.collisionMicro(o) !== null ? M.collisionMicro(o).length > 0 : o.prop ? !!((o.fp > 0 || SOLO(o)) && !o.pass && !o.ground) : !o.decorative;   // quái (o.mob) không chặn đường
   const solid = o => !o.ground && !o.mob;   // vết nền (đường lát, thảm cỏ) không tính là vật khi xét chồng lấn
   const clone = o => Object.assign({}, o);
 
@@ -46,7 +46,7 @@
   function base(m) {   // mã vật theo ô gốc (trước khi đổi cỡ bản đồ)
     if (m._edBase) return m._edBase;
     const sh = shiftOf(m), seen = {}, list = (m.scenery || []).map(o => { const k = `${o.kind}@${o.x - sh.dx},${o.y - sh.dy}`; seen[k] = (seen[k] || 0) + 1; return Object.assign(clone(o), { eid: seen[k] > 1 ? k + '#' + seen[k] : k }); });
-    const covered = new Set(); for (const o of list) if (ME.blocks(o)) for (const [x, y] of ME.square(o)) covered.add(y * m.w + x);   // ô vuông bộ dựng đã chặn (tiles = 3): mở hết, rồi vật đang có chặn lại đúng mặt đế của nó
+    const covered = new Set(); for (const o of list) if (ME.blocks(o) && (!o.prop || (o.fp > 0 && !o.pass))) for (const [x, y] of ME.square(o)) if (x >= 0 && y >= 0 && x < m.w && y < m.h) covered.add(y * m.w + x);   // ô vuông bộ dựng đã chặn (tiles = 3): mở hết, rồi vật đang có chặn lại đúng mặt đế của nó
     return (m._edBase = { list, covered });
   }
   function run(list, op, m) {
@@ -56,6 +56,7 @@
     if (op.t === 'add') { if (op.o && op.id && !list.some(o => o.eid === op.id)) list.push(Object.assign(clone(op.o), { eid: op.id })); return; }
     const i = list.findIndex(o => o.eid === op.id); if (i < 0) return;   // vật không còn (bản đồ gốc đổi): bỏ qua
     if (op.t === 'del') list.splice(i, 1);
+    else if (op.t === 'state' && typeof op.state === 'string') list[i] = {...list[i],collisionState:op.state};
     else if (op.t === 'rot' && Number.isFinite(op.deg)) list[i] = Object.assign(clone(list[i]), { rot: op.deg });
     else if (op.t === 'scale' && Number.isFinite(op.s) && list[i].prop) list[i] = scaled(list[i], op.s);
     else if (op.t === 'flip') list[i] = Object.assign(clone(list[i]), { flip: !list[i].flip });
@@ -64,53 +65,53 @@
   ME.apply = function (m) {
     if (!m || !m.scenery) return m;
     const b = base(m), sh = shiftOf(m), all = b.list.map(o => Object.assign(clone(o), { x: o.x - sh.dx, y: o.y - sh.dy }));   // thao tác ghi theo ô gốc: lùi về khung gốc, chạy, rồi dời lại theo cỡ mới
+    for(const op of (G.Data.MapCollisionRepairs||{})[m.id]||[])run(all,op,m);
     for (const op of ME.ops(m.id)) run(all, op, m);
     for (const o of all) { o.x += sh.dx; o.y += sh.dy; }
     for (let i = all.length - 1; i >= 0; i--) if (!(all[i].x >= 0 && all[i].y >= 0 && all[i].x < m.w && all[i].y < m.h)) all.splice(i, 1);   // bản đồ thu nhỏ: vật ngoài phần cắt bỏ
     const list = m.scenery = all.filter(o => !o.mob); m.edMobs = all.filter(o => o.mob);   // quái đặt từ kho: danh sách riêng (js/mobtier.js dựng quái), không vẽ như cảnh
     const ms = JSON.stringify(m.edMobs); if (ms !== m._mobSig) { m._mobSig = ms; m.edRev = (m.edRev || 0) + 1; }   // đổi quái → main dựng lại quái trên bản đồ
-    // ô đi lại: ô vuông vật gốc từng chặn thì mở (trừ nước), mặt đế vật hiện tại thì chặn
-    // bảng ô đi lại của lớp chỉnh sửa: 2 = không đụng tới (theo nền gốc), 1 = đi được, 0 = chặn
-    const W = m.w, walk = new Uint8Array(W * m.h).fill(2), water = (x, y) => m.ground && G.Places && m.ground[y] && m.ground[y][x] === 3;
-    for (const k of b.covered) { const x = k % W, y = (k - x) / W; if (!water(x, y)) walk[k] = 1; }
-    const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < m.h, blockers = list.filter(ME.blocks);
-    // ô mặt đế: chặn (trừ ô NPC, cổng, điểm xuất hiện, tâm bãi quái). Ô nào trước đó đi được thì đánh dấu để có thể mở lối nếu vây kín
-    const keep = new Set([...(m.npcs || []), ...(m.portals || []), ...(m.spawn ? [m.spawn] : []), ...(m.monsterSpawns || [])].map(p => p.y * W + p.x)), feet = new Uint8Array(W * m.h);
-    let nf = 0;
-    const sub = new Map();   // vi ô: ô → 16 bit chặn (vật có mặt đáy đo từ hình: vi ô có tâm trên mặt đáy; vật khác: cả ô)
-    for (const o of blockers) { const cs = ME.cells(o), mic = microRel(o);
-      for (const [x, y] of cs) { const k = y * W + x; if (!inb(x, y) || keep.has(k)) continue; if (walkable(m, walk, k) && !feet[k]) { feet[k] = 1; nf++; } walk[k] = 0; sub.set(k, (sub.get(k) || 0) | (mic && mic.length ? 0 : 0xffff)); }
-      if (mic && mic.length) for (const [i, j] of mic) { const I = o.x * 4 + i, J = o.y * 4 + j, x = I >> 2, y = J >> 2, k = y * W + x; if (!inb(x, y) || keep.has(k)) continue; sub.set(k, (sub.get(k) || 0) | (1 << ((J & 3) * 4 + (I & 3)))); } }
-    if (nf) openWays(m, walk, feet);
-    for (const [k, v] of sub) if (feet[k] ? walk[k] === 1 : !walkable(m, walk, k)) sub.delete(k);   // ô được mở lối (tới NPC, cổng) hoặc vốn không đi được: theo ô thường
+    // Terrain and physical feet are independent. Never carve a path through a collider.
+    const W = m.w, walk = new Uint8Array(W * m.h).fill(2), sub = new Map();
+    const terrain = (x,y) => m.ground && m.ground[y] && (m.ground[y][x] === 3 || m.ground[y][x] === 5) && m.tiles[y][x] !== 4;
+    for (const k of b.covered) { const x = k % W, y = (k - x) / W; if (!terrain(x,y)) walk[k] = 1; }
+    for (const o of list.filter(ME.blocks)) {
+      const mic = microRel(o), explicit=M.collisionMicro(o)!==null;
+      for (const [x,y] of (explicit?[]:ME.cells(o))) {
+        if (!inb(m,x,y)) continue;
+        const k = y*W+x, natural = !walkable(m,walk,k) && !sub.has(k);
+        walk[k] = 0;
+        sub.set(k, (sub.get(k)||0) | (natural || !mic || !mic.length ? 0xffff : 0));
+      }
+      for (const [I,J] of ME.micro(o)) {
+        const x = I >> 2, y = J >> 2; if (!inb(m,x,y)) continue;
+        const k = y*W+x, natural = !walkable(m,walk,k) && !sub.has(k);
+        sub.set(k, (sub.get(k)||0) | (natural ? 0xffff : 1 << ((J&3)*4+(I&3))));
+        if (sub.get(k) === 0xffff || (explicit && (sub.get(k)&(1<<10)))) walk[k] = 0;
+      }
+    }
     m.edWalk = walk; m.subMask = sub; m._edOcc = null;
+    m.collisionConflicts = ME.collisionGoals(m).filter(p => !M.positionFreeOnMap(m,p)).map(p => ({type:'blocked-target', ...p}));
+    for (const o of list) if (o.rot && !o.ground) { m.collisionConflicts.push({type:'invalid-rotation', id:o.eid,x:o.x,y:o.y}); o.rot=0; }
     if (M.current === m) M.minimapCache = null;
     return m;
   };
   const inb = (m, x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h;
-  const walkable = (m, walk, k) => { const v = walk[k]; if (v !== 2) return v === 1; const x = k % m.w; return m.tiles[(k - x) / m.w][x] !== 3; };
-  // phần chân chặn thêm không được vây kín NPC, cổng hay bãi quái: loang từ điểm xuất hiện; chỗ nào không tới được thì tìm đường tốn ít ô chân nhất
-  // (loang theo tầng: bước lên ô chân tốn 1, ô trống tốn 0) và mở lại các ô chân trên đường đó
-  function openWays(m, walk, feet) {
-    if (!m.spawn) return;
-    const W = m.w, N = W * m.h, S = m.spawn.y * W + m.spawn.x, D4 = [1, -1, W, -W];
-    const step = (k, d) => { const x = k % W; if ((d === 1 && x === W - 1) || (d === -1 && x === 0)) return -1; const n = k + d; return n < 0 || n >= N ? -1 : n; };
-    const goals = [...(m.npcs || []), ...(m.portals || []), ...(m.monsterSpawns || [])].map(p => p.y * W + p.x).filter(k => k >= 0 && k < N), isGoal = new Uint8Array(N); for (const g of goals) isGoal[g] = 1;
-    // một lần loang theo tầng từ điểm xuất hiện cho cả bản đồ: cost = số ô chân ít nhất phải mở để tới ô đó
-    const cost = new Int32Array(N).fill(-1), from = new Int32Array(N).fill(-1); cost[S] = 0;
-    const pass = n => feet[n] || isGoal[n] || walkable(m, walk, n);
-    for (let lv = 0, cur = [S]; cur.length; lv++) {
-      const next = [];
-      for (let i = 0; i < cur.length; i++) { const k = cur[i]; if (cost[k] !== lv) continue; for (const d of D4) { const n = step(k, d); if (n < 0 || !pass(n)) continue; const w = feet[n] && !walkable(m, walk, n) ? 1 : 0; if (cost[n] >= 0 && cost[n] <= lv + w) continue; cost[n] = lv + w; from[n] = k; (w ? next : cur).push(n); } }
-      cur = next;
-    }
-    // mục tiêu nào phải mở ô chân mới tới (cả ô kề nó cũng vậy) thì mở các ô chân trên đường tốn ít nhất; mục tiêu vốn không tới được thì để nguyên
-    for (const g of goals) {
-      let best = -1; for (const n of [g, ...D4.map(d => step(g, d))]) if (n >= 0 && cost[n] >= 0 && (best < 0 || cost[n] < cost[best])) best = n;
-      if (best < 0 || cost[best] === 0) continue;
-      for (let k = best; k >= 0 && k !== S; k = from[k]) if (feet[k]) walk[k] = 1;
-    }
-  }
+  const walkable = (m, walk, k) => { const v = walk[k]; if (v !== 2) return v === 1; const x = k % m.w; const y=(k-x)/m.w; return m.tiles[y][x] !== 3 && !(m.ground && [3,5].includes(m.ground[y][x]) && m.tiles[y][x]!==4); };
+  ME.collisionGoals = m => [...(m.spawn ? [{...m.spawn,kind:'spawn'}] : []), ...(m.npcs||[]).map(p=>({...p,kind:'npc'})), ...(m.portals||[]).map(p=>({...p,kind:'portal'})), ...(m.monsterSpawns||[]).map(p=>({...p,kind:'camp'}))];
+  // Exact four-neighbour micro-grid connectivity. Diagnostic only; never mutates collision.
+  // Interaction range: one tile for NPC/portal, four for a monster camp (spawn spread).
+  ME.auditConnectivity = m => {
+    if(!m.spawn)return [];
+    const W=m.w*4,H=m.h*4,N=W*H,seen=new Uint8Array(N),q=new Int32Array(N),mi=p=>Math.floor((p+.5)*4);
+    let tail=0,head=0;
+    const offer=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return;const k=j*W+i;if(seen[k])return;seen[k]=1;if(M.microFreeAt(m,i,j)){seen[k]=2;q[tail++]=k;}};
+    offer(mi(m.spawn.x),mi(m.spawn.y));
+    while(head<tail){const k=q[head++],i=k%W,j=(k-i)/W;offer(i+1,j);offer(i-1,j);offer(i,j+1);offer(i,j-1);}
+    const near=p=>{const x=mi(p.x),y=mi(p.y),r=p.kind==='camp'?16:4;
+      for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(x+i>=0&&y+j>=0&&x+i<W&&y+j<H&&seen[(y+j)*W+x+i]===2)return true;return false;};
+    return ME.collisionGoals(m).filter(p=>!near(p)).map(p=>({type:'no-micro-route',...p}));
+  };
   function occ(m) {   // ô → vật đang đứng (chỉ vật thật, không tính vết nền)
     if (m._edOcc) return m._edOcc;
     const o = new Map(); for (const s of m.scenery) if (solid(s)) for (const [x, y] of ME.cells(s)) o.set(y * m.w + x, s);
@@ -123,14 +124,16 @@
       const ok = inb(m, x, y) && (w === 2 ? m.tiles[y][x] !== 3 : w === 1) && !(m.ground && m.ground[y] && m.ground[y][x] === 3) && !(z ? G.Places && G.Places.inSafe(z, x, y) : m.safe);
       return { ok, cells: [[x, y]], bad: ok ? [] : [[x, y]] };
     }
-    const b = base(m), oc = occ(m), cells = ME.cells(Object.assign(clone(o), { x, y })), bad = [];
+    const b = base(m), oc = occ(m), at=Object.assign(clone(o),{x,y}), cells = ME.cells(at), bad = [];
+    // Check all touched micro-cells for physical borders and protected interaction points.
+    if(ME.blocks(at)) {const touched=new Set(cells.map(c=>c.join(',')));for(const [I,J] of ME.micro(at)){const a=I>>2,b=J>>2,k=a+','+b;if(!touched.has(k)){touched.add(k);cells.push([a,b]);}}}
     for (const [i, j] of cells) {
       const k = j * m.w + i;
       let ok = inb(m, i, j) && !(m.tiles[j][i] === 3 && !b.covered.has(k));
-      if (ok && m.ground && m.ground[j] && m.ground[j][i] === 3) ok = false;   // nước
+      if (ok && m.ground && m.ground[j] && [3,5].includes(m.ground[j][i]) && m.tiles[j][i] !== 4) ok = false;   // nước
       if (ok && solid(o)) {   // vết nền (thảm cỏ, mảng đường) nằm dưới vật khác được; vật thật thì không chồng lên vật, NPC, cổng
         const t = oc.get(k); if (t && t.eid !== ignore) ok = false;
-        if (ok && (m.npcs || []).some(n => n.x === i && n.y === j)) ok = false;
+        if (ok && [...(m.npcs || []), ...(m.spawn ? [m.spawn] : [])].some(n => n.x === i && n.y === j)) ok = false;
         if (ok && (m.portals || []).some(p => Math.abs(p.x - i) <= 1 && Math.abs(p.y - j) <= 1)) ok = false;
       }
       if (!ok) bad.push([i, j]);
@@ -278,6 +281,7 @@
   // đặt một vật mới; join: gộp vào bước vừa đặt (một nét kéo chuột = một bước hoàn tác)
   ME.place = function (m, kind, x, y, opt) {
     opt = opt || {}; const t = ME.template(kind); if (!t) return { ok: false, reason: 'unknown' };
+    if (opt.rot && ME.deg(opt.rot) && !t.ground) return {ok:false, reason:'orientation'};
     if (t.mob && t.tier === 'thuong') { t.n = Math.max(1, Math.min(40, Math.floor(opt.n || 6))); t.r = Math.max(0, Math.min(20, Math.floor(opt.r == null ? 4 : opt.r))); }   // bãi quái thường: số con, bán kính
     const o0 = Object.assign(t, { x, y }, !t.mob && opt.flip ? { flip: true } : {}, !t.mob && opt.rot ? { rot: ME.deg(opt.rot) } : {}), o = t.prop && opt.s && opt.s !== 1 ? scaled(o0, opt.s) : o0, c = ME.canPlace(m, o, x, y); if (!c.ok) return { ok: false, reason: 'blocked', bad: c.bad };
     const sh = shiftOf(m), id = idMaker(m)(), add = { t: 'add', id, o: Object.assign(clone(o), { x: x - sh.dx, y: y - sh.dy }) }, ops = ME.ops(m.id), last = ops[ops.length - 1];
@@ -288,7 +292,7 @@
   // xoay ảnh vật quanh chân đế, từng độ 0–359; xoay liên tục cùng một vật gộp thành một bước hoàn tác
   ME.deg = d => ((Math.round(+d || 0) % 360) + 360) % 360;
   ME.rotate = function (m, id, d) {
-    if (!get(m, id)) return { ok: false }; const deg = ME.deg(d), ops = ME.ops(m.id), last = ops[ops.length - 1];
+    const o = get(m,id); if (!o) return {ok:false}; const deg=ME.deg(d); if(deg && !o.ground) return {ok:false,reason:'orientation'}; const ops = ME.ops(m.id), last = ops[ops.length - 1];
     if (last && last.t === 'rot' && last.id === id && ops.length > baked(m.id).length) { setOps(m.id, ops.slice(0, -1).concat([{ t: 'rot', id, deg }])); ME.apply(m); }
     else push(m, { t: 'rot', id, deg });
     return { ok: true, deg };
@@ -322,7 +326,8 @@
   };
   ME.scaleKinds = (m, kinds, s, opt) => { const ks = new Set(kinds); return ME.scaleMany(m, m.scenery.filter(o => o.prop && ks.has(o.kind)).map(o => o.eid), s, opt); };
   ME.scaleAll = (m, s, opt) => ME.scaleMany(m, m.scenery.filter(o => o.prop).map(o => o.eid), s, opt);
-  ME.flip = function (m, id) { if (!get(m, id)) return { ok: false }; push(m, { t: 'flip', id }); return { ok: true }; };
+  ME.setCollisionState = function(m,id,state,actors=[]) { const o=get(m,id), d=o && G.Data.PropCollision && G.Data.PropCollision[o.kind]; if(!d || !d.states || !Object.prototype.hasOwnProperty.call(d.states,state)) return {ok:false}; const feet=new Set(ME.micro({...o,collisionState:state}).map(c=>c.join(',')));if(actors.some(a=>{const p=a.pos||a;return feet.has(Math.floor((p.x+.5)*4)+','+Math.floor((p.y+.5)*4));}))return {ok:false,reason:'occupied'}; push(m,{t:'state',id,state}); return {ok:true}; };
+  ME.flip = function (m, id) { const o=get(m,id); if(!o)return {ok:false}; const n={...o,flip:!o.flip}; if(o.prop && !ME.canPlace(m,n,n.x,n.y,id).ok)return {ok:false,reason:'blocked'}; push(m, { t: 'flip', id }); return { ok: true }; };
 
   // ---- lớp bản đồ: tên, cỡ (dời mọi tọa độ theo hướng giữ), bãi quái có sẵn đã xóa. Áp thẳng vào G.Data.Maps để cổng, đường đi, máy chủ, nhiệm vụ cùng thấy ----
   //   { t: 'name', name }  { t: 'size', w, h, dx, dy } (dx, dy: ô gốc (0,0) nằm ở đâu trên bản đồ mới)  { t: 'dels', ids, sp: [khóa bãi quái có sẵn] }
@@ -566,6 +571,6 @@
   const prevLoad = M.load;
   M.load = function (id) { const m = prevLoad(id); ME.apply(m); return m; };
   const prevWalk = M.isWalkable;
-  M.isWalkable = (x, y) => { const m = M.current; if (m && m.edWalk && x >= 0 && y >= 0 && x < m.w && y < m.h) { const v = m.edWalk[y * m.w + x]; if (v !== 2) return v === 1; } return prevWalk(x, y); };
+  M.isWalkable = (x, y) => { const m = M.current; if (m && m.edWalk && x >= 0 && y >= 0 && x < m.w && y < m.h) { if(m.ground&&[3,5].includes(m.ground[y][x])&&m.tiles[y][x]!==4)return false; const v = m.edWalk[y * m.w + x]; if (v !== 2) return v === 1; } return prevWalk(x, y); };
   ME.reset(); ME.applyMeta();   // tên / cỡ / bãi quái đã xóa (trong file chỉnh sửa và trình duyệt) áp ngay khi nạp game
 })();

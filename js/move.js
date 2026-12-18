@@ -7,7 +7,7 @@
     if (p.leap) {   // đang bay: nội suy vị trí, cao nhất giữa chặng
       const L = p.leap; L.t += dt; const k = Math.min(1, L.t / M.LEAP_SEC);
       p.pos = { x: L.from.x + (L.to.x - L.from.x) * k, y: L.from.y + (L.to.y - L.from.y) * k }; p.leapH = Math.sin(Math.PI * k) * M.LEAP_H; p.path = [];
-      if (k >= 1) { p.tile = { x: L.to.x, y: L.to.y }; p.pos = { x: L.to.x, y: L.to.y }; p.leap = null; p.leapH = 0; }
+      if (k >= 1) { const t=G.Map.positionFreeOnMap(G.Map.current,L.to)?L.to:L.from; p.tile = { x: Math.round(t.x), y: Math.round(t.y) }; p.pos = { ...t }; p.leap = null; p.leapH = 0; }
       return;
     }
     const moving = p.path.length > 0;
@@ -29,9 +29,9 @@
     if (!dx && !dy) return { ok: false, reason: 'dir' };
     for (let d = M.LEAP_DIST; d >= 2; d--) {
       const x = p.tile.x + dx * d, y = p.tile.y + dy * d;
-      if (!G.Map.isWalkable(x, y) || (dx && dy && !(G.Map.isWalkable(x - dx, y) || G.Map.isWalkable(x, y - dy)))) continue;
+      if (!G.Map.positionFreeOnMap(G.Map.current,{x,y}) || (dx && dy && !(G.Map.isWalkable(x - dx, y) || G.Map.isWalkable(x, y - dy)))) continue;
       p.stamina -= M.LEAP_COST; p.leapCd = M.LEAP_CD; p.path = []; p.sprint = false; p.facing = Math.atan2(dy, dx);
-      p.leap = { from: { x: p.tile.x, y: p.tile.y }, to: { x, y }, t: 0 }; return { ok: true, to: { x, y } };
+      p.leap = { from: { ...p.pos }, to: { x, y }, t: 0 }; return { ok: true, to: { x, y } };
     }
     return { ok: false, reason: 'blocked' };
   };

@@ -41,7 +41,7 @@ function createHub(opts) {
   // điều kiện vào bản đồ (cấp, phái) — dùng cho cả cổng lẫn dịch chuyển; trả lý do từ chối hoặc null
   const entryBar = (p, id) => { const rq = Maps[id].req; if (!rq) return null; if (rq.level && p.level < rq.level) return 'level'; if (rq.sect && p.sect !== rq.sect) return 'sect'; return null; };
   const pub = p => ({ id: p.id, name: p.name, level: p.level, look: p.look, faction: p.faction, mapId: p.mapId, x: p.x, y: p.y, f: p.f });
-  const spawnOf = id => Maps[id].spawn;
+  const spawnOf = id => {const p=Maps[id].spawn;return GDM.nearestFree(GD,id,p.x,p.y)||p;};
   function persist(p) {
     const c = db.chars[p.id]; if (!c) return;
     if (isInstanceMap(p.mapId)) { c.mapId = 'duongchau'; c.tile = { x: spawnOf('duongchau').x, y: spawnOf('duongchau').y }; } else { c.mapId = p.mapId; c.tile = { x: p.x, y: p.y }; }
@@ -52,7 +52,7 @@ function createHub(opts) {
   function leaveWorld(conn) {
     const p = conn.player; if (!p) return; leaveRoom(p); persist(p); players.delete(p.id); byName.delete(p.name.toLowerCase()); conn.player = null;
   }
-  function placeIn(p, mapId, x, y) { leaveRoom(p); p.mapId = mapId; p.x = x; p.y = y; p.lastPosT = now(); joinWorld(p); }
+  function placeIn(p, mapId, x, y) { const q=GDM.nearestFree(GD,mapId,x,y)||spawnOf(mapId);x=q.x;y=q.y;leaveRoom(p); p.mapId = mapId; p.x = x; p.y = y; p.lastPosT = now(); joinWorld(p); }
   const enterInfo = p => ({ me: pub(p), mapId: p.mapId, players: inRoom(p).map(pub) });
   function kick(conn, reason) { out(conn, { type: 'kicked', reason }); drop(conn); try { conn.sock.close(); } catch (e) { /* đã đóng */ } }
   function drop(conn) {
@@ -111,7 +111,7 @@ function createHub(opts) {
       if (conn.player) return fail(conn, m, 'already_in_world'); const id = Number(m.char), c = db.chars[id]; if (!c || c.owner !== conn.user) return fail(conn, m, 'not_found');
       if (players.has(id)) return fail(conn, m, 'already_in_world');
       let mapId = Maps[c.mapId] && !isInstanceMap(c.mapId) ? c.mapId : 'duongchau', x = c.tile && c.tile.x, y = c.tile && c.tile.y;
-      if (!walkable(mapId, x, y)) { x = spawnOf(mapId).x; y = spawnOf(mapId).y; }
+      if (!GDM.positionFree(GD,mapId,x,y)) { x = spawnOf(mapId).x; y = spawnOf(mapId).y; }
       const p = { id, conn, name: c.name, level: c.level, look: c.look, faction: c.faction, mapId, x, y, f: 0, lastPosT: now(), viol: [], lastChat: -1e9, lastWhisper: -1e9, lastTown: -1e9, lastTele: -1e9, lastSave: -1e9, seen: new Map(), ver: 1 };
       players.set(id, p); byName.set(p.name.toLowerCase(), p); conn.player = p; joinWorld(p);
       res(conn, m, Object.assign(enterInfo(p), { state: c.state || null, t: now() }));
@@ -120,7 +120,7 @@ function createHub(opts) {
       const p = conn.player; if (!p) return fail(conn, m, 'not_in_world');
       if (!isNum(m.x) || !isNum(m.y)) return fail(conn, m, 'invalid');
       const dt = Math.min(LIM.MAX_DT, Math.max(LIM.MIN_DT, (now() - p.lastPosT) / 1000)), d = Math.hypot(m.x - p.x, m.y - p.y);
-      const bad = d > LIM.MAX_SPEED * dt + LIM.POS_SLACK && !isInstanceMap(p.mapId) ? 'speed' : !walkable(p.mapId, Math.round(m.x), Math.round(m.y)) ? 'blocked' : null;
+      const bad = d > LIM.MAX_SPEED * dt + LIM.POS_SLACK && !isInstanceMap(p.mapId) ? 'speed' : !GDM.positionFree(GD,p.mapId,m.x,m.y) ? 'blocked' : null;
       if (bad) {
         const t = now(); p.viol = p.viol.filter(x => t - x < LIM.CHEAT_WINDOW); p.viol.push(t);
         out(conn, { type: 'correct', x: p.x, y: p.y, why: bad }); fail(conn, m, bad, { x: p.x, y: p.y });

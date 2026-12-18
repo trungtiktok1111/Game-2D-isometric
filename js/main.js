@@ -10,14 +10,14 @@
 
   // ---------- thế giới ----------
   function walkableNear(x, y) {
-    for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (G.Map.isWalkable(x + dx, y + dy)) return { x: x + dx, y: y + dy };
-    return { x, y };
+    for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (G.Map.positionFreeOnMap(G.Map.current,{x:x+dx,y:y+dy})) return { x: x + dx, y: y + dy };
+    return null;
   }
   function spawnMonsters(md) {
     const out = [];
     for (const sp of md.monsterSpawns || []) {
       const def = G.Data.Monsters[sp.monster]; if (!def) continue;
-      for (let i = 0; i < sp.count; i++) { const t = walkableNear(sp.x + U.randInt(-4, 4), sp.y + U.randInt(-4, 4)); out.push(new G.Entities.Monster(def, t.x, t.y)); }
+      for (let i = 0; i < sp.count; i++) { const t = walkableNear(sp.x + U.randInt(-4, 4), sp.y + U.randInt(-4, 4)); if(t) out.push(new G.Entities.Monster(def, t.x, t.y)); }
     }
     if (G.MobTier) for (const e of md.edMobs || []) for (const m of G.MobTier.spawn(e, md.id)) out.push(m);   // quái đặt từ kho tài nguyên (thường / Boss / Boss thế giới)
     return out;
@@ -48,7 +48,7 @@
     if (M.online && !granted) return changeOnline(id, tile, done);
     if (G.PvP.state.active) G.PvP.stop(true); // rời chiến trường giữa chừng = bỏ cuộc
     if (tile && !(tile.x >= 0 && tile.y >= 0 && tile.x < md.w && tile.y < md.h)) tile = null;   // chỗ đứng đã lưu nằm ngoài bản đồ (bản đồ bị thu nhỏ): về điểm vào
-    G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; p.teleport(tile || md.spawn); p.path = [];
+    G.PvP.reset(); G.Map.load(id); S.mapId = id; p.mapId = id; const q=tile || md.spawn, safe=G.Map.positionFreeOnMap(md,q)?q:walkableNear(Math.round(q.x),Math.round(q.y)); p.teleport(safe || md.spawn); p.path = [];
     if (G.AnimalSprites) G.AnimalSprites.preloadMap(md);
     S.drops = []; S.monsters = spawnMonsters(md); S.edRev = md.edRev; S.npcs = (md.npcs || []).map(mkNpc);
     G.Boss.spawn(id, true); if (G.Boss.entity && G.Boss.entity.mapId === id) S.monsters.push(G.Boss.entity);
@@ -197,7 +197,7 @@
   G.Events.on('siegeEnded', r => say(r.winner === 'draw' ? 'Chiến trường: hòa!' : (r.winner === S.player.faction ? 'Phe bạn chiến thắng!' : 'Phe bạn thất bại.'), '#ffd24a'));
 
   // ---------- input ----------
-  function screenOf(e) { return G.Map.toScreen(e.pos.x, e.pos.y, Cam); }
+  function screenOf(e) { const p=G.Map.toScreen(e.pos.x,e.pos.y,Cam),m=G.Map.current;if(m)p.y-=G.Map.deckLift(m,e.pos.x,e.pos.y);return p; }
   function pickEntity(sx, sy) {
     let best = null, bd = 34;
     const list = S.npcs.concat(S.monsters.filter(m => m.state !== 'dead'));
@@ -337,20 +337,22 @@
     backdrop.addColorStop(0, sky[0]); backdrop.addColorStop(1, sky[1]);
     g.fillStyle = backdrop; g.fillRect(0, 0, w, h);
     const sh = G.FX.shakeStep(dt); g.save(); g.translate(Math.round(sh.x), Math.round(sh.y));
-    G.Map.draw(g, Cam);
+    G.Map.draw(g, Cam, true);
     const pet = G.Pets.entity(p), props = G.Map.visibleScenery ? G.Map.visibleScenery(Cam) : [];
     const movers = [p].concat(S.bots, S.monsters.length > 60 ? S.monsters.filter(m => Math.abs(m.tile.x - p.tile.x) <= 40 && Math.abs(m.tile.y - p.tile.y) <= 40) : S.monsters, S.npcs, pet ? [pet] : []);
     const near = movers.map(e => screenOf(e));   // chân người/quái trên màn hình: vật nào có người đứng gần mới tách dải xếp lớp
     const ents = movers.concat(G.Map.drawItems ? props.flatMap(o => G.Map.drawItems(o, near, Cam)) : props.map(o => ({ scenery: o, first: true, pos: o, depth: G.Map.sceneDepth(o) })))
+      .concat(G.Map.bridgeForegroundItems ? G.Map.bridgeForegroundItems(md,Cam) : [])
       .sort((a, b) => (a.depth ?? R.depth(a)) - (b.depth ?? R.depth(b)));
-    R.drawShadows(g, Cam, ents);   // bóng đổ theo nắng nằm trên nền, dưới mọi vật
+    R.drawShadows(g, Cam, ents.filter(e=>!e.bridgeRail));   // bóng đổ theo nắng nằm trên nền, dưới mọi vật
     for (const pt of md.portals || []) R.drawPortal(g, pt, Cam, G.Data.Maps[pt.to].name);
     if (mark) { const q = G.Map.toScreen(mark.x, mark.y, Cam); g.save(); g.strokeStyle = `rgba(255,230,120,${1 - mark.age / 0.8})`; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 18 - mark.age * 8, 9 - mark.age * 4, 0, 0, 7); g.stroke(); g.restore(); }
     R.beginDrops(); for (const d of S.drops) R.drawDrop(g, d, Cam);
     for (const b of G.PvP.state.active ? G.PvP.state.banners : []) R.drawBanner(g, b, Cam);
     const t = C.state.target; if (t && t.state !== 'dead') { const q = screenOf(t); g.save(); g.strokeStyle = '#ff6a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 22, 11, 0, 0, 7); g.stroke(); g.restore(); }
     for (const e of ents) {
-      if (e.scenery) G.Map.drawScenery(g, e.scenery, Cam, e.slice);
+      if(e.bridgeRail) G.Map.drawBridgeRail(g,e);
+      else if (e.scenery) G.Map.drawScenery(g, e.scenery, Cam, e.slice);
       else R.drawEntity(g, e, Cam, e.isBot && e.state === 'fight' ? { fight: true } : undefined);
     }
     if (G.MapEdit.on) G.MapEdit.draw(g);   // khung chọn, ô nền chiếm, vật mờ xem trước
@@ -378,7 +380,7 @@
     giveItem(id, qty) { return G.Inventory.add(S.player, id, qty || 1); },
     teleport(id) { loadMap(id); },
     spawnBoss() {
-      const id = 'bacthaonguyen', md = G.Data.Maps[id], near = walkableNear(md.bossSpawn.x - 4, md.bossSpawn.y);
+      const id = 'bacthaonguyen', md = G.Data.Maps[id], near = S.mapId===id ? (walkableNear(md.bossSpawn.x - 4, md.bossSpawn.y)||md.spawn) : {x:md.bossSpawn.x-4,y:md.bossSpawn.y};
       if (S.mapId !== id) loadMap(id, near); else { const old = S.monsters.indexOf(G.Boss.entity); if (old >= 0) S.monsters.splice(old, 1); G.Boss.spawn(id); S.monsters.push(G.Boss.entity); S.player.teleport(near); }
     },
     startSiege,

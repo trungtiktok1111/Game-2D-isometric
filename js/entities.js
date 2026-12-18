@@ -12,7 +12,7 @@
     // đường theo ô → theo vi ô quanh vật (goal: điểm bấm chính xác). Đường dài tính vi ô từng đoạn (người chơi 40 ô, bot / quái 12 ô), đi hết đoạn thì tính tiếp
     setPath(p, goal) {
       const R = G.Map && G.Map.refinePath, lim = this.isPlayer ? 40 : 12, rest = R && p.length > lim ? p.slice(lim) : null;
-      this.path = R ? R(this.pos, rest ? p.slice(0, lim) : p, rest ? null : goal).slice() : p.slice(); this._rest = rest ? { arr: this.path, rest, goal } : null;
+      this.path = R ? R(this.pos, rest ? p.slice(0, lim) : p, rest ? null : goal).slice() : p.slice(); this._rest = rest && this.path.length ? { arr: this.path, rest, goal } : null; this._moveGoal = goal || p[p.length-1];
     }
     step(dt) {
       if (this.leap) return false;   // đang phi thân: vị trí do G.Move điều khiển
@@ -20,6 +20,12 @@
       while (budget > 0) {
         if (!this.path.length) { const r = this._rest; if (!r || r.arr !== this.path) break; this.setPath(r.rest, r.goal); if (!this.path.length) break; }   // hết đoạn: tính vi ô cho đoạn kế (đường bị hủy thì thôi)
         const n = this.path[0], dx = n.x - this.pos.x, dy = n.y - this.pos.y, d = Math.hypot(dx, dy);
+        const next = d <= budget ? n : {x:this.pos.x+dx/d*budget,y:this.pos.y+dy/d*budget};
+        if (G.Map.current && !G.Map.segmentFree(this.pos,next)) {
+          const goal=this._moveGoal; this.path=[];this._rest=null;this._moveGoal=null;this.tile={x:Math.round(this.pos.x),y:Math.round(this.pos.y)};
+          if(goal && this._retryGoal!==goal){this._retryGoal=goal;this.setPath(G.Map.findPath(this.tile,{x:Math.round(goal.x),y:Math.round(goal.y)}),goal);this._moveGoal=goal;}
+          break;
+        }
         if (d <= budget) { this.pos.x = n.x; this.pos.y = n.y; this.tile = { x: Math.round(n.x), y: Math.round(n.y) }; this.path.shift(); budget -= d; }
         else { this.pos.x += dx / d * budget; this.pos.y += dy / d * budget; budget = 0; }
         if (dx || dy) this.facing = Math.atan2(dy, dx);
@@ -27,7 +33,7 @@
       if (!this.path.length && this._rest && this._rest.arr === this.path) this.setPath(this._rest.rest, this._rest.goal);
       return this.path.length > 0;
     }
-    teleport(t) { this.tile = { x: t.x, y: t.y }; this.pos = { x: t.x, y: t.y }; this.path = []; }
+    teleport(t) { this.tile = { x: t.x, y: t.y }; this.pos = { x: t.x, y: t.y }; this.path = []; this._rest=null;this._moveGoal=null; }
   }
   E.Entity = Entity;
 

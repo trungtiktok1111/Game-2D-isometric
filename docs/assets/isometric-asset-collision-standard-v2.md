@@ -1,6 +1,8 @@
 # Quy chuẩn tài nguyên 2.5D isometric và va chạm — V2
 
-**Phiên bản:** ASSET-COLLISION-V2 (18/12/2026). **Phạm vi:** Sơn Hà Xã Tắc, mọi map chơi và tài nguyên thế giới mới/sửa đổi. Đây là tiêu chuẩn sản xuất và hợp đồng tích hợp mục tiêu, **không phải thông báo runtime đã triển khai V2**. Đọc cùng [chuẩn camera](isometric-camera-standard.md), [quy chuẩn dựng map](isometric-map-production-standard.md) và [chuẩn nhà nguyên vẹn](assets/complete-isometric-building-standard.md). Khi có khác biệt về dữ liệu hình học/va chạm, V2 là chuẩn mục tiêu; giữ tương thích tài nguyên cũ trong quá trình nâng cấp.
+**Phiên bản:** ASSET-COLLISION-V2 (18/12/2026). **Phạm vi:** Sơn Hà Xã Tắc, mọi map chơi và tài nguyên thế giới mới/sửa đổi. Đây là tiêu chuẩn sản xuất và hợp đồng tích hợp mục tiêu, **không phải thông báo runtime đã triển khai V2**. Đọc cùng [chuẩn camera](../isometric-camera-standard.md), [quy chuẩn dựng map](../isometric-map-production-standard.md) và [chuẩn nhà nguyên vẹn](complete-isometric-building-standard.md). Khi có khác biệt về dữ liệu hình học/va chạm, V2 là chuẩn mục tiêu; giữ tương thích tài nguyên cũ trong quá trình nâng cấp.
+
+**Cập nhật triển khai:** xem [báo cáo runtime đợt 1 và phạm vi kiểm thử](collision-v2-runtime-implementation.md). Các đoạn “Hiện trạng cần xử lý” bên dưới là ghi nhận điểm xuất phát của V2; đối chiếu với báo cáo triển khai để biết mục nào đã được thay thế.
 
 ## 1. Một hệ hình học và camera (ART-01)
 
