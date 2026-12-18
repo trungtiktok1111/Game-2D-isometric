@@ -1,0 +1,132 @@
+{
+  "manifestVersion": 2,
+  "contractVersion": "ASSET-COLLISION-V2",
+  "templateOnly": true,
+  "runtimeRegistered": false,
+  "asset": {
+    "id": null,
+    "name": null,
+    "version": null,
+    "role": null,
+    "assetClass": null,
+    "location": null,
+    "sourceLicense": null,
+    "approvedReferenceIds": [],
+    "reviewStatus": "draft"
+  },
+  "projection": {
+    "type": "orthographic_2_5d_isometric",
+    "runtimeTilePixels": [
+      64,
+      32
+    ],
+    "screenAxisVectors": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "designReferenceTilePixels": [
+      128,
+      64
+    ],
+    "sourceScaleTarget": 3,
+    "orientation": null
+  },
+  "artwork": {
+    "master": {
+      "path": null,
+      "sha256": null,
+      "canvasPixels": null,
+      "visibleBoundsPixels": null,
+      "nativeSourcePixels": null
+    },
+    "runtime": {
+      "path": null,
+      "sha256": null,
+      "canvasPixels": null,
+      "visibleBoundsPixels": null,
+      "renderBounds1xPixels": null,
+      "anchorPx": null,
+      "cropOffsetPx": null
+    },
+    "layers": [],
+    "orientationVariants": [],
+    "castShadowMode": null
+  },
+  "geometry": {
+    "coordinateSystem": "local_ground_relative_to_placement_pivot",
+    "units": "runtime_ground_cell",
+    "footprintTiles": null,
+    "collisionShapes": null,
+    "supportSurfaces": null,
+    "occlusionLayers": null,
+    "interactionPoints": null,
+    "connectionSockets": null,
+    "height": null,
+    "states": null,
+    "transformPolicy": "shared_local_geometry_and_sprite_variant"
+  },
+  "quality": {
+    "status": "NOT_CHECKED",
+    "checks": {
+      "ART-01": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "ART-02": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "ASSET-01": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "COL-01": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "COL-02": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "COL-03": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "NAV-01": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "Z-01": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "MAP-01": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "PERF-01": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      }
+    },
+    "reviewBuild": null,
+    "approvedBy": null
+  },
+  "notes": "Template for a new asset, not a runtime registration. Null fields must be measured/verified before approval; N/A requires reason. Empty shapes denotes a deliberately non-blocking asset only after approval, not unknown."
+}
