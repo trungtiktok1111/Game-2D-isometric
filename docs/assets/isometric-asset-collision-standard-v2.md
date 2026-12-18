@@ -20,6 +20,8 @@
 
 ## 3. Hợp đồng manifest và tọa độ (ASSET-01)
 
+Dùng [mẫu manifest V2](isometric-asset-manifest-v2.template.json) để tạo hồ sơ mới; đây là template chưa đăng ký vào runtime, không phải dữ liệu asset hoàn chỉnh.
+
 - Mỗi asset có ID ổn định, tên, phiên bản, vai trò, kiểu hình, pack/địa danh, nguồn/giấy phép, reference đã duyệt, file và hash; projection/orientation; ảnh master/export, canvas/visible bounds/render size, điểm neo pixel và offset cắt; footprintTiles; collisionShapes; các mặt đỡ, tầng và cao độ; occlusionLayers/depth anchor; trạng thái, chuyển trạng thái, cửa/điểm tương tác/lắp ghép; kết quả kiểm/test/build/evidence và reviewStatus.
 - Vùng chân đặt (footprint), vùng cản đi (collision), diện tích ảnh, vùng tương tác và vùng che khuất là dữ liệu **riêng**. Không suy footprint từ kích thước ảnh/canvas hoặc chiều cao nhà/cây. Không dùng toàn bộ alpha sprite làm collider.
 - Lưu hình học va chạm trong tọa độ mặt đất cục bộ theo **đơn vị ô runtime**, lấy pivot đặt làm gốc; x/y là hai trục lưới thế giới, không phải tọa độ pixel màn hình. Anchor hình ảnh theo pixel chính xác trên file tương ứng; khai rõ đơn vị tọa độ, phép chuyển đổi, scale, facing; hiệu chỉnh offset khi crop. Mọi lớp và variant quy về cùng mốc. Editor/runtime/server (nếu dùng map chung) và minimap đọc cùng geometry/version.
