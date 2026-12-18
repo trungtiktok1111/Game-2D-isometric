@@ -348,3 +348,4 @@ body.hid-mini #minimap .mw{display:none}
 .medpal .prot.ph span{width:auto;flex:1}
 .medstat .ssz span{width:40px;flex:none;color:#cfc09a}.medstat .ssz input[type=range]{flex:1;min-width:0}.medstat .ssz .cn{width:56px;flex:none}
 .medstat .pszb button{flex:1;padding:2px 4px}.medstat .ph span{font-size:11px;flex:1;color:#e8dcb8}.medstat .prow input[type=checkbox]{flex:none;width:auto}
+.medbar .gbtn.on{background:linear-gradient(#b03a2e,#5a1a14);color:#fff;border-color:#ff8a7a}

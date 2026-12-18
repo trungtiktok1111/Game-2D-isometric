@@ -61,3 +61,7 @@ test('micro: walking with the keys toward the lion slides up to its pedestal and
   assert.ok(clear(pts[0], pts.slice(1)), 'bước phím đi xuyên bệ');
   const cells = M.baseMicro(lion(2)), maxI = Math.max(...cells.map(c => c[0])) + 20 * Q; assert.ok(pos.x < (maxI + 2.5) / Q - 0.5, 'dừng xa bệ: x=' + pos.x.toFixed(2));
 });
+test('micro: the editor shows exactly the micro cells an object blocks (what you see is what stops the player)', () => {
+  const m = mk([lion(2), house()]); for (const o of m.scenery) { const mc = ME.micro(o); assert.ok(mc.length > 4, o.kind); for (const [i, j] of mc) assert.equal(M.microFree(i, j), false, o.kind + ' ' + i + ',' + j); }
+  assert.deepEqual(ME.micro({ x: 5, y: 5, kind: 'tre', fp: 0, prop: true }), []);
+});

@@ -68,7 +68,24 @@
     const c = M.toScreen(x, y, Cam); g.beginPath(); g.moveTo(c.x, c.y - HH); g.lineTo(c.x + HW, c.y); g.lineTo(c.x, c.y + HH); g.lineTo(c.x - HW, c.y); g.closePath();
     g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke();
   }
-  function cellsAt(g, o, x, y, ok) { for (const [i, j] of ME.cells(Object.assign({}, o, { x, y }))) diamond(g, i, j, ok ? 'rgba(90,220,120,.28)' : 'rgba(255,70,60,.35)', ok ? 'rgba(120,255,150,.9)' : 'rgba(255,90,80,.95)'); }
+  // vi ô (¼ ô mỗi chiều, 16×8 px): chỗ vật chặn thật sự
+  function microDia(g, I, J, fill, stroke) {
+    const c = M.toScreen((I + 0.5) / 4 - 0.5, (J + 0.5) / 4 - 0.5, Cam), w = HW / 4, h = HH / 4; g.beginPath(); g.moveTo(c.x, c.y - h); g.lineTo(c.x + w, c.y); g.lineTo(c.x, c.y + h); g.lineTo(c.x - w, c.y); g.closePath();
+    g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 0.7; g.stroke();
+  }
+  // ô vật chiếm: vật chặn đường vẽ bằng vi ô nó chặn; vật không chặn (bụi, cỏ) vẽ ô lớn mờ
+  function footprint(g, o, fill, stroke) { const mc = ME.micro(o); if (mc.length) for (const [i, j] of mc) microDia(g, i, j, fill, stroke); else for (const [i, j] of ME.cells(o)) diamond(g, i, j, fill.replace(/[\d.]+\)$/, '.08)'), stroke.replace(/[\d.]+\)$/, '.35)')); }
+  function cellsAt(g, o, x, y, ok) { footprint(g, Object.assign({}, o, { x, y }), ok ? 'rgba(90,220,120,.35)' : 'rgba(255,70,60,.4)', ok ? 'rgba(120,255,150,.9)' : 'rgba(255,90,80,.95)'); }
+  // nút "Ô chặn": tô đỏ mọi vi ô không đi được trong khung nhìn (vật: theo mặt đáy; đá, nước, tường: cả ô)
+  function drawBlocked(g, m) {
+    const c = [M.toTile(0, 0, Cam), M.toTile(Cam.w, 0, Cam), M.toTile(0, Cam.h, Cam), M.toTile(Cam.w, Cam.h, Cam)];
+    const x0 = Math.max(0, Math.min(...c.map(t => t.x)) - 1), x1 = Math.min(m.w - 1, Math.max(...c.map(t => t.x)) + 1), y0 = Math.max(0, Math.min(...c.map(t => t.y)) - 1), y1 = Math.min(m.h - 1, Math.max(...c.map(t => t.y)) + 1);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 60000) return;   // thu nhỏ quá: bỏ qua cho nhẹ
+    const F = 'rgba(255,40,40,.32)', K = 'rgba(255,60,60,.9)';
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * m.w + x;
+      if (m.subMask && m.subMask.has(k)) { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (!M.microFree(x * 4 + i, y * 4 + j)) microDia(g, x * 4 + i, y * 4 + j, F, K); }
+      else if (!M.isWalkable(x, y)) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) microDia(g, x * 4 + i, y * 4 + j, F, K); }
+  }
   // dấu quái trên bản đồ lúc chỉnh sửa: vòng bãi (bán kính), chấm chân, tên theo màu bậc; thu nhỏ bản đồ thì dấu giữ cỡ trên màn hình
   function mobMark(g, e, alpha, ring) {
     const K = G.MobTier ? G.MobTier.TIERS[e.tier] : null, col = K ? K.color : '#fff', c = M.toScreen(e.x, e.y, Cam), k = 1 / Math.min(1, zoom());
@@ -89,6 +106,7 @@
   ME.draw = function (g) {
     const m = cur(); if (!m) return;
     if (m !== lastMap) { lastMap = m; ME.view = null; S.sel = null; if (S.mode !== 'place') S.mode = null; closeMenu(); closeCopy(); if (pal) fillPal(); updateBar(); }
+    if (POS.blk) drawBlocked(g, m);
     drawCenter(g, m);
     for (const e of mobs()) mobMark(g, e, 0.95);
     drawMulti(g, m);
@@ -103,7 +121,7 @@
       const t = S.drag && S.drag.moving ? { x: S.drag.tx, y: S.drag.ty } : anchorAt(o, mouse.x, mouse.y), ok = ME.canPlace(m, o, t.x, t.y, o.eid).ok;
       cellsAt(g, o, t.x, t.y, ok); ghost(g, o, t.x, t.y, ok); S.ghost = t; return;
     }
-    outline(g, o, '#ffd24a'); for (const [i, j] of ME.cells(o)) diamond(g, i, j, 'rgba(255,210,74,.18)', 'rgba(255,210,74,.8)');
+    outline(g, o, '#ffd24a'); footprint(g, o, 'rgba(255,210,74,.3)', 'rgba(255,210,74,.9)');
     if (S.mode === 'copy' && S.plan) { for (const p of S.plan) cellsAt(g, o, p.x, p.y, p.ok); for (const p of S.plan) ghost(g, o, p.x, p.y, p.ok); }   // vẽ ô nền trước, bóng vật sau, từ xa tới gần
   };
 
@@ -612,7 +630,7 @@
       const bx = el('button', 'dmin', hd, '✕'); bx.title = 'Thoát chỉnh sửa bản đồ'; bx.onmousedown = e => e.stopPropagation(); bx.onclick = e => { e.stopPropagation(); ME.toggle(); };
       el('div', 'bh', bar); dock(bar, 'bar', hd);
       const bs = el('div', 'bb', bar), b = (t, f, tip) => { const x = el('button', 'gbtn sm', bs, t); x.onclick = f; if (tip) x.title = tip; };
-      b('🧱 Kho', togglePal, 'Chọn vật có sẵn trong game để đặt lên bản đồ'); b('🗺 Toàn cảnh', () => { const m = cur(); if (m) { ME.view = ME.fitView(m, innerWidth, innerHeight); updateBar(); } }, 'Thu nhỏ vừa cả bản đồ, vẫn sửa được (lăn chuột để phóng to lại)'); b('🎯 Nhân vật', () => { ME.view = null; updateBar(); }, 'Cỡ thật, khung nhìn theo nhân vật (phím 0)'); b('📊 Thống kê', toggleStats, 'Đếm từng loại vật, quái trên bản đồ này; xóa một loại, nhiều loại hoặc tất cả'); b('📐 Tên / cỡ', toggleMetaPanel, 'Đổi tên bản đồ, nới rộng hoặc thu nhỏ bản đồ'); b('↶', doUndo, 'Ctrl+Z'); b('✅ Đưa vào game', openPublish, 'Ghi chỉnh sửa lên game cho mọi người chơi (tự cập nhật link game sau 1–2 phút)'); b('⇧ Nhập', openImport, 'Nạp file map-edits.json (sao lưu, hoặc chuyển từ máy khác) và áp ngay'); b('⇩ Xuất', exportFile, 'Tải file chỉnh sửa để đưa vào game cho mọi người');
+      b('🧱 Kho', togglePal, 'Chọn vật có sẵn trong game để đặt lên bản đồ'); { const x = el('button', 'gbtn sm', bs, '🟥 Ô chặn'); x.title = 'Hiện / ẩn mọi chỗ không đi được (vi ô 16×8 px)'; const sync = () => x.classList.toggle('on', !!POS.blk); sync(); x.onclick = () => { POS.blk = !POS.blk; savePos(); sync(); }; } b('🗺 Toàn cảnh', () => { const m = cur(); if (m) { ME.view = ME.fitView(m, innerWidth, innerHeight); updateBar(); } }, 'Thu nhỏ vừa cả bản đồ, vẫn sửa được (lăn chuột để phóng to lại)'); b('🎯 Nhân vật', () => { ME.view = null; updateBar(); }, 'Cỡ thật, khung nhìn theo nhân vật (phím 0)'); b('📊 Thống kê', toggleStats, 'Đếm từng loại vật, quái trên bản đồ này; xóa một loại, nhiều loại hoặc tất cả'); b('📐 Tên / cỡ', toggleMetaPanel, 'Đổi tên bản đồ, nới rộng hoặc thu nhỏ bản đồ'); b('↶', doUndo, 'Ctrl+Z'); b('✅ Đưa vào game', openPublish, 'Ghi chỉnh sửa lên game cho mọi người chơi (tự cập nhật link game sau 1–2 phút)'); b('⇧ Nhập', openImport, 'Nạp file map-edits.json (sao lưu, hoặc chuyển từ máy khác) và áp ngay'); b('⇩ Xuất', exportFile, 'Tải file chỉnh sửa để đưa vào game cho mọi người');
       b('⟲ Khôi phục', () => { const m = cur(); if (m && confirm(`Bỏ mọi chỉnh sửa chưa đưa vào game của "${m.name}"?`)) { const meta = !!m._orig, old = ME.shiftOf(m); ME.resetMap(m); if (meta) afterMeta(old); S.multi.clear(); S.sel = null; updateBar(); say('Đã khôi phục bản đồ.', '#7be07b'); } });
       lastMap = cur(); openPal(); updateBar(); say('Bật chỉnh sửa bản đồ.', '#7be07b');
     } else { closeMenu(); closeCopy(); closePal(); closeRot(); closeStats(); closeMetaPanel(); if (ipanel) { ipanel.remove(); ipanel = null; } if (ppanel) { ppanel.remove(); ppanel = null; } S.multi.clear(); S.rect = null; S.flash = null; if (bar) bar.remove(); bar = null; S.sel = S.hover = S.mode = S.drag = null; ME.view = null; pan = null; space = false; }

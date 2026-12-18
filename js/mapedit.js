@@ -35,6 +35,9 @@
   const WALLK = k => { const a = G.Data.Props[k]; return !!a && a.tag === 'w'; };   // tường, tháp: chiếm trọn khối n×n (khít với ô chặn của tường, không hở)
   const SOLO = o => o.prop && !(o.fp > 0) && !o.pass && !o.ground && (G.Data.Props[o.kind] || {}).tag === 'p';   // tượng, đèn đá… bộ dựng ghi fp 0: vẫn chặn đúng đế đo từ hình
   ME.cells = function (o) { if (o.prop && WALLK(o.kind)) return ME.square(o); if (o.prop && M.baseCells && (o.fp > 0 || SOLO(o))) { const c = M.baseCells(o); if (c.length) return c; } return ME.square(o); };
+  const microRel = o => o.prop && !WALLK(o.kind) && M.baseMicro && (o.fp > 0 || SOLO(o)) ? M.baseMicro(o) : null;
+  // vi ô vật chặn (tọa độ vi ô tuyệt đối, 4 vi ô mỗi chiều một ô): mặt đáy đo từ hình, vật không có thì cả các ô của nó
+  ME.micro = function (o) { if (!ME.blocks(o)) return []; const mic = microRel(o); if (mic && mic.length) return mic.map(([i, j]) => [o.x * 4 + i, o.y * 4 + j]); const out = []; for (const [x, y] of ME.cells(o)) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) out.push([x * 4 + i, y * 4 + j]); return out; };
   ME.blocks = o => o.mob ? false : o.prop ? !!((o.fp > 0 || SOLO(o)) && !o.pass && !o.ground) : !o.decorative;   // quái (o.mob) không chặn đường
   const solid = o => !o.ground && !o.mob;   // vết nền (đường lát, thảm cỏ) không tính là vật khi xét chồng lấn
   const clone = o => Object.assign({}, o);
@@ -75,7 +78,7 @@
     const keep = new Set([...(m.npcs || []), ...(m.portals || []), ...(m.spawn ? [m.spawn] : []), ...(m.monsterSpawns || [])].map(p => p.y * W + p.x)), feet = new Uint8Array(W * m.h);
     let nf = 0;
     const sub = new Map();   // vi ô: ô → 16 bit chặn (vật có mặt đáy đo từ hình: vi ô có tâm trên mặt đáy; vật khác: cả ô)
-    for (const o of blockers) { const cs = ME.cells(o), mic = o.prop && !WALLK(o.kind) && M.baseMicro && (o.fp > 0 || SOLO(o)) ? M.baseMicro(o) : null;
+    for (const o of blockers) { const cs = ME.cells(o), mic = microRel(o);
       for (const [x, y] of cs) { const k = y * W + x; if (!inb(x, y) || keep.has(k)) continue; if (walkable(m, walk, k) && !feet[k]) { feet[k] = 1; nf++; } walk[k] = 0; sub.set(k, (sub.get(k) || 0) | (mic && mic.length ? 0 : 0xffff)); }
       if (mic && mic.length) for (const [i, j] of mic) { const I = o.x * 4 + i, J = o.y * 4 + j, x = I >> 2, y = J >> 2, k = y * W + x; if (!inb(x, y) || keep.has(k)) continue; sub.set(k, (sub.get(k) || 0) | (1 << ((J & 3) * 4 + (I & 3)))); } }
     if (nf) openWays(m, walk, feet);
