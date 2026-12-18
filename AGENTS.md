@@ -31,3 +31,7 @@ Quy chuẩn đã được chủ game duyệt ngày 13/12/2026; áp dụng cho c�
 ## ASSET-SIZE-V4 — kích thước tài nguyên và độ nét (18/12/2026)
 
 - Đọc [ASSET-SIZE-V4](docs/assets/isometric-size-standard-v4.md) cùng V2/V3 trước khi tạo/sửa tài nguyên world: kích thước hình học/hiển thị mục tiêu 2× so với baseline cũ đã đo, ngoại trừ cỏ nền giữ 1×; native master >=3× đích mới (thường >=6× kích thước render cũ). Không upscale giả, không thay lưới/camera/zoom, không nhân hệ số hai lần. Đo và test SIZ-01…05, dùng migration từng asset/map, không tự scale toàn map.
+
+## ASSET-RELEASE-V4 — cổng kiểm game và phát hành bắt buộc (18/12/2026)
+
+- Trước khi đưa ảnh mới vào kho, áp dụng [ASSET-RELEASE-V4](docs/assets/asset-release-standard-v4.md) cùng V2/V3/V4. Kiểm mọi ảnh và variant/state bằng chính renderer của game, ở 1×/3×, vùng chặn sát chân và vùng xuyên, đi bộ/ngựa, che khuất, ráp nối và map thật. Thiếu bằng chứng hoặc mỹ thuật chưa được chủ game nghiệm thu thì giữ DRAFT/HOLD/REJECTED; không đưa vào catalog. Khi đạt đầy đủ, đồng bộ art/metadata/collider/occlusion vào GitHub main và kho game, kiểm lại kho và đặt thử trên web chính thức. Chỉ báo RELEASED khi xác minh đủ. Không đè/xóa ID cũ chưa migrate.
