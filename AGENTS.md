@@ -1,5 +1,13 @@
 # Hướng dẫn làm việc với map — Game 2D isometric
 
+## Repository chính duy nhất — quy định bắt buộc (18/12/2026)
+
+- [trungtiktok1111/Game-2D-isometric](https://github.com/trungtiktok1111/Game-2D-isometric), nhánh `main`, là nguồn chính cho toàn bộ dự án. Mọi thay đổi liên quan đến game, bản đồ, đồ họa, tài nguyên, manifest, quy chuẩn, GDD, tool, code client/server và test/bằng chứng phải được đưa đầy đủ vào repository này. Không giữ bản hoàn chỉnh chỉ ở chat, skill, ZIP, workspace hoặc repository khác.
+- Mọi cập nhật skill phát sinh từ dự án phải được phản ánh đầy đủ vào quy chuẩn game và lưu delta/hồ sơ liên quan tại [docs/assets/skill-sync/README.md](docs/assets/skill-sync/README.md). Ưu tiên chuẩn hiện hành của dự án; skill là công cụ hỗ trợ.
+- Làm việc từ bản mới nhất; không ghi đè thay đổi khác; kiểm thử trước khi tích hợp main, thực hiện và xác minh commit/file trên main. Không tự nhận đã hoàn thành nếu code/tài nguyên/test chỉ có ở nơi khác, hoặc runtime chưa kiểm. Báo rõ commit, hạng mục thiếu/chưa test và ngoại lệ hợp lý (quyền phân phối, bí mật, giới hạn tệp), không đưa bí mật lên GitHub.
+
+## Tiêu chuẩn dựng map
+
 Trước khi thiết kế, sinh tài nguyên, sửa bố cục hoặc logic của bất kỳ map chơi nào, đọc `docs/isometric-map-production-standard.md`, `docs/isometric-camera-standard.md` và **`docs/assets/isometric-asset-collision-standard-v2.md` (ASSET-COLLISION-V2)**.
 
 - Hai ảnh gameplay do chủ game cung cấp là chuẩn cảm giác góc nhìn khi chơi; ảnh toàn cảnh là tham chiếu quy hoạch. Tài liệu quy chuẩn ghi rõ cách sử dụng hai nhóm ảnh.
