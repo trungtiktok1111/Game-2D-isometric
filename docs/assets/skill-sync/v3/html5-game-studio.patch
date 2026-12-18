@@ -1,0 +1,384 @@
+diff --git a/SKILL.md b/SKILL.md
+index 2850e57..e7808f6 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -106,9 +106,10 @@ Không được tuyên bố "đã đọc toàn bộ Studio" nếu chỉ đọc m
+ - **Quyết định lớn** (luật chính, kiểu điều khiển, phong cách hình, cách thưởng, nơi phát hành): đưa 2 đến 4 phương án, mỗi phương án một dòng ưu một dòng nhược, nêu phương án đề xuất, để người dùng chọn. Việc nhỏ tự quyết và báo lại.
+ - Luật trong GDD và code lệch nhau thì sửa cho khớp và báo rõ.
+ 
+-## Hợp đồng tích hợp tài nguyên isometric/2.5D — V2
++## Hợp đồng tích hợp tài nguyên isometric/2.5D — V2 + ASSET-GEOMETRY-V3
+ 
+ - Khi dự án dùng sprite isometric/2.5D, đọc bắt buộc [references/isometric-asset-integration-v2.md](references/isometric-asset-integration-v2.md) và phối hợp skill Isometric Game Asset Artist nếu sử dụng. Đọc AGENTS.md, manifest và chuẩn asset/collision trong repo dự án (ASSET-COLLISION-V2 nếu dự án có); project quyết định lưới, camera, tỷ lệ, lớp và dữ liệu, không nhập game-specific defaults vào Studio.
++- Đọc bắt buộc [ASSET-GEOMETRY-V3](references/isometric-geometry-v3.md) và chuẩn V3 của repo nếu có. Kiểm guide/đỉnh chân/trục/cạnh/điểm neo/sockets với phép chiếu thế giới; chỉ dùng variant yaw đã duyệt, phép xoay local world thay vì screen-plane; kiểm 15 GEO cùng V2. Chạy `python tools/validate_isometric_geometry.py manifest.json --tile W H` (thông số runtime thật). Không coi metadata PASS là duyệt hình hoặc gameplay.
+ - Giữ ảnh và hình học độc lập: đo pivot/footprint/shape trong tọa độ mặt đất; explicit geometry đã duyệt ưu tiên hơn suy từ alpha. Không đục vùng chặn để mở đường đến NPC/cổng/spawn, không tự nối tường. Cùng transform/state/layer và dữ liệu cho editor/runtime/overlay; không xoay ảnh phẳng để giả hướng isometric. Chỉ xác nhận runtime sau test. Phân biệt nguồn 3×, kích thước đích và runtime zoom; không giả độ nét bằng upscale.
+ - Kiểm va chạm toàn đoạn dịch chuyển, clearance từng loại tác nhân, đường đi dự phòng đã kiểm an toàn, cửa động, nhiều tầng có surface/connection rõ ràng; không tự mở chặn hoặc xuyên vật nếu path/refinement lỗi. Không tuyên bố có chức năng vì tài liệu đã cập nhật. Lập Test ID và evidence theo chuẩn mới, giữ adapter dữ liệu cũ và chạy hồi quy trước sửa trực tiếp game đang chạy.
+ 
+diff --git a/references/isometric-asset-integration-v2.md b/references/isometric-asset-integration-v2.md
+index 29ac247..aeb6ae9 100644
+--- a/references/isometric-asset-integration-v2.md
++++ b/references/isometric-asset-integration-v2.md
+@@ -2,6 +2,8 @@
+ 
+ Áp dụng cho game có thế giới sprite isometric/2.5D. Dùng cùng định nghĩa với Isometric Game Asset Artist; game-specific data và quy chuẩn chính thức nằm trong repository game, không sao chép một game's số liệu vào Studio. Đọc AGENTS.md, chuẩn camera/asset/collision và GDD đang duyệt (với dự án có ASSET-COLLISION-V2 thì lấy bản mới nhất làm project contract). Giữ ID, save/map đang có và adapter tương thích. Đây là tiêu chuẩn, không phải code runtime đã được triển khai.
+ 
++Đọc [ASSET-GEOMETRY-V3](isometric-geometry-v3.md) là cổng bổ sung bắt buộc: đo guide, cạnh/mốc ảnh, footprint, yaw, socket, các dung sai raster và 15 GEO; kiểm đúng module/lattice, mặt trước, 4 hướng hoặc variant đặc thù. Chạy `tools/validate_isometric_geometry.py` với metadata đã đo độc lập, không dùng tọa độ lý thuyết giả làm số đo. Không dùng PASS metadata thay nghiệm thu trực quan/engine; kiểm danh mục A/B/C/D/NOT_CHECKED và giữ ID/map đang dùng.
++
+ ## 1. Hợp đồng ảnh và hình học
+ - Khóa hệ trục, đơn vị ô thế giới, phép chiếu trực giao, camera và tỷ lệ theo dự án; 2:1 là tỷ lệ hình thoi, cạnh ±26,565° trên ảnh, không phải pitch camera; giá trị 45°/30° là góc dựng hình tương đương. Không đổi runtime grid để khớp ảnh. Dựng khu mẫu cạnh nhân vật, đường, nhà, cầu/bậc, cây, tường, cổng, đạo cụ; đo chân/cửa/mốc đứng tương tác; duyệt art đồng nhất trước sản xuất hàng loạt.
+ - Manifest theo ID/version: quyền nguồn/reference, master/export/hash, kích thước nguồn/canvas/visible bounds/render 1×, anchor pixel/crop offset, footprint/units/facing, hình học va chạm, mặt đỡ/support surface/cao độ, occlusion, vùng tương tác, socket, state, test/evidence và approval. Unknown = null, không tự suy đoán. Tách artwork với physics/navigation/interaction. Không kết luận đã tích hợp chỉ vì thấy ảnh đẹp hoặc có file metadata.
+diff --git a/references/isometric-geometry-v3.md b/references/isometric-geometry-v3.md
+new file mode 100644
+index 0000000..2a49159
+--- /dev/null
++++ b/references/isometric-geometry-v3.md
+@@ -0,0 +1,69 @@
++# ASSET-GEOMETRY-V3 — hình học, hướng, mép và nghiệm thu tài nguyên 2.5D isometric
++
++Bản bổ sung bắt buộc cho ASSET-COLLISION-V2, không thay thế V2, không đổi runtime, không phải chứng nhận các asset hiện có. Dùng chuẩn dự án làm nguồn duy nhất; ví dụ Sơn Hà Xã Tắc chỉ áp dụng cho Game-2D-isometric. Với dự án khác, lấy thông số camera/lưới đã duyệt của dự án; nếu không phải phép chiếu 2:1 thì dùng bộ kiểm hình học tương ứng, không tự ép về 2:1.
++
++## 1. Hệ trục và đơn vị
++
++- Khóa projection trực giao 2:1, camera cố định; không có điểm tụ, biến dạng phối cảnh, thay góc giữa ảnh. X+ hướng xuống phải, Y+ xuống trái, Z+ thẳng lên trên màn hình; trục đất ±26,565° so với ngang. Quy ước dựng hình 45° azimuth / 30° elevation, không nhầm góc cạnh với cao độ camera.
++- Với W×H là ô runtime ở 1×, W/H=2: tương đối điểm neo: sx=(x-y)W/2, sy=(x+y)H/2-zPx. x,y tính theo ô mặt đất; zPx là độ nâng theo pixel tại 1×. Nếu chiều cao lưu theo world unit, khai báo hệ số đổi sang zPx của dự án; không cộng đơn vị không tương thích. Tọa độ tuyệt đối còn cộng offset gốc ô/camera/viewport; Sơn Hà Xã Tắc có +H/2 ở Y của tâm ô, không được cộng lại vào hình học local.
++- Riêng Sơn Hà Xã Tắc: W=64, H=32; vec X=(32,16), Y=(-32,16), Z=(0,-1 px); tham chiếu mỹ thuật 128×64, master tối thiểu 3× kích thước hiển thị mục tiêu 1× (nếu đích là ô 64×32 thì master >=192×96; nếu thiết kế master theo 128×64 thì 384×192). Không đổi zoom runtime đã khóa. Không mặc định 128×64 là lưới runtime. Actor hiện tại khoảng 65 px cao: đối chiếu trực tiếp ở camera gameplay, không nhập chiều cao tham chiếu 192 px sang runtime.
++
++## 2. Dựng mặt bằng và khung trước ảnh (P0)
++
++1. Chốt vai trò, chiều dài/rộng theo ô, cao độ và chiều cao, điểm neo local (0,0), hướng mặt trước, mặt đất/đế thật, vị trí cửa, bậc, cột, lối vào, socket. Mặt bằng khối hộp có đỉnh A,B,C,D có thứ tự quanh chu vi; lưu toàn bộ kể cả đỉnh sau bị che, biên lõm/hỗn hợp nếu có. Không bắt vật tròn/hữu cơ vào hộp. Footprint đặt khác collider, mặt đỡ, vùng ảnh, vùng tương tác và mái/tán che.
++2. Với nền, gạch, tường, nhà, cầu, đồ nội thất trực giao: cạnh cấu trúc NẰM NGANG trong không gian và theo trục lưới phải song song đúng X/Y, hai cặp cạnh đối song song và đúng chiều dài chiếu; cạnh đứng theo Z. Cạnh bằng một ô ở W=64,H=32 dịch ngang 32 và dọc 16 px. Lưới thiết kế 128×64 có 64 và 32 px. Không chuyển hướng bằng kéo méo ảnh, không dùng các đường nhìn đẹp nhưng không khớp hai trục.
++3. Module lắp ghép: điểm nối, bốn đỉnh chân/cạnh lắp đúng tọa độ lưới hoặc vi lưới được duyệt (ví dụ full tile hoặc 1/4 ô runtime), không chỉ song song. Vật tự nhiên/vật độc lập có thể đặt ở tọa độ local hợp lệ ngoài đường lưới; không ép tất cả mép của đá, tán, mái cong, vòm, đường uốn, mái dốc vào ±26,565°. Đo những cạnh tham chiếu thực sự nằm ngang (móng, gờ xây, chân cột, xà, nóc ngang, mép bậc, cạnh thành cầu); mái dốc/cạnh xiên có hình học 3D riêng cùng phép chiếu, không lấy chúng làm cạnh đất. Tài nguyên đặt chéo có chủ đích khai báo riêng; không giả đúng lưới.
++4. Khối đặc lộ đủ mặt trên và hai mặt bên nếu hình học cho thấy; không buộc mặt phẳng đất/nước có chiều dày, không buộc cây thành hình hộp, không bắt ảnh UI/portrait/icon phải theo góc world. Mặt sau được occlude đúng chứ không bịa mặt nhìn thấy. Tạo guide khung/đường trục có tọa độ và silhouette trước; khi dùng ImageGen cung cấp guide cùng reference mỹ thuật đã duyệt; yêu cầu giữ đường kết cấu, mặt trước, các mốc. Không dùng prompt đơn thuần để chứng minh góc chính xác. Không bake lưới, điểm neo, vi ô, chữ hoặc bóng rộng vào ảnh export. Lưu guide riêng để đối chiếu.
++5. Sau sinh ảnh: đo lại trên ảnh/preview thật (không lấy số đã chiếu lý thuyết làm số đo ảnh); quy về render 1× và cùng neo. Nếu mép lệch, sửa/vẽ lại theo guide, không chỉ nắn overlay hoặc đổi camera. Kiểm bản master và export, crop/padding không làm trôi pivot. Bản art cuối phải tự đứng đúng trên lưới, không cần thao tác bù góc theo từng instance.
++
++## 3. Hướng và phép xoay (P0)
++
++- Quy ước hình học đề xuất cho world axes X+/Y+: yaw 0° mặt trước X+ (xuống phải/SE trên màn hình), 90° Y+ (xuống trái/SW), 180° X− (lên trái/NW), 270° Y− (lên phải/NE). Nếu dự án đã có mã facing khác, ghi bảng ánh xạ rõ ràng, giữ ID và không đổi logic actor hiện có. 0° của một ảnh chưa đo KHÔNG chứng minh trùng trục.
++- Xoay clockwise trên mặt đất, không trên ảnh: (x',y')=(x cosθ−y sinθ,x sinθ+y cosθ); 90°: (-y,x), 180°: (-x,-y), 270°: (y,-x); z giữ nguyên. Chiếu lại theo mục 1. Xoay quanh pivot duyệt; đổi chiều dài/rộng footprint và vị trí cửa/các socket phù hợp. Mặt trước phải được định nghĩa bằng một vector/local normal chứ không bằng tên ảnh.
++- Công trình/đạo cụ định hướng: 4 hướng 0/90/180/270 nếu cần; chỉ cho chọn hướng có variant đã duyệt. Một module đối xứng 180° có thể dùng 2 variant, vật tròn đối xứng có thể 1; phải kiểm silhouette, mặt thấy, hướng sáng, chức năng, họa tiết, chữ/biểu tượng và collider. Lật ảnh ngang chỉ khi hình thực sự tương đương và ánh sáng/chi tiết/anchor/footprint/door/sockets hợp lệ; 180° không phải lật ảnh. Không dùng xoay ảnh screen-plane 45°/90° để đổi hướng vật đứng. Giữ cạnh Z đứng ở mọi variant. Mặt phẳng decal có thể biến đổi mặt đất bằng projection transform đúng, không xoay screen-plane tùy ý nếu làm lệch lưới.
++- Hướng chéo 45° trên mặt đất không phải góc 45° màn hình: chỉ cho phép với asset được thiết kế để đặt chéo, có guide, collider, review riêng; không coi là module ráp theo X/Y. Actor và mount dùng 8 hướng thực theo thứ tự/mapping dự án (Sơn Hà Xã Tắc: E,SE,S,SW,W,NW,N,NE theo code), cùng tỷ lệ và pivot chân/điểm đỡ, frame nhất quán, vũ khí/layer đúng bên. Không tái dùng 4 hướng nhà cho actor. Cửa ở mặt sau có thể khuất hoàn toàn: giữ tọa độ/chức năng cửa thật; chỉ yêu cầu thấy cửa khi mặt cửa nằm phía nhìn thấy của camera, không tự thêm cửa giả trên mặt trước. Kiểm lối tới cửa bằng geometry/runtime cả khi cửa khuất. Ghi mapping rõ trong manifest; không quay toàn sprite nhân vật.
++- Editor: snap module vào lattice, hiển thị lựa chọn hướng hợp lệ; thao tác đổi hướng, flip, scale đồng đều, move, copy, undo, load cập nhật sprite/geometry/layer/interaction/occlusion/state đồng bộ từ canonical source, không biến đổi tích lũy; không mở tài nguyên sai hướng bằng màn overlay riêng. Không tự nối tường, người thiết kế chọn kết nối. Giữ compatibility và migration khi đổi asset; không đổi dữ liệu map cũ chỉ để báo chuẩn.
++
++## 4. Bộ lắp ghép và độ chuẩn của mép
++
++- Một họ module ghi chuẩn family: chiều dày/cao độ/chất liệu, kích thước đơn vị, snap step, góc và hướng, điểm đầu/cuối, socket type/normal/height/layer, điều kiện đặt. Socket tương thích cùng vị trí world, cao độ và lớp; normal đối diện, cùng loại, không hở/khe, chồng art không chủ đích hoặc mặt bên trùng lặp. Ghép thử hai hướng, góc trong/ngoài, đoạn đầu/cuối, biến thể dài, ngã rẽ/mép/chuyển tiếp; giữ mảnh liên quan thay vì auto nối.
++- Cổng phải khớp tường và đường, mở lối giữa trụ; bậc/dốc đầu dưới và đầu trên đúng cao độ, đủ mặt đỡ; cầu có mặt và thành hai bên đúng tầng/trụ/đường hai đầu; bề rộng đường/tile liền mạch, không hở alpha, không đổi tỉ lệ texture giữa mảnh.
++- Duyệt nhiều instance xếp hàng, ráp góc, và quay bốn hướng tại 1×/3×; mọi điểm cơ khí nối khít trước rasterization. Vùng chặn đo trong world local, không lấy bóng/mái/tán, không đục lỗ cho actor. Bóng riêng/che khuất theo camera/layer. Không báo PASS chỉ nhờ một mẫu nhìn được.
++
++## 5. Đo sai số và bằng chứng (P0)
++
++- Giữ hình học/toạ độ socket/footprint lý thuyết **chính xác** (dung sai số máy nhỏ, không cho phép snap lệch cả vi ô); sai số raster chỉ dùng để nghiệm thu art, không nới collider hay snap. Mức QA khởi điểm đề xuất cho dự án 2:1: sai lệch Euclid từng landmark <=1 pixel tại render 1×; đoạn kết cấu có chiều dài chiếu >=32 px sai góc <=1°, đồng thời đạt sai số đầu mút. Với cạnh ngắn dùng đầu mút và đối chiếu trực quan; không đo từng pixel stroke/anti-alias, đo đường kết cấu nhất quán. Không suy một cạnh đúng ra cả asset đúng. Mức này là ngưỡng mặc định mới, không phải thống kê asset cũ; nếu cần nới do nét vẽ, yêu cầu ngoại lệ người dùng duyệt và ghi lý do/evidence, không tự hạ tiêu chuẩn. Kiểm seams/khung ở 1× và phóng 3×, không coi zoom 3× là sai số gấp ba cho world geometry.
++- Ghi ảnh guide/crop/ảnh overlay đo chân, móng, cạnh, đỉnh, cửa, socket, render 1× và độ lệch lớn nhất; ghi nguồn native và hash, ảnh variant/offset/size từng hướng, điểm chân và screenshot đặt cạnh tài nguyên chuẩn/actor. Dùng landmark đo độc lập trên art; không copy tọa độ dự kiến sang observed. Đỉnh khuất dùng mô hình/mặt bằng đã duyệt, ghi rõ không phải bằng chứng đo trực tiếp. Neo nằm trong thân nhà (không nhìn thấy) phải được đăng ký từ ít nhất hai landmark nhìn thấy độc lập và guide; ghi anchorMode=inferred và anchorEvidence giải thích cách xác định. Không làm giả pixel quan sát tại neo ẩn; chỉ ghi landmark anchor quan sát với anchorMode=visible. Không suy bằng screenshot đã biến tỉ lệ nếu chưa biết zoom.
++- Dùng bộ kiểm `validate_isometric_geometry.py` nếu repo/skill có (xem --help; với manifest nhiều asset có thể chọn --asset-id). Nó kiểm geometryProof, phép chiếu, yaw, landmark/edge đo, snap, sự có mặt của variant; KHÔNG tự nhận dạng ảnh, sinh vùng chặn, xác minh nguồn ảnh, duyệt art hoặc chứng nhận runtime. Thiếu ảnh/mốc/variant/manifest thì NOT_CHECKED hoặc FAIL, không PASS. Kiểm thực tế bao gồm collision, đi bộ/ngựa 8 hướng, cửa, mái/tán, cao độ, tile seams, hiệu năng như V2.
++
++## 6. Manifest bổ sung
++
++Giữ schema asset/collision V2 và các ID/dữ liệu đã có. Thêm geometryProof (version ASSET-GEOMETRY-V3), shapeClass, placementMode, orientationPolicy, allowedYawDegrees, canonicalFacing, snapStepCells, snapOriginLocal, footprintVerticesLocal (các đỉnh theo thứ tự), tolerances, variants và evidence; mỗi variant có yawDeg, file, anchorPx1x (sau crop), anchorMode và anchorEvidence, landmarks với localCanonical [x,y,zPx1x], observedPx1x [u,v], role, edges giữa landmark (axis X/Y/Z hoặc Other có giải thích), evidence đo. Dùng đúng tên trường trong template geometryProof; xem biến thể mẫu variantRecordTemplate, không điền mẫu rỗng thành biến thể thật. Với variant dùng chung ảnh, ghi rõ điều kiện/sự đối xứng trong manifest; không chỉ nhân bản file. Có thể lưu mặt bằng khuất/sockets/collider trong geometry V2; đảm bảo dùng cùng pivot, unit và transform. Đo tọa độ ảnh thực, không dùng dữ liệu lý thuyết giả làm đo; trường không áp dụng có lý do, chưa đo null, không tự gán verified. Tách evidence 1×/3× render, game play, art/hình học, và xét duyệt. Không đăng ký tự động asset draft.
++
++## 7. 15 cổng kiểm GEO (bổ sung, không thay ART/COL/NAV/Z/MAP/PERF V2)
++
++| Mã | Yêu cầu và bằng chứng |
++|---|---|
++| GEO-01 | Đúng projection tỷ lệ và camera; so guide với runtime. |
++| GEO-02 | Đúng hai trục mặt bằng và cạnh đứng Z. |
++| GEO-03 | Đo góc/độ lệch đầu mút của các cạnh kết cấu; phân biệt cạnh dốc/tự nhiên. |
++| GEO-04 | Footprint/biên, đỉnh/mốc chạm đất và tầng đúng; không lấy toàn canvas. |
++| GEO-05 | Kích thước X/Y/Z, chiều dày và cùng scale thật. |
++| GEO-06 | Neo, crop offset và điểm đặt không trôi giữa variant/frame. |
++| GEO-07 | Trực giao, song song/không hội tụ, không nắn perspective. |
++| GEO-08 | Variant, hướng mặt tiền và ánh sáng; đổi hướng trong world, không xoay ảnh. |
++| GEO-09 | Cửa, lối vào, bậc, cột, điểm tương tác đúng hình học và thông lối. |
++| GEO-10 | Socket/snap/cạnh/góc/mép lắp, ghép đúng tọa độ/cao độ/hướng; không khe. |
++| GEO-11 | So tỷ lệ với avatar/nhân vật, cửa, ngựa, công trình khác ở gameplay. |
++| GEO-12 | Sprite, footprint, collision và vùng đi/che độc lập nhưng đồng bộ; chặn chân thật. |
++| GEO-13 | Move/scale/flip/variant/copy/delete/undo/load, đúng cả ảnh và geometry. |
++| GEO-14 | Mặt đỡ, tầng, cao độ và lớp che khuất đúng; animation/frame pivots. |
++| GEO-15 | Đặt thử trên lưới 1×/3× và gameplay, lưu evidence; đối chiếu chuẩn đã duyệt. |
++
++Kết quả mỗi cổng PASS/FAIL/NOT_CHECKED/N/A (N/A cần lý do và reviewer). PASS cần evidence; không coi qua validator là qua đủ 15 cổng. Bất kỳ sai hard gate liên quan → không approved-for-runtime. Chỉ nâng trạng thái theo V2 sau kiểm riêng và duyệt người dùng.
++
++## 8. Sàng lọc kho hiện hành
++
++- Kiểm toàn bộ mục kho (ảnh UI và p/vật phẩm, ground/biến thể, actor/ảnh động phân loại theo công năng; không quy mọi mục là nhà/vật thể). 407 là số nhìn thấy trong ảnh Chu Tước Thành lúc kiểm tra, không phải số hiện hành đã kiểm kê; lấy danh sách registry/runtime thật và map references, mã/nơi dùng, ảnh gốc/export/hash, native/1× size, nguồn, trạng thái. Không tuyên bố kiểm đủ nếu chưa đối chiếu từng ID và variant.
++- A: giữ đưa vào quy trình duyệt (đúng art/hình học, chưa đồng nghĩa runtime-approved). B: sửa alpha/đế/độ nét/tỷ lệ/metadata/mép nhỏ có thể sửa mà không phá camera; nếu sửa góc chính đòi vẽ lại thì C. C: sai projection, góc/hướng/mép kết cấu hoặc art style nặng → cách ly khỏi tạo/đặt mới, sản xuất thay thế. D: chỉ UI/tham khảo không dùng world. Tài nguyên chưa nhìn/đo: NOT_CHECKED, không tự gắn A.
++- Hồ sơ từng ID: lớp/ảnh/variant, GEO/ART/COL evidence, lỗi cụ thể/độ lệch, quyết định A/B/C/D hoặc NOT_CHECKED, map/instance đang dùng, phương án/kế hoạch thay thế, người duyệt. Không xóa hay thay asset đang dùng trực tiếp; giữ ID/saved maps và baseline, migration tương thích, thay có kiểm hồi quy và biện pháp khôi phục. Không che lỗi bằng sửa overlay, quay ảnh, scale không đều hoặc khoét collider. Kiểm sau thay thế cả hình ảnh lẫn đường đi ở tất cả map chứa ID.
+diff --git a/tools/validate_isometric_geometry.py b/tools/validate_isometric_geometry.py
+new file mode 100644
+index 0000000..d9e7845
+--- /dev/null
++++ b/tools/validate_isometric_geometry.py
+@@ -0,0 +1,274 @@
++#!/usr/bin/env python3
++"""Check measured ASSET-GEOMETRY-V3 metadata, not pixel content or runtime approval."""
++import argparse
++import json
++import math
++import sys
++
++VERSION = "ASSET-GEOMETRY-V3"
++EPS = 1e-7
++
++
++def vector(v, n):
++    return isinstance(v, list) and len(v) == n and all(
++        isinstance(t, (int, float)) and not isinstance(t, bool) and math.isfinite(t) for t in v
++    )
++
++
++def number(v):
++    return vector([v], 1)
++
++
++def label(v):
++    return isinstance(v, str) and bool(v.strip())
++
++
++def rotate(x, y, deg):
++    r = math.radians(deg)
++    c, s = math.cos(r), math.sin(r)
++    return x*c-y*s, x*s+y*c
++
++
++def project(p, yaw, tile, anchor):
++    x, y = rotate(p[0], p[1], yaw)
++    return [anchor[0] + (x-y)*tile[0]/2, anchor[1] + (x+y)*tile[1]/2-p[2]]
++
++
++def validate(proof, tile):
++    errors = []
++    def require(ok, msg):
++        if not ok:
++            errors.append(msg)
++        return ok
++    if not require(vector(tile, 2) and tile[1] > 0 and abs(tile[0]/tile[1]-2) <= EPS,
++                   "runtimeTilePixels must be positive 2:1"):
++        return errors
++    if not require(isinstance(proof, dict), "geometryProof missing or unmeasured"):
++        return errors
++    require(proof.get("version") == VERSION, "geometryProof version mismatch")
++    cls = proof.get("shapeClass")
++    require(cls in ("rectilinear_solid", "flat_tile", "organic", "actor", "other"), "shapeClass missing/invalid")
++    policy = proof.get("orientationPolicy")
++    require(policy in ("grid", "fixed", "radial", "diagonal", "actor8"), "orientationPolicy missing/invalid")
++    yaw = proof.get("allowedYawDegrees")
++    yaw_ok = require(isinstance(yaw, list) and bool(yaw) and all(number(d) and 0 <= d < 360 for d in yaw)
++                     and len(set(yaw)) == len(yaw), "unique allowedYawDegrees in [0,360) required")
++    if yaw_ok:
++        if policy == "grid":
++            require(all(d in (0,90,180,270) for d in yaw), "grid assets may only use 0/90/180/270")
++        if policy in ("fixed", "radial"):
++            require(len(yaw) == 1, "fixed/radial has one available yaw")
++        if policy == "fixed" and cls in ("rectilinear_solid", "flat_tile"):
++            require(all(d in (0,90,180,270) for d in yaw), "fixed rectilinear asset must align with grid or declare diagonal")
++        if policy == "actor8":
++            require(set(yaw) == set(range(0,360,45)), "actor8 requires all eight world headings")
++            fmap = proof.get("facingMap")
++            require(isinstance(fmap, dict) and all(label(fmap.get(str(d))) for d in yaw)
++                    and len({fmap.get(str(d)) for d in yaw}) == 8, "actor8 requires eight distinct mapped direction labels")
++        if policy == "diagonal":
++            require(label(proof.get("diagonalReason")), "diagonal asset needs approved explicit reason")
++    if policy != "radial":
++        require(proof.get("canonicalFacing") == [1,0], "yaw reference is canonicalFacing +X; map native labels separately")
++    placement = proof.get("placementMode")
++    require(placement in ("module","independent","actor","surface"), "placementMode missing/invalid")
++    snap = proof.get("snapStepCells")
++    if placement == "module":
++        require(snap is not None, "module needs declared lattice step")
++        require(policy in ("grid","fixed","radial"), "diagonal/actor orientation not a grid module")
++    fp = proof.get("footprintVerticesLocal")
++    if cls in ("rectilinear_solid", "flat_tile"):
++        require(isinstance(fp,list) and len(fp) >= 4 and all(vector(q,2) for q in fp),
++                "rectilinear base requires ordered footprint vertices")
++    if fp is not None and require(isinstance(fp,list) and all(vector(q,2) for q in fp), "bad footprint vertices"):
++        if cls in ("rectilinear_solid", "flat_tile") and len(fp) >= 4:
++            area = sum(fp[i][0]*fp[(i+1)%len(fp)][1]-fp[i][1]*fp[(i+1)%len(fp)][0] for i in range(len(fp)))
++            require(abs(area) > EPS, "footprint area is zero")
++            if policy != "diagonal":
++                require(all((abs(a[0]-b[0]) <= EPS) != (abs(a[1]-b[1]) <= EPS)
++                            for a,b in zip(fp,fp[1:]+fp[:1])), "rectilinear footprint edges must be X/Y and nonzero")
++    if snap is not None:
++        origin = proof.get("snapOriginLocal")
++        valid = require(number(snap) and snap > 0 and vector(origin,2), "snap needs positive step and local origin")
++        if valid and isinstance(fp,list) and all(vector(q,2) for q in fp):
++            require(all(abs((p[i]-origin[i])/snap-round((p[i]-origin[i])/snap)) <= EPS
++                        for p in fp for i in (0,1)), "footprint vertices off declared lattice")
++    t = proof.get("tolerances") or {}
++    if not isinstance(t,dict):
++        t = {}
++    pe, ae, ml = (t.get("maxPointErrorPx1x"), t.get("maxAngleErrorDeg"), t.get("minAngleLengthPx1x"))
++    valid_tol = require(number(pe) and 0 < pe <= 1 and number(ae) and 0 < ae <= 1 and number(ml) and 0 < ml <= 32,
++                        "default QA tolerances: point <=1 px, angle <=1 degree, measure edges >=32 px (or stricter)")
++    if not valid_tol:
++        pe, ae, ml = 1, 1, 32
++    variants = proof.get("variants")
++    if not require(isinstance(variants,list) and bool(variants), "no measured variants"):
++        return errors
++    require(all(isinstance(v,dict) for v in variants), "variant must be object")
++    if not all(isinstance(v,dict) for v in variants):
++        return errors
++    actual = [v.get("yawDeg") for v in variants]
++    if yaw_ok:
++        require(all(number(d) for d in actual) and sorted(actual) == sorted(yaw), "missing, duplicate or unexpected variant yaw")
++    files_seen = set()
++    for v in variants:
++        deg, anchor, file = v.get("yawDeg"), v.get("anchorPx1x"), v.get("file")
++        prefix = f"yaw {deg}: "
++        if not require(number(deg) and 0 <= deg < 360 and vector(anchor,2) and label(file), prefix+"yaw, anchor and file required"):
++            continue
++        if file in files_seen:
++            require(label(v.get("reuseReason")), prefix+"reused variant file needs symmetry/reuse evidence")
++        files_seen.add(file)
++        anchor_mode = v.get("anchorMode")
++        require(anchor_mode in ("visible","inferred") and label(v.get("anchorEvidence")), prefix+"anchor mode/evidence missing")
++        require(isinstance(v.get("evidence"),list) and any(label(s) for s in v["evidence"]), prefix+"independent measured evidence required")
++        marks = v.get("landmarks")
++        if not require(isinstance(marks,list) and bool(marks), prefix+"no measured landmarks"):
++            continue
++        observed, expected, local, roles = {}, {}, {}, {}
++        for mark in marks:
++            if not require(isinstance(mark,dict), prefix+"bad landmark"):
++                continue
++            k,p,q,role = mark.get("id"),mark.get("localCanonical"),mark.get("observedPx1x"),mark.get("role")
++            if not require(label(k) and k not in observed and vector(p,3) and vector(q,2) and label(role),
++                           prefix+"landmark needs unique ID, canonical XYZ, observed UV, role"):
++                continue
++            ideal = project(p, deg, tile, anchor)
++            delta = math.dist(ideal,q)
++            require(delta <= pe+EPS, prefix+f"{k} point error {delta:.3f}px > {pe}px")
++            local[k], observed[k], expected[k], roles[k] = p,q,ideal,role
++            if role == "anchor":
++                require(all(abs(z)<=EPS for z in p), prefix+"anchor canonical coordinate must be origin")
++        if anchor_mode == "visible":
++            require("anchor" in roles.values(), prefix+"measured visible anchor landmark missing")
++        elif anchor_mode == "inferred":
++            require("anchor" not in roles.values() and len(roles)>=2,
++                    prefix+"hidden anchor requires at least two independently observed non-anchor landmarks")
++        edges = v.get("edges")
++        if not require(isinstance(edges,list), prefix+"edges must be list (empty only if N/A)"):
++            continue
++        axes = set()
++        for edge in edges:
++            if not require(isinstance(edge,dict), prefix+"bad edge"):
++                continue
++            a,b,axis = edge.get("from"),edge.get("to"),edge.get("axis")
++            if not require(label(a) and label(b) and a!=b and a in local and b in local and axis in ("X","Y","Z","Other"),
++                           prefix+"edge must reference two distinct measured landmarks and axis"):
++                continue
++            d = [local[b][i]-local[a][i] for i in range(3)]
++            if axis != "Other":
++                k = "XYZ".index(axis)
++                ok = require(abs(d[k])>EPS and all(abs(d[i])<=EPS for i in range(3) if i!=k),
++                             prefix+f"{a}-{b} not canonical {axis} edge")
++                if ok:
++                    axes.add(axis)
++            else:
++                require(label(edge.get("reason")), prefix+"Other edge needs architectural reason")
++            ev = [expected[b][i]-expected[a][i] for i in range(2)]
++            ov = [observed[b][i]-observed[a][i] for i in range(2)]
++            if math.hypot(*ev) >= ml:
++                if require(math.hypot(*ov)>EPS, prefix+"collapsed observed edge"):
++                    cross = ev[0]*ov[1]-ev[1]*ov[0]
++                    dot = ev[0]*ov[0]+ev[1]*ov[1]
++                    diff = abs(math.degrees(math.atan2(cross, dot)))
++                    require(diff <= ae+EPS, prefix+f"{a}-{b} angle error {diff:.3f}° > {ae}°")
++        if cls in ("rectilinear_solid","flat_tile"):
++            required = {"X","Y","Z"} if cls == "rectilinear_solid" else {"X","Y"}
++            require(required <= axes, prefix+"need independently measured structural edge on each required axis")
++    return errors
++
++
++def example():
++    tile = [64,32]
++    p = {"version":VERSION, "shapeClass":"rectilinear_solid", "orientationPolicy":"grid",
++         "allowedYawDegrees":[0,90,180,270],"canonicalFacing":[1,0],
++         "placementMode":"module", "snapStepCells":0.25, "snapOriginLocal":[0,0],
++         "footprintVerticesLocal":[[0,0],[2,0],[2,1],[0,1]],
++         "tolerances":{"maxPointErrorPx1x":1,"maxAngleErrorDeg":1,"minAngleLengthPx1x":32},
++         "variants":[]}
++    for yaw in p["allowedYawDegrees"]:
++        anchor = [128,128]
++        landmarks = [("A",[0,0,0],"anchor"),("B",[2,0,0],"ground"),("D",[0,1,0],"ground"),("T",[0,0,64],"top")]
++        p["variants"].append({"yawDeg":yaw,"anchorPx1x":anchor,"file":f"fixture-{yaw}.png","anchorMode":"visible","anchorEvidence":"synthetic visible pivot","evidence":["synthetic fixture only"],
++            "landmarks":[{"id":k,"localCanonical":v,"observedPx1x":project(v,yaw,tile,anchor),"role":r} for k,v,r in landmarks],
++            "edges":[{"from":"A","to":"B","axis":"X"},{"from":"A","to":"D","axis":"Y"},{"from":"A","to":"T","axis":"Z"}]})
++    return p,tile
++
++
++def self_test():
++    import copy
++    def scenario(name, change, expect, tile=None):
++        proof,normal = example()
++        change(proof)
++        errors = validate(proof, tile or normal)
++        assert bool(errors) != expect, (name,errors)
++        print("PASS",name)
++    scenario("four authored grid yaws",lambda p: None,True)
++    scenario("wrong projection",lambda p: None,False,[64,40])
++    scenario("wrong angle",lambda p: p["variants"][0]["landmarks"][2]["observedPx1x"].__setitem__(1,144.9),False)
++    scenario("point out of place",lambda p: p["variants"][0]["landmarks"][1]["observedPx1x"].__setitem__(0,195),False)
++    scenario("missing direction",lambda p: p["variants"].pop(),False)
++    scenario("arbitrary screen rotation",lambda p:p["variants"][1]["landmarks"][1].__setitem__("observedPx1x",p["variants"][0]["landmarks"][1]["observedPx1x"]),False)
++    scenario("diagonal forbidden for grid asset",lambda p:p["allowedYawDegrees"].append(45),False)
++    scenario("off lattice",lambda p:p["footprintVerticesLocal"][1].__setitem__(0,2.1),False)
++    scenario("wrong vertical edge",lambda p:p["variants"][0]["landmarks"][3]["localCanonical"].__setitem__(0,1),False)
++    scenario("missing evidence",lambda p:p["variants"][0].__setitem__("evidence",[]),False)
++    scenario("lax tolerance unapproved",lambda p:p["tolerances"].__setitem__("maxPointErrorPx1x",2),False)
++    scenario("missing structural Y",lambda p:p["variants"][0]["edges"].pop(1),False)
++    scenario("reused file without reason",lambda p:p["variants"][1].__setitem__("file",p["variants"][0]["file"]),False)
++    scenario("unknown position",lambda p:p["variants"][0]["landmarks"][0].__setitem__("observedPx1x",None),False)
++    scenario("module without snap",lambda p:p.__setitem__("snapStepCells",None),False)
++    def hidden(p):
++        v = p["variants"][0]
++        v["anchorMode"]="inferred"
++        v["anchorEvidence"]="synthetic inferred pivot from guide and independent visible A/B/D/T positions"
++        v["landmarks"][0]["role"]="ground_contact"
++    scenario("inferred anchor with independent visible landmarks",hidden,True)
++    scenario("hidden anchor cannot pretend to be observed",lambda p:p["variants"][0].__setitem__("anchorMode","inferred"),False)
++    print("17/17 synthetic tests PASS; not art/runtime evidence.")
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("manifest", nargs="?", help="JSON manifest with top-level geometryProof, or geometryProof record")
++    parser.add_argument("--tile",nargs=2,type=float,metavar=("W","H"),help="actual runtime tile dimensions, required if not specified in manifest")
++    parser.add_argument("--asset-id",help="select one asset record from an artist multi-asset manifest")
++    parser.add_argument("--self-test",action="store_true")
++    args=parser.parse_args()
++    if args.self_test:
++        self_test(); return 0
++    if not args.manifest:
++        parser.error("provide manifest or --self-test")
++    try:
++        with open(args.manifest,encoding="utf-8") as f:
++            doc=json.load(f)
++        if not isinstance(doc,dict):
++            raise ValueError("expected JSON object")
++        projection=doc.get("projection") or {}
++        tile=args.tile or projection.get("runtimeTilePixels") or projection.get("runtime_tile_px")
++        records=doc.get("asset_records")
++        if isinstance(records,list):
++            if args.asset_id:
++                records=[r for r in records if isinstance(r,dict) and r.get("asset_id")==args.asset_id]
++                if len(records)!=1:
++                    raise ValueError("--asset-id must match exactly one record")
++            if not records:
++                raise ValueError("no asset records")
++            errors=[]
++            for record in records:
++                if not isinstance(record,dict):
++                    errors.append("asset record must be object")
++                    continue
++                errors.extend(f"{record.get('asset_id')}: {e}" for e in validate(record.get("geometryProof"),tile))
++        else:
++            proof=doc.get("geometryProof",doc if doc.get("version")==VERSION else None)
++            errors=validate(proof,tile)
++    except (OSError,ValueError,TypeError,AttributeError) as exc:
++        print("FAIL:",exc,file=sys.stderr); return 1
++    if errors:
++        print("\n".join("FAIL: "+e for e in errors),file=sys.stderr)
++        return 1
++    print("PASS measured geometry metadata only; inspect art and test engine, do not claim runtime approval.")
++    return 0
++
++if __name__=="__main__":
++    sys.exit(main())

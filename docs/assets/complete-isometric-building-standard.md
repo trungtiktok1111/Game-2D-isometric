@@ -10,7 +10,7 @@ thay đổi camera, phép chiếu, tỷ lệ hoặc cách xuất tệp**.
   mặt phẳng ngang theo `docs/isometric-camera-standard.md`.
 - Ô mặt đất hiển thị 64 × 32 px. Một bước theo hai trục mặt đất trên ảnh là
   `(+32,+16)` và `(-32,+16)` px tại tỷ lệ game 1×. Cạnh đất song song hai trục
-  chéo này từ trước ra sau; không có cạnh đất nằm ngang hoặc thẳng đứng.
+  chéo này từ trước ra sau khi công trình theo hai trục lưới; mép dốc/vòm và chi tiết xiên có hình học riêng, không buộc theo cạnh đất.
 - Nhà phải đọc được **mái và hai mặt tường kề nhau**. Không dựng mặt tiền nhìn
   thẳng, phối cảnh có điểm tụ, camera cao bất thường hoặc nhà đối xứng trực
   diện với bậc thềm nằm ngang màn hình.
@@ -19,11 +19,9 @@ thay đổi camera, phép chiếu, tỷ lệ hoặc cách xuất tệp**.
 
 ## 2. Một ảnh = một công trình nguyên vẹn
 
-- Mỗi PNG chứa **một nhà hoàn chỉnh**: mái, hai mặt tường đọc được, cửa đi,
-  chân nhà và chi tiết nghề nghiệp cần thiết. Không đóng nhiều nhà vào một ảnh,
+- Mỗi PNG chứa **một nhà hoàn chỉnh theo một hướng**: mái, hai mặt tường đọc được, cửa đi nếu mặt cửa nhìn thấy, chân nhà và chi tiết nghề nghiệp cần thiết. Không đóng nhiều nhà vào một ảnh,
   không dùng bảng 2×2 hoặc mảnh mái/tường để tính là một nhà hoàn chỉnh.
-- Cửa đi ở một mặt nhìn thấy, có khoảng trống phía trước để nhân vật tới cửa;
-  bậc đi xuống phải nằm theo trục đất, nối được với mặt đường isometric.
+- Cửa đi phải thấy được ở biến thể mà camera nhìn thấy mặt cửa, có khoảng trống phía trước để nhân vật tới cửa; bậc đi xuống phải theo trục đất và nối đường. Tại hướng quay lưng, cửa có thể bị khuất đúng vật lý; giữ vị trí, chức năng và kiểm lối tới cửa theo geometry, không vẽ thêm cửa giả.
 - Lò rèn, tiệm tạp hóa, quầy thuốc là **ba công trình riêng biệt**, có dấu hiệu
   công năng riêng nhưng cùng vật liệu của địa phương. Nhà hội/sân sự kiện cũng
   là công trình riêng. Không đem vật liệu sa mạc sang thôn ven sông, v.v.
@@ -33,7 +31,7 @@ thay đổi camera, phép chiếu, tỷ lệ hoặc cách xuất tệp**.
 
 ## 3. Tệp xuất và dữ liệu đi kèm
 
-- Xuất **một PNG RGBA nền trong suốt cho mỗi nhà**, đủ nguyên hình và không
+- Xuất **một PNG RGBA nền trong suốt cho mỗi hướng của mỗi nhà**, đủ nguyên hình và không
   có viền màu/halo. Nguồn tối thiểu 3× kích thước hiển thị của chính nhà; giữ
   bản nguồn, không kéo toàn nhà về kích thước một ô 64 × 32.
 - Tên gợi ý: `assets/buildings/complete/<dia_danh>/<cong_nang>.png`.
@@ -59,7 +57,7 @@ thay đổi camera, phép chiếu, tỷ lệ hoặc cách xuất tệp**.
    và thứ tự trước/sau với nhân vật ở camera theo người chơi.
 5. Đối chiếu kho GitHub theo ID, công năng, bối cảnh và ảnh trước khi tạo;
    không tạo lại ảnh đã đạt, không đổi màu tài nguyên bối cảnh khác để lấp chỗ
-   thiếu. Chỉ đánh dấu `approved-for-runtime` sau bốn kiểm tra đầu.
+   thiếu. Chỉ đánh dấu `approved-for-runtime` sau khi đủ kiểm V2, GEO-01…15, bằng chứng runtime và duyệt người dùng.
 
 Các ZIP 16 mảnh ở `assets/buildings/kit-packs/` là **nguồn mảnh kiến trúc**, không
 phải nhà hoàn chỉnh và không được tính vào số nhà đạt chuẩn này. Ba bảng thử
@@ -69,3 +67,7 @@ nhà ngày 14/12/2026 có góc trực diện hoặc nền sai; **không đưa v�
 ## 5. Bổ sung ASSET-COLLISION-V2 (18/12/2026)
 
 Áp dụng [chuẩn tài nguyên và va chạm V2](isometric-asset-collision-standard-v2.md). Giữ một ảnh nhà hoàn chỉnh để duyệt; khi có mái hiên/cửa/bậc tương tác hoặc che khuất phức tạp, xuất thêm các lớp cùng pivot/offset đã đo, không thay ảnh nhà nguyên vẹn bằng ảnh ghép tùy tiện. Footprint đo theo mặt bằng; collider có thể nhiều đa giác/lõi tường, để hở cửa và hiên hợp lệ; không suy duy nhất từ alpha. Thêm manifest geometry theo tọa độ ô runtime, trạng thái cửa, bề mặt đỡ/tầng, lớp che, bằng chứng test và asset version. Không đục chân nhà để mở lối NPC; nếu bố cục không hợp lệ, cảnh báo để người thiết kế quyết định. Chỉ dùng runtime khi qua QA V2.
+
+## 6. ASSET-GEOMETRY-V3 — khung trước tranh, 4 hướng và điểm lắp
+
+Bắt buộc đọc [chuẩn hình học V3](isometric-geometry-standard-v3.md). Khóa mặt bằng A,B,C,D, chiều rộng/dài/cao, điểm neo và cửa theo local coords; tạo guide chiếu 64×32 trước khi vẽ. Móng, bậc, chân tường, xà ngang theo X/Y; cột theo Z; nóc nằm ngang theo trục, mái dốc có hình học riêng. Hướng đặt 0/90/180/270 theo world yaw; xuất một PNG nguyên vẹn cho mỗi hướng cần sử dụng, ghi biến thể và layer trong geometryProof; không xoay ảnh, kéo méo hoặc dùng lật thay góc mặt sau. Dùng khóa snap/socket và đo sai số ở render 1×; lưu ảnh guide, mốc quan sát, neo ẩn có bằng chứng suy từ landmark thấy được, thử 1×/3× và đi quanh nhà trước khi duyệt. Giữ collider và footprint đo theo chân thực; không khóa lối dưới mái hoặc phần thềm thiết kế đi được.

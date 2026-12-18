@@ -4,6 +4,8 @@
 
 **Cập nhật triển khai:** xem [báo cáo runtime đợt 1 và phạm vi kiểm thử](collision-v2-runtime-implementation.md). Các đoạn “Hiện trạng cần xử lý” bên dưới là ghi nhận điểm xuất phát của V2; đối chiếu với báo cáo triển khai để biết mục nào đã được thay thế.
 
+**Bổ sung bắt buộc:** [ASSET-GEOMETRY-V3](isometric-geometry-standard-v3.md) khóa guide hình học, ba trục, đỉnh/mép, yaw, điểm lắp và dữ liệu đo thực; 15 cổng GEO bổ sung cho V2 (không thay thế ART/COL/NAV/Z/MAP/PERF). Mẫu manifest V2 có geometryProof V3 chưa đo. Không tự gắn PASS cho tài nguyên cũ hoặc đổi runtime chỉ vì thêm chuẩn.
+
 ## 1. Một hệ hình học và camera (ART-01)
 
 - Game hiện chạy sprite 2D; không coi 30° là pitch thực của camera 3D. Phép chiếu trực giao kiểu isometric 2:1: ô runtime ở 1× là 64×32 px; hai vectơ nền (+32,+16), (-32,+16); góc cạnh với phương ngang ≈26,565°. Quy ước dựng hình tương đương: azimuth 45°, elevation 30°. Không đổi camera hoặc kích thước lưới runtime chỉ để sửa ảnh.

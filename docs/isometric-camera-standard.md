@@ -31,3 +31,7 @@ Các atlas trong `assets/npcs/` hiện được đánh dấu **cần vẽ lại 
 ## Bổ sung ASSET-COLLISION-V2 (18/12/2026)
 
 Đọc [chuẩn tài nguyên và va chạm V2](assets/isometric-asset-collision-standard-v2.md): ô 128×64 là lưới tham chiếu thiết kế, không thay thế ô runtime 64×32; khóa khung hình học chân trước khi vẽ, đo anchor và các mặt, giữ master đủ 3× kích thước hiển thị mục tiêu; chuyển hướng bằng variant đúng mặt/hình học, không xoay cả ảnh để giả phép chiếu. Camera runtime giữ nguyên, chỉ điều chỉnh khi có duyệt cảnh mẫu và kiểm lại toàn hệ thống.
+
+## Bổ sung ASSET-GEOMETRY-V3 — trục, hướng, đỉnh mép và phép xoay
+
+Đọc [ASSET-GEOMETRY-V3](assets/isometric-geometry-standard-v3.md) trước khi vẽ hoặc kiểm asset. Tọa độ local relative pivot: sx=32(x-y), sy=16(x+y)-zPx1x; offset +16 của tâm ô thuộc phép chiếu world hiện hành, không cộng vào local. Ghi đỉnh mặt bằng và mốc kết cấu, sai số đầu mút và góc ở render 1×, đối chiếu guide và socket thực, giữ projection. Quy ước world yaw V3 0° X+ (SE), 90° Y+ (SW), 180° X− (NW), 270° Y− (NE); ánh xạ mã hướng native nếu có. Chọn variant đã duyệt, không xoay toàn PNG trên màn hình. Tám hướng actor giữ thứ tự game hiện tại; không thay runtime vì quy ước hình học. Không ép mái dốc/tán/vòm/đá tự nhiên vào các trục kết cấu ngang. Áp dụng GEO-01…15 cùng V2, không chuyển ảnh nhìn gần đúng thành approved-for-runtime chỉ vì overlay khớp.

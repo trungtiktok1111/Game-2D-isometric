@@ -123,10 +123,131 @@
         "result": "NOT_CHECKED",
         "evidence": [],
         "notes": null
+      },
+      "GEO-01": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-02": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-03": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-04": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-05": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-06": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-07": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-08": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-09": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-10": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-11": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-12": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-13": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-14": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
+      },
+      "GEO-15": {
+        "result": "NOT_CHECKED",
+        "evidence": [],
+        "notes": null
       }
     },
     "reviewBuild": null,
     "approvedBy": null
   },
-  "notes": "Template for a new asset, not a runtime registration. Null fields must be measured/verified before approval; N/A requires reason. Empty shapes denotes a deliberately non-blocking asset only after approval, not unknown."
+  "notes": "Template for a new asset, not a runtime registration. Null fields must be measured/verified before approval; N/A requires reason. Empty shapes denotes a deliberately non-blocking asset only after approval, not unknown. ASSET-GEOMETRY-V3: geometryProof và mọi GEO phải có số đo/evidence; biến thể mẫu không phải dữ liệu thực.",
+  "geometryContractVersion": "ASSET-GEOMETRY-V3",
+  "geometryProof": {
+    "version": "ASSET-GEOMETRY-V3",
+    "shapeClass": null,
+    "orientationPolicy": null,
+    "allowedYawDegrees": null,
+    "canonicalFacing": null,
+    "facingMap": null,
+    "diagonalReason": null,
+    "snapStepCells": null,
+    "snapOriginLocal": null,
+    "footprintVerticesLocal": null,
+    "tolerances": {
+      "maxPointErrorPx1x": 1,
+      "maxAngleErrorDeg": 1,
+      "minAngleLengthPx1x": 32
+    },
+    "variants": [],
+    "evidence": [],
+    "variantRecordTemplate": {
+      "yawDeg": null,
+      "file": null,
+      "anchorPx1x": null,
+      "reuseReason": null,
+      "evidence": [],
+      "landmarks": [
+        {
+          "id": null,
+          "role": null,
+          "localCanonical": null,
+          "observedPx1x": null
+        }
+      ],
+      "edges": [
+        {
+          "from": null,
+          "to": null,
+          "axis": null,
+          "reason": null
+        }
+      ],
+      "anchorMode": null,
+      "anchorEvidence": null
+    },
+    "placementMode": null
+  }
 }
