@@ -64,3 +64,8 @@ thay đổi camera, phép chiếu, tỷ lệ hoặc cách xuất tệp**.
 Các ZIP 16 mảnh ở `assets/buildings/kit-packs/` là **nguồn mảnh kiến trúc**, không
 phải nhà hoàn chỉnh và không được tính vào số nhà đạt chuẩn này. Ba bảng thử
 nhà ngày 14/12/2026 có góc trực diện hoặc nền sai; **không đưa vào kho game**.
+
+
+## 5. Bổ sung ASSET-COLLISION-V2 (18/12/2026)
+
+Áp dụng [chuẩn tài nguyên và va chạm V2](isometric-asset-collision-standard-v2.md). Giữ một ảnh nhà hoàn chỉnh để duyệt; khi có mái hiên/cửa/bậc tương tác hoặc che khuất phức tạp, xuất thêm các lớp cùng pivot/offset đã đo, không thay ảnh nhà nguyên vẹn bằng ảnh ghép tùy tiện. Footprint đo theo mặt bằng; collider có thể nhiều đa giác/lõi tường, để hở cửa và hiên hợp lệ; không suy duy nhất từ alpha. Thêm manifest geometry theo tọa độ ô runtime, trạng thái cửa, bề mặt đỡ/tầng, lớp che, bằng chứng test và asset version. Không đục chân nhà để mở lối NPC; nếu bố cục không hợp lệ, cảnh báo để người thiết kế quyết định. Chỉ dùng runtime khi qua QA V2.
