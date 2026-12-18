@@ -1,0 +1,53 @@
+{
+  "id": "tl_den_da",
+  "file": "tl_den_da-redraw-v1.png",
+  "native_canvas_px": [
+    934,
+    1685
+  ],
+  "alpha_bbox_threshold_128": [
+    104,
+    54,
+    828,
+    1619
+  ],
+  "sha256": "cd1d2613cdc21eb275f1eab8b2b8ce914a76a396a8eaf01bd1ce417d0f155809",
+  "visible_px": [
+    724,
+    1565
+  ],
+  "actual_bottom_outline_edge_fits_native_px": [
+    [
+      [
+        160,
+        1450.51
+      ],
+      [
+        430,
+        1598.07
+      ]
+    ],
+    [
+      [
+        510,
+        1595.11
+      ],
+      [
+        780,
+        1442.66
+      ]
+    ]
+  ],
+  "angles_deg": [
+    28.658355326329872,
+    -29.450136490050035
+  ],
+  "axis_target_abs_deg": 26.56505117707799,
+  "angle_error_deg": [
+    2.093304149251882,
+    2.885085312972045
+  ],
+  "method": "Linear fit of bottom alpha>=128 edge pixels over x=160\u2026430 and 510\u2026780; excludes corners; sufficient edge length at 1\u00d7 when scaled to current width 54 only for overall base? Each observed interval projects ~20px, supplementary angular triage; full end-point landmark test still needed.",
+  "status": "draft: visually improved but axis slopes deviate; full GEO-03 landmark measurement/QA NOT_CHECKED. Not registered.",
+  "approved_for_runtime": false
+}

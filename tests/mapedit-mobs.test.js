@@ -11,7 +11,7 @@ function mk(id = 'mobmap') {
 const fresh = () => ME.reset({ storage: null });
 
 test('mapedit quái: kho tài nguyên có nhóm Quái, mỗi quái có bản thường và Boss, cùng 10 Boss thế giới', () => {
-  const c = ME.catalog(null).filter(x => x.group === 'm');
+  const c = ME.fullCatalog(null).filter(x => x.group === 'm');
   const nMon = Object.keys(G.Data.Monsters).length;
   assert.equal(c.filter(x => x.tier === 'thuong').length, nMon); assert.equal(c.filter(x => x.tier === 'boss').length, nMon); assert.equal(c.filter(x => x.tier === 'tg').length, 10);
   const b = c.find(x => x.kind === 'mob:soi_xam:boss'); assert.equal(b.level, G.Data.Monsters.soi_xam.level); assert.equal(b.band, '1–10'); assert.equal(b.color, '#4be04b');
@@ -25,10 +25,11 @@ test('mapedit quái: đặt bãi quái thường giữ số con và bán kính; 
   assert.deepEqual([e.mob, e.tier, e.n, e.r, e.x, e.y], ['soi_xam', 'thuong', 7, 5, 10, 10]); assert.ok(e.eid);
   assert.equal(Map.isWalkable(10, 10), true);
 });
-test('mapedit quái: Boss và Boss thế giới đặt từng con', () => {
+test('mapedit quái: Boss đặt từng con, Boss thế giới hình tạm cách ly', () => {
   fresh(); const m = mk(); ME.apply(m);
-  ME.place(m, 'mob:soi_xam:boss', 12, 12, { n: 9, r: 4 }); ME.place(m, 'mob:kim_giap_thien_tuong:tg', 15, 15, { n: 3 });
-  assert.deepEqual(m.edMobs.map(e => [e.tier, e.n, e.r]), [['boss', 1, 0], ['tg', 1, 0]]);
+  ME.place(m, 'mob:soi_xam:boss', 12, 12, { n: 9, r: 4 });
+  assert.equal(ME.place(m, 'mob:kim_giap_thien_tuong:tg', 15, 15, { n: 3 }).reason, 'quarantined');
+  assert.deepEqual(m.edMobs.map(e => [e.tier, e.n, e.r]), [['boss', 1, 0]]);
 });
 test('mapedit quái: không đặt lên núi, nước hay trong khu an toàn', () => {
   fresh(); const m = mk(); m.safeZone = { x0: 30, y0: 30, x1: 35, y1: 35 }; ME.apply(m);
@@ -51,8 +52,13 @@ test('mapedit quái: xuất file rồi đóng vào game cho mọi người giữ
   const m2 = mk('mobmap2'); ME.apply(m2); assert.equal(m2.edMobs.length, 1); assert.equal(m2.edMobs[0].n, 4); delete G.Data.MapEdits.mobmap2;
 });
 test('mapedit quái: đọc quái đã đặt của bản đồ khác mà không cần nạp bản đồ đó', () => {
-  fresh(); const m = mk('mobmap3'); ME.apply(m); ME.place(m, 'mob:kim_giap_thien_tuong:tg', 10, 10);
+  fresh(); const m = mk('mobmap3'); ME.apply(m);
+  // Baked historical map edits remain readable even when the asset is C.
+  G.Data.MapEdits.mobmap3 = [{ t:'add', id:'old_boss', o:{...ME.template('mob:kim_giap_thien_tuong:tg'), x:10, y:10} }];
   assert.deepEqual(ME.mobsOf('mobmap3').map(e => e.mob), ['kim_giap_thien_tuong']);
+  ME.apply(m); assert.equal(m.edMobs.length,1);
+  assert.equal(ME.copy(m,'old_boss',{shape:'ngang',n:3}).reason,'quarantined');
+  delete G.Data.MapEdits.mobmap3;
 });
 test('mapedit thu phóng: vừa khung cả bản đồ, giữ điểm dưới chuột khi lăn', () => {
   const m = { w: 900, h: 900 }, z = ME.fitZoom(m, 1900, 900);

@@ -1,0 +1,102 @@
+{
+  "status": "draft \u2013 proposed geometry, not measured from output",
+  "id": "tl_den_da",
+  "source_reference": "assets/town/tl_den_da.webp",
+  "runtime_tile": [
+    64,
+    32
+  ],
+  "reference_design_tile": [
+    128,
+    64
+  ],
+  "axisX": [
+    32,
+    16
+  ],
+  "axisY": [
+    -32,
+    16
+  ],
+  "axisZ": [
+    0,
+    -1
+  ],
+  "current_runtime_visible_bounds_approx": [
+    54,
+    113
+  ],
+  "source_target_min_visible": [
+    162,
+    339
+  ],
+  "guide_canvas_1x": [
+    72,
+    130
+  ],
+  "pivot_px_1x": [
+    36,
+    113
+  ],
+  "base_square_world_side_cells": 0.75,
+  "base_footprint_local": [
+    [
+      -0.375,
+      -0.375
+    ],
+    [
+      0.375,
+      -0.375
+    ],
+    [
+      0.375,
+      0.375
+    ],
+    [
+      -0.375,
+      0.375
+    ]
+  ],
+  "levels": [
+    {
+      "role": "base",
+      "world_square_side": 0.75,
+      "z1x_bottom": 0,
+      "z1x_top": 8
+    },
+    {
+      "role": "shaft",
+      "world_square_side": 0.55,
+      "z1x_bottom": 8,
+      "z1x_top": 43
+    },
+    {
+      "role": "capital",
+      "world_square_side": 0.72,
+      "z1x_bottom": 43,
+      "z1x_top": 51
+    },
+    {
+      "role": "light",
+      "world_square_side": 0.5,
+      "z1x_bottom": 51,
+      "z1x_top": 78
+    },
+    {
+      "role": "roof",
+      "world_square_side": 0.82,
+      "z1x_bottom": 78,
+      "z1x_top": 93
+    },
+    {
+      "role": "finial",
+      "world_square_side": 0.1,
+      "z1x_bottom": 93,
+      "z1x_top": 100
+    }
+  ],
+  "orientation": "square 90-degree rotational symmetry proposed; motif and lighting must be checked",
+  "collision": "proposed base only; actual runtime collider not yet updated",
+  "approved_for_runtime": false,
+  "geometry_qa": "NOT_CHECKED; measured output landmarks and runtime testing required"
+}

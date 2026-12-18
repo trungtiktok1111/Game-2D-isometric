@@ -142,7 +142,7 @@ test('mapedit: every kind of object can be edited — ground patches too; they m
   for (const id of ['nha@5,5', 'tree@20,20']) assert.equal(ME.copy(m, id, { shape: 'cheo_phai', n: 1, gap: 1 }).placed, 1, id);
 });
 test('mapedit: the asset catalogue lists every packed sprite and the old scenery kinds, grouped, with a footprint', () => {
-  const cat = ME.catalog(), kinds = new Set(cat.map(c => c.kind));
+  const cat = ME.fullCatalog(), kinds = new Set(cat.map(c => c.kind));
   for (const k of Object.keys(G.Data.Props)) assert.ok(kinds.has(k), 'thiếu ' + k);
   for (const k of ['tree', 'rock', 'pine', 'bamboo', 'pavilion', 'shop']) assert.ok(kinds.has(k), 'thiếu cảnh cũ ' + k);
   assert.ok(cat.every(c => c.group && c.name && Number.isInteger(c.fp) && c.fp >= 0 && (c.src || c.mob || c.gnd)), 'nhóm, tên, nền, ảnh (quái vẽ bằng hình nhân vật, nền vẽ bằng ô mẫu: không có file ảnh)');

@@ -1,0 +1,15 @@
+// Optional offline evidence generator: node tools/audit-catalog-v3.js /tmp/audit407 (requires @napi-rs/canvas). Never writes game assets.
+const fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');process.chdir(root);const {createCanvas,Image,DOMMatrix}=require(require.resolve('@napi-rs/canvas',{paths:[root]}));
+class LocalImage extends Image{set src(v){const f=path.resolve(root,v);if(fs.existsSync(f))super.src=fs.readFileSync(f);else if(this.onerror)this.onerror(new Error('missing '+v));}get complete(){return this.width>0}get naturalWidth(){return this.width}get naturalHeight(){return this.height}}
+global.Image=LocalImage;global.DOMMatrix=DOMMatrix;global.document={createElement:()=>createCanvas(1,1)};
+const G=require(root+'/tests/load').loadGame();require(root+'/js/environment');
+const M=G.Map,ME=G.MapEdit,T=G.MobTier,R=G.Render;
+const out=process.argv[2] ? path.resolve(process.argv[2]) : '/tmp/audit407'; fs.mkdirSync(out+'/thumbs',{recursive:true}); const cats=(ME.fullCatalog ? ME.fullCatalog() : ME.catalog()).sort((a,b)=> ('bwsfptxnm'.indexOf(a.group)-'bwsfptxnm'.indexOf(b.group))||a.kind.localeCompare(b.kind)).map((c,i)=>({...c,index:i+1,refs:{},used:0}));
+const refs=new Map(cats.map(c=>[c.kind,c]));function used(k,id,n=1){let c=refs.get(k);if(c){c.refs[id]=(c.refs[id]||0)+n;c.used+=n;}}
+ME.reset({storage:null});for(const id of Object.keys(G.Data.Maps)){const m=M.load(id);ME.apply(m);for(const s of m.scenery||[])used(s.kind,id);for(const s of m.edMobs||[])used(s.kind,id);for(const s of m.monsterSpawns||[])used('mob:'+s.monster+':thuong',id,s.count||1);if(m.boss)used('mob:'+m.boss+':boss',id);for(const row of m.ground||[]){for(const v of row)used('gnd:'+v,id);}}
+const mobs=cats.filter(c=>c.mob);for(const c of mobs){try{G.AnimalSprites.load(c.mob)}catch(e){console.error(c.kind,e.message)}}
+setTimeout(()=>{for(const c of cats){if(c.src){c.renderW=Math.round((c.w||0)*G.Places.scaleOf(c.kind));c.renderH=Math.round((c.h||0)*G.Places.scaleOf(c.kind));continue;}
+try{if(c.mob){const ff=['png','webp'].map(ext=>'assets/animals/'+c.mob+'_run.'+ext).find(f=>fs.existsSync(f));c.art=ff|| (c.tier==='tg'?'js/figure.js':'js/creature-art.js');if(ff)c.painted=true;const cv=createCanvas(132,104), e=new G.Entities.Monster(T.def(c.mob,c.tier),0,0);e.tier=c.tier;if(c.tier==='tg')e.isWorldBoss=true;e.facing=Math.PI/4;const k=(c.tier==='tg'?0.9:1.15)/T.TIERS[c.tier].scale,g=cv.getContext('2d'),cw=cv.width/k,ch=cv.height/k;g.setTransform(k,0,0,k,0,0);R.drawEntity(g,e,{x:0,y:G.Const.TILE_H/2-ch/2+9/k,w:cw,h:ch},{noPlate:true});fs.writeFileSync(out+'/thumbs/'+c.index+'.png',cv.toBuffer('image/png'));}
+else if(c.gnd){c.art='js/environment.js';for(const theme of ['grass','snow','sand','lava']){const cv=createCanvas(128,64);M.groundSwatch(cv,theme,c.mat);fs.writeFileSync(out+'/thumbs/'+c.index+'-'+theme+'.png',cv.toBuffer('image/png'));}}
+}catch(e){console.error(c.kind,e.stack);c.error=e.message;}}
+fs.writeFileSync(out+'/inventory.json',JSON.stringify(cats,null,2));console.log('count',cats.length,'painted entries',mobs.filter(c=>c.painted).length,'errors',cats.filter(c=>c.error).length);},1000);
