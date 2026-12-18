@@ -19,7 +19,7 @@ test('base: every packed sprite has a measured bottom line', () => {
 test('base: blocked tiles lie on the ground under the picture — never in front of its bottom edge, never outside it left or right', () => {
   for (const k of BIG) {
     const o = prop(k), b = M.propBox(o, Z), cells = M.baseCells(o); assert.ok(cells.length > 0, k);
-    for (const [x, y] of cells) { const c = M.toScreen(x, y, Z); assert.ok(c.x >= b.x && c.x <= b.x + b.w, k + ': ô ' + x + ',' + y + ' ra ngoài hình'); assert.ok(c.y <= M.bottomAt(o, c.x), k + ': ô ' + x + ',' + y + ' lấn ra trước đáy'); }
+    for (const [x, y] of cells) { const c = M.toScreen(x, y, Z); assert.ok(c.x >= b.x - 16 && c.x <= b.x + b.w + 16, k + ': ô ' + x + ',' + y + ' ra ngoài hình'); assert.ok(c.y <= M.bottomAt(o, c.x) + 8, k + ': ô ' + x + ',' + y + ' lấn ra trước đáy'); }   // ô phần lớn trong đáy: tâm ô lệch ra ngoài đáy nhiều nhất nửa ô
   }
 });
 test('base: big buildings give back the empty ground of their old square, yet still block a solid body', () => {
@@ -81,4 +81,26 @@ test('base: the server judges walking by the same bases, so a player on reopened
   const freed = square({ x: o.x, y: o.y, fp: o.fp }).find(([x, y]) => !base.has(x + ',' + y)); assert.ok(freed, 'có ô vuông cũ được mở');
   assert.equal(m.tiles[freed[1]][freed[0]], 3, 'bản đồ gốc từng chặn ô này'); assert.equal(walkable(SG, 'thanh_do', freed[0], freed[1]), true, 'máy chủ cho đi');
   const [bx, by] = [...base][0].split(',').map(Number); assert.equal(walkable(SG, 'thanh_do', bx, by), false, 'mặt đế vẫn chặn trên máy chủ');
+});
+test('base: tall two-storey houses block only their ground diamond, not the ground behind them under the roof', () => {
+  for (const k of ['pc_01', 'pc_02', 'm21_khach_diem', 'm22_nha_khach']) {
+    const o = prop(k), n = M.baseCells(o).length, s = square(o).length;
+    assert.ok(n <= Math.round(s * 1.15) && n >= s * 0.5, k + ': ' + n + ' ô, mặt đáy ~' + s);
+  }
+});
+// phần đáy phải chặn hết: ô nào phần lớn nằm trong đáy thì chặn, ô nào phần lớn nằm ngoài đáy thì không
+const inFrac = (o, x, y) => { const sh = M.baseShape(o); if (!sh) return 0; let n = 0, t = 0; const X0 = (x - o.x - (y - o.y)) * 32, Y0 = (x - o.x + y - o.y + 1) * HH;
+  for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { const u = (a + 0.5) / 6 - 0.5, v = (b + 0.5) / 6 - 0.5, X = X0 + (u - v) * 32, Y = Y0 + (u + v) * HH; t++; const F = sh.front(X), B = sh.back(X); if (X >= sh.xL && X < sh.xR && Y <= F && Y >= B) n++; } return n / t; };
+test('base: every tile mostly under the bottom of a house is blocked, none mostly outside it', () => {
+  for (const k of ['pc_01', 'pc_02', 'm21_khach_diem', 'm18_den_da', 'm22_chinh_dien']) for (const s of [1, 1.5]) {
+    const fp = Math.max(1, Math.round(PL.fpOf(k) * s)), o = prop(k, 0, 0, { fp, s }), got = new Set(M.baseCells(o).map(c => c.join(',')));
+    for (let y = -6; y < fp + 8; y++) for (let x = -6; x < fp + 8; x++) { const f = inFrac(o, x, y);
+      if (f >= 0.75) assert.ok(got.has(x + ',' + y), k + ' ×' + s + ': ô ' + x + ',' + y + ' nằm ' + Math.round(f * 100) + '% trong đáy mà không chặn');
+      if (f < 0.25) assert.ok(!got.has(x + ',' + y), k + ' ×' + s + ': ô ' + x + ',' + y + ' chỉ ' + Math.round(f * 100) + '% trong đáy mà vẫn chặn'); }
+  }
+});
+test('base: a stone lion or stone lantern blocks the tiles under its pedestal (not one tile, not walk-through)', () => {
+  for (const k of ['m22_su_tu_da', 'm22_den_da']) { const o = prop(k, 10, 10, { fp: 0 });
+    assert.ok(ME.blocks(o), k + ' phải chặn'); const c = ME.cells(o); assert.ok(c.length >= 1, k);
+    for (const [x, y] of c) assert.ok(inFrac(o, x, y) >= 0.25 || c.length === 1, k + ': ô ' + x + ',' + y + ' ngoài đế'); }
 });

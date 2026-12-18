@@ -63,12 +63,19 @@
   M.shadowXform = (c, bx, by) => { c.translate(bx, by); c.transform(1, 0, -SUN.kx, SUN.ky, 0, 0); c.translate(-bx, -by); };
   M.toScreen = (tx, ty, cam) => ({ x: (tx - ty) * HW - cam.x + cam.w / 2, y: (tx + ty + 1) * HH - cam.y + cam.h / 2 });
   // khung vẽ của hình: mặc định giữa cạnh dưới đặt trước góc nền; hình có anchor [u, v] (cổng ráp từ mảnh) đặt điểm đó vào tâm ô
+  const SNAP = { b: 1, s: 1, f: 1, p: 1 };
   M.propBox = function (o, cam) {
     const a = G.Data.Props[o.kind]; if (!a) return null;
     const sc = (G.Places ? G.Places.scaleOf(o.kind) : 1) * (o.s || 1), w = a.w * sc, h = a.h * sc, c = M.toScreen(o.x, o.y, cam);
     if (a.anchor) return { x: c.x - a.anchor[0] * w, y: c.y - a.anchor[1] * h, w, h, cx: c.x, by: c.y, anchored: true };
-    const n = Math.max(1, o.fp), cy = c.y + (n - 1) * HH, by = cy + (o.fp ? (a.tag === 'w' ? n * HH - 4 : w * 0.2) : 4);   // tường, tháp: đáy hình ở đỉnh trước khối n×n ô
-    return { x: c.x - w / 2, y: by - h, w, h, cx: c.x, by };
+    const n = Math.max(1, o.fp), cy = c.y + (n - 1) * HH; let by = cy + (o.fp ? (a.tag === 'w' ? n * HH - 4 : w * 0.2) : 4), x = c.x - w / 2, dx = 0;   // tường, tháp: đáy hình ở đỉnh trước khối n×n ô
+    // nhà, sạp, tượng: dịch hình (tối đa nửa ô) cho điểm thấp nhất của đáy rơi đúng một đỉnh ô lưới → mép đáy chạy theo đường lưới, ô chặn khít mặt đáy
+    const f = SNAP[a.tag] && G.Data.PropFeet && G.Data.PropFeet[o.kind];
+    if (f) { let gv = Infinity, lo = -1, hi = -1; for (let i = 0; i < 32; i++) { const v = f[o.flip ? 31 - i : i]; if (v < 0) continue; if (v < gv) { gv = v; lo = hi = i; } else if (v === gv) hi = i; }
+      if (lo >= 0) { const rs = v => Math.sign(v) * Math.round(Math.abs(v)), rx = x + ((lo + hi) / 2 + 0.5) * w / 32 - c.x, ry = by - gv / 1000 * h - (c.y - HH), u = rx / HW, t = ry / HH; let e = rs(u), k = Math.round(t);   // làm tròn đối xứng: hình lật ngang dịch đối xứng
+        if ((e + k) & 1) { if (Math.abs(u - e) > Math.abs(t - k)) e += u > e ? 1 : -1; else k += t > k ? 1 : -1; }
+        dx = e * HW - rx; by += k * HH - ry; x += dx; } }
+    return { x, y: by - h, w, h, cx: c.x + dx, by };
   };
   // Mặt đế theo hình. Đường đáy (G.Data.PropFeet: điểm thấp nhất còn đặc của 32 dải dọc) là viền trước của mặt đế; viền sau lấy đối xứng
   // tâm qua trung điểm hai mút trái/phải (đúng với mọi nền hình bình hành a×b của góc chiếu isometric). Ô có tâm nằm giữa hai viền thì bị chặn.
@@ -95,15 +102,23 @@
       }
       const xL = b.x + c0 * sw, xR = b.x + (c1 + 1) * sw, Cx = (xL + xR) / 2, Cy = (raw[c0] + raw[c1]) / 2;
       const tp = G.Data.PropTop && G.Data.PropTop[o.kind], roof = i => { const v = tp ? tp[o.flip ? NS - 1 - i : i] : -1; return v >= 0 ? by - v / 1000 * b.h : b.y; };
-      const deep = SOLID[a.tag] ? DEEP * b.h : 0, strip = X => Math.floor((X - b.x) / sw);
+      const strip = X => Math.floor((X - b.x) / sw);
+      // đáy trước hình chữ V rõ (nhà hộp nhìn chéo: đối xứng tâm ra đúng mặt đáy hình thoi): không lùi thêm (hai đầu mút không lòi ô ra ngoài đáy); đáy phẳng (đền, tường) thì lùi DEEP chiều cao
+      let vd = 0; for (let i = c0; i <= c1; i++) { const X = b.x + (i + 0.5) * sw, F = raw[i], m = Math.min(xR - 0.01, Math.max(xL, 2 * Cx - X)), q = raw[Math.min(c1, Math.max(c0, Math.floor((m - b.x) / sw)))]; if (!isNaN(F) && !isNaN(q)) vd = Math.max(vd, F - (2 * Cy - q)); }
+      const deep = SOLID[a.tag] ? (a.tag !== 'w' && vd >= (xR - xL) / 4 ? 0 : DEEP * b.h) : 0;
       const front = X => { const i = strip(X); return i < c0 || i > c1 ? NaN : raw[i]; };
-      // viền sau: đối xứng tâm của viền trước; nhà, sạp, tường, cảnh lớn lùi ít nhất DEEP chiều cao hình (nét vẽ gói không đúng tỉ lệ 2:1 nên đối xứng hay mỏng quá), nhưng không cao hơn đỉnh hình
+      // viền sau: đối xứng tâm của viền trước (mặt đáy hình thoi); nhà, sạp, tường, cảnh lớn lùi ít nhất min(DEEP chiều cao hình, 1/8 bề ngang đáy): nhà cao tầng không chặn đất sau lưng dưới mái (nét vẽ gói không đúng tỉ lệ 2:1 nên đối xứng hay mỏng quá), nhưng không cao hơn đỉnh hình
       const back = X => { const F = front(X); return Math.max(roof(strip(X)) + 8, Math.min(2 * Cy - front(Math.min(xR - 0.01, Math.max(xL, 2 * Cx - X))), F - deep)); };
       const cells = []; let y0 = Infinity, y1 = -Infinity; for (let i = c0; i <= c1; i++) { const X = b.x + (i + 0.5) * sw; y1 = Math.max(y1, raw[i]); y0 = Math.min(y0, back(X)); }
-      for (let d = Math.ceil(y0 / HH - 1); d <= Math.floor(y1 / HH - 1); d++) for (let e = Math.ceil(xL / HW); e <= Math.floor(xR / HW); e++) {
-        if ((d + e) & 1) continue; const X = e * HW, Y = (d + 1) * HH, F = front(X), B = back(X);
-        if (X >= xL && X < xR && Y <= F && Y >= B) cells.push([(d + e) / 2, (d - e) / 2]);
+      // nhà, sạp, tượng, đèn đá: ô nào từ một phần ba diện tích trở lên nằm trên mặt đáy thì chặn (phần đáy không còn chỗ hở để đi xuyên); hình được dịch khớp lưới nên ô ở mép không lòi xa; hình khác (cây, tường): tâm ô nằm trong là đủ
+      const inB = (X, Y) => X >= xL && X < xR && Y <= front(X) && Y >= back(X), K = 6;
+      const frac = (X0, Y0) => { let n = 0; for (let p = 0; p < K; p++) for (let q = 0; q < K; q++) { const u = (p + 0.5) / K - 0.5, v = (q + 0.5) / K - 0.5; if (inB(X0 + (u - v) * HW, Y0 + (u + v) * HH)) n++; } return n / (K * K); };
+      const AREA = (SOLID[a.tag] && a.tag !== 'w') || a.tag === 'p';
+      for (let d = Math.ceil(y0 / HH - 2); d <= Math.floor(y1 / HH); d++) for (let e = Math.floor(xL / HW) - 1; e <= Math.ceil(xR / HW) + 1; e++) {
+        if ((d + e) & 1) continue; const X = e * HW, Y = (d + 1) * HH;
+        if (AREA ? frac(X, Y) >= (a.tag === 'p' ? 0.25 : 0.5) : (X >= xL && X < xR && Y <= front(X) && Y >= back(X))) cells.push([(d + e) / 2, (d - e) / 2]);
       }
+      if (AREA && !cells.length) { let best = null, bf = 0; for (let d = Math.ceil(y0 / HH - 2); d <= Math.floor(y1 / HH); d++) for (let e = Math.floor(xL / HW) - 1; e <= Math.ceil(xR / HW) + 1; e++) { if ((d + e) & 1) continue; const f = frac(e * HW, (d + 1) * HH); if (f > bf) { bf = f; best = [(d + e) / 2, (d - e) / 2]; } } if (best) cells.push(best); }   // đế nhỏ hơn nửa ô: chặn ô chứa nhiều đế nhất
       // dải vẽ: độ sâu = đáy cao nhất (xa nhất) trong dải; ngoài phần chạm đất (tán lá, mái hiên) lấy đáy của mép chạm đất gần nhất
       const k = Math.max(1, Math.round(SLICE_PX / sw)), slices = [];
       for (let i = 0; i < NS; i += k) {

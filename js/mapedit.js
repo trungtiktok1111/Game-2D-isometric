@@ -33,8 +33,9 @@
   };
   // nền chiếm thật = mặt đế đo từ hình (G.Map.baseCells); hình không có mặt đế (thân quá mảnh, loại cũ) giữ ô vuông
   const WALLK = k => { const a = G.Data.Props[k]; return !!a && a.tag === 'w'; };   // tường, tháp: chiếm trọn khối n×n (khít với ô chặn của tường, không hở)
-  ME.cells = function (o) { if (o.prop && WALLK(o.kind)) return ME.square(o); if (o.prop && M.baseCells && o.fp > 0) { const c = M.baseCells(o); if (c.length) return c; } return ME.square(o); };
-  ME.blocks = o => o.mob ? false : o.prop ? !!(o.fp > 0 && !o.pass && !o.ground) : !o.decorative;   // quái (o.mob) không chặn đường
+  const SOLO = o => o.prop && !(o.fp > 0) && !o.pass && !o.ground && (G.Data.Props[o.kind] || {}).tag === 'p';   // tượng, đèn đá… bộ dựng ghi fp 0: vẫn chặn đúng đế đo từ hình
+  ME.cells = function (o) { if (o.prop && WALLK(o.kind)) return ME.square(o); if (o.prop && M.baseCells && (o.fp > 0 || SOLO(o))) { const c = M.baseCells(o); if (c.length) return c; } return ME.square(o); };
+  ME.blocks = o => o.mob ? false : o.prop ? !!((o.fp > 0 || SOLO(o)) && !o.pass && !o.ground) : !o.decorative;   // quái (o.mob) không chặn đường
   const solid = o => !o.ground && !o.mob;   // vết nền (đường lát, thảm cỏ) không tính là vật khi xét chồng lấn
   const clone = o => Object.assign({}, o);
 
