@@ -1,6 +1,6 @@
 # Quy chuẩn dựng map chơi 2.5D isometric — Sơn Hà Xã Tắc
 
-**Trạng thái:** chủ game đã duyệt nguyên tắc ngày 13/12/2026. Áp dụng khi thiết kế, vẽ tài nguyên, dựng lại hoặc chỉnh sửa bất kỳ map chơi nào. Đọc cùng [chuẩn camera](isometric-camera-standard.md). Đây là yêu cầu sản xuất, không phải tuyên bố rằng các map hiện tại đã đạt chuẩn.
+**Trạng thái:** chủ game đã duyệt nguyên tắc ngày 13/12/2026. Áp dụng khi thiết kế, vẽ tài nguyên, dựng lại hoặc chỉnh sửa bất kỳ map chơi nào. Đọc cùng [chuẩn camera](isometric-camera-standard.md) và **[quy chuẩn tài nguyên và va chạm V2](assets/isometric-asset-collision-standard-v2.md)** (bổ sung ngày 18/12/2026; hợp đồng tích hợp mục tiêu, QA, thứ tự nâng cấp). Đây là yêu cầu sản xuất, không phải tuyên bố rằng các map hiện tại đã đạt chuẩn.
 
 ## 1. Hai loại tham chiếu, một cảnh chơi
 
@@ -86,3 +86,8 @@ Thiết kế theo thứ tự: **mục tiêu sức chứa và hoạt động → 
 4. Mỗi map đạt năm cổng: **hình quy hoạch và mặt bằng được duyệt; bộ tài nguyên đúng bối cảnh đủ và đồng bộ; cảnh đang chơi được duyệt; tuyến liên vùng được kiểm; sức chứa khu sinh hoạt và bãi quái đạt mục tiêu đồng thời qua kiểm tải**. Toàn thế giới chỉ hoàn thành khi mọi nút/tuyến dự kiến có thể đi và quay về đúng luật.
 
 **Định nghĩa hoàn thành:** bản vẽ khớp cảnh chạy; góc gameplay giống mục tiêu người dùng duyệt; map có địa hình/bản sắc riêng và bộ tài nguyên đúng bối cảnh, đủ mọi mảnh cần dùng; nền và sprite rõ nét; mọi nơi cần đến đều đi được; va chạm, che khuất, camera, minimap và cổng hai chiều hoạt động đúng. Không mô tả một bản nháp topology, hình concept hoặc map chỉ mới có tên trên địa đồ là map hoàn thiện.
+
+
+## 11. Bổ sung bắt buộc ASSET-COLLISION-V2
+
+Mọi tài nguyên mới/sửa và mọi chỉnh sửa vùng chặn phải áp dụng [quy chuẩn tài nguyên và va chạm V2](assets/isometric-asset-collision-standard-v2.md). Không tự mở chân vật thể để nối đường, kể cả khi NPC/cổng không tới được; báo lỗi bố cục và để chủ game quyết định. Explicit geometry đã duyệt, phép biến đổi, trạng thái, tầng và clearance là nguồn dữ liệu ưu tiên; giữ tương thích map cũ. Chỉ báo từng hạng mục runtime đã hoàn thành sau khi thực thi và có bằng chứng kiểm thử tương ứng.
