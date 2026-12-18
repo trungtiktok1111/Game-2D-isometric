@@ -24,3 +24,9 @@ Các patch lưu toàn bộ delta của hai skill tương ứng, đường dẫn 
 - [Quy chuẩn V3](../isometric-geometry-standard-v3.md), [mẫu manifest V2 bổ sung geometryProof/GEO](../isometric-asset-manifest-v2.template.json), [mẫu kiểm định kho](../isometric-inventory-audit-v3.template.csv).
 - [Toàn bộ delta Isometric Game Asset Artist](v3/isometric-game-asset-artist.patch) và [toàn bộ delta HTML5 Game Studio](v3/html5-game-studio.patch) (đường dẫn tương đối gốc từng skill).
 - [Công cụ kiểm metadata](../../../tools/validate_isometric_geometry.py): 17/17 tình huống tự kiểm tổng hợp PASS; dữ liệu mẫu chưa đo phải FAIL. Chạy `python3 tools/validate_isometric_geometry.py --self-test`. Không phải bằng chứng duyệt hình 407 mục hay gameplay. Các skill được cập nhật riêng theo quy trình lưu và kiểm tra lại; bản chuẩn, manifest và công cụ trong repository là nguồn chính cho game. Không có thay đổi runtime/map/asset trong bản cập nhật chuẩn này.
+
+## ASSET-SIZE-V4 — yêu cầu mới về tỷ lệ và độ nét
+
+- [Quy chuẩn kích thước world 2×/cỏ nền 1×, native master 3× đích mới](../isometric-size-standard-v4.md).
+- Delta skill: [Isometric Game Asset Artist](v4/isometric-game-asset-artist.patch), [HTML5 Game Studio](v4/html5-game-studio.patch).
+- [Đợt tường thành](../wall-family-v3/README.md): đề xuất khung 2×, 2 master nháp còn lỗi endpoint, không tích hợp vào runtime. Tài liệu và skill không tự làm thay đổi 407 tài nguyên.

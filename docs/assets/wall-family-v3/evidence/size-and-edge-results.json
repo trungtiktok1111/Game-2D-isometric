@@ -1,0 +1,265 @@
+{
+  "theoretical_geometry_checks": [
+    {
+      "check": "ht_tuong_u native target 3x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_u size 2x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_u ground footprint",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_v native target 3x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_v size 2x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_v ground footprint",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_goc native target 3x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_goc size 2x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_goc ground footprint",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_thap_tuong native target 3x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_thap_tuong size 2x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_thap_tuong ground footprint",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_cong_thanh_u native target 3x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_cong_thanh_u size 2x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_cong_thanh_u ground footprint",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_cong_thanh_u 12x4 clear opening",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_cong_thanh_v native target 3x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_cong_thanh_v size 2x",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_cong_thanh_v ground footprint",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_cong_thanh_v 12x4 clear opening",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_u adjacent sockets coincide",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_u gate socket matches",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_v adjacent sockets coincide",
+      "result": "PASS"
+    },
+    {
+      "check": "ht_tuong_v gate socket matches",
+      "result": "PASS"
+    }
+  ],
+  "draft_art_checks": [
+    {
+      "asset": "ht_tuong_u",
+      "file": "drafts/ht_tuong_u-v1.png",
+      "sha256": "37bb700b2c257f97b355ac3f80b2bad4d0f5d0e7262d9b9f3b101867020e7a22",
+      "canvas_px": [
+        938,
+        1676
+      ],
+      "alpha_bbox_source_px": [
+        34,
+        36,
+        903,
+        1643
+      ],
+      "native_visible_px": [
+        869,
+        1607
+      ],
+      "target_visible_px_1x": [
+        256,
+        476
+      ],
+      "required_native_visible_px": [
+        768,
+        1428
+      ],
+      "native_dimension_check": "PASS",
+      "uniform_1x_scale_from_width": 0.2945914844649022,
+      "observed_visible_height_px_1x": 473.4085155350978,
+      "height_delta_px_1x": -2.59148446490218,
+      "base_edges": [
+        {
+          "edge": "left",
+          "sample_source_x_px": [
+            77,
+            406
+          ],
+          "sample_count": 330,
+          "angle_deg": 26.99726094107605,
+          "expected_deg": 26.56505117707799,
+          "absolute_angle_error_deg": 0.43220976399805977,
+          "max_fit_residual_px_1x": 0.2755795885337612,
+          "slope": 0.5094652342579312,
+          "intercept": 1404.248994411558
+        },
+        {
+          "edge": "right",
+          "sample_source_x_px": [
+            529,
+            858
+          ],
+          "sample_count": 330,
+          "angle_deg": -27.399695357040642,
+          "expected_deg": -26.56505117707799,
+          "absolute_angle_error_deg": 0.8346441799626518,
+          "max_fit_residual_px_1x": 0.40961421475790216,
+          "slope": -0.5183440201888488,
+          "intercept": 1888.4503658797541
+        }
+      ],
+      "base_endpoint_delta_px_1x": [
+        0.9133573355474316,
+        1.6018317341093822,
+        1.7982514038104864
+      ],
+      "base_angle_subcheck": "PASS",
+      "base_endpoint_subcheck": "FAIL",
+      "art_approval": "NOT_APPROVED",
+      "full_geo_and_runtime": "NOT_CHECKED",
+      "sizing_note": "Native dimension threshold only; overall sharpness and seam review pending. Fitted visible lower boundary is not full observed landmark evidence."
+    },
+    {
+      "asset": "ht_tuong_v",
+      "file": "drafts/ht_tuong_v-v1.png",
+      "sha256": "24d06071c7d72cbab5fd5701ff3c9e77cba3c80193be767316f4c6b58b9f4e17",
+      "canvas_px": [
+        938,
+        1676
+      ],
+      "alpha_bbox_source_px": [
+        32,
+        34,
+        906,
+        1649
+      ],
+      "native_visible_px": [
+        874,
+        1615
+      ],
+      "target_visible_px_1x": [
+        256,
+        476
+      ],
+      "required_native_visible_px": [
+        768,
+        1428
+      ],
+      "native_dimension_check": "PASS",
+      "uniform_1x_scale_from_width": 0.2929061784897025,
+      "observed_visible_height_px_1x": 473.04347826086956,
+      "height_delta_px_1x": -2.9565217391304373,
+      "base_edges": [
+        {
+          "edge": "left",
+          "sample_source_x_px": [
+            75,
+            406
+          ],
+          "sample_count": 332,
+          "angle_deg": 27.139718254564876,
+          "expected_deg": 26.56505117707799,
+          "absolute_angle_error_deg": 0.5746670774868861,
+          "max_fit_residual_px_1x": 0.2466306497089275,
+          "slope": 0.5126009057869402,
+          "intercept": 1407.605024326915
+        },
+        {
+          "edge": "right",
+          "sample_source_x_px": [
+            530,
+            861
+          ],
+          "sample_count": 332,
+          "angle_deg": -27.283835578598506,
+          "expected_deg": -26.56505117707799,
+          "absolute_angle_error_deg": 0.7187844015205158,
+          "max_fit_residual_px_1x": 0.21324975166044377,
+          "slope": -0.5157812600938575,
+          "intercept": 1889.475866395277
+        }
+      ],
+      "base_endpoint_delta_px_1x": [
+        0.02101913221373643,
+        1.5486183807377578,
+        1.933622258599116
+      ],
+      "base_angle_subcheck": "PASS",
+      "base_endpoint_subcheck": "FAIL",
+      "art_approval": "NOT_APPROVED",
+      "full_geo_and_runtime": "NOT_CHECKED",
+      "sizing_note": "Native dimension threshold only; overall sharpness and seam review pending. Fitted visible lower boundary is not full observed landmark evidence."
+    },
+    {
+      "asset": "ht_tuong_goc",
+      "status": "GUIDE_ONLY; art not produced or measured",
+      "art_approval": "NOT_APPROVED"
+    },
+    {
+      "asset": "ht_thap_tuong",
+      "status": "GUIDE_ONLY; art not produced or measured",
+      "art_approval": "NOT_APPROVED"
+    },
+    {
+      "asset": "ht_cong_thanh_u",
+      "status": "GUIDE_ONLY; art not produced or measured",
+      "art_approval": "NOT_APPROVED"
+    },
+    {
+      "asset": "ht_cong_thanh_v",
+      "status": "GUIDE_ONLY; art not produced or measured",
+      "art_approval": "NOT_APPROVED"
+    }
+  ],
+  "scope": "Draft evidence only; no asset registered, no gameplay tested."
+}

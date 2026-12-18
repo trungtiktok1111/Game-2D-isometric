@@ -1,0 +1,1062 @@
+{
+  "status": "DRAFT proposed 2x enlarged geometry, not runtime registration",
+  "baseline_commit": "d28445372163093ac91db567a0c2ef5154839e4d",
+  "runtime_tile_px": [
+    64,
+    32
+  ],
+  "axes_px_1x": [
+    [
+      32,
+      16
+    ],
+    [
+      -32,
+      16
+    ],
+    [
+      0,
+      -1
+    ]
+  ],
+  "units": "x/y ground cells, z screen px at render 1x",
+  "size_factor": 2,
+  "legacy_normalized_city_placement_step_cells": 2,
+  "proposed_placement_step_cells": 4,
+  "common_wall_height_px": 296,
+  "common_cap_height_px": 316,
+  "merlon_top_px": 348,
+  "socket_profile": {
+    "ground_width_cells": 4,
+    "base_top_z_px": 296,
+    "cap_height_px": 316,
+    "parapet_thickness_cells": 0.5,
+    "snap_step_cells": 4,
+    "no_auto_join": true
+  },
+  "legacy_migration": "Proposed 2x enlargement compared to normalized old city geometry (not old incorrect raster dimensions). Existing city s=2 fp=2; wall step changes 2 to 4, gates clear aperture 6 to 12 cells. Map paths, gate towers, colliders, heights, pivot, sockets and layer need explicit redesign/migration. Existing roads stay unchanged until that migration is approved/tested; never place this directly in old city. Corner yaw 90/180/270 not generated. Tower top not walkable pending separate system.",
+  "assets": {
+    "ht_tuong_u": {
+      "parts": [
+        {
+          "box": [
+            -2,
+            -2,
+            2,
+            2,
+            0,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            2,
+            -1.5,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            -1.5,
+            -1.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -0.5,
+            -2,
+            0.5,
+            -1.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            -2,
+            2,
+            -1.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            1.5,
+            2,
+            2,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            1.5,
+            -1.5,
+            2,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -0.5,
+            1.5,
+            0.5,
+            2,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            1.5,
+            2,
+            2,
+            316,
+            348
+          ],
+          "role": "cap"
+        }
+      ],
+      "span": [
+        4,
+        4
+      ],
+      "yaw": 0,
+      "sockets": [
+        [
+          "X-",
+          -2,
+          0
+        ],
+        [
+          "X+",
+          2,
+          0
+        ]
+      ],
+      "foot": [
+        [
+          -2,
+          -2,
+          2,
+          2
+        ]
+      ],
+      "description": "straight X axis, open rampart along X; geometry multiplied 2x in all three dimensions; draft needs map migration",
+      "guide_file": "guides/ht_tuong_u-guide.png",
+      "guide_scale": 3,
+      "guide_canvas_px": [
+        840,
+        1500
+      ],
+      "projection_1x_bounds_px": [
+        256,
+        476
+      ],
+      "guide_anchor_px_1x": [
+        140,
+        424
+      ],
+      "projected_vertices_bounds_1x": [
+        [
+          -128,
+          -412
+        ],
+        [
+          128,
+          64
+        ]
+      ],
+      "roof_vertices_local": [],
+      "source_target_min_visible_px": [
+        768,
+        1428
+      ]
+    },
+    "ht_tuong_v": {
+      "parts": [
+        {
+          "box": [
+            -2,
+            -2,
+            2,
+            2,
+            0,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            1.5,
+            -2,
+            2,
+            2,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            -2,
+            2,
+            -1.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            -0.5,
+            2,
+            0.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            1.5,
+            2,
+            2,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            -1.5,
+            2,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            -1.5,
+            -1.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -0.5,
+            -1.5,
+            0.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            1.5,
+            -1.5,
+            2,
+            316,
+            348
+          ],
+          "role": "cap"
+        }
+      ],
+      "span": [
+        4,
+        4
+      ],
+      "yaw": 90,
+      "sockets": [
+        [
+          "Y-",
+          0,
+          -2
+        ],
+        [
+          "Y+",
+          0,
+          2
+        ]
+      ],
+      "foot": [
+        [
+          -2,
+          -2,
+          2,
+          2
+        ]
+      ],
+      "description": "straight Y axis, open rampart along Y; geometry multiplied 2x in all three dimensions; draft needs map migration",
+      "guide_file": "guides/ht_tuong_v-guide.png",
+      "guide_scale": 3,
+      "guide_canvas_px": [
+        840,
+        1500
+      ],
+      "projection_1x_bounds_px": [
+        256,
+        476
+      ],
+      "guide_anchor_px_1x": [
+        140,
+        424
+      ],
+      "projected_vertices_bounds_1x": [
+        [
+          -128,
+          -412
+        ],
+        [
+          128,
+          64
+        ]
+      ],
+      "roof_vertices_local": [],
+      "source_target_min_visible_px": [
+        768,
+        1428
+      ]
+    },
+    "ht_tuong_goc": {
+      "parts": [
+        {
+          "box": [
+            -2,
+            -2,
+            2,
+            2,
+            0,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            2,
+            -1.5,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -1.5,
+            -1.5,
+            2,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            1.5,
+            2,
+            2,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            -1.5,
+            -1.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -0.5,
+            -2,
+            0.5,
+            -1.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -0.5,
+            -1.5,
+            0.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            -2,
+            2,
+            -1.5,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            1.5,
+            -1.5,
+            2,
+            316,
+            348
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            1.5,
+            2,
+            2,
+            316,
+            348
+          ],
+          "role": "cap"
+        }
+      ],
+      "span": [
+        4,
+        4
+      ],
+      "yaw": 0,
+      "sockets": [
+        [
+          "X+",
+          2,
+          0
+        ],
+        [
+          "Y+",
+          0,
+          2
+        ]
+      ],
+      "foot": [
+        [
+          -2,
+          -2,
+          2,
+          2
+        ]
+      ],
+      "description": "right angle connects positive X and positive Y; other orientations not created yet; geometry multiplied 2x in all three dimensions; draft needs map migration",
+      "guide_file": "guides/ht_tuong_goc-guide.png",
+      "guide_scale": 3,
+      "guide_canvas_px": [
+        840,
+        1500
+      ],
+      "projection_1x_bounds_px": [
+        256,
+        476
+      ],
+      "guide_anchor_px_1x": [
+        140,
+        424
+      ],
+      "projected_vertices_bounds_1x": [
+        [
+          -128,
+          -412
+        ],
+        [
+          128,
+          64
+        ]
+      ],
+      "roof_vertices_local": [],
+      "source_target_min_visible_px": [
+        768,
+        1428
+      ]
+    },
+    "ht_thap_tuong": {
+      "parts": [
+        {
+          "box": [
+            -2,
+            -2,
+            2,
+            2,
+            0,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            2,
+            2,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -1.64,
+            -1.64,
+            1.64,
+            1.64,
+            316,
+            436
+          ],
+          "role": "tower"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            2,
+            2,
+            436,
+            456
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -2,
+            -1.5,
+            -1.5,
+            456,
+            492
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            1.5,
+            -1.5,
+            2.0,
+            456,
+            492
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            -2,
+            2.0,
+            -1.5,
+            456,
+            492
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            1.5,
+            2.0,
+            2.0,
+            456,
+            492
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -0.5,
+            -2,
+            0.5,
+            -1.5,
+            456,
+            492
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -0.5,
+            1.5,
+            0.5,
+            2.0,
+            456,
+            492
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -2,
+            -0.5,
+            -1.5,
+            0.5,
+            456,
+            492
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            1.5,
+            -0.5,
+            2.0,
+            0.5,
+            456,
+            492
+          ],
+          "role": "cap"
+        }
+      ],
+      "span": [
+        4,
+        4
+      ],
+      "yaw": 0,
+      "sockets": [
+        [
+          "X-",
+          -2,
+          0
+        ],
+        [
+          "X+",
+          2,
+          0
+        ],
+        [
+          "Y-",
+          0,
+          -2
+        ],
+        [
+          "Y+",
+          0,
+          2
+        ]
+      ],
+      "foot": [
+        [
+          -2,
+          -2,
+          2,
+          2
+        ]
+      ],
+      "description": "tower on 4 by 4 blocked square; common face at wall base and cap, no claim of walkable top; geometry multiplied 2x in all three dimensions; draft needs map migration",
+      "guide_file": "guides/ht_thap_tuong-guide.png",
+      "guide_scale": 3,
+      "guide_canvas_px": [
+        840,
+        1932
+      ],
+      "projection_1x_bounds_px": [
+        256,
+        620
+      ],
+      "guide_anchor_px_1x": [
+        140,
+        568
+      ],
+      "projected_vertices_bounds_1x": [
+        [
+          -128,
+          -556
+        ],
+        [
+          128,
+          64
+        ]
+      ],
+      "roof_vertices_local": [],
+      "source_target_min_visible_px": [
+        768,
+        1860
+      ]
+    },
+    "ht_cong_thanh_u": {
+      "parts": [
+        {
+          "box": [
+            -10,
+            -2,
+            -6,
+            2,
+            0,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            6,
+            -2,
+            10,
+            2,
+            0,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            -10,
+            -2,
+            10,
+            2,
+            252,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            -10,
+            -2,
+            10,
+            2,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -9.3,
+            -1.5,
+            9.3,
+            1.5,
+            316,
+            384
+          ],
+          "role": "wood"
+        },
+        {
+          "box": [
+            -10,
+            -2,
+            10,
+            2,
+            384,
+            400
+          ],
+          "role": "roof"
+        }
+      ],
+      "span": [
+        20,
+        4
+      ],
+      "yaw": 0,
+      "sockets": [
+        [
+          "X-",
+          -10,
+          0
+        ],
+        [
+          "X+",
+          10,
+          0
+        ]
+      ],
+      "foot": [
+        [
+          -10,
+          -2,
+          -6,
+          2
+        ],
+        [
+          6,
+          -2,
+          10,
+          2
+        ]
+      ],
+      "opening": [
+        -6,
+        -2,
+        6,
+        2
+      ],
+      "description": "gate X, twelve clear cells between piers, 252px overhead underside; piers replace existing adjoining towers only after migration; geometry multiplied 2x in all three dimensions; draft needs map migration",
+      "guide_file": "guides/ht_cong_thanh_u-guide.png",
+      "guide_scale": 3,
+      "guide_canvas_px": [
+        2376,
+        2424
+      ],
+      "projection_1x_bounds_px": [
+        768,
+        784
+      ],
+      "guide_anchor_px_1x": [
+        396,
+        604
+      ],
+      "projected_vertices_bounds_1x": [
+        [
+          -384,
+          -592
+        ],
+        [
+          384,
+          192
+        ]
+      ],
+      "roof_vertices_local": [
+        [
+          -10,
+          -2,
+          400
+        ],
+        [
+          10,
+          -2,
+          400
+        ],
+        [
+          10,
+          2,
+          400
+        ],
+        [
+          -10,
+          2,
+          400
+        ],
+        [
+          -8.6,
+          0,
+          452
+        ],
+        [
+          8.6,
+          0,
+          452
+        ]
+      ],
+      "source_target_min_visible_px": [
+        2304,
+        2352
+      ]
+    },
+    "ht_cong_thanh_v": {
+      "parts": [
+        {
+          "box": [
+            -2,
+            -10,
+            2,
+            -6,
+            0,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            -2,
+            6,
+            2,
+            10,
+            0,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            -2,
+            -10,
+            2,
+            10,
+            252,
+            296
+          ],
+          "role": "stone"
+        },
+        {
+          "box": [
+            -2,
+            -10,
+            2,
+            10,
+            296,
+            316
+          ],
+          "role": "cap"
+        },
+        {
+          "box": [
+            -1.5,
+            -9.3,
+            1.5,
+            9.3,
+            316,
+            384
+          ],
+          "role": "wood"
+        },
+        {
+          "box": [
+            -2,
+            -10,
+            2,
+            10,
+            384,
+            400
+          ],
+          "role": "roof"
+        }
+      ],
+      "span": [
+        4,
+        20
+      ],
+      "yaw": 90,
+      "sockets": [
+        [
+          "Y-",
+          0,
+          -10
+        ],
+        [
+          "Y+",
+          0,
+          10
+        ]
+      ],
+      "foot": [
+        [
+          -2,
+          -10,
+          2,
+          -6
+        ],
+        [
+          -2,
+          6,
+          2,
+          10
+        ]
+      ],
+      "opening": [
+        -2,
+        -6,
+        2,
+        6
+      ],
+      "description": "gate Y, twelve clear cells between piers, 252px overhead underside; piers replace existing adjoining towers only after migration; geometry multiplied 2x in all three dimensions; draft needs map migration",
+      "guide_file": "guides/ht_cong_thanh_v-guide.png",
+      "guide_scale": 3,
+      "guide_canvas_px": [
+        2376,
+        2424
+      ],
+      "projection_1x_bounds_px": [
+        768,
+        784
+      ],
+      "guide_anchor_px_1x": [
+        396,
+        604
+      ],
+      "projected_vertices_bounds_1x": [
+        [
+          -384,
+          -592
+        ],
+        [
+          384,
+          192
+        ]
+      ],
+      "roof_vertices_local": [
+        [
+          2,
+          -10,
+          400
+        ],
+        [
+          2,
+          10,
+          400
+        ],
+        [
+          -2,
+          10,
+          400
+        ],
+        [
+          -2,
+          -10,
+          400
+        ],
+        [
+          0,
+          -8.6,
+          452
+        ],
+        [
+          0,
+          8.6,
+          452
+        ]
+      ],
+      "source_target_min_visible_px": [
+        2304,
+        2352
+      ]
+    }
+  }
+}

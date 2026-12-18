@@ -1,0 +1,48 @@
+diff --git a/SKILL.md b/SKILL.md
+index bd98feb..c08272d 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -15,6 +15,9 @@ Before generating, read [isometric asset geometry and collision contract](refere
+ 
+ Read [ASSET-GEOMETRY-V3](references/isometric-geometry-v3.md) before generating, editing, reviewing or classifying world assets. For Sơn Hà Xã Tắc consult the [canonical project V3](https://github.com/trungtiktok1111/Game-2D-isometric/blob/main/docs/assets/isometric-geometry-standard-v3.md) in addition to V2. Establish measured local geometry, a projected construction guide, front direction, visible structural edges, pivots and modular sockets before painting. Render all required yaw variants by rotating the world geometry (not the canvas); preserve 2:1 projection and ground contact. Inspect actual artwork against guide and record independently measured landmarks; run `python scripts/validate_isometric_geometry.py manifest.json --tile W H` with actual projection when applicable. Passing metadata is not art/runtime approval. Apply GEO-01…15 and V2 QA; fail or quarantine mismatches, no silent deletion of assets used by maps.
+ 
++- **Project-specific scale override — Sơn Hà Xã Tắc:** before generation, review or integration read [ASSET-SIZE-V4](references/isometric-size-v4.md) and [canonical project standard](https://github.com/trungtiktok1111/Game-2D-isometric/blob/main/docs/assets/isometric-size-standard-v4.md). Double the verified old world dimensions X/Y/Z for all world resource classes except ground grass (keep 1×); native visible master >=3× the NEW render size (typically >=6× old 1× render). Keep 2:1 projection, 64×32 tile grid, camera and zoom; do not upscale low-res art, double-apply placement scale, or change map coordinates globally. Record baseline, target, native master, anchors, collision, sockets, animation and migration; require SIZ-01…05 with evidence in addition to V2/V3 before approval. For other projects follow their own scale policy.
++
++
+ ## Workflow
+ 
+ 1. Identify the requested asset class: tile/terrain, building, large environment object, character, prop, effect, sprite sheet, or full scene.
+diff --git a/references/isometric-size-v4.md b/references/isometric-size-v4.md
+new file mode 100644
+index 0000000..4ac7587
+--- /dev/null
++++ b/references/isometric-size-v4.md
+@@ -0,0 +1,28 @@
++# ASSET-SIZE-V4 — kích thước world 2×, master tối thiểu 3× (18/12/2026)
++
++Quy định bổ sung V2/V3 riêng cho Sơn Hà Xã Tắc theo yêu cầu chủ game. Không thay phép chiếu, không thay zoom camera và không phải xác nhận đã chuyển đổi 407 tài nguyên.
++
++## 1. Hai tỷ lệ tách biệt
++
++- **Kích thước world:** lấy kích thước gốc 1× của từng asset cũ đã xác minh (chiều dài/rộng footprint theo ô, chiều cao z, kích thước render 1×). Tài nguyên thay thế có kích thước vật lý 2× theo cả ba trục; tài nguyên **cỏ nền** giữ 1×. Cây, bụi cỏ trang trí dạng vật thể, nhà, tường, cổng, đá, hoa, cầu, đồ đạc và các tài nguyên world khác không được mặc nhiên miễn. Mặt nước, gạch/nền không phải cỏ: thiết kế module/pattern 2× tương thích lưới, không tăng kích thước một ô logic. UI/portrait/icon không nằm trong phạm vi kích thước world này. Sprite actor/NPC/quái/mount thuộc world: giữ tỷ lệ đồng bộ các hướng/khung, trang bị, điểm chân và điểm cưỡi.
++- **Độ phân giải:** native master (vùng hình ảnh hữu ích, không tính padding trong suốt) >= 3× kích thước hiển thị mới ở zoom 1×. Với asset không phải cỏ, tương đương >= 6× kích thước hiển thị gốc nếu tỷ lệ chiếu không đổi. Không phóng ảnh nhỏ bằng nội suy rồi báo đạt. Ở 3× zoom, chi tiết phải thực sự đọc được, không vỡ, không mờ do nén/atlas. Cỏ giữ kích thước world nhưng vẫn phải có master >=3×, kiểm liền mép. Nếu công cụ vẽ không đủ độ phân giải, sản xuất theo các phần/lớp có source native đủ lớn, ráp chính xác; không upsample mạo nhận master.
++- Ví dụ: khối đúng hình học cũ 128×238 px ở 1× → mới 256×476 px, master hữu ích >=768×1428 px. Cỏ 64×32 px → vẫn 64×32 px, master >=192×96. Đây là ví dụ đo hình học, không lấy khung PNG cũ sai góc làm kích thước bắt buộc.
++- Không đổi lưới runtime 64×32, projection 2:1, góc ±26,565°, camera/zoom. Giữ ảnh sắc nét ở kích thước world 2× **và** zoom 3×, không tính 3× là thêm 3 lần kích thước world.
++
++## 2. Đăng ký và di chuyển dữ liệu
++
++Ghi từng asset/variant: legacy ID, baseline commit, kích thước nguồn, kích thước render gốc tại 1×, footprint và độ cao đã đo/nguồn đo, tỷ lệ mục tiêu, kích thước đích, native source hữu ích và SHA, crop/anchor, collision, socket, mask, tầng, animation; trạng thái bằng chứng SIZ. Nếu baseline cũ sai hình học hoặc thiếu số đo, ghi normalized reference và lý do; không báo 2× chính xác của raster lỗi. Chỉ chốt baseline sau đối chiếu gameplay thực.
++ 
++Nhân 2 local world geometry, điểm neo tương đối, vùng chân/vùng đi, độ cao và sockets nhất quán; không nhân x/y toạ độ đặt trong map hoặc tự nhân hệ số s tiếp vào asset đã được đổi 2×. Một instance cũ có s khác 1 phải có kế hoạch migration rõ, đo kích thước world thực mục tiêu và tránh double-apply. Kích thước lớn khiến diện tích chân có thể gấp 4; kiểm lại đường, khoảng trống, cổng, lớp, spawn, điểm tương tác và vị trí công trình. Không đổi collider đơn thuần bằng kích thước toàn canvas. Không chỉnh cỏ/đường đi theo mẹo scale toàn map. Không ghi đè asset đang dùng khi chưa kiểm duyệt và kiểm hồi quy.
++
++## 3. SIZ QA bổ sung
++
++- SIZ-01: baseline đo thật (hoặc normalized reference có giải thích), kích thước/footprint/z mục tiêu đúng hệ số 2 hoặc 1 nếu cỏ nền.
++- SIZ-02: pixel hữu ích nguồn native >=3× đích 1× trên hai chiều, không resize nhỏ→lớn.
++- SIZ-03: xem render 1× và 3× cùng lưới, kiểm chi tiết, pixel, alpha, texture, cạnh và atlas (không chỉ kích thước file).
++- SIZ-04: geometry/collision/occlusion/anchor/socket và tất cả hướng/khung cùng tỷ lệ; kiểm ráp mảnh.
++- SIZ-05: kiểm map thực, nhân vật/ngựa, cửa/cầu, pathfinding và saved maps sau migration. PASS cần bằng chứng tương ứng; chưa đo/chưa test NOT_CHECKED. V2/V3 vẫn bắt buộc.
++
++## 4. Đợt đầu — tường thành
++
++Từ bộ tường đặt theo bước 2 ô với footprint 2×2 ở thành hiện tại, đề xuất chuẩn mới 4×4, bước 4 ô; tường và merlon cùng cao độ mới. Cổng chuẩn hóa có lối trống 6 ô và hai trụ 2 ô ở khung cũ; bản 2× dự kiến 12 ô thông hành, hai trụ 4 ô. Đề xuất này chưa thay đường cổng có sẵn, cần quy hoạch lại map và kiểm collision. Các kích thước theo khung chuẩn hóa không khẳng định đúng gấp đôi bbox của ảnh cũ sai góc. [Khung V3/V4 bộ tường](wall-family-v3/wall-family-proposed-geometry.json).
