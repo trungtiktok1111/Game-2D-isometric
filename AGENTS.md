@@ -1,6 +1,6 @@
 # Hướng dẫn làm việc với map — Game 2D isometric
 
-Trước khi thiết kế, sinh tài nguyên, sửa bố cục hoặc logic của bất kỳ map chơi nào, đọc `docs/isometric-map-production-standard.md` và `docs/isometric-camera-standard.md`.
+Trước khi thiết kế, sinh tài nguyên, sửa bố cục hoặc logic của bất kỳ map chơi nào, đọc `docs/isometric-map-production-standard.md`, `docs/isometric-camera-standard.md` và **`docs/assets/isometric-asset-collision-standard-v2.md` (ASSET-COLLISION-V2)**.
 
 - Hai ảnh gameplay do chủ game cung cấp là chuẩn cảm giác góc nhìn khi chơi; ảnh toàn cảnh là tham chiếu quy hoạch. Tài liệu quy chuẩn ghi rõ cách sử dụng hai nhóm ảnh.
 - Dùng mặt bằng lưới có tọa độ làm nguồn dựng cảnh; thiết kế địa hình, đường, cổng, cầu, phân khu và footprint trước khi đặt công trình/trang trí. Không dùng tranh panorama làm nền map chơi.
@@ -9,5 +9,7 @@ Trước khi thiết kế, sinh tài nguyên, sửa bố cục hoặc logic củ
 - Cây/bụi/đá/hoa cỏ/đạo cụ trong gói tài nguyên hay vẽ trên **tấm đế đất vuông kiểu sa bàn**: luôn bỏ đế trước khi đưa vào game, không cần chủ game nhắc. Mọi ảnh mới (tag t, f, p) phải xét và ghi vào `tools/plinths.json`: có đế → nhóm `strip` kèm toạ độ L/R/A, `tools/pack_town_art.py` tự gọi `tools/plinth.py` xoá đế; có đế chưa đo → `slab` (cấm đặt vào map); không đế → `none`. Test `tests/town-art.test.js` chặn ảnh chưa xét. Xem mục 5 của quy chuẩn.
 - Mỗi map có bố cục riêng, kết nối đúng Sơn Hà Xã Tắc, cổng hai đầu hợp lệ và dữ liệu client/server nhất quán. Giữ ID map cũ hoặc có chuyển dữ liệu tương thích.
 - Kiểm bằng nhân vật trong game: đi bộ/ngựa, click-to-move, va chạm chân, che khuất, đường qua cầu/cổng, spawn và đường về. Không báo hoàn thành khi mới có concept, topology hoặc test logic.
+
+- Áp dụng ASSET-COLLISION-V2 cho mọi tài nguyên mới/sửa: khung hình học trước ảnh, master 3×, manifest đo thật, vùng chặn theo chân/tầng/shape, transform và trạng thái đồng bộ, không tự đục vùng chặn (kể cả để đến NPC/cổng/spawn), kiểm đoạn di chuyển và các cổng QA. Dữ liệu đã duyệt ưu tiên hơn suy từ alpha; không đổi phép chiếu hoặc phá dữ liệu cũ khi chưa kiểm hồi quy. Tài liệu V2 quy định mục tiêu nâng cấp, không tự coi code/runtime đã đạt chuẩn; ghi rõ triển khai, test và nghiệm thu thực tế theo commit.
 
 Quy chuẩn đã được chủ game duyệt ngày 13/12/2026; áp dụng cho công việc tiếp theo cho đến khi chủ game thay đổi yêu cầu.
