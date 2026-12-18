@@ -26,3 +26,8 @@ Tám hướng theo thứ tự mã game: **E, SE, S, SW, W, NW, N, NE**. Camera �
 4. Chỉ tích hợp sprite khi góc vẽ khớp ảnh chụp trong game. Prompt ghi 30° chưa phải bằng chứng góc ảnh đúng.
 
 Các atlas trong `assets/npcs/` hiện được đánh dấu **cần vẽ lại và duyệt góc nhìn**. Mẫu thử nhìn từ trên quá cao ngày 10/12/2026 không được tích hợp.
+
+
+## Bổ sung ASSET-COLLISION-V2 (18/12/2026)
+
+Đọc [chuẩn tài nguyên và va chạm V2](assets/isometric-asset-collision-standard-v2.md): ô 128×64 là lưới tham chiếu thiết kế, không thay thế ô runtime 64×32; khóa khung hình học chân trước khi vẽ, đo anchor và các mặt, giữ master đủ 3× kích thước hiển thị mục tiêu; chuyển hướng bằng variant đúng mặt/hình học, không xoay cả ảnh để giả phép chiếu. Camera runtime giữ nguyên, chỉ điều chỉnh khi có duyệt cảnh mẫu và kiểm lại toàn hệ thống.
