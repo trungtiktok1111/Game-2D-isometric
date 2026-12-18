@@ -1,0 +1,172 @@
+diff --git a/SKILL.md b/SKILL.md
+index 030553e..49c63db 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -7,6 +7,10 @@ description: Create or edit hand-painted 2D isometric game assets for wuxia and
+ 
+ Create a coherent family of hand-painted 2D isometric game assets for a wuxia/xianxia game.
+ 
++## Production contract V2 — mandatory for world assets
++
++Before generating, read [isometric asset geometry and collision contract](references/geometry-collision-v2.md) in addition to the art direction and active manifest. For Sơn Hà Xã Tắc / Game-2D-isometric, read the repository's current [ASSET-COLLISION-V2](https://github.com/trungtiktok1111/Game-2D-isometric/blob/main/docs/assets/isometric-asset-collision-standard-v2.md), AGENTS.md and its project manifest first. Project runtime grid, scale and rendering conventions override bundled example values; do not change the projection. Produce a geometry-backed asset, its integration metadata, appropriate separate layers and test evidence; never label an image alone as runtime-ready. Coordinate implementation and acceptance with HTML5 Game Studio. For other games, use their own project standards.
++
+ ## Workflow
+ 
+ 1. Identify the requested asset class: tile/terrain, building, large environment object, character, prop, effect, sprite sheet, or full scene.
+diff --git a/references/art-direction.md b/references/art-direction.md
+index 9975ed3..b5387a9 100644
+--- a/references/art-direction.md
++++ b/references/art-direction.md
+@@ -4,6 +4,8 @@ Use this reference for every asset made for the same game. It defines a shared v
+ 
+ ## 1. Camera and projection
+ 
++Apply the active project runtime projection and scale when available. The 128×64 diamond and 192 px character in this reference are baseline design values, not universal runtime dimensions. Read geometry-collision-v2.md for pre-paint geometry, measured metadata, export and functional layer requirements; prefer approved project lighting when runtime renders shadows.
++
+ - Use a stable orthographic 2D isometric game view from above and at an oblique angle. Keep object orientation and projection consistent across the asset family.
+ - Define **2:1** as the ground-diamond ratio: a tile is 128 px wide by 64 px tall, with its visible ground axes about 26.565° from horizontal in the image plane.
+ - Do not call 26.565° the 3D camera elevation. If a 3D camera must be specified, use an orthographic camera at roughly 45° azimuth and 30° elevation as a practical starting point for a 2:1 ground diamond. In image prompts, prioritize the visible 2:1 ground-plane projection and consistent perspective over a possibly misread camera number.
+diff --git a/references/asset-manifest-template.json b/references/asset-manifest-template.json
+index 77ec210..c4eeb20 100644
+--- a/references/asset-manifest-template.json
++++ b/references/asset-manifest-template.json
+@@ -1,5 +1,5 @@
+ {
+-  "manifest_version": 1,
++  "manifest_version": 2,
+   "project_name": "",
+   "art_direction_version": "wuxia-xianxia-isometric-v1",
+   "max_camera_zoom_in_factor": 3,
+@@ -9,7 +9,9 @@
+       64
+     ],
+     "camera": "orthographic isometric; consistent fixed orientation",
+-    "notes": "2:1 describes the ground-diamond width-to-height ratio, not camera elevation."
++    "notes": "2:1 describes the ground-diamond width-to-height ratio, not camera elevation. Design reference is not necessarily runtime; active project values govern.",
++    "runtime_tile_px": null,
++    "runtime_screen_axis_vectors_px": null
+   },
+   "scale_defaults": {
+     "tile_final_px": [
+@@ -47,7 +49,7 @@
+       "name": "",
+       "asset_class": "tile|building|nature|character|prop|effect|sprite-sheet|scene",
+       "version": 1,
+-      "status": "draft|style-approved|asset-approved|technically-verified",
++      "status": "draft|style-approved|asset-approved|technically-verified|approved-for-runtime",
+       "design_description": "",
+       "intended_use": "",
+       "reference_ids": [],
+@@ -62,7 +64,11 @@
+       "occlusion_notes": "",
+       "collision": {
+         "status": "unspecified|planned|verified",
+-        "shape_or_file": null
++        "shape_or_file": null,
++        "approved_explicit_shapes": null,
++        "coordinate_system": "local ground coordinates relative to placement pivot",
++        "state_shapes": null,
++        "layer_id": null
+       },
+       "background": "unspecified|opaque|transparent",
+       "palette_material_notes": "",
+@@ -74,8 +80,37 @@
+         "tile_edges": "not-checked|pass|fail|not-applicable",
+         "sprite_layout": "not-checked|pass|fail|not-applicable",
+         "anchor": "not-checked|pass|fail|not-applicable",
+-        "engine_import": "not-checked|pass|fail"
+-      }
++        "engine_import": "not-checked|pass|fail",
++        "projection_axes": "not-checked|pass|fail|not-applicable",
++        "source_scale": "not-checked|pass|fail|not-applicable",
++        "ground_contact": "not-checked|pass|fail|not-applicable",
++        "footprint": "not-checked|pass|fail|not-applicable",
++        "explicit_collision": "not-checked|pass|fail|not-applicable",
++        "transforms": "not-checked|pass|fail|not-applicable",
++        "state_transitions": "not-checked|pass|fail|not-applicable",
++        "actor_clearance": "not-checked|pass|fail|not-applicable",
++        "continuous_movement": "not-checked|pass|fail|not-applicable",
++        "surface_layers": "not-checked|pass|fail|not-applicable",
++        "occlusion": "not-checked|pass|fail|not-applicable",
++        "performance": "not-checked|pass|fail|not-applicable"
++      },
++      "source_files": [],
++      "source_license": null,
++      "runtime_files": [],
++      "source_master_actual_px": null,
++      "render_bounds_1x_px": null,
++      "crop_offset_px": null,
++      "anchor_px": null,
++      "local_geometry_units": "ground_cell",
++      "orientation_variants": [],
++      "support_surfaces": null,
++      "height_world": null,
++      "interaction_points": null,
++      "connection_sockets": null,
++      "states": null,
++      "occlusion_layers": null,
++      "qa_evidence": []
+     }
+-  ]
++  ],
++  "asset_integration_contract": "geometry-collision-v2"
+ }
+diff --git a/references/asset-manifest.json b/references/asset-manifest.json
+index 89fc443..3226fc6 100644
+--- a/references/asset-manifest.json
++++ b/references/asset-manifest.json
+@@ -524,5 +524,11 @@
+       "final-size readability"
+     ],
+     "rule": "Never mark visual or technical properties verified from a prompt alone; record pass, fail, or not-checked per asset."
++  },
++  "asset_integration_contract": {
++    "version": "geometry-collision-v2",
++    "reference": "geometry-collision-v2.md",
++    "status": "baseline_design_only",
++    "notes": "This bundled 128×64 baseline retains all original proposed values. Read active project runtime grid and manifest before creating assets. Explicit local collision, anchor, transforms, surface layers and runtime evidence require measurement; do not treat default entries as technically verified."
+   }
+ }
+diff --git a/references/geometry-collision-v2.md b/references/geometry-collision-v2.md
+new file mode 100644
+index 0000000..5c375b8
+--- /dev/null
++++ b/references/geometry-collision-v2.md
+@@ -0,0 +1,24 @@
++# Isometric asset geometry and collision contract V2
++
++Apply to every new or revised world asset; use project-specific camera/manifest as the authority. This is the art-side contract shared with engine integration, not a claim that an engine implements it.
++
++## Shape first, painting second
++- Establish measured ground-plane axes, local world-unit footprint, four base corners for a box (arbitrary perimeter for other shapes), foot pivot, height, orientation, doorway/step/connection marks and visible faces before painting. Orthographic 2:1 ground diamonds have screen edges about ±26.565°; 45° azimuth / 30° elevation are construction conventions, not mandatory 3D camera readings. No front-view assets or perspective convergence; for a solid show top plus two visible sides where appropriate; flat surfaces only top. Do not rotate a painted image in screen space to fake another isometric heading; paint matching variants.
++- Use a calibrated shared scene at actual gameplay camera with character, ground, wall, house, gate, tree, bridge and prop. Compare against user-approved canonical reference IDs; new AI images are drafts. Maintain consistent hierarchy, material, light direction, readable outlines via value rather than dark strokes, and consistent foot pivots in all genuine animation directions. Do not mix regional styles or build scenery out of a single panorama.
++- For projects with fixed gameplay zoom, keep it fixed; 3× source targets do not authorize runtime zoom. Distinguish projected design reference from the actual runtime tile size. When project runtime grid differs from the baseline 128×64, scale the design reference using the engine's real units instead of rescaling the game or silently reusing the baseline's character height.
++
++## Master and runtime exports
++- Keep one complete transparent master per asset, plus lossless PNG or alpha-enabled optimized export, and separately retain required functional layers. Measure visible bounds, canvas bounds, runtime rendered size (including permitted uniform scale) and pixel anchor/trim offset independently. Source master >=3× target 1× rendered bounds under the current default, unless project specifies otherwise. Check actual max zoom/DPR and record real native pixel count; mere upscaling is not new detail. If too small, record FAIL or pending redraw. Downsample alpha safely; validate 1× and 3×, light/dark backgrounds, edges, seam repetition and all sprite sheets.
++- No accidental sawn-off art, color fringes, sawhorse/terrain plinths or baked large shadows. Keep physical bases, stairs and plinths where they are part of the object. For games that render shadows dynamically, do not bake competing cast shadows. Match the approved project light; use a separate light/shadow layer if required.
++- Preserve one complete house/bridge/gate design for review; export additional functional layers only as needed: body/roof/door/steps, gate posts/arch/leaves, bridge deck/rails/piers, foliage/trunk, light body and glow. Every layer shares origin or measured offset, actual scale, projection and facing; don't split when no use warrants it.
++
++## Ground footprint, geometry and layer metadata
++- Separate visible sprite, canvas, footprint, collision, walkable surfaces, occlusion and interaction regions. Never infer geometry from the sprite's full bounds/height or treat opaque pixels as blocked ground. Alpha-derived foot estimates are only hints and require validation; approved explicit shapes take precedence.
++- Define collision in local ground coordinates relative to the placement pivot (not screen pixels); record units, shape, measured coordinates, transform, height/layer and state. Circle/ellipse for round bases; rectangle or fitted polygon for cabinets/solid houses/walls; concave polygon or multiple independent shapes for complex rocks, multi-trunk clumps and gates. Keep real gaps between supports open. Mark decorative grass/flowers and the overhang of leaves/roof/shadows as no extra ground blocker. For gates separate the posts and actual door state; for bridges/steps define walking surface, rails/edges, layer/height and connections; do not block the intended passage. Water/cliffs block only as gameplay rules specify.
++- For each actor-bearing surface specify support layer, elevation and entry/exit transitions; separate roof/canopy/depth anchors from physical collision. Prepare shape variants for legitimate orientations and state changes. Move, scale, mirror, rotate on the ground plane, delete, undo and state transitions must update geometry/anchors/layers consistently with exports. Never authorize punching holes through solid footprints merely to make a target reachable; flag layout conflicts for the designer.
++- Maintain a manifest record with stable ID/version, role, source/license/reference, image files and hashes, real sizes, source and runtime format, local grounding, world footprint, image pivot and crop offsets, orientation, measured shapes, layers, height/support surfaces, entry/exit and interaction points, states, assembly sockets, review and QA evidence. Use the active project's contract; the bundled template is a starting point, not the engine's installed format.
++
++## Handoff and verification
++- Give the engine integration team the art, manifest and approved local geometry. The integrator converts to runtime coordinates, checks per-actor physical clearance, continuous collision, safe replan, overlay, depth and transitions, not just the appearance. No engine path is safe solely because the picture is visually correct.
++- QA per asset: camera/axes and geometry; reference/style; dimensions and alpha including 3× target; visible/foot anchor and source/trim offsets; footprint and explicit collision from eight directions; legitimate gaps; transforms, state, placement/removal/undo/load; actor radius and movement, layer/height/occlusion, seams and display at gameplay scale. Record PASS/FAIL/NOT_CHECKED/N/A (with reason), actual test/build and screenshots where applicable.
++- Keep draft/style-approved/asset-approved/technically-verified distinct, with approved-for-runtime only after user acceptance where required and runtime tests; unmeasured required values remain null and prevent final import. Never claim engine-ready collision or 3× clarity from generated preview. Do not modify approved historical asset values just to upgrade the data schema.
+diff --git a/references/production-pipeline.md b/references/production-pipeline.md
+index 04f6b29..3c12dd9 100644
+--- a/references/production-pipeline.md
++++ b/references/production-pipeline.md
+@@ -4,6 +4,8 @@ Use this workflow to turn a fixed art direction into a reviewable, reusable game
+ 
+ ## 1. Resolve and use the active manifest
+ 
++Before production, apply geometry-collision-v2.md and the project's current asset/collision contract; use a project manifest before the bundled baseline. Lock measured ground geometry before painting. Record verified explicit collision, surface and transform metadata separately from visual approval; unmeasured required fields block final integration. Source scale targets are relative to actual rendered bounds, not necessarily the reference tile.
++
+ Before generating or revising an asset, read the manifest and retrieve the matching `asset_id` or `asset_class` record. Use this precedence:
+ 
+ 1. A project manifest explicitly supplied or selected by the user.
