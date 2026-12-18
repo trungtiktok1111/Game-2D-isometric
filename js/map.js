@@ -1,10 +1,10 @@
 (function () {
   const G = globalThis.Game;
   const { TILE_W, TILE_H } = G.Const;
-  const HW = TILE_W / 2, HH = TILE_H / 2;
+  const HW = TILE_W / 2, HH = TILE_H / 2, Q = 4;   // Q: số vi ô mỗi chiều trong một ô (vi ô 16×8 px)
   // ảnh cảnh kiểu cũ (kinh thành, rừng): loại → tên file trong assets/environment
   G.Data.SceneryArt = { shop: 'jiangnan_shop', pavilion: 'jiangnan_pavilion', bamboo: 'bamboo_cluster', tree: 'broadleaf_tree', rock: 'moss_boulder', pine: 'snow_pine', ruin: 'desert_ruin', spire: 'lava_spire' };
-  const M = { current: null, time: 0 };
+  const M = { current: null, time: 0, Q };
   const Cam = { x: 0, y: 0, w: 800, h: 600,
     resize(w, h) { this.w = w; this.h = h; },
     follow(t, dt) { const tx = (t.x - t.y) * HW, ty = (t.x + t.y + 1) * HH; if (dt === undefined) { this.x = tx; this.y = ty; } else { const k = 1 - Math.pow(0.001, dt); this.x += (tx - this.x) * k; this.y += (ty - this.y) * k; } } };
@@ -106,10 +106,21 @@
       // đáy trước hình chữ V rõ (nhà hộp nhìn chéo: đối xứng tâm ra đúng mặt đáy hình thoi): không lùi thêm (hai đầu mút không lòi ô ra ngoài đáy); đáy phẳng (đền, tường) thì lùi DEEP chiều cao
       let vd = 0; for (let i = c0; i <= c1; i++) { const X = b.x + (i + 0.5) * sw, F = raw[i], m = Math.min(xR - 0.01, Math.max(xL, 2 * Cx - X)), q = raw[Math.min(c1, Math.max(c0, Math.floor((m - b.x) / sw)))]; if (!isNaN(F) && !isNaN(q)) vd = Math.max(vd, F - (2 * Cy - q)); }
       const deep = SOLID[a.tag] ? (a.tag !== 'w' && vd >= (xR - xL) / 4 ? 0 : DEEP * b.h) : 0;
-      const front = X => { const i = strip(X); return i < c0 || i > c1 ? NaN : raw[i]; };
+      const front0 = X => { const i = strip(X); return i < c0 || i > c1 ? NaN : raw[i]; };
       // viền sau: đối xứng tâm của viền trước (mặt đáy hình thoi); nhà, sạp, tường, cảnh lớn lùi ít nhất min(DEEP chiều cao hình, 1/8 bề ngang đáy): nhà cao tầng không chặn đất sau lưng dưới mái (nét vẽ gói không đúng tỉ lệ 2:1 nên đối xứng hay mỏng quá), nhưng không cao hơn đỉnh hình
-      const back = X => { const F = front(X); return Math.max(roof(strip(X)) + 8, Math.min(2 * Cy - front(Math.min(xR - 0.01, Math.max(xL, 2 * Cx - X))), F - deep)); };
-      const cells = []; let y0 = Infinity, y1 = -Infinity; for (let i = c0; i <= c1; i++) { const X = b.x + (i + 0.5) * sw; y1 = Math.max(y1, raw[i]); y0 = Math.min(y0, back(X)); }
+      const back0 = X => { const F = front0(X); return Math.max(roof(strip(X)) + 8, Math.min(2 * Cy - front0(Math.min(xR - 0.01, Math.max(xL, 2 * Cx - X))), F - deep)); };
+      // nhà, sạp, cảnh lớn, tượng: đáy là hai cạnh thấp nhất của hình (góc trái → đỉnh dưới cùng → góc phải), kẻ hai cạnh song song khép thành hình bình hành
+      // đáy có đoạn phẳng (nền vát góc): lấy cả đoạn phẳng B1→B2, hai cạnh bên kéo dài gặp nhau ở góc P, đỉnh sau T = L + R − P
+      let lo = -Infinity; for (let i = c0; i <= c1; i++) if (!isNaN(raw[i]) && raw[i] > lo) lo = raw[i];
+      const tol = Math.max(2, b.h * 0.015); let l0 = -1, l1 = -1; for (let i = c0; i <= c1; i++) if (raw[i] >= lo - tol) { if (l0 < 0) l0 = i; l1 = i; }
+      const yL = raw[c0], yR = raw[c1]; let x1 = b.x + (l0 + 0.5) * sw, x2 = b.x + (l1 + 0.5) * sw, y1b = raw[l0], y2b = raw[l1];
+      if (x2 - x1 < (xR - xL) * 0.1) { x1 = x2 = b.x + (l0 + l1 + 1) / 2 * sw; y1b = y2b = lo; }
+      const para = (SOLID[a.tag] && a.tag !== 'w' || a.tag === 'p') && x1 - xL >= (xR - xL) * 0.12 && xR - x2 >= (xR - xL) * 0.12;
+      const sL = (y1b - yL) / Math.max(1e-6, x1 - xL), sR = (yR - y2b) / Math.max(1e-6, xR - x2), px = sL - sR > 1e-6 ? (y2b - yL + sL * xL - sR * x2) / (sL - sR) : (x1 + x2) / 2, py = yL + sL * (px - xL);
+      const xT = xL + xR - px, yT = yL + yR - py, lin = (X, x0, y0, xx, yy) => xx === x0 ? y0 : y0 + (yy - y0) * (X - x0) / (xx - x0);
+      const front = para ? X => X < xL || X >= xR ? NaN : X <= x1 ? lin(X, xL, yL, x1, y1b) : X <= x2 ? lin(X, x1, y1b, x2, y2b) : lin(X, x2, y2b, xR, yR) : front0;
+      const back = para ? X => X <= xT ? lin(X, xL, yL, xT, yT) : lin(X, xT, yT, xR, yR) : back0;
+      const cells = []; let y0 = Infinity, y1 = -Infinity; for (let i = c0; i <= c1; i++) { const X = b.x + (i + 0.5) * sw; y1 = Math.max(y1, raw[i]); y0 = Math.min(y0, back(X)); } if (para) y0 = Math.min(y0, yT);
       // nhà, sạp, tượng, đèn đá: ô nào từ một phần ba diện tích trở lên nằm trên mặt đáy thì chặn (phần đáy không còn chỗ hở để đi xuyên); hình được dịch khớp lưới nên ô ở mép không lòi xa; hình khác (cây, tường): tâm ô nằm trong là đủ
       const inB = (X, Y) => X >= xL && X < xR && Y <= front(X) && Y >= back(X), K = 6;
       const frac = (X0, Y0) => { let n = 0; for (let p = 0; p < K; p++) for (let q = 0; q < K; q++) { const u = (p + 0.5) / K - 0.5, v = (q + 0.5) / K - 0.5; if (inB(X0 + (u - v) * HW, Y0 + (u + v) * HH)) n++; } return n / (K * K); };
@@ -125,16 +136,22 @@
         let y = Infinity; for (let t = i; t < Math.min(NS, i + k); t++) { const q = Math.min(c1, Math.max(c0, t)), v = raw[q]; if (!isNaN(v)) y = Math.min(y, v); }
         slices.push({ i0: i, i1: Math.min(NS, i + k), x0: b.x + i * sw, x1: b.x + Math.min(NS, i + k) * sw, depth: (isFinite(y) ? y : by) / HH - 1 });
       }
-      r = { cells, raw, bx: b.x, sw, slices, shape: { xL, xR, front, back } };
+      // vi ô (¼ ô mỗi chiều, 16×8 px): chặn vi ô có tâm nằm trên mặt đáy — mép chặn lệch mép đáy không quá nửa vi ô
+      const micro = [], tu = (X, Y) => (X / HW + Y / HH - 1) / 2, tv = (X, Y) => (Y / HH - 1 - X / HW) / 2, cs = [[xL, y0], [xR, y0], [xL, y1], [xR, y1]];
+      const i0 = Math.floor((Math.min(...cs.map(c => tu(...c))) + 0.5) * Q) - 1, i1 = Math.ceil((Math.max(...cs.map(c => tu(...c))) + 0.5) * Q) + 1, j0 = Math.floor((Math.min(...cs.map(c => tv(...c))) + 0.5) * Q) - 1, j1 = Math.ceil((Math.max(...cs.map(c => tv(...c))) + 0.5) * Q) + 1;
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const u = (i + 0.5) / Q - 0.5, v = (j + 0.5) / Q - 0.5; if (inB((u - v) * HW, (u + v + 1) * HH)) micro.push([i, j]); }
+      r = { cells, micro, raw, bx: b.x, sw, slices, shape: { xL, xR, front, back } };
     }
     BASE.set(ck, r); return r;
   }
   M.baseCells = o => { const r = baseOf(o); return r ? r.cells.map(([i, j]) => [o.x + i, o.y + j]) : []; };
   M.feetCells = M.baseCells;
+  M.baseMicro = o => { const r = baseOf(o); return r ? r.micro : null; };   // vi ô chặn (tương đối: vi ô 0..3 là ô của vật)
   M.baseShape = o => { const r = baseOf(o); return r ? r.shape : null; };   // viền trước/sau của mặt đế (tọa độ thế giới khi vật ở ô 0,0): công cụ đo và kiểm thử
   // đáy của hình tại hoành độ X (tọa độ thế giới, camera gốc): dùng cho kiểm thử và xếp lớp
   M.bottomAt = (o, X) => { const r = baseOf(o); if (!r) return NaN; const ox = (o.x - o.y) * HW, oy = (o.x + o.y) * HH, i = Math.max(0, Math.min(NS - 1, Math.floor((X - ox - r.bx) / r.sw))); return r.raw[i] + oy; };
   M.propSlices = o => { const r = baseOf(o); if (!r) return null; const ox = (o.x - o.y) * HW, d = o.x + o.y; return r.slices.map(s => ({ i0: s.i0, i1: s.i1, n: NS, x0: s.x0 + ox, x1: s.x1 + ox, depth: s.depth + d })); };
+  M.toTileF = (sx, sy, cam) => { const wx = sx + cam.x - cam.w / 2, wy = sy + cam.y - cam.h / 2; return { x: (wx / HW + wy / HH) / 2 - 0.5, y: (wy / HH - wx / HW) / 2 - 0.5 }; };   // điểm chính xác (có lẻ), tâm ô = số nguyên
   M.toTile = (sx, sy, cam) => {
     const wx = sx + cam.x - cam.w / 2, wy = sy + cam.y - cam.h / 2;
     return { x: Math.floor((wx / HW + wy / HH) / 2), y: Math.floor((wy / HH - wx / HW) / 2) };
@@ -185,6 +202,53 @@
     while (c !== start && c !== undefined) { path.push({ x: c % m.w, y: Math.floor(c / m.w) }); c = parent.get(c); }
     return path.reverse();
   }
+
+  // ---- vi ô: chặn và đi lại mịn tới 16×8 px. m.subMask: ô → 16 bit (bit = vi ô bị chặn), chỉ cho ô có vật chặn một phần; ô khác theo ô đi lại thường ----
+  M.microFree = (i, j) => { const m = M.current; if (!m) return false; const x = i >> 2, y = j >> 2; if (x < 0 || y < 0 || x >= m.w || y >= m.h) return false; const sm = m.subMask, k = y * m.w + x; if (sm && sm.has(k)) return !((sm.get(k) >> ((j & 3) * 4 + (i & 3))) & 1); return M.isWalkable(x, y); };
+  const mc = v => (v + 0.5) / Q - 0.5, mi = v => Math.floor((v + 0.5) * Q);   // tâm vi ô ↔ tọa độ ô
+  // đường đi theo ô → đường đi theo vi ô trong dải ô quanh nó: đi sát mép vật, không cắt qua vi ô chặn; goal = điểm bấm chính xác (tọa độ ô, có lẻ)
+  M.refinePath = function (from, path, goal) {
+    const m = M.current; if (!m || !m.subMask || !m.subMask.size) return path;
+    const W = m.w, H = m.h, all = [from, ...path]; if (goal) all.push(goal);
+    let tx0 = Infinity, ty0 = Infinity, tx1 = -Infinity, ty1 = -Infinity; for (const p of all) { const x = Math.round(p.x), y = Math.round(p.y); tx0 = Math.min(tx0, x); ty0 = Math.min(ty0, y); tx1 = Math.max(tx1, x); ty1 = Math.max(ty1, y); }
+    tx0 = Math.max(0, tx0 - 1); ty0 = Math.max(0, ty0 - 1); tx1 = Math.min(W - 1, tx1 + 1); ty1 = Math.min(H - 1, ty1 + 1);
+    const TW = tx1 - tx0 + 1, TH = ty1 - ty0 + 1, band = new Uint8Array(TW * TH); let touch = false;   // dải ô quanh đường đi (mỗi ô trên đường và 8 ô kề)
+    const add = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const a = x + dx - tx0, b = y + dy - ty0; if (a >= 0 && b >= 0 && a < TW && b < TH && !band[b * TW + a]) { band[b * TW + a] = 1; if (!touch && m.subMask.has((b + ty0) * W + a + tx0)) touch = true; } } };
+    let prev = null; for (const p of all) { const x = Math.round(p.x), y = Math.round(p.y); add(x, y); if (prev && Math.max(Math.abs(prev.x - x), Math.abs(prev.y - y)) > 1) { const k = Math.max(Math.abs(prev.x - x), Math.abs(prev.y - y)); for (let t = 1; t < k; t++) add(Math.round(prev.x + (x - prev.x) * t / k), Math.round(prev.y + (y - prev.y) * t / k)); } prev = { x, y }; }
+    if (!touch) return path;   // đồng trống: giữ đường theo ô, không tốn thêm
+    const tgt = goal || path[path.length - 1]; if (!tgt) return path;
+    const MX = tx0 * Q, MY = ty0 * Q, MW = TW * Q, MH = TH * Q, N = MW * MH, okc = new Int8Array(N), si = mi(from.x), sj = mi(from.y);
+    const ok = (i, j) => { if (i === si && j === sj) return true; const a = i - MX, b = j - MY; if (a < 0 || b < 0 || a >= MW || b >= MH) return false; const c = b * MW + a; let v = okc[c]; if (!v) { v = okc[c] = band[(b >> 2) * TW + (a >> 2)] && M.microFree(i, j) ? 1 : -1; } return v > 0; };
+    let gi = -1, gj = -1, bd = Infinity; const ti = mi(tgt.x), tj = mi(tgt.y), R = goal ? 8 : 3;
+    for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) { const i = ti + di, j = tj + dj; if (!ok(i, j)) continue; const d = Math.hypot(mc(i) - tgt.x, mc(j) - tgt.y); if (d < bd) { bd = d; gi = i; gj = j; } }
+    if (gi < 0 || si < MX || sj < MY || si >= MX + MW || sj >= MY + MH) return path;
+    const key = (i, j) => (j - MY) * MW + (i - MX), g = new Float32Array(N).fill(Infinity), par = new Int32Array(N).fill(-1), closed = new Uint8Array(N), open = [];
+    const hh = (i, j) => { const a = Math.abs(i - gi), b = Math.abs(j - gj); return Math.max(a, b) + 0.414 * Math.min(a, b); };
+    const push = e => { open.push(e); let x = open.length - 1; while (x > 0) { const q = (x - 1) >> 1; if (open[q][0] <= open[x][0]) break; [open[q], open[x]] = [open[x], open[q]]; x = q; } };
+    const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let x = 0; for (;;) { const l = 2 * x + 1, r = l + 1; let s = x; if (l < open.length && open[l][0] < open[s][0]) s = l; if (r < open.length && open[r][0] < open[s][0]) s = r; if (s === x) break; [open[s], open[x]] = [open[x], open[s]]; x = s; } } return top; };
+    g[key(si, sj)] = 0; push([hh(si, sj), si, sj]); let found = false, n = 0;
+    while (open.length && n++ < 80000) {
+      const [, i, j] = pop(), ck = key(i, j); if (closed[ck]) continue; closed[ck] = 1;
+      if (i === gi && j === gj) { found = true; break; }
+      for (const [dx, dy] of DIRS) { const a = i + dx, b = j + dy; if (!ok(a, b) || (dx && dy && !(ok(i + dx, j) && ok(i, j + dy)))) continue; const nk = key(a, b); if (closed[nk]) continue; const ng = g[ck] + (dx && dy ? 1.414 : 1); if (ng < g[nk]) { g[nk] = ng; par[nk] = ck; push([ng + hh(a, b), a, b]); } }
+    }
+    if (!found) return path;
+    const cells = []; for (let c = key(gi, gj); c >= 0; c = par[c]) cells.push(c); cells.reverse();
+    const pts = cells.map(c => ({ x: mc(MX + c % MW), y: mc(MY + Math.floor(c / MW)) })); pts[0] = { x: from.x, y: from.y };
+    if (goal && mi(goal.x) === gi && mi(goal.y) === gj) pts[pts.length - 1] = { x: goal.x, y: goal.y };
+    const E = 0.03, los = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), k = Math.max(1, Math.ceil(d / 0.03)); for (let t = 1; t <= k; t++) { const x = a.x + (b.x - a.x) * t / k, y = a.y + (b.y - a.y) * t / k; if (!ok(mi(x), mi(y)) || !ok(mi(x + E), mi(y)) || !ok(mi(x - E), mi(y)) || !ok(mi(x), mi(y + E)) || !ok(mi(x), mi(y - E))) return false; } return true; };   // kiểm dày, chừa khe nhỏ: không cắt góc vi ô
+    const out = []; for (let a = 0; a < pts.length - 1;) { let b = a + 1; while (b + 1 < pts.length && b - a < 24 && los(pts[a], pts[b + 1])) b++; out.push(pts[b]); a = b; }   // kéo thẳng đường: bỏ các điểm gãy thừa
+    return out;
+  };
+
+  // đi bằng phím: bước tới (tối đa 1 ô) theo hướng ô, trượt dọc mép vật theo vi ô; null nếu quanh đó không có vật chặn một phần (dùng bước theo ô thường)
+  M.microStep = function (base, dx, dy) {
+    const m = M.current; if (!m || !m.subMask || !m.subMask.size) return null; const bx = Math.round(base.x), by = Math.round(base.y); let near = false;
+    for (let j = -2; j <= 2 && !near; j++) for (let i = -2; i <= 2; i++) if (m.subMask.has((by + j) * m.w + bx + i)) { near = true; break; } if (!near) return null;
+    const free = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), k = Math.max(1, Math.ceil(d / 0.06)); for (let t = 1; t <= k; t++) if (!M.microFree(mi(a.x + (b.x - a.x) * t / k), mi(a.y + (b.y - a.y) * t / k))) return false; return true; };
+    for (const [ux, uy] of [[dx, dy], [dx, 0], [0, dy]]) { if (!ux && !uy) continue; for (let k = Q; k >= 1; k--) { const t = { x: base.x + ux * k / Q, y: base.y + uy * k / Q }; if (free(base, t)) return t; } }
+    return false;
+  };
 
   const COL = { 0: ['#4f7a35', '#5a8a3c'], 1: ['#8a6c45', '#7d6140'], 2: ['#6c6c70', '#78787c'], 3: ['#2f5f8f', '#386d9e'], 4: ['#7a5a35', '#6b4d2c'] };
   const SAND = { 0: ['#d8bf82', '#e0c78c'], 1: ['#b8955a', '#ad8a52'], 2: ['#6c6c70', '#78787c'], 3: ['#3f9aa8', '#4aa8b6'], 4: ['#7a5a35', '#6b4d2c'] };

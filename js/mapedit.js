@@ -74,9 +74,13 @@
     // ô mặt đế: chặn (trừ ô NPC, cổng, điểm xuất hiện, tâm bãi quái). Ô nào trước đó đi được thì đánh dấu để có thể mở lối nếu vây kín
     const keep = new Set([...(m.npcs || []), ...(m.portals || []), ...(m.spawn ? [m.spawn] : []), ...(m.monsterSpawns || [])].map(p => p.y * W + p.x)), feet = new Uint8Array(W * m.h);
     let nf = 0;
-    for (const o of blockers) for (const [x, y] of ME.cells(o)) { const k = y * W + x; if (!inb(x, y) || keep.has(k)) continue; if (walkable(m, walk, k) && !feet[k]) { feet[k] = 1; nf++; } walk[k] = 0; }
+    const sub = new Map();   // vi ô: ô → 16 bit chặn (vật có mặt đáy đo từ hình: vi ô có tâm trên mặt đáy; vật khác: cả ô)
+    for (const o of blockers) { const cs = ME.cells(o), mic = o.prop && !WALLK(o.kind) && M.baseMicro && (o.fp > 0 || SOLO(o)) ? M.baseMicro(o) : null;
+      for (const [x, y] of cs) { const k = y * W + x; if (!inb(x, y) || keep.has(k)) continue; if (walkable(m, walk, k) && !feet[k]) { feet[k] = 1; nf++; } walk[k] = 0; sub.set(k, (sub.get(k) || 0) | (mic && mic.length ? 0 : 0xffff)); }
+      if (mic && mic.length) for (const [i, j] of mic) { const I = o.x * 4 + i, J = o.y * 4 + j, x = I >> 2, y = J >> 2, k = y * W + x; if (!inb(x, y) || keep.has(k)) continue; sub.set(k, (sub.get(k) || 0) | (1 << ((J & 3) * 4 + (I & 3)))); } }
     if (nf) openWays(m, walk, feet);
-    m.edWalk = walk; m._edOcc = null;
+    for (const [k, v] of sub) if (feet[k] ? walk[k] === 1 : !walkable(m, walk, k)) sub.delete(k);   // ô được mở lối (tới NPC, cổng) hoặc vốn không đi được: theo ô thường
+    m.edWalk = walk; m.subMask = sub; m._edOcc = null;
     if (M.current === m) M.minimapCache = null;
     return m;
   };

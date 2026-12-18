@@ -221,7 +221,7 @@
     if (ent && ent.isMonster) { C.state.target = ent; pendingNpc = null; return; }
     const t = G.Map.toTile(sx, sy, Cam); pendingNpc = null; C.state.target = null; C.state.auto = false;
     if (!G.Map.current || t.x < 0 || t.y < 0 || t.x >= G.Map.current.w || t.y >= G.Map.current.h) return;
-    const path = G.Map.findPath(p.tile, t); if (path.length) { p.setPath(path); mark = { x: t.x, y: t.y, age: 0 }; }
+    const f = G.Map.toTileF ? G.Map.toTileF(sx, sy, Cam) : null, path = G.Map.findPath(p.tile, t); p.setPath(path, f); if (p.path.length) mark = { x: t.x, y: t.y, age: 0 };   // đi tới đúng điểm bấm, sát mép vật theo vi ô
   }
   // đi bằng WASD/mũi tên hoặc cần cảm ứng: nối thêm một ô vào đường đi khi sắp hết
   function driveByKeys(p) {
@@ -230,7 +230,9 @@
     const v = (kv.x || kv.y) ? kv : G.Input.snap8(tv); if (!v.x && !v.y) return;
     G.Auto.interrupt(8); G.Nav.cancel('user'); C.state.auto = false; C.state.target = null; pendingNpc = null; mark = null;
     if (p.path.length >= 2) return;
-    const base = p.path.length ? p.path[p.path.length - 1] : p.tile, t = G.Input.walkTarget({ tile: base }, G.Input.tileStep(v));
+    const base = p.path.length ? p.path[p.path.length - 1] : p.pos, st = G.Input.tileStep(v), ms = G.Map.microStep ? G.Map.microStep(base, st.x, st.y) : null;   // sát vật: bước theo vi ô
+    if (ms) { p.path.push(ms); return; } if (ms === false) return;
+    const t = G.Input.walkTarget({ tile: { x: Math.round(base.x), y: Math.round(base.y) } }, st);
     if (t) p.path.push(t);
   }
   function cancelMove() { S.player.path = []; C.state.target = null; pendingNpc = null; G.Nav.cancel('user'); }
