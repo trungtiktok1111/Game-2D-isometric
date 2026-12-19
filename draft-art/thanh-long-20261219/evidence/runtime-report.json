@@ -1,0 +1,633 @@
+{
+  "scope": "Private synthetic map via real Game.Map, MapEdit, Render, entity movement in native Canvas host, not browser or deployed game. Proposed collider geometry only; no final approval.",
+  "individual": [
+    {
+      "id": "tl_v4_tiep_dan_dien",
+      "actualImagePx": [
+        1472,
+        1068
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 15,
+          "y": 20
+        },
+        "goal": {
+          "x": 25,
+          "y": 20
+        },
+        "final": {
+          "x": 24.875,
+          "y": 19.875
+        },
+        "pathLength": 14,
+        "reached": true
+      },
+      "microCells": 640
+    },
+    {
+      "id": "tl_v4_tap_hoa",
+      "actualImagePx": [
+        1368,
+        1149
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 16,
+          "y": 20
+        },
+        "goal": {
+          "x": 24,
+          "y": 20
+        },
+        "final": {
+          "x": 23.875,
+          "y": 19.875
+        },
+        "pathLength": 11,
+        "reached": true
+      },
+      "microCells": 384
+    },
+    {
+      "id": "tl_v4_duoc_phuong",
+      "actualImagePx": [
+        1361,
+        1156
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 16,
+          "y": 20
+        },
+        "goal": {
+          "x": 24,
+          "y": 20
+        },
+        "final": {
+          "x": 23.875,
+          "y": 19.875
+        },
+        "pathLength": 11,
+        "reached": true
+      },
+      "microCells": 384
+    },
+    {
+      "id": "tl_v4_duc_kiem",
+      "actualImagePx": [
+        1401,
+        1123
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 16,
+          "y": 20
+        },
+        "goal": {
+          "x": 24,
+          "y": 20
+        },
+        "final": {
+          "x": 23.875,
+          "y": 19.875
+        },
+        "pathLength": 13,
+        "reached": true
+      },
+      "microCells": 416
+    },
+    {
+      "id": "tl_v4_tung_co",
+      "actualImagePx": [
+        1347,
+        1167
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 22.875,
+          "y": 19.875
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 32
+    },
+    {
+      "id": "tl_v4_den_da",
+      "actualImagePx": [
+        962,
+        1635
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 22.875,
+          "y": 19.875
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 36
+    },
+    {
+      "id": "tl_grass_tuft",
+      "actualImagePx": [
+        1536,
+        1024
+      ],
+      "centerBlocked": false,
+      "straightCrossBlocked": false,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 23,
+          "y": 20
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 0
+    },
+    {
+      "id": "tl_flower_white",
+      "actualImagePx": [
+        1774,
+        887
+      ],
+      "centerBlocked": false,
+      "straightCrossBlocked": false,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 23,
+          "y": 20
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 0
+    },
+    {
+      "id": "tl_flower_pink",
+      "actualImagePx": [
+        1774,
+        887
+      ],
+      "centerBlocked": false,
+      "straightCrossBlocked": false,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 23,
+          "y": 20
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 0
+    },
+    {
+      "id": "tl_shrub_green",
+      "actualImagePx": [
+        1774,
+        887
+      ],
+      "centerBlocked": false,
+      "straightCrossBlocked": false,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 23,
+          "y": 20
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 0
+    },
+    {
+      "id": "tl_tree_blossom",
+      "actualImagePx": [
+        1171,
+        1343
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 22.875,
+          "y": 19.875
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 32
+    },
+    {
+      "id": "tl_pine_small",
+      "actualImagePx": [
+        1774,
+        887
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 22.875,
+          "y": 19.875
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 12
+    },
+    {
+      "id": "tl_rock_low",
+      "actualImagePx": [
+        1774,
+        887
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 22.875,
+          "y": 19.875
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 20
+    },
+    {
+      "id": "tl_rock_tall",
+      "actualImagePx": [
+        1774,
+        887
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 22.875,
+          "y": 19.875
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 32
+    },
+    {
+      "id": "tl_flag",
+      "actualImagePx": [
+        887,
+        1774
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 22.875,
+          "y": 19.875
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 12
+    },
+    {
+      "id": "tl_wall_x",
+      "actualImagePx": [
+        1774,
+        887
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 16,
+          "y": 20
+        },
+        "goal": {
+          "x": 24,
+          "y": 20
+        },
+        "final": {
+          "x": 23.875,
+          "y": 19.875
+        },
+        "pathLength": 8,
+        "reached": true
+      },
+      "microCells": 96
+    },
+    {
+      "id": "tl_wall_y",
+      "actualImagePx": [
+        1774,
+        887
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 17,
+          "y": 20
+        },
+        "goal": {
+          "x": 23,
+          "y": 20
+        },
+        "final": {
+          "x": 22.875,
+          "y": 19.875
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      "microCells": 96
+    },
+    {
+      "id": "tl_watchtower",
+      "actualImagePx": [
+        1247,
+        1261
+      ],
+      "centerBlocked": true,
+      "straightCrossBlocked": true,
+      "routeAround": {
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 16,
+          "y": 20
+        },
+        "goal": {
+          "x": 24,
+          "y": 20
+        },
+        "final": {
+          "x": 23.875,
+          "y": 19.875
+        },
+        "pathLength": 8,
+        "reached": true
+      },
+      "microCells": 144
+    }
+  ],
+  "ground": {
+    "centerWalkable": true,
+    "grassWalkable": true,
+    "route": {
+      "freeStart": true,
+      "freeEnd": true,
+      "start": {
+        "x": 15,
+        "y": 15
+      },
+      "goal": {
+        "x": 24,
+        "y": 24
+      },
+      "final": {
+        "x": 24,
+        "y": 24
+      },
+      "pathLength": 9,
+      "reached": true
+    }
+  },
+  "city": {
+    "placements": 55,
+    "visible": 55,
+    "results": [
+      {
+        "name": "Tiếp Dẫn",
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 34,
+          "y": 34
+        },
+        "goal": {
+          "x": 28,
+          "y": 34
+        },
+        "final": {
+          "x": 28,
+          "y": 34
+        },
+        "pathLength": 6,
+        "reached": true
+      },
+      {
+        "name": "Dược phường",
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 34,
+          "y": 34
+        },
+        "goal": {
+          "x": 30,
+          "y": 19
+        },
+        "final": {
+          "x": 30,
+          "y": 19
+        },
+        "pathLength": 15,
+        "reached": true
+      },
+      {
+        "name": "Tạp hóa",
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 34,
+          "y": 34
+        },
+        "goal": {
+          "x": 30,
+          "y": 48
+        },
+        "final": {
+          "x": 30,
+          "y": 48
+        },
+        "pathLength": 14,
+        "reached": true
+      },
+      {
+        "name": "Đúc kiếm",
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 34,
+          "y": 34
+        },
+        "goal": {
+          "x": 49,
+          "y": 45
+        },
+        "final": {
+          "x": 48.875,
+          "y": 44.875
+        },
+        "pathLength": 17,
+        "reached": true
+      },
+      {
+        "name": "Hoa văn trung tâm",
+        "freeStart": true,
+        "freeEnd": true,
+        "start": {
+          "x": 34,
+          "y": 34
+        },
+        "goal": {
+          "x": 32,
+          "y": 32
+        },
+        "final": {
+          "x": 32,
+          "y": 32
+        },
+        "pathLength": 2,
+        "reached": true
+      }
+    ],
+    "conflicts": []
+  }
+}

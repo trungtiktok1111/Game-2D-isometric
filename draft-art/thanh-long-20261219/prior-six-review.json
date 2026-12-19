@@ -1,0 +1,1045 @@
+[
+  {
+    "id": "tl_v4_tiep_dan_dien",
+    "kind": "building",
+    "w": 4.75,
+    "d": 7.75,
+    "source": "masters/tl_v4_tiep_dan_dien.png",
+    "canvasPx": [
+      1472,
+      1068
+    ],
+    "visibleNativePx": [
+      1407,
+      1065
+    ],
+    "alphaBoundsPx": [
+      31,
+      2,
+      1438,
+      1067
+    ],
+    "alphaPass": true,
+    "roofVisual": "Near slope dominant, distant opposite main roof hidden; hip skirt and gable present; not full independent landmark check.",
+    "targetVisiblePx1x": [
+      432,
+      375
+    ],
+    "nativeMinPx": [
+      1296,
+      1125
+    ],
+    "native3xTargetPass": false,
+    "renderCanvasPx1x": [
+      451.9573560767591,
+      327.91471215351817
+    ],
+    "renderVisiblePx1x": [
+      432.00000000000006,
+      326.9936034115139
+    ],
+    "uniformScaleDebug": 0.3070362473347548,
+    "anchorNormalized": [
+      0.5613677536231884,
+      0.6922336662505203
+    ],
+    "anchorMode": "inferred diagnostic from front plinth corner, not approved",
+    "footprintLocal": [
+      [
+        -2.375,
+        -3.875
+      ],
+      [
+        2.375,
+        -3.875
+      ],
+      [
+        2.375,
+        3.875
+      ],
+      [
+        -2.375,
+        3.875
+      ]
+    ],
+    "groundEdgeFits": [
+      {
+        "sourceXRange": [
+          115,
+          480
+        ],
+        "slope": 0.4729373884427797,
+        "angleDeg": 25.311217653539217,
+        "angleErrorDeg": 1.2538335235387734,
+        "rmsPx1x": 0.15670088553687161
+      },
+      {
+        "sourceXRange": [
+          1058,
+          1268
+        ],
+        "slope": -0.40797128294222085,
+        "angleDeg": -22.19404895558153,
+        "angleErrorDeg": 4.371002221496461,
+        "rmsPx1x": 0.10170527535311745
+      }
+    ],
+    "release": "HOLD. Measured structural edge fails 1-degree threshold; native height target evaluated from model; full visual/collision validation pending.",
+    "sourceSha256": "62a9e2e3761e1dd63eeaf15e0ae34884dda8e38a37188d4a18e69c62fdd1a58f",
+    "name": "Điện Tiếp Dẫn",
+    "status": "HOLD: prior retry, native height/geometry fail"
+  },
+  {
+    "id": "tl_v4_tap_hoa",
+    "name": "Tạp hóa",
+    "crop": [
+      98,
+      418,
+      437,
+      705
+    ],
+    "w": 3.75,
+    "d": 6,
+    "eave": 101,
+    "ridge": 176,
+    "kind": "building",
+    "role": "general goods merchant",
+    "ref": "references/tl_v4_tap_hoa.png",
+    "refSha256": "ae35886a2c6e09ac67be037747bc46c7997b530e705a6f0ce42eb9111022f42c",
+    "footprintLocal": [
+      [
+        -1.875,
+        -3.0
+      ],
+      [
+        1.875,
+        -3.0
+      ],
+      [
+        1.875,
+        3.0
+      ],
+      [
+        -1.875,
+        3.0
+      ]
+    ],
+    "geometry": {
+      "ridge": [
+        [
+          0,
+          -2.13,
+          176
+        ],
+        [
+          0,
+          2.13,
+          176
+        ]
+      ],
+      "eaves": [
+        [
+          -2.125,
+          -3.25,
+          101
+        ],
+        [
+          2.125,
+          -3.25,
+          101
+        ],
+        [
+          2.125,
+          3.25,
+          101
+        ],
+        [
+          -2.125,
+          3.25,
+          101
+        ]
+      ],
+      "shoulderZ": 132.5,
+      "nearRoof": [
+        [
+          0,
+          -2.13,
+          176
+        ],
+        [
+          0,
+          2.13,
+          176
+        ],
+        [
+          1.2325,
+          2.13,
+          132.5
+        ],
+        [
+          2.125,
+          3.25,
+          101
+        ],
+        [
+          2.125,
+          -3.25,
+          101
+        ],
+        [
+          1.2325,
+          -2.13,
+          132.5
+        ]
+      ],
+      "farRoof": [
+        [
+          0,
+          -2.13,
+          176
+        ],
+        [
+          0,
+          2.13,
+          176
+        ],
+        [
+          -1.2325,
+          2.13,
+          132.5
+        ],
+        [
+          -2.125,
+          3.25,
+          101
+        ],
+        [
+          -2.125,
+          -3.25,
+          101
+        ],
+        [
+          -1.2325,
+          -2.13,
+          132.5
+        ]
+      ],
+      "farRoofBackFacing": true
+    },
+    "targetRender1xPx": [
+      344,
+      289
+    ],
+    "nativeMinPx": [
+      1032,
+      867
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_tap_hoa.png",
+    "guideSha256": "81d596c081326be4b76bdc1275514ac5cedb154bf06e78dba85295e77259c1d8",
+    "source": "masters/tl_v4_tap_hoa.png",
+    "sha256": "519f73809b143d4798b15bb08cec166cc75e28c1e236cf391d2f64cc99841457",
+    "canvasPx": [
+      1368,
+      1149
+    ],
+    "alphaBoundsPx": [
+      86,
+      16,
+      1318,
+      1132
+    ],
+    "visibleNativePx": [
+      1232,
+      1116
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      354.25806451612897,
+      297.54569892473114
+    ],
+    "renderVisiblePx1x": [
+      319.03942652329744,
+      288.99999999999994
+    ],
+    "uniformScaleDebug": 0.2589605734767025,
+    "anchorNormalized": [
+      0.5717714212965873,
+      0.7215217862849651
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [
+      {
+        "xRangesNative": [
+          [
+            184,
+            578
+          ]
+        ],
+        "slope": 0.49497030783032636,
+        "intercept": 811.8846100533017,
+        "angleDeg": 26.334043560564922,
+        "angleErrorDeg": 0.23100761651306811,
+        "rmsPx1x": 0.09405465989561687
+      },
+      {
+        "xRangesNative": [
+          [
+            702,
+            763
+          ],
+          [
+            1213,
+            1262
+          ]
+        ],
+        "slope": -0.4305619670933707,
+        "intercept": 1407.1555042371244,
+        "angleDeg": -23.29487315771811,
+        "angleErrorDeg": 3.2701780193598786,
+        "rmsPx1x": 0.11706051559001159
+      }
+    ],
+    "geometryReview": "FAIL sampled angle or fit residual"
+  },
+  {
+    "id": "tl_v4_duoc_phuong",
+    "name": "Dược phòng",
+    "crop": [
+      693,
+      174,
+      991,
+      421
+    ],
+    "w": 3.75,
+    "d": 6,
+    "eave": 104,
+    "ridge": 179,
+    "kind": "building",
+    "role": "apothecary",
+    "ref": "references/tl_v4_duoc_phuong.png",
+    "refSha256": "d4bbd7e9da7b5dc7410a23ee051b377bd8c7f8262238d930e6b029509f2ccbfe",
+    "footprintLocal": [
+      [
+        -1.875,
+        -3.0
+      ],
+      [
+        1.875,
+        -3.0
+      ],
+      [
+        1.875,
+        3.0
+      ],
+      [
+        -1.875,
+        3.0
+      ]
+    ],
+    "geometry": {
+      "ridge": [
+        [
+          0,
+          -2.13,
+          179
+        ],
+        [
+          0,
+          2.13,
+          179
+        ]
+      ],
+      "eaves": [
+        [
+          -2.125,
+          -3.25,
+          104
+        ],
+        [
+          2.125,
+          -3.25,
+          104
+        ],
+        [
+          2.125,
+          3.25,
+          104
+        ],
+        [
+          -2.125,
+          3.25,
+          104
+        ]
+      ],
+      "shoulderZ": 135.5,
+      "nearRoof": [
+        [
+          0,
+          -2.13,
+          179
+        ],
+        [
+          0,
+          2.13,
+          179
+        ],
+        [
+          1.2325,
+          2.13,
+          135.5
+        ],
+        [
+          2.125,
+          3.25,
+          104
+        ],
+        [
+          2.125,
+          -3.25,
+          104
+        ],
+        [
+          1.2325,
+          -2.13,
+          135.5
+        ]
+      ],
+      "farRoof": [
+        [
+          0,
+          -2.13,
+          179
+        ],
+        [
+          0,
+          2.13,
+          179
+        ],
+        [
+          -1.2325,
+          2.13,
+          135.5
+        ],
+        [
+          -2.125,
+          3.25,
+          104
+        ],
+        [
+          -2.125,
+          -3.25,
+          104
+        ],
+        [
+          -1.2325,
+          -2.13,
+          135.5
+        ]
+      ],
+      "farRoofBackFacing": true
+    },
+    "targetRender1xPx": [
+      344,
+      292
+    ],
+    "nativeMinPx": [
+      1032,
+      876
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_duoc_phuong.png",
+    "guideSha256": "e3eda33ad796bbd6e17d323d30d30dc799eb1ad524d06dbb06cd552e5a82b5e0",
+    "source": "masters/tl_v4_duoc_phuong.png",
+    "sha256": "f45f37b446c025fc464da82f34531170a07a1931ae01b88e5c51e1cdbe4e8a97",
+    "canvasPx": [
+      1361,
+      1156
+    ],
+    "alphaBoundsPx": [
+      37,
+      10,
+      1315,
+      1149
+    ],
+    "visibleNativePx": [
+      1278,
+      1139
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      348.9130816505707,
+      296.35820895522386
+    ],
+    "renderVisiblePx1x": [
+      327.6347673397717,
+      292.0
+    ],
+    "uniformScaleDebug": 0.25636523266022826,
+    "anchorNormalized": [
+      0.565876571912648,
+      0.7311172035648311
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [
+      {
+        "xRangesNative": [
+          [
+            139,
+            548
+          ]
+        ],
+        "slope": 0.47095533424771957,
+        "intercept": 852.8486284214919,
+        "angleDeg": 25.218341042116396,
+        "angleErrorDeg": 1.3467101349615938,
+        "rmsPx1x": 0.08713966610427004
+      },
+      {
+        "xRangesNative": [
+          [
+            688,
+            803
+          ],
+          [
+            1225,
+            1263
+          ]
+        ],
+        "slope": -0.4221574532497471,
+        "intercept": 1415.2715421279895,
+        "angleDeg": -22.887402064186098,
+        "angleErrorDeg": 3.677649112891892,
+        "rmsPx1x": 0.13812595456363638
+      }
+    ],
+    "geometryReview": "FAIL sampled angle or fit residual"
+  },
+  {
+    "id": "tl_v4_duc_kiem",
+    "name": "Lò đúc kiếm",
+    "crop": [
+      469,
+      608,
+      853,
+      916
+    ],
+    "w": 4,
+    "d": 6.5,
+    "eave": 108,
+    "ridge": 189,
+    "kind": "building",
+    "role": "forge",
+    "ref": "references/tl_v4_duc_kiem.png",
+    "refSha256": "43c6eadfb30968bdc3553f497eaa989e116571071a3838c8ead28772db3d1161",
+    "footprintLocal": [
+      [
+        -2.0,
+        -3.25
+      ],
+      [
+        2.0,
+        -3.25
+      ],
+      [
+        2.0,
+        3.25
+      ],
+      [
+        -2.0,
+        3.25
+      ]
+    ],
+    "geometry": {
+      "ridge": [
+        [
+          0,
+          -2.3075,
+          189
+        ],
+        [
+          0,
+          2.3075,
+          189
+        ]
+      ],
+      "eaves": [
+        [
+          -2.25,
+          -3.5,
+          108
+        ],
+        [
+          2.25,
+          -3.5,
+          108
+        ],
+        [
+          2.25,
+          3.5,
+          108
+        ],
+        [
+          -2.25,
+          3.5,
+          108
+        ]
+      ],
+      "shoulderZ": 142.02,
+      "nearRoof": [
+        [
+          0,
+          -2.3075,
+          189
+        ],
+        [
+          0,
+          2.3075,
+          189
+        ],
+        [
+          1.305,
+          2.3075,
+          142.02
+        ],
+        [
+          2.25,
+          3.5,
+          108
+        ],
+        [
+          2.25,
+          -3.5,
+          108
+        ],
+        [
+          1.305,
+          -2.3075,
+          142.02
+        ]
+      ],
+      "farRoof": [
+        [
+          0,
+          -2.3075,
+          189
+        ],
+        [
+          0,
+          2.3075,
+          189
+        ],
+        [
+          -1.305,
+          2.3075,
+          142.02
+        ],
+        [
+          -2.25,
+          3.5,
+          108
+        ],
+        [
+          -2.25,
+          -3.5,
+          108
+        ],
+        [
+          -1.305,
+          -2.3075,
+          142.02
+        ]
+      ],
+      "farRoofBackFacing": true
+    },
+    "targetRender1xPx": [
+      368,
+      310
+    ],
+    "nativeMinPx": [
+      1104,
+      930
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_duc_kiem.png",
+    "guideSha256": "9f5167c885562ef3b8a36a1059144b79c026eb2306af23df0b55543eb8f3bb0c",
+    "source": "masters/tl_v4_duc_kiem.png",
+    "sha256": "3f700de48f9b8d4e67ccf75ac7cefd54c022189b9faf4e755701fce45926cac8",
+    "canvasPx": [
+      1401,
+      1123
+    ],
+    "alphaBoundsPx": [
+      50,
+      23,
+      1359,
+      1122
+    ],
+    "visibleNativePx": [
+      1309,
+      1099
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      393.86401833460656,
+      315.70970206264326
+    ],
+    "renderVisiblePx1x": [
+      368.0,
+      308.9625668449198
+    ],
+    "uniformScaleDebug": 0.28113063407181055,
+    "anchorNormalized": [
+      0.6006283840165572,
+      0.733364356990919
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [
+      {
+        "xRangesNative": [
+          [
+            154,
+            612
+          ]
+        ],
+        "slope": 0.4777510913907897,
+        "intercept": 788.3191595080887,
+        "angleDeg": 25.536189524915486,
+        "angleErrorDeg": 1.0288616521625045,
+        "rmsPx1x": 0.08858460709234225
+      },
+      {
+        "xRangesNative": [
+          [
+            743,
+            848
+          ],
+          [
+            1254,
+            1306
+          ]
+        ],
+        "slope": -0.4471430508164806,
+        "intercept": 1435.0030694899967,
+        "angleDeg": -24.091474203033883,
+        "angleErrorDeg": 2.473576974044107,
+        "rmsPx1x": 0.11308441296026236
+      }
+    ],
+    "geometryReview": "FAIL sampled angle or fit residual"
+  },
+  {
+    "id": "tl_v4_tung_co",
+    "name": "Tùng cổ",
+    "crop": [
+      1173,
+      225,
+      1440,
+      460
+    ],
+    "w": 1.6,
+    "d": 1.6,
+    "kind": "tree",
+    "target": [
+      330,
+      286
+    ],
+    "role": "gnarled ancient pine",
+    "ref": "references/tl_v4_tung_co.png",
+    "refSha256": "06e6321573c01718b30518d94404ae25edbc74fb96037f6974143d4d740dbed5",
+    "footprintLocal": [
+      [
+        -0.8,
+        -0.8
+      ],
+      [
+        0.8,
+        -0.8
+      ],
+      [
+        0.8,
+        0.8
+      ],
+      [
+        -0.8,
+        0.8
+      ]
+    ],
+    "targetRender1xPx": [
+      330,
+      286
+    ],
+    "geometry": {
+      "rootContact": "PROPOSED only; no rectangular hard edge for organic crown",
+      "crownEnvelope": [
+        330,
+        286
+      ]
+    },
+    "nativeMinPx": [
+      990,
+      858
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_tung_co.png",
+    "guideSha256": "7d1b64ba992067c903acbc75adafc935d2f5c8d088af33fe2e35cc3507b70921",
+    "source": "masters/tl_v4_tung_co.png",
+    "sha256": "f051d0beecacf4a74bbdf2a3070b777413df3a3239b093590049b6aee3d76173",
+    "canvasPx": [
+      1347,
+      1167
+    ],
+    "alphaBoundsPx": [
+      12,
+      61,
+      1344,
+      1112
+    ],
+    "visibleNativePx": [
+      1332,
+      1051
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      333.7162162162162,
+      289.1216216216216
+    ],
+    "renderVisiblePx1x": [
+      330.0,
+      260.3828828828829
+    ],
+    "uniformScaleDebug": 0.24774774774774774,
+    "anchorNormalized": [
+      0.5025983667409057,
+      0.8643265560489211
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [],
+    "geometryReview": "NOT_CHECKED organic root and canopy; proposed footprint only"
+  },
+  {
+    "id": "tl_v4_den_da",
+    "name": "Đèn đá",
+    "crop": [
+      1029,
+      423,
+      1118,
+      557
+    ],
+    "w": 1.25,
+    "d": 1.25,
+    "kind": "prop",
+    "target": [
+      90,
+      153
+    ],
+    "role": "stone lantern",
+    "ref": "references/tl_v4_den_da.png",
+    "refSha256": "c329db67cca759befc1b1c4331bc6e2d952651656bd8c110a84e2df6674d61f2",
+    "footprintLocal": [
+      [
+        -0.625,
+        -0.625
+      ],
+      [
+        0.625,
+        -0.625
+      ],
+      [
+        0.625,
+        0.625
+      ],
+      [
+        -0.625,
+        0.625
+      ]
+    ],
+    "targetRender1xPx": [
+      90,
+      153
+    ],
+    "geometry": {
+      "base": [
+        [
+          -0.625,
+          -0.625,
+          0
+        ],
+        [
+          0.625,
+          -0.625,
+          0
+        ],
+        [
+          0.625,
+          0.625,
+          0
+        ],
+        [
+          -0.625,
+          0.625,
+          0
+        ]
+      ],
+      "capPeak": [
+        0,
+        0,
+        146
+      ],
+      "capEaves": [
+        [
+          -0.75,
+          -0.75,
+          120
+        ],
+        [
+          0.75,
+          -0.75,
+          120
+        ],
+        [
+          0.75,
+          0.75,
+          120
+        ],
+        [
+          -0.75,
+          0.75,
+          120
+        ]
+      ]
+    },
+    "nativeMinPx": [
+      270,
+      459
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_den_da.png",
+    "guideSha256": "318c26a7783235f4257ca61eabb0314122e714dae24ec186805aa4996af676d5",
+    "source": "masters/tl_v4_den_da.png",
+    "sha256": "b02f3da3ebf542d8034d21be7cbe777cbef938f2c8d26b1663cc8e4a9c398996",
+    "canvasPx": [
+      962,
+      1635
+    ],
+    "alphaBoundsPx": [
+      103,
+      86,
+      860,
+      1538
+    ],
+    "visibleNativePx": [
+      757,
+      1452
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      101.36776859504131,
+      172.28305785123968
+    ],
+    "renderVisiblePx1x": [
+      79.76652892561984,
+      153.0
+    ],
+    "uniformScaleDebug": 0.10537190082644628,
+    "anchorNormalized": [
+      0.4995560001559296,
+      0.8245832579824188
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [
+      {
+        "xRangesNative": [
+          [
+            163,
+            398
+          ]
+        ],
+        "slope": 0.5143018299166864,
+        "intercept": 1290.8380408148173,
+        "angleDeg": 27.21684177402394,
+        "angleErrorDeg": 0.6517905969459505,
+        "rmsPx1x": 0.042074747120210323
+      },
+      {
+        "xRangesNative": [
+          [
+            564,
+            799
+          ]
+        ],
+        "slope": -0.5214485838719528,
+        "intercept": 1788.591591999779,
+        "angleDeg": -27.539724859265757,
+        "angleErrorDeg": 0.9746736821877668,
+        "rmsPx1x": 0.04437482075277961
+      }
+    ],
+    "geometryReview": "NOT_CHECKED full geometry; sampled edge angles within tolerance"
+  }
+]

@@ -1,0 +1,2259 @@
+[
+  {
+    "id": "tl_v4_tiep_dan_dien",
+    "kind": "building",
+    "w": 4.75,
+    "d": 7.75,
+    "source": "masters/tl_v4_tiep_dan_dien.png",
+    "canvasPx": [
+      1472,
+      1068
+    ],
+    "visibleNativePx": [
+      1407,
+      1065
+    ],
+    "alphaBoundsPx": [
+      31,
+      2,
+      1438,
+      1067
+    ],
+    "alphaPass": true,
+    "roofVisual": "Near slope dominant, distant opposite main roof hidden; hip skirt and gable present; not full independent landmark check.",
+    "targetVisiblePx1x": [
+      432,
+      375
+    ],
+    "nativeMinPx": [
+      1296,
+      1125
+    ],
+    "native3xTargetPass": false,
+    "renderCanvasPx1x": [
+      451.9573560767591,
+      327.91471215351817
+    ],
+    "renderVisiblePx1x": [
+      432.00000000000006,
+      326.9936034115139
+    ],
+    "uniformScaleDebug": 0.3070362473347548,
+    "anchorNormalized": [
+      0.5613677536231884,
+      0.6922336662505203
+    ],
+    "anchorMode": "inferred diagnostic from front plinth corner, not approved",
+    "footprintLocal": [
+      [
+        -2.375,
+        -3.875
+      ],
+      [
+        2.375,
+        -3.875
+      ],
+      [
+        2.375,
+        3.875
+      ],
+      [
+        -2.375,
+        3.875
+      ]
+    ],
+    "groundEdgeFits": [
+      {
+        "sourceXRange": [
+          115,
+          480
+        ],
+        "slope": 0.4729373884427797,
+        "angleDeg": 25.311217653539217,
+        "angleErrorDeg": 1.2538335235387734,
+        "rmsPx1x": 0.15670088553687161
+      },
+      {
+        "sourceXRange": [
+          1058,
+          1268
+        ],
+        "slope": -0.40797128294222085,
+        "angleDeg": -22.19404895558153,
+        "angleErrorDeg": 4.371002221496461,
+        "rmsPx1x": 0.10170527535311745
+      }
+    ],
+    "release": "HOLD. Measured structural edge fails 1-degree threshold; native height target evaluated from model; full visual/collision validation pending.",
+    "sourceSha256": "62a9e2e3761e1dd63eeaf15e0ae34884dda8e38a37188d4a18e69c62fdd1a58f",
+    "name": "Điện Tiếp Dẫn",
+    "status": "HOLD: prior retry, native height/geometry fail",
+    "collider": [
+      {
+        "type": "rect",
+        "x": -2.375,
+        "y": -3.875,
+        "w": 4.75,
+        "h": 7.75
+      }
+    ]
+  },
+  {
+    "id": "tl_v4_tap_hoa",
+    "name": "Tạp hóa",
+    "crop": [
+      98,
+      418,
+      437,
+      705
+    ],
+    "w": 3.75,
+    "d": 6,
+    "eave": 101,
+    "ridge": 176,
+    "kind": "building",
+    "role": "general goods merchant",
+    "ref": "references/tl_v4_tap_hoa.png",
+    "refSha256": "ae35886a2c6e09ac67be037747bc46c7997b530e705a6f0ce42eb9111022f42c",
+    "footprintLocal": [
+      [
+        -1.875,
+        -3.0
+      ],
+      [
+        1.875,
+        -3.0
+      ],
+      [
+        1.875,
+        3.0
+      ],
+      [
+        -1.875,
+        3.0
+      ]
+    ],
+    "geometry": {
+      "ridge": [
+        [
+          0,
+          -2.13,
+          176
+        ],
+        [
+          0,
+          2.13,
+          176
+        ]
+      ],
+      "eaves": [
+        [
+          -2.125,
+          -3.25,
+          101
+        ],
+        [
+          2.125,
+          -3.25,
+          101
+        ],
+        [
+          2.125,
+          3.25,
+          101
+        ],
+        [
+          -2.125,
+          3.25,
+          101
+        ]
+      ],
+      "shoulderZ": 132.5,
+      "nearRoof": [
+        [
+          0,
+          -2.13,
+          176
+        ],
+        [
+          0,
+          2.13,
+          176
+        ],
+        [
+          1.2325,
+          2.13,
+          132.5
+        ],
+        [
+          2.125,
+          3.25,
+          101
+        ],
+        [
+          2.125,
+          -3.25,
+          101
+        ],
+        [
+          1.2325,
+          -2.13,
+          132.5
+        ]
+      ],
+      "farRoof": [
+        [
+          0,
+          -2.13,
+          176
+        ],
+        [
+          0,
+          2.13,
+          176
+        ],
+        [
+          -1.2325,
+          2.13,
+          132.5
+        ],
+        [
+          -2.125,
+          3.25,
+          101
+        ],
+        [
+          -2.125,
+          -3.25,
+          101
+        ],
+        [
+          -1.2325,
+          -2.13,
+          132.5
+        ]
+      ],
+      "farRoofBackFacing": true
+    },
+    "targetRender1xPx": [
+      344,
+      289
+    ],
+    "nativeMinPx": [
+      1032,
+      867
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_tap_hoa.png",
+    "guideSha256": "81d596c081326be4b76bdc1275514ac5cedb154bf06e78dba85295e77259c1d8",
+    "source": "masters/tl_v4_tap_hoa.png",
+    "sha256": "519f73809b143d4798b15bb08cec166cc75e28c1e236cf391d2f64cc99841457",
+    "canvasPx": [
+      1368,
+      1149
+    ],
+    "alphaBoundsPx": [
+      86,
+      16,
+      1318,
+      1132
+    ],
+    "visibleNativePx": [
+      1232,
+      1116
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      354.25806451612897,
+      297.54569892473114
+    ],
+    "renderVisiblePx1x": [
+      319.03942652329744,
+      288.99999999999994
+    ],
+    "uniformScaleDebug": 0.2589605734767025,
+    "anchorNormalized": [
+      0.5717714212965873,
+      0.7215217862849651
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [
+      {
+        "xRangesNative": [
+          [
+            184,
+            578
+          ]
+        ],
+        "slope": 0.49497030783032636,
+        "intercept": 811.8846100533017,
+        "angleDeg": 26.334043560564922,
+        "angleErrorDeg": 0.23100761651306811,
+        "rmsPx1x": 0.09405465989561687
+      },
+      {
+        "xRangesNative": [
+          [
+            702,
+            763
+          ],
+          [
+            1213,
+            1262
+          ]
+        ],
+        "slope": -0.4305619670933707,
+        "intercept": 1407.1555042371244,
+        "angleDeg": -23.29487315771811,
+        "angleErrorDeg": 3.2701780193598786,
+        "rmsPx1x": 0.11706051559001159
+      }
+    ],
+    "geometryReview": "FAIL sampled angle or fit residual",
+    "collider": [
+      {
+        "type": "rect",
+        "x": -1.875,
+        "y": -3.0,
+        "w": 3.75,
+        "h": 6
+      }
+    ]
+  },
+  {
+    "id": "tl_v4_duoc_phuong",
+    "name": "Dược phòng",
+    "crop": [
+      693,
+      174,
+      991,
+      421
+    ],
+    "w": 3.75,
+    "d": 6,
+    "eave": 104,
+    "ridge": 179,
+    "kind": "building",
+    "role": "apothecary",
+    "ref": "references/tl_v4_duoc_phuong.png",
+    "refSha256": "d4bbd7e9da7b5dc7410a23ee051b377bd8c7f8262238d930e6b029509f2ccbfe",
+    "footprintLocal": [
+      [
+        -1.875,
+        -3.0
+      ],
+      [
+        1.875,
+        -3.0
+      ],
+      [
+        1.875,
+        3.0
+      ],
+      [
+        -1.875,
+        3.0
+      ]
+    ],
+    "geometry": {
+      "ridge": [
+        [
+          0,
+          -2.13,
+          179
+        ],
+        [
+          0,
+          2.13,
+          179
+        ]
+      ],
+      "eaves": [
+        [
+          -2.125,
+          -3.25,
+          104
+        ],
+        [
+          2.125,
+          -3.25,
+          104
+        ],
+        [
+          2.125,
+          3.25,
+          104
+        ],
+        [
+          -2.125,
+          3.25,
+          104
+        ]
+      ],
+      "shoulderZ": 135.5,
+      "nearRoof": [
+        [
+          0,
+          -2.13,
+          179
+        ],
+        [
+          0,
+          2.13,
+          179
+        ],
+        [
+          1.2325,
+          2.13,
+          135.5
+        ],
+        [
+          2.125,
+          3.25,
+          104
+        ],
+        [
+          2.125,
+          -3.25,
+          104
+        ],
+        [
+          1.2325,
+          -2.13,
+          135.5
+        ]
+      ],
+      "farRoof": [
+        [
+          0,
+          -2.13,
+          179
+        ],
+        [
+          0,
+          2.13,
+          179
+        ],
+        [
+          -1.2325,
+          2.13,
+          135.5
+        ],
+        [
+          -2.125,
+          3.25,
+          104
+        ],
+        [
+          -2.125,
+          -3.25,
+          104
+        ],
+        [
+          -1.2325,
+          -2.13,
+          135.5
+        ]
+      ],
+      "farRoofBackFacing": true
+    },
+    "targetRender1xPx": [
+      344,
+      292
+    ],
+    "nativeMinPx": [
+      1032,
+      876
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_duoc_phuong.png",
+    "guideSha256": "e3eda33ad796bbd6e17d323d30d30dc799eb1ad524d06dbb06cd552e5a82b5e0",
+    "source": "masters/tl_v4_duoc_phuong.png",
+    "sha256": "f45f37b446c025fc464da82f34531170a07a1931ae01b88e5c51e1cdbe4e8a97",
+    "canvasPx": [
+      1361,
+      1156
+    ],
+    "alphaBoundsPx": [
+      37,
+      10,
+      1315,
+      1149
+    ],
+    "visibleNativePx": [
+      1278,
+      1139
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      348.9130816505707,
+      296.35820895522386
+    ],
+    "renderVisiblePx1x": [
+      327.6347673397717,
+      292.0
+    ],
+    "uniformScaleDebug": 0.25636523266022826,
+    "anchorNormalized": [
+      0.565876571912648,
+      0.7311172035648311
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [
+      {
+        "xRangesNative": [
+          [
+            139,
+            548
+          ]
+        ],
+        "slope": 0.47095533424771957,
+        "intercept": 852.8486284214919,
+        "angleDeg": 25.218341042116396,
+        "angleErrorDeg": 1.3467101349615938,
+        "rmsPx1x": 0.08713966610427004
+      },
+      {
+        "xRangesNative": [
+          [
+            688,
+            803
+          ],
+          [
+            1225,
+            1263
+          ]
+        ],
+        "slope": -0.4221574532497471,
+        "intercept": 1415.2715421279895,
+        "angleDeg": -22.887402064186098,
+        "angleErrorDeg": 3.677649112891892,
+        "rmsPx1x": 0.13812595456363638
+      }
+    ],
+    "geometryReview": "FAIL sampled angle or fit residual",
+    "collider": [
+      {
+        "type": "rect",
+        "x": -1.875,
+        "y": -3.0,
+        "w": 3.75,
+        "h": 6
+      }
+    ]
+  },
+  {
+    "id": "tl_v4_duc_kiem",
+    "name": "Lò đúc kiếm",
+    "crop": [
+      469,
+      608,
+      853,
+      916
+    ],
+    "w": 4,
+    "d": 6.5,
+    "eave": 108,
+    "ridge": 189,
+    "kind": "building",
+    "role": "forge",
+    "ref": "references/tl_v4_duc_kiem.png",
+    "refSha256": "43c6eadfb30968bdc3553f497eaa989e116571071a3838c8ead28772db3d1161",
+    "footprintLocal": [
+      [
+        -2.0,
+        -3.25
+      ],
+      [
+        2.0,
+        -3.25
+      ],
+      [
+        2.0,
+        3.25
+      ],
+      [
+        -2.0,
+        3.25
+      ]
+    ],
+    "geometry": {
+      "ridge": [
+        [
+          0,
+          -2.3075,
+          189
+        ],
+        [
+          0,
+          2.3075,
+          189
+        ]
+      ],
+      "eaves": [
+        [
+          -2.25,
+          -3.5,
+          108
+        ],
+        [
+          2.25,
+          -3.5,
+          108
+        ],
+        [
+          2.25,
+          3.5,
+          108
+        ],
+        [
+          -2.25,
+          3.5,
+          108
+        ]
+      ],
+      "shoulderZ": 142.02,
+      "nearRoof": [
+        [
+          0,
+          -2.3075,
+          189
+        ],
+        [
+          0,
+          2.3075,
+          189
+        ],
+        [
+          1.305,
+          2.3075,
+          142.02
+        ],
+        [
+          2.25,
+          3.5,
+          108
+        ],
+        [
+          2.25,
+          -3.5,
+          108
+        ],
+        [
+          1.305,
+          -2.3075,
+          142.02
+        ]
+      ],
+      "farRoof": [
+        [
+          0,
+          -2.3075,
+          189
+        ],
+        [
+          0,
+          2.3075,
+          189
+        ],
+        [
+          -1.305,
+          2.3075,
+          142.02
+        ],
+        [
+          -2.25,
+          3.5,
+          108
+        ],
+        [
+          -2.25,
+          -3.5,
+          108
+        ],
+        [
+          -1.305,
+          -2.3075,
+          142.02
+        ]
+      ],
+      "farRoofBackFacing": true
+    },
+    "targetRender1xPx": [
+      368,
+      310
+    ],
+    "nativeMinPx": [
+      1104,
+      930
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_duc_kiem.png",
+    "guideSha256": "9f5167c885562ef3b8a36a1059144b79c026eb2306af23df0b55543eb8f3bb0c",
+    "source": "masters/tl_v4_duc_kiem.png",
+    "sha256": "3f700de48f9b8d4e67ccf75ac7cefd54c022189b9faf4e755701fce45926cac8",
+    "canvasPx": [
+      1401,
+      1123
+    ],
+    "alphaBoundsPx": [
+      50,
+      23,
+      1359,
+      1122
+    ],
+    "visibleNativePx": [
+      1309,
+      1099
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      393.86401833460656,
+      315.70970206264326
+    ],
+    "renderVisiblePx1x": [
+      368.0,
+      308.9625668449198
+    ],
+    "uniformScaleDebug": 0.28113063407181055,
+    "anchorNormalized": [
+      0.6006283840165572,
+      0.733364356990919
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [
+      {
+        "xRangesNative": [
+          [
+            154,
+            612
+          ]
+        ],
+        "slope": 0.4777510913907897,
+        "intercept": 788.3191595080887,
+        "angleDeg": 25.536189524915486,
+        "angleErrorDeg": 1.0288616521625045,
+        "rmsPx1x": 0.08858460709234225
+      },
+      {
+        "xRangesNative": [
+          [
+            743,
+            848
+          ],
+          [
+            1254,
+            1306
+          ]
+        ],
+        "slope": -0.4471430508164806,
+        "intercept": 1435.0030694899967,
+        "angleDeg": -24.091474203033883,
+        "angleErrorDeg": 2.473576974044107,
+        "rmsPx1x": 0.11308441296026236
+      }
+    ],
+    "geometryReview": "FAIL sampled angle or fit residual",
+    "collider": [
+      {
+        "type": "rect",
+        "x": -2.0,
+        "y": -3.25,
+        "w": 4,
+        "h": 6.5
+      }
+    ]
+  },
+  {
+    "id": "tl_v4_tung_co",
+    "name": "Tùng cổ",
+    "crop": [
+      1173,
+      225,
+      1440,
+      460
+    ],
+    "w": 1.6,
+    "d": 1.6,
+    "kind": "tree",
+    "target": [
+      330,
+      286
+    ],
+    "role": "gnarled ancient pine",
+    "ref": "references/tl_v4_tung_co.png",
+    "refSha256": "06e6321573c01718b30518d94404ae25edbc74fb96037f6974143d4d740dbed5",
+    "footprintLocal": [
+      [
+        -0.8,
+        -0.8
+      ],
+      [
+        0.8,
+        -0.8
+      ],
+      [
+        0.8,
+        0.8
+      ],
+      [
+        -0.8,
+        0.8
+      ]
+    ],
+    "targetRender1xPx": [
+      330,
+      286
+    ],
+    "geometry": {
+      "rootContact": "PROPOSED only; no rectangular hard edge for organic crown",
+      "crownEnvelope": [
+        330,
+        286
+      ]
+    },
+    "nativeMinPx": [
+      990,
+      858
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_tung_co.png",
+    "guideSha256": "7d1b64ba992067c903acbc75adafc935d2f5c8d088af33fe2e35cc3507b70921",
+    "source": "masters/tl_v4_tung_co.png",
+    "sha256": "f051d0beecacf4a74bbdf2a3070b777413df3a3239b093590049b6aee3d76173",
+    "canvasPx": [
+      1347,
+      1167
+    ],
+    "alphaBoundsPx": [
+      12,
+      61,
+      1344,
+      1112
+    ],
+    "visibleNativePx": [
+      1332,
+      1051
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      333.7162162162162,
+      289.1216216216216
+    ],
+    "renderVisiblePx1x": [
+      330.0,
+      260.3828828828829
+    ],
+    "uniformScaleDebug": 0.24774774774774774,
+    "anchorNormalized": [
+      0.5025983667409057,
+      0.8643265560489211
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [],
+    "geometryReview": "NOT_CHECKED organic root and canopy; proposed footprint only",
+    "collider": [
+      {
+        "type": "circle",
+        "x": 0,
+        "y": 0,
+        "r": 0.65
+      }
+    ]
+  },
+  {
+    "id": "tl_v4_den_da",
+    "name": "Đèn đá",
+    "crop": [
+      1029,
+      423,
+      1118,
+      557
+    ],
+    "w": 1.25,
+    "d": 1.25,
+    "kind": "prop",
+    "target": [
+      90,
+      153
+    ],
+    "role": "stone lantern",
+    "ref": "references/tl_v4_den_da.png",
+    "refSha256": "c329db67cca759befc1b1c4331bc6e2d952651656bd8c110a84e2df6674d61f2",
+    "footprintLocal": [
+      [
+        -0.625,
+        -0.625
+      ],
+      [
+        0.625,
+        -0.625
+      ],
+      [
+        0.625,
+        0.625
+      ],
+      [
+        -0.625,
+        0.625
+      ]
+    ],
+    "targetRender1xPx": [
+      90,
+      153
+    ],
+    "geometry": {
+      "base": [
+        [
+          -0.625,
+          -0.625,
+          0
+        ],
+        [
+          0.625,
+          -0.625,
+          0
+        ],
+        [
+          0.625,
+          0.625,
+          0
+        ],
+        [
+          -0.625,
+          0.625,
+          0
+        ]
+      ],
+      "capPeak": [
+        0,
+        0,
+        146
+      ],
+      "capEaves": [
+        [
+          -0.75,
+          -0.75,
+          120
+        ],
+        [
+          0.75,
+          -0.75,
+          120
+        ],
+        [
+          0.75,
+          0.75,
+          120
+        ],
+        [
+          -0.75,
+          0.75,
+          120
+        ]
+      ]
+    },
+    "nativeMinPx": [
+      270,
+      459
+    ],
+    "status": "HOLD: draft; no full landmark/variant/collision approval",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "sizeBaseline": "new normalized concept reference, no exact legacy 2x claim",
+    "guide": "guides/tl_v4_den_da.png",
+    "guideSha256": "318c26a7783235f4257ca61eabb0314122e714dae24ec186805aa4996af676d5",
+    "source": "masters/tl_v4_den_da.png",
+    "sha256": "b02f3da3ebf542d8034d21be7cbe777cbef938f2c8d26b1663cc8e4a9c398996",
+    "canvasPx": [
+      962,
+      1635
+    ],
+    "alphaBoundsPx": [
+      103,
+      86,
+      860,
+      1538
+    ],
+    "visibleNativePx": [
+      757,
+      1452
+    ],
+    "native3xTargetPass": true,
+    "alphaPass": true,
+    "opaqueEdgePixelCounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "renderCanvasPx1x": [
+      101.36776859504131,
+      172.28305785123968
+    ],
+    "renderVisiblePx1x": [
+      79.76652892561984,
+      153.0
+    ],
+    "uniformScaleDebug": 0.10537190082644628,
+    "anchorNormalized": [
+      0.4995560001559296,
+      0.8245832579824188
+    ],
+    "anchorMode": "inferred from visible front base line intersections or root region; diagnostic only",
+    "groundEdgeFits": [
+      {
+        "xRangesNative": [
+          [
+            163,
+            398
+          ]
+        ],
+        "slope": 0.5143018299166864,
+        "intercept": 1290.8380408148173,
+        "angleDeg": 27.21684177402394,
+        "angleErrorDeg": 0.6517905969459505,
+        "rmsPx1x": 0.042074747120210323
+      },
+      {
+        "xRangesNative": [
+          [
+            564,
+            799
+          ]
+        ],
+        "slope": -0.5214485838719528,
+        "intercept": 1788.591591999779,
+        "angleDeg": -27.539724859265757,
+        "angleErrorDeg": 0.9746736821877668,
+        "rmsPx1x": 0.04437482075277961
+      }
+    ],
+    "geometryReview": "NOT_CHECKED full geometry; sampled edge angles within tolerance",
+    "collider": [
+      {
+        "type": "rect",
+        "x": -0.625,
+        "y": -0.625,
+        "w": 1.25,
+        "h": 1.25
+      }
+    ]
+  },
+  {
+    "id": "tl_grass_tuft",
+    "name": "Búi cỏ",
+    "kind": "organic",
+    "crop": [
+      735,
+      782,
+      825,
+      858
+    ],
+    "w": 0.55,
+    "d": 0.55,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      70,
+      50
+    ],
+    "nativeMinPx": [
+      210,
+      150
+    ],
+    "reference": "references/tl_grass_tuft.png",
+    "guide": "guides/tl_grass_tuft.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.275,
+        -0.275
+      ],
+      [
+        0.275,
+        -0.275
+      ],
+      [
+        0.275,
+        0.275
+      ],
+      [
+        -0.275,
+        0.275
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "f8095b35ea4a05cea31c1bb6af35dc732a404ef861ac14ab579ff6716fc01b6d",
+    "source": "masters/tl_grass_tuft.png",
+    "canvasPx": [
+      1536,
+      1024
+    ],
+    "visibleNativePx": [
+      668,
+      346
+    ],
+    "alphaBoundsPx": [
+      433,
+      278,
+      1101,
+      624
+    ],
+    "lowAlphaFraction": 0.02109082539876302,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      160.95808383233532,
+      107.30538922155688
+    ],
+    "renderVisiblePx1x": [
+      70.0,
+      36.25748502994012
+    ],
+    "anchorNormalized": [
+      0.4993489583333333,
+      0.5620703125
+    ],
+    "collider": [],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established; soft green alpha halo needs review",
+    "sourceSha256": "887a7d0a297b58e1e3096baf07db02c2628b0bac89e638ec5a1463b6ed3225b5"
+  },
+  {
+    "id": "tl_flower_white",
+    "name": "Bụi hoa trắng",
+    "kind": "organic",
+    "crop": [
+      173,
+      330,
+      263,
+      391
+    ],
+    "w": 1.5,
+    "d": 1.25,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      116,
+      84
+    ],
+    "nativeMinPx": [
+      348,
+      252
+    ],
+    "reference": "references/tl_flower_white.png",
+    "guide": "guides/tl_flower_white.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.75,
+        -0.625
+      ],
+      [
+        0.75,
+        -0.625
+      ],
+      [
+        0.75,
+        0.625
+      ],
+      [
+        -0.75,
+        0.625
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "272ed6743573dd60bd41197ccb10078f907e2a5429abe084d685e7d0e890a372",
+    "source": "masters/tl_flower_white.png",
+    "canvasPx": [
+      1774,
+      887
+    ],
+    "visibleNativePx": [
+      1363,
+      609
+    ],
+    "alphaBoundsPx": [
+      204,
+      114,
+      1567,
+      723
+    ],
+    "lowAlphaFraction": 0.03648466068185198,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      150.9787234042553,
+      75.48936170212765
+    ],
+    "renderVisiblePx1x": [
+      116.0,
+      51.82978723404255
+    ],
+    "anchorNormalized": [
+      0.4991544532130778,
+      0.7189853438556933
+    ],
+    "collider": [],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "20ad12312e5260b4d422839a7ae1e13f136da986187e883ec9434e6d955981ca"
+  },
+  {
+    "id": "tl_flower_pink",
+    "name": "Bụi hoa tím hồng",
+    "kind": "organic",
+    "crop": [
+      1321,
+      565,
+      1425,
+      646
+    ],
+    "w": 1.3,
+    "d": 1.2,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      121,
+      94
+    ],
+    "nativeMinPx": [
+      363,
+      282
+    ],
+    "reference": "references/tl_flower_pink.png",
+    "guide": "guides/tl_flower_pink.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.65,
+        -0.6
+      ],
+      [
+        0.65,
+        -0.6
+      ],
+      [
+        0.65,
+        0.6
+      ],
+      [
+        -0.65,
+        0.6
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "9c1ceabe8267ff0e9770f9e9b111691741ca47e7dbe749508c673da63777e759",
+    "source": "masters/tl_flower_pink.png",
+    "canvasPx": [
+      1774,
+      887
+    ],
+    "visibleNativePx": [
+      1268,
+      630
+    ],
+    "alphaBoundsPx": [
+      254,
+      93,
+      1522,
+      723
+    ],
+    "lowAlphaFraction": 0.03468807235668919,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      169.28548895899056,
+      84.64274447949528
+    ],
+    "renderVisiblePx1x": [
+      121.0,
+      60.118296529968454
+    ],
+    "anchorNormalized": [
+      0.5005636978579482,
+      0.7156708004509582
+    ],
+    "collider": [],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "7dc120840b80e3c9a2e725048129e309437cfa66934b10c9c1f007f8e5ea8649"
+  },
+  {
+    "id": "tl_shrub_green",
+    "name": "Bụi lá xanh",
+    "kind": "organic",
+    "crop": [
+      1320,
+      409,
+      1447,
+      492
+    ],
+    "w": 1.3,
+    "d": 1.2,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      128,
+      80
+    ],
+    "nativeMinPx": [
+      384,
+      240
+    ],
+    "reference": "references/tl_shrub_green.png",
+    "guide": "guides/tl_shrub_green.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.65,
+        -0.6
+      ],
+      [
+        0.65,
+        -0.6
+      ],
+      [
+        0.65,
+        0.6
+      ],
+      [
+        -0.65,
+        0.6
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "23ff6a68e910bafe45fce2e5f082f2de5a857bd77da4f81acd7ce5a842a3b5c6",
+    "source": "masters/tl_shrub_green.png",
+    "canvasPx": [
+      1774,
+      887
+    ],
+    "visibleNativePx": [
+      1365,
+      493
+    ],
+    "alphaBoundsPx": [
+      204,
+      160,
+      1569,
+      653
+    ],
+    "lowAlphaFraction": 0.036408399415838705,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      166.35311355311356,
+      83.17655677655678
+    ],
+    "renderVisiblePx1x": [
+      128.0,
+      46.23003663003663
+    ],
+    "anchorNormalized": [
+      0.4997181510710259,
+      0.6583765501691093
+    ],
+    "collider": [],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "ba2053433f7e7481d2bf5a4473314537c826803dca5bbbbd9bcb60fdc4244c58"
+  },
+  {
+    "id": "tl_tree_blossom",
+    "name": "Cây hoa hồng",
+    "kind": "organic",
+    "crop": [
+      36,
+      449,
+      157,
+      595
+    ],
+    "w": 1.7,
+    "d": 1.7,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      176,
+      202
+    ],
+    "nativeMinPx": [
+      528,
+      606
+    ],
+    "reference": "references/tl_tree_blossom.png",
+    "guide": "guides/tl_tree_blossom.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.85,
+        -0.85
+      ],
+      [
+        0.85,
+        -0.85
+      ],
+      [
+        0.85,
+        0.85
+      ],
+      [
+        -0.85,
+        0.85
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "dab23241db2fbb33e27e397cccc1076512b8d3e0d0478330ecca03ef436de00e",
+    "source": "masters/tl_tree_blossom.png",
+    "canvasPx": [
+      1171,
+      1343
+    ],
+    "visibleNativePx": [
+      1058,
+      927
+    ],
+    "alphaBoundsPx": [
+      49,
+      159,
+      1107,
+      1086
+    ],
+    "lowAlphaFraction": 0.08027390657697533,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      194.79773156899813,
+      223.41020793950852
+    ],
+    "renderVisiblePx1x": [
+      176.0,
+      154.20793950850663
+    ],
+    "anchorNormalized": [
+      0.4935952177625961,
+      0.7120029784065525
+    ],
+    "collider": [
+      {
+        "type": "ellipse",
+        "x": 0,
+        "y": 0,
+        "rx": 0.56,
+        "ry": 0.56
+      }
+    ],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "a5f658bde95bd453dfc303c875cbbae2ea0ed39b865b92cd2a08eb61cfc27119"
+  },
+  {
+    "id": "tl_pine_small",
+    "name": "Tùng nhỏ",
+    "kind": "organic",
+    "crop": [
+      821,
+      727,
+      926,
+      813
+    ],
+    "w": 0.9,
+    "d": 0.9,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      145,
+      126
+    ],
+    "nativeMinPx": [
+      435,
+      378
+    ],
+    "reference": "references/tl_pine_small.png",
+    "guide": "guides/tl_pine_small.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.45,
+        -0.45
+      ],
+      [
+        0.45,
+        -0.45
+      ],
+      [
+        0.45,
+        0.45
+      ],
+      [
+        -0.45,
+        0.45
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "e8a55d41277022a8e49ed2451c4120627f52c78b91574806367e1dc21dd0aece",
+    "source": "masters/tl_pine_small.png",
+    "canvasPx": [
+      1774,
+      887
+    ],
+    "visibleNativePx": [
+      1057,
+      769
+    ],
+    "alphaBoundsPx": [
+      358,
+      48,
+      1415,
+      817
+    ],
+    "lowAlphaFraction": 0.045810142494175546,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      243.35856196783348,
+      121.67928098391674
+    ],
+    "renderVisiblePx1x": [
+      145.0,
+      105.49195837275306
+    ],
+    "anchorNormalized": [
+      0.4997181510710259,
+      0.8027384053181976
+    ],
+    "collider": [
+      {
+        "type": "ellipse",
+        "x": 0,
+        "y": 0,
+        "rx": 0.34,
+        "ry": 0.34
+      }
+    ],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "d1cdbad5a410a6437d45ae1f6716b10b787dc4e09ebb215bba0a3f0546e46242"
+  },
+  {
+    "id": "tl_rock_low",
+    "name": "Cụm đá thấp",
+    "kind": "organic",
+    "crop": [
+      1157,
+      546,
+      1223,
+      594
+    ],
+    "w": 1.45,
+    "d": 1.0,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      122,
+      77
+    ],
+    "nativeMinPx": [
+      366,
+      231
+    ],
+    "reference": "references/tl_rock_low.png",
+    "guide": "guides/tl_rock_low.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.725,
+        -0.5
+      ],
+      [
+        0.725,
+        -0.5
+      ],
+      [
+        0.725,
+        0.5
+      ],
+      [
+        -0.725,
+        0.5
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "f4527c7d76f61a2354a178a365cdf0ddf172abe5763342bccf821ce55ae9c6ad",
+    "source": "masters/tl_rock_low.png",
+    "canvasPx": [
+      1774,
+      887
+    ],
+    "visibleNativePx": [
+      952,
+      601
+    ],
+    "alphaBoundsPx": [
+      411,
+      143,
+      1363,
+      744
+    ],
+    "lowAlphaFraction": 0.0059356685380334,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      227.28452579034942,
+      113.64226289517471
+    ],
+    "renderVisiblePx1x": [
+      121.97004991680532,
+      77.0
+    ],
+    "anchorNormalized": [
+      0.5,
+      0.7439233370913191
+    ],
+    "collider": [
+      {
+        "type": "ellipse",
+        "x": 0,
+        "y": 0,
+        "rx": 0.609,
+        "ry": 0.42
+      }
+    ],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "21bc3532688e8271331bf11d798041a3afe4f46aaf2d92cfdbabad414b5260a2"
+  },
+  {
+    "id": "tl_rock_tall",
+    "name": "Cụm đá cảnh đứng",
+    "kind": "organic",
+    "crop": [
+      912,
+      831,
+      1008,
+      924
+    ],
+    "w": 1.65,
+    "d": 1.6,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      152,
+      152
+    ],
+    "nativeMinPx": [
+      456,
+      456
+    ],
+    "reference": "references/tl_rock_tall.png",
+    "guide": "guides/tl_rock_tall.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.825,
+        -0.8
+      ],
+      [
+        0.825,
+        -0.8
+      ],
+      [
+        0.825,
+        0.8
+      ],
+      [
+        -0.825,
+        0.8
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "73137cf529bfb7f90104cce501cd8acb28b4f01145a26672f81e535493019a3b",
+    "source": "masters/tl_rock_tall.png",
+    "canvasPx": [
+      1774,
+      887
+    ],
+    "visibleNativePx": [
+      836,
+      867
+    ],
+    "alphaBoundsPx": [
+      466,
+      10,
+      1302,
+      877
+    ],
+    "lowAlphaFraction": 0.00731091336847283,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      311.01268742791234,
+      155.50634371395617
+    ],
+    "renderVisiblePx1x": [
+      146.56516724336794,
+      152.0
+    ],
+    "anchorNormalized": [
+      0.4983089064261556,
+      0.8518827508455468
+    ],
+    "collider": [
+      {
+        "type": "ellipse",
+        "x": 0,
+        "y": 0,
+        "rx": 0.693,
+        "ry": 0.672
+      }
+    ],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "c5b2553a8984147eb9fa9f3172fbec896fbdc1e2d8c13d49a8ec0588cd864d06"
+  },
+  {
+    "id": "tl_flag",
+    "name": "Cờ thành",
+    "kind": "prop",
+    "crop": [
+      150,
+      168,
+      190,
+      262
+    ],
+    "w": 0.65,
+    "d": 0.65,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      84,
+      220
+    ],
+    "nativeMinPx": [
+      252,
+      660
+    ],
+    "reference": "references/tl_flag.png",
+    "guide": "guides/tl_flag.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.325,
+        -0.325
+      ],
+      [
+        0.325,
+        -0.325
+      ],
+      [
+        0.325,
+        0.325
+      ],
+      [
+        -0.325,
+        0.325
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "d0d4380936b026774752e6aab632642f16ffaae28b3f9549bce9d84c4e407285",
+    "source": "masters/tl_flag.png",
+    "canvasPx": [
+      887,
+      1774
+    ],
+    "visibleNativePx": [
+      390,
+      1646
+    ],
+    "alphaBoundsPx": [
+      236,
+      56,
+      626,
+      1702
+    ],
+    "lowAlphaFraction": 0.6216468874599788,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      118.55407047387607,
+      237.10814094775213
+    ],
+    "renderVisiblePx1x": [
+      52.12636695018226,
+      220.0
+    ],
+    "anchorNormalized": [
+      0.588500563697858,
+      0.915551911448191
+    ],
+    "collider": [
+      {
+        "type": "ellipse",
+        "x": 0,
+        "y": 0,
+        "rx": 0.273,
+        "ry": 0.273
+      }
+    ],
+    "groundEdgeDiagnostic": [],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established; extensive translucent alpha outside solid sprite",
+    "sourceSha256": "edd7d2b452de005ca77d85b03976768588e9aa8e6340bdb2ab0c61038900e3a3"
+  },
+  {
+    "id": "tl_wall_x",
+    "name": "Tường thành hướng X",
+    "kind": "wall",
+    "crop": [
+      1433,
+      334,
+      1536,
+      453
+    ],
+    "w": 4,
+    "d": 1.25,
+    "heightPx1x": 92,
+    "targetRender1xPx": [
+      176,
+      165
+    ],
+    "nativeMinPx": [
+      528,
+      495
+    ],
+    "reference": "references/tl_wall_x.png",
+    "guide": "guides/tl_wall_x.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -2.0,
+        -0.625
+      ],
+      [
+        2.0,
+        -0.625
+      ],
+      [
+        2.0,
+        0.625
+      ],
+      [
+        -2.0,
+        0.625
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "socketsLocal": [
+      [
+        -2.0,
+        0,
+        0
+      ],
+      [
+        2.0,
+        0,
+        0
+      ]
+    ],
+    "orientation": "X+",
+    "guideSha256": "e2e29bd049ea5599eb60a08b7cd201b2a73b2c8037d86c78ea93ea3ed6112407",
+    "source": "masters/tl_wall_x.png",
+    "canvasPx": [
+      1774,
+      887
+    ],
+    "visibleNativePx": [
+      825,
+      838
+    ],
+    "alphaBoundsPx": [
+      448,
+      21,
+      1273,
+      859
+    ],
+    "lowAlphaFraction": 0.006503814969832314,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      349.2959427207637,
+      174.64797136038186
+    ],
+    "renderVisiblePx1x": [
+      162.44033412887828,
+      165.0
+    ],
+    "anchorNormalized": [
+      0.478880120255543,
+      0.7279491647022651
+    ],
+    "collider": [
+      {
+        "type": "rect",
+        "x": -2.0,
+        "y": -0.625,
+        "w": 4,
+        "h": 1.25
+      }
+    ],
+    "groundEdgeDiagnostic": [
+      {
+        "rangePx": [
+          530,
+          613
+        ],
+        "slope": 0.5042819361067971,
+        "angle": 26.760984316383638,
+        "deviationDeg": 0.19598431638363678,
+        "rms1x": 0.059543109024215814
+      },
+      {
+        "rangePx": [
+          778,
+          1108
+        ],
+        "slope": 0.4730334780601542,
+        "angle": 25.31571668194008,
+        "deviationDeg": 1.2492833180599199,
+        "rms1x": 1.0994066731955614
+      }
+    ],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "707e43d2a93e601ac2c406d90c52d615a489bbf1f1b222ca27b4b118563b1944"
+  },
+  {
+    "id": "tl_wall_y",
+    "name": "Tường thành hướng Y",
+    "kind": "wall",
+    "crop": [
+      5,
+      227,
+      217,
+      337
+    ],
+    "w": 1.25,
+    "d": 4,
+    "heightPx1x": 92,
+    "targetRender1xPx": [
+      176,
+      165
+    ],
+    "nativeMinPx": [
+      528,
+      495
+    ],
+    "reference": "references/tl_wall_y.png",
+    "guide": "guides/tl_wall_y.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.625,
+        -2.0
+      ],
+      [
+        0.625,
+        -2.0
+      ],
+      [
+        0.625,
+        2.0
+      ],
+      [
+        -0.625,
+        2.0
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "socketsLocal": [
+      [
+        0,
+        -2.0,
+        0
+      ],
+      [
+        0,
+        2.0,
+        0
+      ]
+    ],
+    "orientation": "Y+",
+    "guideSha256": "76791a1f73a1f86cda2f96ff82a34c618385b3aa64f1f326640260848b206df4",
+    "source": "masters/tl_wall_y.png",
+    "canvasPx": [
+      1774,
+      887
+    ],
+    "visibleNativePx": [
+      858,
+      800
+    ],
+    "alphaBoundsPx": [
+      466,
+      43,
+      1324,
+      843
+    ],
+    "lowAlphaFraction": 0.00688575681044881,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      363.8974358974359,
+      181.94871794871796
+    ],
+    "renderVisiblePx1x": [
+      176.0,
+      164.1025641025641
+    ],
+    "anchorNormalized": [
+      0.48280721533258175,
+      0.7195603156708005
+    ],
+    "collider": [
+      {
+        "type": "rect",
+        "x": -0.625,
+        "y": -2.0,
+        "w": 1.25,
+        "h": 4
+      }
+    ],
+    "groundEdgeDiagnostic": [
+      {
+        "rangePx": [
+          551,
+          637
+        ],
+        "slope": 0.4809755177131012,
+        "angle": 25.686415262859192,
+        "deviationDeg": 0.8785847371408089,
+        "rms1x": 0.07507344009693047
+      },
+      {
+        "rangePx": [
+          809,
+          1152
+        ],
+        "slope": -0.5098534780234872,
+        "angle": -27.014918954326117,
+        "deviationDeg": 0.4499189543261153,
+        "rms1x": 0.06953299976904963
+      }
+    ],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "0a76063acc3995e78ddde9b6dd655f6b3ecc87d4cd492d93e538185c1b401182"
+  },
+  {
+    "id": "tl_watchtower",
+    "name": "Tháp canh góc thành",
+    "kind": "tower",
+    "crop": [
+      40,
+      174,
+      153,
+      308
+    ],
+    "w": 3,
+    "d": 3,
+    "heightPx1x": 170,
+    "targetRender1xPx": [
+      205,
+      268
+    ],
+    "nativeMinPx": [
+      615,
+      804
+    ],
+    "reference": "references/tl_watchtower.png",
+    "guide": "guides/tl_watchtower.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -1.5,
+        -1.5
+      ],
+      [
+        1.5,
+        -1.5
+      ],
+      [
+        1.5,
+        1.5
+      ],
+      [
+        -1.5,
+        1.5
+      ]
+    ],
+    "status": "HOLD",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "da24529f09ed0d57a79ada59cc96b660aa4b1f6a41e042c2258830905d6be03c",
+    "source": "masters/tl_watchtower.png",
+    "canvasPx": [
+      1247,
+      1261
+    ],
+    "visibleNativePx": [
+      798,
+      1030
+    ],
+    "alphaBoundsPx": [
+      224,
+      99,
+      1022,
+      1129
+    ],
+    "lowAlphaFraction": 0.010395130708625364,
+    "native3xTargetPass": true,
+    "native3xActualRenderPass": true,
+    "renderCanvasPx1x": [
+      320.3446115288221,
+      323.94110275689223
+    ],
+    "renderVisiblePx1x": [
+      205.0,
+      264.5989974937344
+    ],
+    "anchorNormalized": [
+      0.4995990376904571,
+      0.7471460900176012
+    ],
+    "collider": [
+      {
+        "type": "rect",
+        "x": -1.5,
+        "y": -1.5,
+        "w": 3,
+        "h": 3
+      }
+    ],
+    "groundEdgeDiagnostic": [
+      {
+        "rangePx": [
+          303,
+          383
+        ],
+        "slope": 5.4017698077824665,
+        "angle": 79.511884075022,
+        "deviationDeg": 52.946884075022,
+        "rms1x": 21.870216337480773
+      },
+      {
+        "rangePx": [
+          543,
+          862
+        ],
+        "slope": -0.36383265807062176,
+        "angle": -19.993039238363874,
+        "deviationDeg": 6.571960761636127,
+        "rms1x": 4.138782099388019
+      }
+    ],
+    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "sourceSha256": "359c5601a480d406daecfbcd9324689facca84dcbb67f3975fed7babe0803dee"
+  }
+]

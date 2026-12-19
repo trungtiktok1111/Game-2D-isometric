@@ -1,0 +1,778 @@
+[
+  {
+    "id": "tl_ground_grass",
+    "name": "Nền cỏ",
+    "kind": "material",
+    "crop": [
+      1431,
+      473,
+      1525,
+      570
+    ],
+    "w": 1,
+    "d": 1,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      64,
+      32
+    ],
+    "nativeMinPx": [
+      192,
+      96
+    ],
+    "reference": "references/tl_ground_grass.png",
+    "guide": "guides/tl_ground_grass.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.5,
+        -0.5
+      ],
+      [
+        0.5,
+        -0.5
+      ],
+      [
+        0.5,
+        0.5
+      ],
+      [
+        -0.5,
+        0.5
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "407025cb9f03e7a92b170cdef467ba4638388110b4b3392f081acb3fb16ea898"
+  },
+  {
+    "id": "tl_ground_paving",
+    "name": "Nền đá phiến",
+    "kind": "material",
+    "crop": [
+      1030,
+      341,
+      1186,
+      434
+    ],
+    "w": 2,
+    "d": 2,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      128,
+      64
+    ],
+    "nativeMinPx": [
+      384,
+      192
+    ],
+    "reference": "references/tl_ground_paving.png",
+    "guide": "guides/tl_ground_paving.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        1.0
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "75d96a9b172372c6b7f3e5295fcc518fb26612f1898c6cd7b270c0e46817f46f"
+  },
+  {
+    "id": "tl_plaza_dragon",
+    "name": "Hoa văn rồng trung tâm",
+    "kind": "medallion",
+    "crop": [
+      662,
+      496,
+      942,
+      643
+    ],
+    "w": 6,
+    "d": 6,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      384,
+      192
+    ],
+    "nativeMinPx": [
+      1152,
+      576
+    ],
+    "reference": "references/tl_plaza_dragon.png",
+    "guide": "guides/tl_plaza_dragon.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -3.0,
+        -3.0
+      ],
+      [
+        3.0,
+        -3.0
+      ],
+      [
+        3.0,
+        3.0
+      ],
+      [
+        -3.0,
+        3.0
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "472fdd43c47e56a4b67066a9517c5c17721b0a712e0fc34868eb68f9bc29f9b9"
+  },
+  {
+    "id": "tl_grass_tuft",
+    "name": "Búi cỏ",
+    "kind": "organic",
+    "crop": [
+      735,
+      782,
+      825,
+      858
+    ],
+    "w": 0.55,
+    "d": 0.55,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      70,
+      50
+    ],
+    "nativeMinPx": [
+      210,
+      150
+    ],
+    "reference": "references/tl_grass_tuft.png",
+    "guide": "guides/tl_grass_tuft.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.275,
+        -0.275
+      ],
+      [
+        0.275,
+        -0.275
+      ],
+      [
+        0.275,
+        0.275
+      ],
+      [
+        -0.275,
+        0.275
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "f8095b35ea4a05cea31c1bb6af35dc732a404ef861ac14ab579ff6716fc01b6d"
+  },
+  {
+    "id": "tl_flower_white",
+    "name": "Bụi hoa trắng",
+    "kind": "organic",
+    "crop": [
+      173,
+      330,
+      263,
+      391
+    ],
+    "w": 1.5,
+    "d": 1.25,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      116,
+      84
+    ],
+    "nativeMinPx": [
+      348,
+      252
+    ],
+    "reference": "references/tl_flower_white.png",
+    "guide": "guides/tl_flower_white.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.75,
+        -0.625
+      ],
+      [
+        0.75,
+        -0.625
+      ],
+      [
+        0.75,
+        0.625
+      ],
+      [
+        -0.75,
+        0.625
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "272ed6743573dd60bd41197ccb10078f907e2a5429abe084d685e7d0e890a372"
+  },
+  {
+    "id": "tl_flower_pink",
+    "name": "Bụi hoa tím hồng",
+    "kind": "organic",
+    "crop": [
+      1321,
+      565,
+      1425,
+      646
+    ],
+    "w": 1.3,
+    "d": 1.2,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      121,
+      94
+    ],
+    "nativeMinPx": [
+      363,
+      282
+    ],
+    "reference": "references/tl_flower_pink.png",
+    "guide": "guides/tl_flower_pink.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.65,
+        -0.6
+      ],
+      [
+        0.65,
+        -0.6
+      ],
+      [
+        0.65,
+        0.6
+      ],
+      [
+        -0.65,
+        0.6
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "9c1ceabe8267ff0e9770f9e9b111691741ca47e7dbe749508c673da63777e759"
+  },
+  {
+    "id": "tl_shrub_green",
+    "name": "Bụi lá xanh",
+    "kind": "organic",
+    "crop": [
+      1320,
+      409,
+      1447,
+      492
+    ],
+    "w": 1.3,
+    "d": 1.2,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      128,
+      80
+    ],
+    "nativeMinPx": [
+      384,
+      240
+    ],
+    "reference": "references/tl_shrub_green.png",
+    "guide": "guides/tl_shrub_green.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.65,
+        -0.6
+      ],
+      [
+        0.65,
+        -0.6
+      ],
+      [
+        0.65,
+        0.6
+      ],
+      [
+        -0.65,
+        0.6
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "23ff6a68e910bafe45fce2e5f082f2de5a857bd77da4f81acd7ce5a842a3b5c6"
+  },
+  {
+    "id": "tl_tree_blossom",
+    "name": "Cây hoa hồng",
+    "kind": "organic",
+    "crop": [
+      36,
+      449,
+      157,
+      595
+    ],
+    "w": 1.7,
+    "d": 1.7,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      176,
+      202
+    ],
+    "nativeMinPx": [
+      528,
+      606
+    ],
+    "reference": "references/tl_tree_blossom.png",
+    "guide": "guides/tl_tree_blossom.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.85,
+        -0.85
+      ],
+      [
+        0.85,
+        -0.85
+      ],
+      [
+        0.85,
+        0.85
+      ],
+      [
+        -0.85,
+        0.85
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "dab23241db2fbb33e27e397cccc1076512b8d3e0d0478330ecca03ef436de00e"
+  },
+  {
+    "id": "tl_pine_small",
+    "name": "Tùng nhỏ",
+    "kind": "organic",
+    "crop": [
+      821,
+      727,
+      926,
+      813
+    ],
+    "w": 0.9,
+    "d": 0.9,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      145,
+      126
+    ],
+    "nativeMinPx": [
+      435,
+      378
+    ],
+    "reference": "references/tl_pine_small.png",
+    "guide": "guides/tl_pine_small.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.45,
+        -0.45
+      ],
+      [
+        0.45,
+        -0.45
+      ],
+      [
+        0.45,
+        0.45
+      ],
+      [
+        -0.45,
+        0.45
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "e8a55d41277022a8e49ed2451c4120627f52c78b91574806367e1dc21dd0aece"
+  },
+  {
+    "id": "tl_rock_low",
+    "name": "Cụm đá thấp",
+    "kind": "organic",
+    "crop": [
+      1157,
+      546,
+      1223,
+      594
+    ],
+    "w": 1.45,
+    "d": 1.0,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      122,
+      77
+    ],
+    "nativeMinPx": [
+      366,
+      231
+    ],
+    "reference": "references/tl_rock_low.png",
+    "guide": "guides/tl_rock_low.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.725,
+        -0.5
+      ],
+      [
+        0.725,
+        -0.5
+      ],
+      [
+        0.725,
+        0.5
+      ],
+      [
+        -0.725,
+        0.5
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "f4527c7d76f61a2354a178a365cdf0ddf172abe5763342bccf821ce55ae9c6ad"
+  },
+  {
+    "id": "tl_rock_tall",
+    "name": "Cụm đá cảnh đứng",
+    "kind": "organic",
+    "crop": [
+      912,
+      831,
+      1008,
+      924
+    ],
+    "w": 1.65,
+    "d": 1.6,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      152,
+      152
+    ],
+    "nativeMinPx": [
+      456,
+      456
+    ],
+    "reference": "references/tl_rock_tall.png",
+    "guide": "guides/tl_rock_tall.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.825,
+        -0.8
+      ],
+      [
+        0.825,
+        -0.8
+      ],
+      [
+        0.825,
+        0.8
+      ],
+      [
+        -0.825,
+        0.8
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "73137cf529bfb7f90104cce501cd8acb28b4f01145a26672f81e535493019a3b"
+  },
+  {
+    "id": "tl_flag",
+    "name": "Cờ thành",
+    "kind": "prop",
+    "crop": [
+      150,
+      168,
+      190,
+      262
+    ],
+    "w": 0.65,
+    "d": 0.65,
+    "heightPx1x": 0,
+    "targetRender1xPx": [
+      84,
+      220
+    ],
+    "nativeMinPx": [
+      252,
+      660
+    ],
+    "reference": "references/tl_flag.png",
+    "guide": "guides/tl_flag.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.325,
+        -0.325
+      ],
+      [
+        0.325,
+        -0.325
+      ],
+      [
+        0.325,
+        0.325
+      ],
+      [
+        -0.325,
+        0.325
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "d0d4380936b026774752e6aab632642f16ffaae28b3f9549bce9d84c4e407285"
+  },
+  {
+    "id": "tl_wall_x",
+    "name": "Tường thành hướng X",
+    "kind": "wall",
+    "crop": [
+      1433,
+      334,
+      1536,
+      453
+    ],
+    "w": 4,
+    "d": 1.25,
+    "heightPx1x": 92,
+    "targetRender1xPx": [
+      176,
+      165
+    ],
+    "nativeMinPx": [
+      528,
+      495
+    ],
+    "reference": "references/tl_wall_x.png",
+    "guide": "guides/tl_wall_x.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -2.0,
+        -0.625
+      ],
+      [
+        2.0,
+        -0.625
+      ],
+      [
+        2.0,
+        0.625
+      ],
+      [
+        -2.0,
+        0.625
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "socketsLocal": [
+      [
+        -2.0,
+        0,
+        0
+      ],
+      [
+        2.0,
+        0,
+        0
+      ]
+    ],
+    "orientation": "X+",
+    "guideSha256": "e2e29bd049ea5599eb60a08b7cd201b2a73b2c8037d86c78ea93ea3ed6112407"
+  },
+  {
+    "id": "tl_wall_y",
+    "name": "Tường thành hướng Y",
+    "kind": "wall",
+    "crop": [
+      5,
+      227,
+      217,
+      337
+    ],
+    "w": 1.25,
+    "d": 4,
+    "heightPx1x": 92,
+    "targetRender1xPx": [
+      176,
+      165
+    ],
+    "nativeMinPx": [
+      528,
+      495
+    ],
+    "reference": "references/tl_wall_y.png",
+    "guide": "guides/tl_wall_y.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -0.625,
+        -2.0
+      ],
+      [
+        0.625,
+        -2.0
+      ],
+      [
+        0.625,
+        2.0
+      ],
+      [
+        -0.625,
+        2.0
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "socketsLocal": [
+      [
+        0,
+        -2.0,
+        0
+      ],
+      [
+        0,
+        2.0,
+        0
+      ]
+    ],
+    "orientation": "Y+",
+    "guideSha256": "76791a1f73a1f86cda2f96ff82a34c618385b3aa64f1f326640260848b206df4"
+  },
+  {
+    "id": "tl_watchtower",
+    "name": "Tháp canh góc thành",
+    "kind": "tower",
+    "crop": [
+      40,
+      174,
+      153,
+      308
+    ],
+    "w": 3,
+    "d": 3,
+    "heightPx1x": 170,
+    "targetRender1xPx": [
+      205,
+      268
+    ],
+    "nativeMinPx": [
+      615,
+      804
+    ],
+    "reference": "references/tl_watchtower.png",
+    "guide": "guides/tl_watchtower.png",
+    "anchorLocal": [
+      0,
+      0,
+      0
+    ],
+    "footprintLocal": [
+      [
+        -1.5,
+        -1.5
+      ],
+      [
+        1.5,
+        -1.5
+      ],
+      [
+        1.5,
+        1.5
+      ],
+      [
+        -1.5,
+        1.5
+      ]
+    ],
+    "status": "DRAFT",
+    "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
+    "guideSha256": "da24529f09ed0d57a79ada59cc96b660aa4b1f6a41e042c2258830905d6be03c"
+  }
+]

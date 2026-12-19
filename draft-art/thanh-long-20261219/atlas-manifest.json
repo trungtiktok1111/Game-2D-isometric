@@ -1,0 +1,1494 @@
+{
+  "runtimeTile": [
+    64,
+    32
+  ],
+  "masterScale": 3,
+  "tiles": {
+    "grass_0_0": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        0,
+        0,
+        192,
+        96
+      ]
+    },
+    "grass_0_1": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        192,
+        0,
+        192,
+        96
+      ]
+    },
+    "grass_0_2": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        384,
+        0,
+        192,
+        96
+      ]
+    },
+    "grass_0_3": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        576,
+        0,
+        192,
+        96
+      ]
+    },
+    "grass_1_0": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        0,
+        96,
+        192,
+        96
+      ]
+    },
+    "grass_1_1": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        192,
+        96,
+        192,
+        96
+      ]
+    },
+    "grass_1_2": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        384,
+        96,
+        192,
+        96
+      ]
+    },
+    "grass_1_3": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        576,
+        96,
+        192,
+        96
+      ]
+    },
+    "grass_2_0": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        0,
+        192,
+        192,
+        96
+      ]
+    },
+    "grass_2_1": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        192,
+        192,
+        192,
+        96
+      ]
+    },
+    "grass_2_2": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        384,
+        192,
+        192,
+        96
+      ]
+    },
+    "grass_2_3": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        576,
+        192,
+        192,
+        96
+      ]
+    },
+    "grass_3_0": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        0,
+        288,
+        192,
+        96
+      ]
+    },
+    "grass_3_1": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        192,
+        288,
+        192,
+        96
+      ]
+    },
+    "grass_3_2": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        384,
+        288,
+        192,
+        96
+      ]
+    },
+    "grass_3_3": {
+      "atlas": "atlases/grass.png",
+      "rect": [
+        576,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_0_0": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        0,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_0_1": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        192,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_0_2": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        384,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_0_3": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        576,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_0_4": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        768,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_0_5": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        0,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_0_6": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        192,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_0_7": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        384,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_0_8": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        576,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_0_9": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        768,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_1_0": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        0,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_1_1": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        192,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_1_2": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        384,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_1_3": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        576,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_1_4": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        768,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_1_5": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        0,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_1_6": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        192,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_1_7": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        384,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_1_8": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        576,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_1_9": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        768,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_2_0": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        0,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_2_1": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        192,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_2_2": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        384,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_2_3": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        576,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_2_4": {
+      "atlas": "atlases/paving-a.png",
+      "rect": [
+        768,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_2_5": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        0,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_2_6": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        192,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_2_7": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        384,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_2_8": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        576,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_2_9": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        768,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_3_0": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        0,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_3_1": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        192,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_3_2": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        384,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_3_3": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        576,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_3_4": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        768,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_3_5": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        0,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_3_6": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        192,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_3_7": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        384,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_3_8": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        576,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_3_9": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        768,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_4_0": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        0,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_4_1": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        192,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_4_2": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        384,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_4_3": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        576,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_4_4": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        768,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_4_5": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        0,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_4_6": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        192,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_4_7": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        384,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_4_8": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        576,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_4_9": {
+      "atlas": "atlases/paving-b.png",
+      "rect": [
+        768,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_5_0": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        0,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_5_1": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        192,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_5_2": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        384,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_5_3": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        576,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_5_4": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        768,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_5_5": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        0,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_5_6": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        192,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_5_7": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        384,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_5_8": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        576,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_5_9": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        768,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_6_0": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        0,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_6_1": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        192,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_6_2": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        384,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_6_3": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        576,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_6_4": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        768,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_6_5": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        0,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_6_6": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        192,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_6_7": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        384,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_6_8": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        576,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_6_9": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        768,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_7_0": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        0,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_7_1": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        192,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_7_2": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        384,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_7_3": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        576,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_7_4": {
+      "atlas": "atlases/paving-c.png",
+      "rect": [
+        768,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_7_5": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        0,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_7_6": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        192,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_7_7": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        384,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_7_8": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        576,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_7_9": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        768,
+        0,
+        192,
+        96
+      ]
+    },
+    "paving_8_0": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        0,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_8_1": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        192,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_8_2": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        384,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_8_3": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        576,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_8_4": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        768,
+        96,
+        192,
+        96
+      ]
+    },
+    "paving_8_5": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        0,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_8_6": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        192,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_8_7": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        384,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_8_8": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        576,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_8_9": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        768,
+        192,
+        192,
+        96
+      ]
+    },
+    "paving_9_0": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        0,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_9_1": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        192,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_9_2": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        384,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_9_3": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        576,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_9_4": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        768,
+        288,
+        192,
+        96
+      ]
+    },
+    "paving_9_5": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        0,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_9_6": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        192,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_9_7": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        384,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_9_8": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        576,
+        384,
+        192,
+        96
+      ]
+    },
+    "paving_9_9": {
+      "atlas": "atlases/paving-d.png",
+      "rect": [
+        768,
+        384,
+        192,
+        96
+      ]
+    },
+    "trim_inner_xn_yn": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        0,
+        0,
+        192,
+        96
+      ]
+    },
+    "trim_inner_xn_yp": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        192,
+        0,
+        192,
+        96
+      ]
+    },
+    "trim_inner_xp_yn": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        384,
+        0,
+        192,
+        96
+      ]
+    },
+    "trim_inner_xp_yp": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        576,
+        0,
+        192,
+        96
+      ]
+    },
+    "trim_outer_xn_yn": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        0,
+        96,
+        192,
+        96
+      ]
+    },
+    "trim_outer_xn_yp": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        192,
+        96,
+        192,
+        96
+      ]
+    },
+    "trim_outer_xp_yn": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        384,
+        96,
+        192,
+        96
+      ]
+    },
+    "trim_outer_xp_yp": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        576,
+        96,
+        192,
+        96
+      ]
+    },
+    "trim_xn": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        0,
+        192,
+        192,
+        96
+      ]
+    },
+    "trim_xp": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        192,
+        192,
+        192,
+        96
+      ]
+    },
+    "trim_yn": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        384,
+        192,
+        192,
+        96
+      ]
+    },
+    "trim_yp": {
+      "atlas": "atlases/trim.png",
+      "rect": [
+        576,
+        192,
+        192,
+        96
+      ]
+    },
+    "plaza_0_0": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        0,
+        0,
+        192,
+        96
+      ]
+    },
+    "plaza_0_1": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        192,
+        0,
+        192,
+        96
+      ]
+    },
+    "plaza_0_2": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        384,
+        0,
+        192,
+        96
+      ]
+    },
+    "plaza_0_3": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        576,
+        0,
+        192,
+        96
+      ]
+    },
+    "plaza_0_4": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        768,
+        0,
+        192,
+        96
+      ]
+    },
+    "plaza_0_5": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        960,
+        0,
+        192,
+        96
+      ]
+    },
+    "plaza_1_0": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        0,
+        96,
+        192,
+        96
+      ]
+    },
+    "plaza_1_1": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        192,
+        96,
+        192,
+        96
+      ]
+    },
+    "plaza_1_2": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        384,
+        96,
+        192,
+        96
+      ]
+    },
+    "plaza_1_3": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        576,
+        96,
+        192,
+        96
+      ]
+    },
+    "plaza_1_4": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        768,
+        96,
+        192,
+        96
+      ]
+    },
+    "plaza_1_5": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        960,
+        96,
+        192,
+        96
+      ]
+    },
+    "plaza_2_0": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        0,
+        192,
+        192,
+        96
+      ]
+    },
+    "plaza_2_1": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        192,
+        192,
+        192,
+        96
+      ]
+    },
+    "plaza_2_2": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        384,
+        192,
+        192,
+        96
+      ]
+    },
+    "plaza_2_3": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        576,
+        192,
+        192,
+        96
+      ]
+    },
+    "plaza_2_4": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        768,
+        192,
+        192,
+        96
+      ]
+    },
+    "plaza_2_5": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        960,
+        192,
+        192,
+        96
+      ]
+    },
+    "plaza_3_0": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        0,
+        288,
+        192,
+        96
+      ]
+    },
+    "plaza_3_1": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        192,
+        288,
+        192,
+        96
+      ]
+    },
+    "plaza_3_2": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        384,
+        288,
+        192,
+        96
+      ]
+    },
+    "plaza_3_3": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        576,
+        288,
+        192,
+        96
+      ]
+    },
+    "plaza_3_4": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        768,
+        288,
+        192,
+        96
+      ]
+    },
+    "plaza_3_5": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        960,
+        288,
+        192,
+        96
+      ]
+    },
+    "plaza_4_0": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        0,
+        384,
+        192,
+        96
+      ]
+    },
+    "plaza_4_1": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        192,
+        384,
+        192,
+        96
+      ]
+    },
+    "plaza_4_2": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        384,
+        384,
+        192,
+        96
+      ]
+    },
+    "plaza_4_3": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        576,
+        384,
+        192,
+        96
+      ]
+    },
+    "plaza_4_4": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        768,
+        384,
+        192,
+        96
+      ]
+    },
+    "plaza_4_5": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        960,
+        384,
+        192,
+        96
+      ]
+    },
+    "plaza_5_0": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        0,
+        480,
+        192,
+        96
+      ]
+    },
+    "plaza_5_1": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        192,
+        480,
+        192,
+        96
+      ]
+    },
+    "plaza_5_2": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        384,
+        480,
+        192,
+        96
+      ]
+    },
+    "plaza_5_3": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        576,
+        480,
+        192,
+        96
+      ]
+    },
+    "plaza_5_4": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        768,
+        480,
+        192,
+        96
+      ]
+    },
+    "plaza_5_5": {
+      "atlas": "atlases/plaza-cells.png",
+      "rect": [
+        960,
+        480,
+        192,
+        96
+      ]
+    },
+    "plaza_dragon_6x6": {
+      "atlas": "atlases/plaza_dragon_6x6.png",
+      "rect": [
+        0,
+        0,
+        1152,
+        576
+      ]
+    }
+  }
+}

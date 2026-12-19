@@ -1,0 +1,908 @@
+{
+  "name": "Thanh Long Thành — Quảng trường Tiếp Dẫn",
+  "status": "DRAFT_HOLD: do not register in live game",
+  "projection": {
+    "type": "orthographic-2:1",
+    "runtimeTilePx": [
+      64,
+      32
+    ],
+    "masterTilePx": [
+      192,
+      96
+    ],
+    "masterScale": 3
+  },
+  "sourceAssetCount": 21,
+  "newSourceCount": 15,
+  "atlasCount": 8,
+  "derivedGroundPNGCount": 165,
+  "sources": [
+    {
+      "id": "tl_flag",
+      "name": "Cờ thành",
+      "path": "masters/tl_flag.png",
+      "sourceNativePx": [
+        887,
+        1774
+      ],
+      "sha256": "edd7d2b452de005ca77d85b03976768588e9aa8e6340bdb2ab0c61038900e3a3",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        118.55407047387607,
+        237.10814094775213
+      ],
+      "anchorNormalized": [
+        0.588500563697858,
+        0.915551911448191
+      ],
+      "footprintLocal": [
+        [
+          -0.325,
+          -0.325
+        ],
+        [
+          0.325,
+          -0.325
+        ],
+        [
+          0.325,
+          0.325
+        ],
+        [
+          -0.325,
+          0.325
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "rx": 0.273,
+          "ry": 0.273
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_flower_pink",
+      "name": "Bụi hoa tím hồng",
+      "path": "masters/tl_flower_pink.png",
+      "sourceNativePx": [
+        1774,
+        887
+      ],
+      "sha256": "7dc120840b80e3c9a2e725048129e309437cfa66934b10c9c1f007f8e5ea8649",
+      "releaseStatus": "HOLD",
+      "role": "walk-through-decoration",
+      "renderCanvasPx1x": [
+        169.28548895899056,
+        84.64274447949528
+      ],
+      "anchorNormalized": [
+        0.5005636978579482,
+        0.7156708004509582
+      ],
+      "footprintLocal": [
+        [
+          -0.65,
+          -0.6
+        ],
+        [
+          0.65,
+          -0.6
+        ],
+        [
+          0.65,
+          0.6
+        ],
+        [
+          -0.65,
+          0.6
+        ]
+      ],
+      "colliderPreview": [],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_flower_white",
+      "name": "Bụi hoa trắng",
+      "path": "masters/tl_flower_white.png",
+      "sourceNativePx": [
+        1774,
+        887
+      ],
+      "sha256": "20ad12312e5260b4d422839a7ae1e13f136da986187e883ec9434e6d955981ca",
+      "releaseStatus": "HOLD",
+      "role": "walk-through-decoration",
+      "renderCanvasPx1x": [
+        150.9787234042553,
+        75.48936170212765
+      ],
+      "anchorNormalized": [
+        0.4991544532130778,
+        0.7189853438556933
+      ],
+      "footprintLocal": [
+        [
+          -0.75,
+          -0.625
+        ],
+        [
+          0.75,
+          -0.625
+        ],
+        [
+          0.75,
+          0.625
+        ],
+        [
+          -0.75,
+          0.625
+        ]
+      ],
+      "colliderPreview": [],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_grass_tuft",
+      "name": "Búi cỏ",
+      "path": "masters/tl_grass_tuft.png",
+      "sourceNativePx": [
+        1536,
+        1024
+      ],
+      "sha256": "887a7d0a297b58e1e3096baf07db02c2628b0bac89e638ec5a1463b6ed3225b5",
+      "releaseStatus": "HOLD",
+      "role": "walk-through-decoration",
+      "renderCanvasPx1x": [
+        160.95808383233532,
+        107.30538922155688
+      ],
+      "anchorNormalized": [
+        0.4993489583333333,
+        0.5620703125
+      ],
+      "footprintLocal": [
+        [
+          -0.275,
+          -0.275
+        ],
+        [
+          0.275,
+          -0.275
+        ],
+        [
+          0.275,
+          0.275
+        ],
+        [
+          -0.275,
+          0.275
+        ]
+      ],
+      "colliderPreview": [],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_ground_grass",
+      "name": "Nền cỏ",
+      "path": "masters/tl_ground_grass.png",
+      "sourceNativePx": [
+        1254,
+        1254
+      ],
+      "sha256": "f8babfac95e0af01879dd2b1e4ebb1baf8d03e1b0782dfc670491403be0fda7d",
+      "releaseStatus": "HOLD",
+      "role": "walkable-ground",
+      "gridFootprint": [
+        1,
+        1
+      ],
+      "colliderPreview": []
+    },
+    {
+      "id": "tl_ground_paving",
+      "name": "Nền đá phiến",
+      "path": "masters/tl_ground_paving.png",
+      "sourceNativePx": [
+        1254,
+        1254
+      ],
+      "sha256": "a4658fdfc54de94bd031208755a8152905ed2c4ccad8665c0f02b9a961ded9a2",
+      "releaseStatus": "HOLD",
+      "role": "walkable-ground",
+      "gridFootprint": [
+        2,
+        2
+      ],
+      "colliderPreview": []
+    },
+    {
+      "id": "tl_pine_small",
+      "name": "Tùng nhỏ",
+      "path": "masters/tl_pine_small.png",
+      "sourceNativePx": [
+        1774,
+        887
+      ],
+      "sha256": "d1cdbad5a410a6437d45ae1f6716b10b787dc4e09ebb215bba0a3f0546e46242",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        243.35856196783348,
+        121.67928098391674
+      ],
+      "anchorNormalized": [
+        0.4997181510710259,
+        0.8027384053181976
+      ],
+      "footprintLocal": [
+        [
+          -0.45,
+          -0.45
+        ],
+        [
+          0.45,
+          -0.45
+        ],
+        [
+          0.45,
+          0.45
+        ],
+        [
+          -0.45,
+          0.45
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "rx": 0.34,
+          "ry": 0.34
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_plaza_dragon",
+      "name": "Hoa văn rồng trung tâm",
+      "path": "masters/tl_plaza_dragon.png",
+      "sourceNativePx": [
+        1254,
+        1254
+      ],
+      "sha256": "8b30c238ac6944a0f2e1319248dbd1cee63307cbb8f2742710d8c2fd530f5ef8",
+      "releaseStatus": "HOLD",
+      "role": "walkable-ground",
+      "gridFootprint": [
+        6,
+        6
+      ],
+      "colliderPreview": []
+    },
+    {
+      "id": "tl_rock_low",
+      "name": "Cụm đá thấp",
+      "path": "masters/tl_rock_low.png",
+      "sourceNativePx": [
+        1774,
+        887
+      ],
+      "sha256": "21bc3532688e8271331bf11d798041a3afe4f46aaf2d92cfdbabad414b5260a2",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        227.28452579034942,
+        113.64226289517471
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.7439233370913191
+      ],
+      "footprintLocal": [
+        [
+          -0.725,
+          -0.5
+        ],
+        [
+          0.725,
+          -0.5
+        ],
+        [
+          0.725,
+          0.5
+        ],
+        [
+          -0.725,
+          0.5
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "rx": 0.609,
+          "ry": 0.42
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_rock_tall",
+      "name": "Cụm đá cảnh đứng",
+      "path": "masters/tl_rock_tall.png",
+      "sourceNativePx": [
+        1774,
+        887
+      ],
+      "sha256": "c5b2553a8984147eb9fa9f3172fbec896fbdc1e2d8c13d49a8ec0588cd864d06",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        311.01268742791234,
+        155.50634371395617
+      ],
+      "anchorNormalized": [
+        0.4983089064261556,
+        0.8518827508455468
+      ],
+      "footprintLocal": [
+        [
+          -0.825,
+          -0.8
+        ],
+        [
+          0.825,
+          -0.8
+        ],
+        [
+          0.825,
+          0.8
+        ],
+        [
+          -0.825,
+          0.8
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "rx": 0.693,
+          "ry": 0.672
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_shrub_green",
+      "name": "Bụi lá xanh",
+      "path": "masters/tl_shrub_green.png",
+      "sourceNativePx": [
+        1774,
+        887
+      ],
+      "sha256": "ba2053433f7e7481d2bf5a4473314537c826803dca5bbbbd9bcb60fdc4244c58",
+      "releaseStatus": "HOLD",
+      "role": "walk-through-decoration",
+      "renderCanvasPx1x": [
+        166.35311355311356,
+        83.17655677655678
+      ],
+      "anchorNormalized": [
+        0.4997181510710259,
+        0.6583765501691093
+      ],
+      "footprintLocal": [
+        [
+          -0.65,
+          -0.6
+        ],
+        [
+          0.65,
+          -0.6
+        ],
+        [
+          0.65,
+          0.6
+        ],
+        [
+          -0.65,
+          0.6
+        ]
+      ],
+      "colliderPreview": [],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_tree_blossom",
+      "name": "Cây hoa hồng",
+      "path": "masters/tl_tree_blossom.png",
+      "sourceNativePx": [
+        1171,
+        1343
+      ],
+      "sha256": "a5f658bde95bd453dfc303c875cbbae2ea0ed39b865b92cd2a08eb61cfc27119",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        194.79773156899813,
+        223.41020793950852
+      ],
+      "anchorNormalized": [
+        0.4935952177625961,
+        0.7120029784065525
+      ],
+      "footprintLocal": [
+        [
+          -0.85,
+          -0.85
+        ],
+        [
+          0.85,
+          -0.85
+        ],
+        [
+          0.85,
+          0.85
+        ],
+        [
+          -0.85,
+          0.85
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "rx": 0.56,
+          "ry": 0.56
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_v4_den_da",
+      "name": "Đèn đá",
+      "path": "masters/tl_v4_den_da.png",
+      "sourceNativePx": [
+        962,
+        1635
+      ],
+      "sha256": "b02f3da3ebf542d8034d21be7cbe777cbef938f2c8d26b1663cc8e4a9c398996",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        101.36776859504131,
+        172.28305785123968
+      ],
+      "anchorNormalized": [
+        0.4995560001559296,
+        0.8245832579824188
+      ],
+      "footprintLocal": [
+        [
+          -0.625,
+          -0.625
+        ],
+        [
+          0.625,
+          -0.625
+        ],
+        [
+          0.625,
+          0.625
+        ],
+        [
+          -0.625,
+          0.625
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "rect",
+          "x": -0.625,
+          "y": -0.625,
+          "w": 1.25,
+          "h": 1.25
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_v4_duc_kiem",
+      "name": "Lò đúc kiếm",
+      "path": "masters/tl_v4_duc_kiem.png",
+      "sourceNativePx": [
+        1401,
+        1123
+      ],
+      "sha256": "3f700de48f9b8d4e67ccf75ac7cefd54c022189b9faf4e755701fce45926cac8",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        393.86401833460656,
+        315.70970206264326
+      ],
+      "anchorNormalized": [
+        0.6006283840165572,
+        0.733364356990919
+      ],
+      "footprintLocal": [
+        [
+          -2.0,
+          -3.25
+        ],
+        [
+          2.0,
+          -3.25
+        ],
+        [
+          2.0,
+          3.25
+        ],
+        [
+          -2.0,
+          3.25
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "rect",
+          "x": -2.0,
+          "y": -3.25,
+          "w": 4,
+          "h": 6.5
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_v4_duoc_phuong",
+      "name": "Dược phòng",
+      "path": "masters/tl_v4_duoc_phuong.png",
+      "sourceNativePx": [
+        1361,
+        1156
+      ],
+      "sha256": "f45f37b446c025fc464da82f34531170a07a1931ae01b88e5c51e1cdbe4e8a97",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        348.9130816505707,
+        296.35820895522386
+      ],
+      "anchorNormalized": [
+        0.565876571912648,
+        0.7311172035648311
+      ],
+      "footprintLocal": [
+        [
+          -1.875,
+          -3.0
+        ],
+        [
+          1.875,
+          -3.0
+        ],
+        [
+          1.875,
+          3.0
+        ],
+        [
+          -1.875,
+          3.0
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "rect",
+          "x": -1.875,
+          "y": -3.0,
+          "w": 3.75,
+          "h": 6
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_v4_tap_hoa",
+      "name": "Tạp hóa",
+      "path": "masters/tl_v4_tap_hoa.png",
+      "sourceNativePx": [
+        1368,
+        1149
+      ],
+      "sha256": "519f73809b143d4798b15bb08cec166cc75e28c1e236cf391d2f64cc99841457",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        354.25806451612897,
+        297.54569892473114
+      ],
+      "anchorNormalized": [
+        0.5717714212965873,
+        0.7215217862849651
+      ],
+      "footprintLocal": [
+        [
+          -1.875,
+          -3.0
+        ],
+        [
+          1.875,
+          -3.0
+        ],
+        [
+          1.875,
+          3.0
+        ],
+        [
+          -1.875,
+          3.0
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "rect",
+          "x": -1.875,
+          "y": -3.0,
+          "w": 3.75,
+          "h": 6
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_v4_tiep_dan_dien",
+      "name": "Điện Tiếp Dẫn",
+      "path": "masters/tl_v4_tiep_dan_dien.png",
+      "sourceNativePx": [
+        1472,
+        1068
+      ],
+      "sha256": "62a9e2e3761e1dd63eeaf15e0ae34884dda8e38a37188d4a18e69c62fdd1a58f",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        451.9573560767591,
+        327.91471215351817
+      ],
+      "anchorNormalized": [
+        0.5613677536231884,
+        0.6922336662505203
+      ],
+      "footprintLocal": [
+        [
+          -2.375,
+          -3.875
+        ],
+        [
+          2.375,
+          -3.875
+        ],
+        [
+          2.375,
+          3.875
+        ],
+        [
+          -2.375,
+          3.875
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "rect",
+          "x": -2.375,
+          "y": -3.875,
+          "w": 4.75,
+          "h": 7.75
+        }
+      ],
+      "native3xTargetPass": false
+    },
+    {
+      "id": "tl_v4_tung_co",
+      "name": "Tùng cổ",
+      "path": "masters/tl_v4_tung_co.png",
+      "sourceNativePx": [
+        1347,
+        1167
+      ],
+      "sha256": "f051d0beecacf4a74bbdf2a3070b777413df3a3239b093590049b6aee3d76173",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        333.7162162162162,
+        289.1216216216216
+      ],
+      "anchorNormalized": [
+        0.5025983667409057,
+        0.8643265560489211
+      ],
+      "footprintLocal": [
+        [
+          -0.8,
+          -0.8
+        ],
+        [
+          0.8,
+          -0.8
+        ],
+        [
+          0.8,
+          0.8
+        ],
+        [
+          -0.8,
+          0.8
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "circle",
+          "x": 0,
+          "y": 0,
+          "r": 0.65
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_wall_x",
+      "name": "Tường thành hướng X",
+      "path": "masters/tl_wall_x.png",
+      "sourceNativePx": [
+        1774,
+        887
+      ],
+      "sha256": "707e43d2a93e601ac2c406d90c52d615a489bbf1f1b222ca27b4b118563b1944",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        349.2959427207637,
+        174.64797136038186
+      ],
+      "anchorNormalized": [
+        0.478880120255543,
+        0.7279491647022651
+      ],
+      "footprintLocal": [
+        [
+          -2.0,
+          -0.625
+        ],
+        [
+          2.0,
+          -0.625
+        ],
+        [
+          2.0,
+          0.625
+        ],
+        [
+          -2.0,
+          0.625
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "rect",
+          "x": -2.0,
+          "y": -0.625,
+          "w": 4,
+          "h": 1.25
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_wall_y",
+      "name": "Tường thành hướng Y",
+      "path": "masters/tl_wall_y.png",
+      "sourceNativePx": [
+        1774,
+        887
+      ],
+      "sha256": "0a76063acc3995e78ddde9b6dd655f6b3ecc87d4cd492d93e538185c1b401182",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        363.8974358974359,
+        181.94871794871796
+      ],
+      "anchorNormalized": [
+        0.48280721533258175,
+        0.7195603156708005
+      ],
+      "footprintLocal": [
+        [
+          -0.625,
+          -2.0
+        ],
+        [
+          0.625,
+          -2.0
+        ],
+        [
+          0.625,
+          2.0
+        ],
+        [
+          -0.625,
+          2.0
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "rect",
+          "x": -0.625,
+          "y": -2.0,
+          "w": 1.25,
+          "h": 4
+        }
+      ],
+      "native3xTargetPass": true
+    },
+    {
+      "id": "tl_watchtower",
+      "name": "Tháp canh góc thành",
+      "path": "masters/tl_watchtower.png",
+      "sourceNativePx": [
+        1247,
+        1261
+      ],
+      "sha256": "359c5601a480d406daecfbcd9324689facca84dcbb67f3975fed7babe0803dee",
+      "releaseStatus": "HOLD",
+      "role": "solid-prop",
+      "renderCanvasPx1x": [
+        320.3446115288221,
+        323.94110275689223
+      ],
+      "anchorNormalized": [
+        0.4995990376904571,
+        0.7471460900176012
+      ],
+      "footprintLocal": [
+        [
+          -1.5,
+          -1.5
+        ],
+        [
+          1.5,
+          -1.5
+        ],
+        [
+          1.5,
+          1.5
+        ],
+        [
+          -1.5,
+          1.5
+        ]
+      ],
+      "colliderPreview": [
+        {
+          "type": "rect",
+          "x": -1.5,
+          "y": -1.5,
+          "w": 3,
+          "h": 3
+        }
+      ],
+      "native3xTargetPass": true
+    }
+  ],
+  "atlasManifest": "atlas-manifest.json",
+  "runtimeEvidence": "evidence/runtime-report.json",
+  "geometryEvidence": "evidence/asset-review.json",
+  "layout": "map-plan.json"
+}
