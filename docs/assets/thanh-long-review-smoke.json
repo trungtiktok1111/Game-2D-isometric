@@ -1,0 +1,154 @@
+{
+  "sourceCount": 19,
+  "tileCount": 165,
+  "city": 49,
+  "renderZooms": [
+    100,
+    200,
+    300
+  ],
+  "placementUndo": true,
+  "walk": true,
+  "results": [
+    {
+      "id": "tl_flag",
+      "image": [
+        887,
+        1774
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_flower_pink",
+      "image": [
+        1774,
+        887
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_flower_white",
+      "image": [
+        1774,
+        887
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_grass_tuft",
+      "image": [
+        1536,
+        1024
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_ground_grass",
+      "ground": true
+    },
+    {
+      "id": "tl_ground_paving",
+      "ground": true
+    },
+    {
+      "id": "tl_pine_small",
+      "image": [
+        1774,
+        887
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_plaza_dragon",
+      "ground": true
+    },
+    {
+      "id": "tl_rock_low",
+      "image": [
+        1774,
+        887
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_rock_tall",
+      "image": [
+        1774,
+        887
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_shrub_green",
+      "image": [
+        1774,
+        887
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_tree_blossom",
+      "image": [
+        1171,
+        1343
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_v4_den_da",
+      "image": [
+        962,
+        1635
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_v4_duc_kiem",
+      "image": [
+        1401,
+        1123
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_v4_duoc_phuong",
+      "image": [
+        1361,
+        1156
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_v4_tap_hoa",
+      "image": [
+        1368,
+        1149
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_v4_tiep_dan_dien",
+      "image": [
+        1472,
+        1068
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_v4_tung_co",
+      "image": [
+        1347,
+        1167
+      ],
+      "zoom": 3
+    },
+    {
+      "id": "tl_watchtower",
+      "image": [
+        1247,
+        1261
+      ],
+      "zoom": 3
+    }
+  ]
+}

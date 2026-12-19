@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sơn Hà Xã Tắc – Kiểm duyệt tài nguyên Thanh Long</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;color:#f3e5bc;background:#171b13;font:14px system-ui,sans-serif}body{display:flex;flex-direction:column}header{padding:10px 16px;border-bottom:1px solid #88743c;background:#222419;display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0}small{color:#b9b39d}.top{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}button,select,input{font:inherit;color:#f3e5bc;background:#302a1d;border:1px solid #75633b;border-radius:4px;padding:6px 9px}button{cursor:pointer}button:hover{background:#4c3a20}button[aria-pressed=true],.asset.active{border-color:#d4a44a;background:#5b4629}button:disabled{opacity:.5;cursor:not-allowed}main{display:grid;grid-template-columns:305px 1fr;flex:1;min-height:0}aside{min-height:0;overflow:auto;padding:10px;border-right:1px solid #88743c;background:#26251a;display:flex;gap:8px;flex-direction:column}aside input,aside select{width:100%}.assetlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start}.asset{min-width:0;min-height:90px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px}.asset img,.asset canvas{height:62px;width:100%;object-fit:contain}.asset span{font-size:10px;line-height:1.25;text-align:center;overflow-wrap:anywhere}.muted{color:#cbbb97;font-size:12px;line-height:1.45}section{position:relative;overflow:hidden;min-width:0;display:flex;background:#7f8f56}#stage{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}.controls{display:flex;gap:5px;flex-wrap:wrap}.controls button{flex:1}.info{position:absolute;top:10px;right:10px;background:#201c12dc;border:1px solid #9c8649;border-radius:4px;padding:8px 12px;pointer-events:none;max-width:60%;font-size:12px}.footer{border-top:1px solid #88743c;padding:7px 12px;background:#222419;display:flex;align-items:center;gap:10px}.footer a{margin-left:auto;color:#d9b66a}#status{font-size:12px;min-height:1.5em}#error{color:#ff9a86}.warn{border-left:2px solid #d0a64b;padding:6px;background:#211d12;color:#efce83;font-size:12px}
+@media(max-width:760px){main{grid-template-columns:190px 1fr}.assetlist{grid-template-columns:repeat(2,minmax(0,1fr))}.asset{min-height:72px}.asset img,.asset canvas{height:48px}header{padding:6px}h1{font-size:14px}.top{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div><h1>Kho mới · Thanh Long Thành</h1><small>Sân kiểm duyệt độc lập, dùng renderer và di chuyển của game</small></div><div class="top"><button id="z1" aria-pressed="true">100%</button><button id="z2" aria-pressed="false">200%</button><button id="z3" aria-pressed="false">300%</button><button id="grid" aria-pressed="false">Lưới</button><button id="collision" aria-pressed="false">Ô chặn</button><button id="city">Cảnh mẫu</button><button id="reset">Đặt lại</button></div></header>
+<main><aside>
+<div class="warn">Chưa nghiệm thu: thử ảnh, tỷ lệ, va chạm dự kiến. Không ghi vào map đang chơi. Hai mẫu tường bị loại không có ở đây.</div>
+<input id="search" placeholder="Tìm tài nguyên…" autocomplete="off"><select id="group" aria-label="Nhóm tài nguyên"><option value="sources">19 tài nguyên nguồn</option><option value="tiles">165 mảnh nền</option></select>
+<div class="controls"><button id="look" aria-pressed="true">Xem riêng</button><button id="place" aria-pressed="false">Đặt thử</button><button id="walk" aria-pressed="false">Di chuyển</button></div>
+<div class="controls"><button id="undo">Hoàn tác</button><button id="mount" aria-pressed="false">Cưỡi ngựa</button></div>
+<div id="count" class="muted">Đang nạp…</div><div id="list" class="assetlist"></div>
+</aside><section><canvas id="stage" aria-label="Sân kiểm duyệt tài nguyên trong game"></canvas><div id="info" class="info">Đang nạp dữ liệu…</div></section></main>
+<div class="footer"><span id="status" role="status">Đang tải…</span><span id="error" role="alert"></span><a href="./" target="_blank" rel="noopener">Mở game chính</a></div>
+<script src="js/core.js?v=0b1026de"></script>
+<script src="js/data/items.js?v=702cdb4f"></script>
+<script src="js/data/sprites.js?v=7570e512"></script>
+<script src="js/data/skills.js?v=ff0216b2"></script>
+<script src="js/art-icons.js?v=c7ff5960"></script>
+<script src="js/data/sects.js?v=68a5b853"></script>
+<script src="js/data/skillfx.js?v=e3fd879f"></script>
+<script src="js/data/field-monsters.js?v=54733944"></script>
+<script src="js/data/balance.js?v=bc7afe98"></script>
+<script src="js/data/monsters.js?v=4fbcb8a7"></script>
+<script src="js/data/maps.js?v=c35b5477"></script>
+<script src="js/data/props.js?v=6e6b2642"></script>
+<script src="js/data/prop-feet.js?v=a5a9b0db"></script>
+<script src="js/data/kit-props.js?v=79aa4048"></script>
+<script src="js/data/places.js?v=885e169f"></script>
+<script src="js/data/fields.js?v=69909ec0"></script>
+<script src="js/data/world.js?v=a55d5c6c"></script>
+<script src="js/data/wild.js?v=2ba8f196"></script>
+<script src="js/data/village-kit.js?v=52a1c78e"></script>
+<script src="js/data/thanh-khe.js?v=7d12e5a3"></script>
+<script src="js/data/thanh-van.js?v=9743ed02"></script>
+<script src="js/data/lac-nhat.js?v=9329a319"></script>
+<script src="js/data/thanh-thach.js?v=543422f3"></script>
+<script src="js/data/lam-giang.js?v=a8ad93bb"></script>
+<script src="js/data/city-kit.js?v=c6634e46"></script>
+<script src="js/data/beast-plans.js?v=a337d532"></script>
+<script src="js/data/beast-city.js?v=d3da8452"></script>
+<script src="js/data/huyen-vu.js?v=3b396ba7"></script>
+<script src="js/data/chu-tuoc.js?v=34bd0dc0"></script>
+<script src="js/data/phuong-hoang.js?v=ff1da338"></script>
+<script src="js/data/bach-ho.js?v=2bef67ca"></script>
+<script src="js/data/thanh-long.js?v=e29e082a"></script>
+<script src="js/data/atlas.js?v=8ff49539"></script>
+<script src="js/data/quests.js?v=2bc11314"></script>
+<script src="js/map.js?v=ffd57706"></script>
+<script src="js/environment.js?v=4754eb3f2a3a"></script>
+<script src="js/data/map-edits.js?v=eb8729ca"></script>
+<script src="js/data/collision-repairs.js?v=631f6c57"></script>
+<script src="js/data/asset-review-v3.js?v=c1f4b389"></script>
+<script src="js/mapedit.js?v=73d48331"></script>
+<script src="js/entities.js?v=c9993d6f"></script>
+<script src="js/move.js?v=8be2b789"></script>
+<script src="js/stats.js?v=32e90c96"></script>
+<script src="js/combat.js?v=d4bed454"></script>
+<script src="js/status.js?v=569c0936"></script>
+<script src="js/skills.js?v=ca2fbfd2"></script>
+<script src="js/sects.js?v=24783714"></script>
+<script src="js/inventory.js?v=e45a1e67"></script>
+<script src="js/nguhanh.js?v=dc8ce00b"></script>
+<script src="js/forge.js?v=eaf55cdf"></script>
+<script src="js/pets.js?v=846c1b73"></script>
+<script src="js/achievements.js?v=362ec827"></script>
+<script src="js/rank.js?v=b9ed4c5e"></script>
+<script src="js/input.js?v=91649d89"></script>
+<script src="js/create.js?v=141e9e21"></script>
+<script src="js/dungeon.js?v=d0555896"></script>
+<script src="js/economy.js?v=6760c150"></script>
+<script src="js/quests.js?v=8e9ecfbf"></script>
+<script src="js/daily.js?v=36d8339c"></script>
+<script src="js/save.js?v=bceb0dba"></script>
+<script src="js/chat.js?v=d7b5fbac"></script>
+<script src="js/guild.js?v=12980467"></script>
+<script src="js/dialogue.js?v=f8126d9a"></script>
+<script src="js/bossfight.js?v=19fb5307"></script>
+<script src="js/mobtier.js?v=95806282"></script>
+<script src="js/pvp.js?v=8ec41abd"></script>
+<script src="js/auto.js?v=0578e757"></script>
+<script src="js/nav.js?v=0bcc28ea"></script>
+<script src="js/charinfo.js?v=8d277806"></script>
+<script src="js/chest.js?v=c8f9fc5a"></script>
+<script src="js/travel.js?v=4d694efc"></script>
+<script src="js/party.js?v=63cee835"></script>
+<script src="js/anim.js?v=b3ff7f03"></script>
+<script src="js/sprites.js?v=0bac370a"></script>
+<script src="js/creature-art.js?v=fba13839"></script>
+<script src="js/animal-sprites.js?v=957162d6"></script>
+<script src="js/figure.js?v=92538756"></script>
+<script src="js/mount-sprites.js?v=6e8dd4ec"></script>
+<script src="js/npc-sprites.js?v=a62d61c7"></script>
+<script src="js/render.js?v=08e3560f"></script>
+<script src="js/thanh-long-asset-review.js?v=1"></script>
+</body></html>

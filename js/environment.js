@@ -26,7 +26,7 @@
     images[key] = img;
   }
   const propImgs = {};   // sprite thôn/thành/sơn môn (assets/town/<id>.webp), chỉ tải khi bản đồ cần
-  const propImg = k => propImgs[k] || (propImgs[k] = Object.assign(new Image(), { src: 'assets/town/' + k + '.webp' }));
+  const propImg = k => propImgs[k] || (propImgs[k] = Object.assign(new Image(), { src: (G.Data.Props[k] || {}).src || 'assets/town/' + k + '.webp' }));
   M.assetsReady = () => Object.values(images).every(i => i.complete) && (!M.current || !M.current.props || M.current.props.every(p => propImg(p.k).complete));   // bản đồ nhỏ cần biết ảnh đã tải xong chưa để vẽ lại cảnh
   const hash = (x, y, k = 0) => {
     let n = Math.imul(x + 1729, 374761393) ^ Math.imul(y + 8191, 668265263) ^ Math.imul(k + 11, 1274126177);

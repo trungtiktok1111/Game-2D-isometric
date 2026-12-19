@@ -380,6 +380,12 @@
   function openPal() {
     if (pal) return; pal = el('div', 'medpal frame', document.body);
     const t = el('div', 'mt', pal, 'Kho tài nguyên'); el('span', 'pn', t);
+    // QA assets are intentionally not members of the released catalog.
+    // Open a separate in-engine test scene so current map edits remain untouched.
+    const qaRow = el('div', 'prow', pal), qa = el('button', 'gbtn sm', qaRow, 'Tài nguyên mới: Thanh Long (kiểm duyệt)');
+    qa.style.width = '100%'; qa.title = 'Xem và đặt thử 19 ảnh nguồn / 165 mảnh nền; không đổi bản đồ đang chỉnh';
+    qa.onclick = () => window.open('thanh-long-asset-review.html?v=1', '_blank', 'noopener');
+
     const r1 = el('div', 'prow', pal), qi = el('input', '', r1); qi.placeholder = 'Tìm: nha, tre, den da, cay...'; qi.value = PF.q; qi.oninput = () => { PF.q = qi.value; fillPal(); };
     qi.onkeydown = e => e.stopPropagation();
     const gs = el('select', '', r1); for (const [k, v] of [['', 'Mọi nhóm']].concat(Object.entries(ME.GROUPS))) { const o = el('option', '', gs, v); o.value = k; } gs.value = PF.g; gs.onchange = () => { PF.g = gs.value; fillPal(); };
