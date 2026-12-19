@@ -1,5 +1,8 @@
 # Thanh Long Thành — bộ nguồn thử nghiệm (19/12/2026)
 
+**Đính chính theo yêu cầu mới nhất: KHÔNG vẽ lại tường thành.** Hai ảnh tường X/Y mới bị loại vì không có hành lang tuần tra trên mặt thành. Lưu ở `rejected/` để không lẫn vào nguồn sẽ dùng. Nhánh main đã có `ht_tuong_u.webp`, `ht_tuong_v.webp`, `ht_tuong_goc.webp`, `ht_thap_tuong.webp`; giữ nguyên bộ cũ, chưa xác nhận lại đường đi trên cao. Bản bố trí sau chỉnh sửa là `map-plan-reuse-walls.json`; ảnh QA và bản bố trí test trước đây còn hiển thị hai tường bị loại, chỉ là bằng chứng lịch sử. 19 ảnh nguồn còn lại là ứng viên (13 mới, 6 trước đó), chưa đăng ký kho chính thức.
+
+
 Bộ cảnh gốc: quảng trường tiếp dẫn thành thị tiên hiệp, do người dùng cung cấp. **DRAFT / HOLD — không phải kho tài nguyên chính thức. Không merge nhánh này vào game live.**
 
 ## 21 ảnh nguồn PNG

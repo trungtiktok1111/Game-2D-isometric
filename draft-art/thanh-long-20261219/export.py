@@ -15,7 +15,7 @@ for r in json.loads((p/'prior-six-review.json').read_text()):
     props.append(r)
 for r in geo:
     if r['kind'] in ('material','medallion'):continue
-    f=p/'masters'/f"{r['id']}.png";im=Image.open(f).convert('RGBA');a=np.asarray(im)[:,:,3];ys,xs=np.where(a>=128)
+    f=p/'masters'/f"{r['id']}.png";f=f if f.exists() else p/'rejected'/f.name;im=Image.open(f).convert('RGBA');a=np.asarray(im)[:,:,3];ys,xs=np.where(a>=128)
     l,t,rr,b=xs.min(),ys.min(),xs.max()+1,ys.max()+1;vw,vh=rr-l,b-t
     s=min(r['targetRender1xPx'][0]/vw,r['targetRender1xPx'][1]/vh)
     # For masonry the nearest lower vertex locates the coordinate-origin projection;
@@ -43,7 +43,7 @@ for r in geo:
         for lo,hi in [(l+vw*.10,l+vw*.20),(l+vw*.40,l+vw*.8)]:
             X=np.arange(int(lo),int(hi)); Y=np.array([np.where(a[:,i]>=128)[0][-1] for i in X]);m,c=np.polyfit(X,Y,1);angle=np.degrees(np.arctan(m))
             edges.append(dict(rangePx=[int(lo),int(hi)],slope=float(m),angle=float(angle),deviationDeg=float(abs(abs(angle)-26.565)),rms1x=float(np.sqrt(np.mean((Y-(m*X+c))**2))*s)))
-    r.update(source='masters/'+f.name,canvasPx=list(im.size),visibleNativePx=[int(vw),int(vh)],alphaBoundsPx=[int(l),int(t),int(rr),int(b)],lowAlphaFraction=partial,
+    r.update(source=str(f.relative_to(p)),canvasPx=list(im.size),visibleNativePx=[int(vw),int(vh)],alphaBoundsPx=[int(l),int(t),int(rr),int(b)],lowAlphaFraction=partial,
              native3xTargetPass=bool(vw>=r['nativeMinPx'][0] and vh>=r['nativeMinPx'][1]),
              native3xActualRenderPass=bool(s<=1/3),
              renderCanvasPx1x=[im.width*s,im.height*s],renderVisiblePx1x=[vw*s,vh*s],anchorNormalized=[float(anchorX/im.width),float(anchorY/im.height)],

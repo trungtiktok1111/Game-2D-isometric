@@ -13,8 +13,8 @@
     ],
     "masterScale": 3
   },
-  "sourceAssetCount": 21,
-  "newSourceCount": 15,
+  "sourceAssetCount": 19,
+  "newSourceCount": 13,
   "atlasCount": 8,
   "derivedGroundPNGCount": 165,
   "sources": [
@@ -757,102 +757,6 @@
       "native3xTargetPass": true
     },
     {
-      "id": "tl_wall_x",
-      "name": "Tường thành hướng X",
-      "path": "masters/tl_wall_x.png",
-      "sourceNativePx": [
-        1774,
-        887
-      ],
-      "sha256": "707e43d2a93e601ac2c406d90c52d615a489bbf1f1b222ca27b4b118563b1944",
-      "releaseStatus": "HOLD",
-      "role": "solid-prop",
-      "renderCanvasPx1x": [
-        349.2959427207637,
-        174.64797136038186
-      ],
-      "anchorNormalized": [
-        0.478880120255543,
-        0.7279491647022651
-      ],
-      "footprintLocal": [
-        [
-          -2.0,
-          -0.625
-        ],
-        [
-          2.0,
-          -0.625
-        ],
-        [
-          2.0,
-          0.625
-        ],
-        [
-          -2.0,
-          0.625
-        ]
-      ],
-      "colliderPreview": [
-        {
-          "type": "rect",
-          "x": -2.0,
-          "y": -0.625,
-          "w": 4,
-          "h": 1.25
-        }
-      ],
-      "native3xTargetPass": true
-    },
-    {
-      "id": "tl_wall_y",
-      "name": "Tường thành hướng Y",
-      "path": "masters/tl_wall_y.png",
-      "sourceNativePx": [
-        1774,
-        887
-      ],
-      "sha256": "0a76063acc3995e78ddde9b6dd655f6b3ecc87d4cd492d93e538185c1b401182",
-      "releaseStatus": "HOLD",
-      "role": "solid-prop",
-      "renderCanvasPx1x": [
-        363.8974358974359,
-        181.94871794871796
-      ],
-      "anchorNormalized": [
-        0.48280721533258175,
-        0.7195603156708005
-      ],
-      "footprintLocal": [
-        [
-          -0.625,
-          -2.0
-        ],
-        [
-          0.625,
-          -2.0
-        ],
-        [
-          0.625,
-          2.0
-        ],
-        [
-          -0.625,
-          2.0
-        ]
-      ],
-      "colliderPreview": [
-        {
-          "type": "rect",
-          "x": -0.625,
-          "y": -2.0,
-          "w": 1.25,
-          "h": 4
-        }
-      ],
-      "native3xTargetPass": true
-    },
-    {
       "id": "tl_watchtower",
       "name": "Tháp canh góc thành",
       "path": "masters/tl_watchtower.png",
@@ -904,5 +808,36 @@
   "atlasManifest": "atlas-manifest.json",
   "runtimeEvidence": "evidence/runtime-report.json",
   "geometryEvidence": "evidence/asset-review.json",
-  "layout": "map-plan.json"
+  "layout": "map-plan-reuse-walls.json",
+  "rejected": [
+    {
+      "id": "tl_wall_x",
+      "path": "rejected/tl_wall_x.png",
+      "reason": "User rejected: no usable elevated patrol corridor; existing wall family must be reused, not redrawn."
+    },
+    {
+      "id": "tl_wall_y",
+      "path": "rejected/tl_wall_y.png",
+      "reason": "User rejected: no usable elevated patrol corridor; existing wall family must be reused, not redrawn."
+    }
+  ],
+  "reuseFromMain": [
+    {
+      "id": "ht_tuong_u",
+      "path": "assets/town/ht_tuong_u.webp"
+    },
+    {
+      "id": "ht_tuong_v",
+      "path": "assets/town/ht_tuong_v.webp"
+    },
+    {
+      "id": "ht_tuong_goc",
+      "path": "assets/town/ht_tuong_goc.webp"
+    },
+    {
+      "id": "ht_thap_tuong",
+      "path": "assets/town/ht_thap_tuong.webp"
+    }
+  ],
+  "testedLayout": "map-plan.json (historical QA only; includes rejected walls)"
 }

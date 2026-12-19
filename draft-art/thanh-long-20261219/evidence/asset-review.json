@@ -1937,7 +1937,7 @@
         0.625
       ]
     ],
-    "status": "HOLD",
+    "status": "REJECTED_BY_USER",
     "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
     "socketsLocal": [
       [
@@ -1953,7 +1953,7 @@
     ],
     "orientation": "X+",
     "guideSha256": "e2e29bd049ea5599eb60a08b7cd201b2a73b2c8037d86c78ea93ea3ed6112407",
-    "source": "masters/tl_wall_x.png",
+    "source": "rejected/tl_wall_x.png",
     "canvasPx": [
       1774,
       887
@@ -2014,7 +2014,7 @@
         "rms1x": 1.0994066731955614
       }
     ],
-    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "release": "Do not use. No walkable patrol surface or parapet separation. Preserve existing wall family.",
     "sourceSha256": "707e43d2a93e601ac2c406d90c52d615a489bbf1f1b222ca27b4b118563b1944"
   },
   {
@@ -2063,7 +2063,7 @@
         2.0
       ]
     ],
-    "status": "HOLD",
+    "status": "REJECTED_BY_USER",
     "baseline": "normalized concept proposal; grass 1x tile grid; other sizes proposed, no verified legacy baseline 2x claim",
     "socketsLocal": [
       [
@@ -2079,7 +2079,7 @@
     ],
     "orientation": "Y+",
     "guideSha256": "76791a1f73a1f86cda2f96ff82a34c618385b3aa64f1f326640260848b206df4",
-    "source": "masters/tl_wall_y.png",
+    "source": "rejected/tl_wall_y.png",
     "canvasPx": [
       1774,
       887
@@ -2140,7 +2140,7 @@
         "rms1x": 0.06953299976904963
       }
     ],
-    "release": "Draft: manual concept match, alpha/foot anchor, occlusion, in-game acceptance not established",
+    "release": "Do not use. No walkable patrol surface or parapet separation. Preserve existing wall family.",
     "sourceSha256": "0a76063acc3995e78ddde9b6dd655f6b3ecc87d4cd492d93e538185c1b401182"
   },
   {

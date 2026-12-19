@@ -1,0 +1,334 @@
+{
+  "name": "Thanh Long Thành — khu Tiếp Dẫn",
+  "status": "DRAFT placement plan: old walls reused, needs new collision / elevated path / joining validation",
+  "mapSize": [
+    68,
+    68
+  ],
+  "projection": [
+    64,
+    32
+  ],
+  "plaza": [
+    28,
+    28,
+    39,
+    39
+  ],
+  "routes": [
+    {
+      "from": [
+        18,
+        34
+      ],
+      "to": [
+        54,
+        34
+      ],
+      "width": 7
+    },
+    {
+      "from": [
+        34,
+        13
+      ],
+      "to": [
+        34,
+        56
+      ],
+      "width": 7
+    }
+  ],
+  "placements": [
+    {
+      "id": "tl_v4_tiep_dan_dien",
+      "x": 24,
+      "y": 34
+    },
+    {
+      "id": "tl_v4_duoc_phuong",
+      "x": 26,
+      "y": 19
+    },
+    {
+      "id": "tl_v4_tap_hoa",
+      "x": 26,
+      "y": 48
+    },
+    {
+      "id": "tl_v4_duc_kiem",
+      "x": 45,
+      "y": 45
+    },
+    {
+      "id": "tl_v4_tung_co",
+      "x": 15,
+      "y": 22
+    },
+    {
+      "id": "tl_v4_tung_co",
+      "x": 18,
+      "y": 41
+    },
+    {
+      "id": "tl_v4_tung_co",
+      "x": 46,
+      "y": 21
+    },
+    {
+      "id": "tl_v4_den_da",
+      "x": 29,
+      "y": 27
+    },
+    {
+      "id": "tl_v4_den_da",
+      "x": 29,
+      "y": 41
+    },
+    {
+      "id": "tl_v4_den_da",
+      "x": 40,
+      "y": 28
+    },
+    {
+      "id": "tl_v4_den_da",
+      "x": 40,
+      "y": 40
+    },
+    {
+      "id": "tl_watchtower",
+      "x": 13,
+      "y": 49
+    },
+    {
+      "id": "tl_flag",
+      "x": 13,
+      "y": 46
+    },
+    {
+      "id": "tl_flag",
+      "x": 48.5,
+      "y": 17
+    },
+    {
+      "id": "tl_pine_small",
+      "x": 45,
+      "y": 39
+    },
+    {
+      "id": "tl_tree_blossom",
+      "x": 21,
+      "y": 49
+    },
+    {
+      "id": "tl_tree_blossom",
+      "x": 12,
+      "y": 39
+    },
+    {
+      "id": "tl_rock_low",
+      "x": 45,
+      "y": 18
+    },
+    {
+      "id": "tl_rock_low",
+      "x": 21,
+      "y": 39
+    },
+    {
+      "id": "tl_rock_tall",
+      "x": 49,
+      "y": 43
+    },
+    {
+      "id": "tl_rock_tall",
+      "x": 44,
+      "y": 26
+    },
+    {
+      "id": "tl_flower_white",
+      "x": 16.5,
+      "y": 22
+    },
+    {
+      "id": "tl_flower_white",
+      "x": 50.5,
+      "y": 42
+    },
+    {
+      "id": "tl_flower_white",
+      "x": 29,
+      "y": 48
+    },
+    {
+      "id": "tl_flower_pink",
+      "x": 45.5,
+      "y": 26
+    },
+    {
+      "id": "tl_flower_pink",
+      "x": 20,
+      "y": 48
+    },
+    {
+      "id": "tl_shrub_green",
+      "x": 43,
+      "y": 19
+    },
+    {
+      "id": "tl_shrub_green",
+      "x": 50,
+      "y": 45
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 23,
+      "y": 27
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 48,
+      "y": 42
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 47,
+      "y": 39
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 29,
+      "y": 50
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 29,
+      "y": 20
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 19,
+      "y": 19
+    },
+    {
+      "id": "tl_flower_white",
+      "x": 17,
+      "y": 42
+    },
+    {
+      "id": "tl_flower_white",
+      "x": 27,
+      "y": 26
+    },
+    {
+      "id": "tl_flower_pink",
+      "x": 46,
+      "y": 50
+    },
+    {
+      "id": "tl_rock_low",
+      "x": 42,
+      "y": 47
+    },
+    {
+      "id": "tl_rock_low",
+      "x": 53,
+      "y": 39
+    },
+    {
+      "id": "tl_shrub_green",
+      "x": 26,
+      "y": 15
+    },
+    {
+      "id": "tl_shrub_green",
+      "x": 39,
+      "y": 19
+    },
+    {
+      "id": "tl_shrub_green",
+      "x": 48,
+      "y": 50
+    },
+    {
+      "id": "tl_flower_white",
+      "x": 29,
+      "y": 53
+    },
+    {
+      "id": "tl_flower_white",
+      "x": 43,
+      "y": 27
+    },
+    {
+      "id": "tl_rock_low",
+      "x": 27,
+      "y": 51
+    },
+    {
+      "id": "tl_pine_small",
+      "x": 41,
+      "y": 51
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 28,
+      "y": 52
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 52,
+      "y": 40
+    },
+    {
+      "id": "tl_grass_tuft",
+      "x": 51,
+      "y": 29
+    }
+  ],
+  "oldPilotModules": "Wall/gate native V4 draft family if reused in diagnostic; not new approved assets.",
+  "ground": "New 3x PNG ground artwork drawn through temporary test adapter; walkability from runtime map.",
+  "interactionPoints": [
+    {
+      "name": "Tiếp Dẫn",
+      "x": 28,
+      "y": 34
+    },
+    {
+      "name": "Dược phường",
+      "x": 30,
+      "y": 19
+    },
+    {
+      "name": "Tạp hóa",
+      "x": 30,
+      "y": 48
+    },
+    {
+      "name": "Đúc kiếm",
+      "x": 49,
+      "y": 45
+    },
+    {
+      "name": "Hoa văn trung tâm",
+      "x": 32,
+      "y": 32
+    }
+  ],
+  "centerPanel": [
+    31,
+    31,
+    36,
+    36
+  ],
+  "wallReuse": {
+    "policy": "Do not create or use new wall sprites. Reuse existing family, preserving its measured size, anchor, sockets, and elevation. Place after validating compatibility on this map; no auto-join.",
+    "existing": [
+      "ht_tuong_u",
+      "ht_tuong_v",
+      "ht_tuong_goc",
+      "ht_thap_tuong"
+    ],
+    "elevatedWalkability": "NOT VERIFIED. Separate elevated navigation from ground blocker; require usable walkway between parapets, connected stairs or gate access, path on wall, correct occlusion and transitions."
+  }
+}
